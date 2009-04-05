@@ -1,0 +1,172 @@
+#!/usr/bin/env python
+
+#  CoverGloobus by BadChoice <guitarboy000@gmail.com>
+#  - Reused a lot of code from NowPlaying Screenlet done by Magicrobomonkey and modified by Vrunner
+#
+# INFO:
+# - a simple viewer for currently playing and lyrics searcher
+# - Webpage: http://launchpad.net/covergloobus
+# - Blog:	 http://gloobus.wordpress.com
+# - Donate:  guitarboy000@gmail.com via PayPal
+# 
+# TODO:
+#This program is free software; you can redistribute it and/or
+#modify it under the terms of the GNU General Public License
+#as published by the Free Software Foundation; either version 2
+#of the License, or (at your option) any later version.
+#
+#This program is distributed in the hope that it will be useful,
+#but WITHOUT ANY WARRANTY; without even the implied warranty of
+#MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#GNU General Public License for more details.
+#
+#You should have received a copy of the GNU General Public License
+#along with this program; if not, write to the Free Software
+#Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+
+
+
+import ConfigParser
+import os
+import glob
+import gtk
+import gtk.glade
+
+# =============== GET THEMES ==============#
+def get_player_names():
+	path = 'Players/'
+	players = []
+
+	for infile in glob.glob( os.path.join(path, '*.py') ):
+		#print "current file is: " + infile
+		players.append(infile[8:-3])
+	return players
+
+# =============== GET PLAYERS ==============#
+def get_themes_names():
+	path = 'Themes/'
+	themes = []
+
+	for infile in glob.glob( os.path.join(path, '*') ):
+		if os.path.exists(infile + "/skin.xml"):
+			#print "current file is: " + infile
+			themes.append(infile[7:])
+	return themes
+
+# ================== MAIN ================#
+def load_config():
+	global config
+	config = ConfigParser.RawConfigParser()
+	config.read('CoverGloobus.cfg')
+
+	print "Position to start: " + config.get('StartPosition','x') + "," + config.get ("StartPosition",'y')
+	print "Theme Name:" + config.get("Theme","name")
+	print "Player Name:" + config.get("Player","name")
+
+	print get_themes_names()
+	print get_player_names()
+
+	#config.set('StartPosition', 'z', '200')
+
+	#f = open('CoverGloobus.cfg', 'wb')
+	#config.write(f)
+
+#=================== SAVE CONFIGURATION================ #
+
+
+class GUI:
+
+	entry1 = None
+	entry2 = None
+	entry3 = None
+	entry4 = None
+
+	def __init__(self):
+		load_config() 		#Run program
+
+		container1 = gtk.HBox(True,5)
+		container2 = gtk.HBox(True,5)
+		container3 = gtk.HBox(True,5)
+		container4 = gtk.HBox(True,5)
+		container5 = gtk.HBox(True,5)
+		general_container = gtk.VBox(True,5)
+
+		label1 = gtk.Label("Start Position x:")
+		self.entry1 = gtk.Entry(5)
+		self.entry1.set_text(config.get('StartPosition','x') )
+		self.entry1.set_width_chars(5)
+		container1.add(label1)
+		container1.add(self.entry1)
+
+		label2 = gtk.Label("Start Position y:")
+		self.entry2 = gtk.Entry(5)
+		self.entry2.set_text(config.get('StartPosition','y') )
+		self.entry2.set_width_chars(5)
+		container2.add(label2)
+		container2.add(self.entry2)
+
+		label3 = gtk.Label("Theme:")
+		self.entry3 = gtk.combo_box_new_text()
+		for i in range(len(get_themes_names())):
+			self.entry3.append_text(get_themes_names()[i])
+			if get_themes_names()[i] == config.get("Theme","name"):
+				self.entry3.set_active(i)
+				print "Active:" + get_themes_names()[i]
+
+		container3.add(label3)
+		container3.add(self.entry3)
+
+		label4 = gtk.Label("Player:")
+		self.entry4 = gtk.combo_box_new_text()
+		for i in range(len(get_player_names())):
+			self.entry4.append_text(get_player_names()[i])
+			if get_player_names()[i] == config.get("Player","name"):
+				self.entry4.set_active(i)
+				print "Active:" + get_player_names()[i]
+
+		container4.add(label4)
+		container4.add(self.entry4)
+
+		ok_button = gtk.Button("Save")
+		cancel_button = gtk.Button("Cancel")
+
+		container5.add(cancel_button)
+		container5.add(ok_button)
+		cancel_button.connect('clicked', gtk.main_quit)
+		ok_button.connect('clicked', self.save_conf)
+
+		general_container.add(container1)
+		general_container.add(container2)
+		general_container.add(container3)
+		general_container.add(container4)
+		general_container.add(container5)
+
+		win.add(general_container)
+		win.show_all()
+
+	def save_conf(self,button):
+		print "Saving New Conf"
+		print "x:" + self.entry1.get_text()
+		print "y:" + self.entry2.get_text()
+		print "Theme:" + self.entry3.get_active_text()
+		print "Player:" + self.entry4.get_active_text()
+		config.set('StartPosition', 'x', self.entry1.get_text())
+		config.set('StartPosition', 'y', self.entry2.get_text())
+		config.set('Theme', 'name', self.entry3.get_active_text())
+		config.set('Player', 'name', self.entry4.get_active_text())
+		
+		f = open('CoverGloobus.cfg', 'wb')
+		config.write(f)
+		gtk.main_quit()
+
+
+global win
+
+win = gtk.Window()
+win.set_title('CoverGloobus Configuration')
+win.connect('delete-event', gtk.main_quit)
+
+gui = GUI()
+
+gtk.main()
+

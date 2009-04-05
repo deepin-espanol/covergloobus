@@ -1,0 +1,13 @@
+<skin name="Lucid-dark" width="370" height="175">
+
+
+  <albumcover x="30" y="13" width="120" height="120"/>
+  <image src="case.png" x="3" y="-2" width="160" height="150"/> 
+  
+  <titlename 	x="165" y="45" width="230" maxchars="41" font="Lucida Grande bold 11" color="#ffffffFF" shadowcolor="#000000ff" />     
+  <artistname 	x="165" y="60" width="230" maxchars="44" font="Lucida Grande 10"	color="#ffffffFF" shadowcolor="#000000ff" />
+  <albumname 	x="165" y="75" width="230" maxchars="44" font="Lucida Grande 10" 	color="#ffffffFF"  shadowcolor="#000000ff"/>
+  <rating		x="165" y="100"  width="20" height="20" spacing = "3" star="star.png" nostar="noStar.png" />
+
+</skin>
+

@@ -1,0 +1,20 @@
+<!-- Attribution-NonCommercial-ShareAlike 3.0 Unported -->
+      <!-- All artwork created by Laurent Baumann -->
+           <!-- http://ave.ambitiouslemon.com -->
+
+        <!-- skin for screenlets by karma.police-->
+                <!-- http://capc-online.net-->
+
+<skin name="Vinyl" width="230" height="200">
+	
+	<image src="noSong.png" x="15" y="0" width="204" height="168" display="on-stopped" /> 
+	<image src="nocover.png" x="44" y="3" widht="160" height="160" display="on-playing" />
+	
+	<albumcover x="44" y="3" width="160" height="160"/>
+	<image src="jewelcase.png" x="15" y="0" width="204" height="168" display="on-playing" /> 
+
+	<titlename x="43" y="170" width="160" maxchars="31" scroll="true" align="center" 
+		font="Frutiger Linotype Bold 8" color="#ffffffFF" shadowcolor="#000000BB" />   
+  
+</skin>
+
