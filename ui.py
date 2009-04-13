@@ -12,23 +12,27 @@ import xml.dom.minidom
 ##
 class UI:
     skin 		= False
-    width 	= 0
-    height 	= 0
+    width 		= 0
+    height 		= 0
     draw_background = False
     theme_path 			= None
 
     items = []						#It will hold all the items :D
     albumcover_item 	= False
     titlename_item 		= False
-    albumname_item 	= False
+    albumname_item 		= False
     artistname_item 	= False
-    rating_item 			= False
+    rating_item 		= False
+    
+    gtkwin 				= None
     
 	## @param self pointer to the class object
 	## @param xml_path Path to the xml file
 	##
 	## it load
 
+    def __init__(self, win):
+        self.gtkwin = win
 
     def get_width(self):
         return self.width
@@ -99,14 +103,14 @@ class UI:
 						xd = float(x)/self.width
 						yd = float(y)/self.height
 						spacing = domitem.getAttribute("spacing")
-						item = PlayerControls(int(spacing), xd, yd, display)
+						item = PlayerControls(int(spacing), xd, yd, display, self.gtkwin)
 						for controlitem in domitem.childNodes:
 							if controlitem.nodeType == 1: 
 								src = controlitem.getAttribute("src")
-								cw = controlitem.getAttribute("width")
-								ch = controlitem.getAttribute("height")
+								x  	= controlitem.getAttribute("x")
+								y  	= controlitem.getAttribute("y")
 								ctype = controlitem.nodeName
-								item.add(ctype,src,cw,ch)
+								item.add(ctype,self.theme_path + "/" + src,x,y)
 						self.playercontrols_item = item
 					if item: self.items.append(item)
 				
@@ -191,8 +195,8 @@ class RatingItem(GenericItem):
 	starobj 		= None
 	noStarobj 		= None
 	spacing 		= 1
-	image_type 	= None
-	stars 		= 0
+	image_type 		= None
+	stars 			= 0
 	
 	def __init__(self, src_star, src_noStar, x, y, w, h, spacing, display):
 		GenericItem.__init__(self, "rating", x, y, w, h, display)
@@ -375,6 +379,7 @@ class TextItem(GenericItem):
 class PlayerControls(GenericItem):
 	type = "playercontrols"
 
+	fixed				= False
 	box 				= False
 	window 				= False
 	theme 				= False
@@ -386,15 +391,26 @@ class PlayerControls(GenericItem):
 	
 	display = True
         
-	def __init__(self, spacing, x, y, display, w=0, h=0):
+	def __init__(self, spacing, display,x ,y , gtkwin , w=0, h=0, ):
 		GenericItem.__init__(self, "text", x, y, w, h, display)
-		self.box = gtk.HBox(spacing=spacing)
-		alignment = gtk.Alignment(xalign=x, yalign=y)
-		alignment.add(self.box)
-		#self.window = win
-		#self.window.add(alignment)
+		self.box 	= gtk.HBox(spacing=spacing)
+		self.fixed 	= gtk.Fixed()
+		self.fixed.add(self.box)
+		self.window = gtkwin
+		self.window.add(self.fixed)
+		
 		if display: self.display = display       
 		
-	def add(self, image_type, src, w, h):
-		print "Adding"
-	
+	def add(self, image_type, src, x, y):
+		image = gtk.Image()
+		image.set_from_file(src)
+		
+		if image_type == "prev":
+			prev_button = image
+			self.fixed.put(prev_button, int(x),int(y))
+		elif image_type == "play":
+			play_pause_button = image
+			self.fixed.put(play_pause_button, int(x),int(y))
+		elif image_type == "next":
+			next_button = image
+			self.fixed.put(next_button, int(x),int(y))	

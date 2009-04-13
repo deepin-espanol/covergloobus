@@ -55,7 +55,7 @@ if gtk.pygtk_version < (2,10,0):
     raise SystemExit
 
 #=====================================================================================#
-#============================ COVER GLOOBUS MAIN CLASS ===============================#
+#=								 COVER GLOOBUS MAIN CLASS							==#
 #=====================================================================================#
 class CoverGloobus:
 
@@ -70,7 +70,7 @@ class CoverGloobus:
 		self.config = ConfigParser.RawConfigParser()
 		self.config.read(os.path.abspath(os.path.dirname(sys.argv[0])) + '/CoverGloobus.cfg')
 
-		self.UIManager = UI()  
+		self.UIManager = UI(self.win)  
 		self.UIManager.load_xml(os.path.abspath(os.path.dirname(sys.argv[0])) +"/Themes/"+ self.config.get("Theme","name") + "/skin.xml")   
 
 		DBUS_NAME = "org.freedesktop.DBus"
@@ -193,13 +193,13 @@ class CoverGloobus:
 				self.player.active = True
 				self.player.connect()
 			
+			
 			if self.player.get_title() != self.player.last_song:
 				self.player.last_song = self.player.get_title()
-		    	self.UIManager.albumcover_item.set_image(self.player.get_cover_path())				
-		   
-			   #Redraw Window
-		    	self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),self.UIManager.get_height()),False) 	
-		    	print "Song Changed: " + self.player.last_song
+				self.UIManager.albumcover_item.set_image(self.player.get_cover_path())				
+				
+				self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),self.UIManager.get_height()),False)
+				print "Song Changed: " + self.player.last_song
 		    	
 		if not self.player.is_active(self.dbus_iface) and self.player.active:
 			print "Player Stopped" 
@@ -216,36 +216,33 @@ class CoverGloobus:
 	## It creates a timeout of 2 seconds to call <b>check_new_song</b> function
 	def main(self):
 		
-		self.init()							#Initialize Player Theme and Dbus
+		
 		
 		self.win = gtk.Window()   
 		self.win.set_title('CoverGloobus')
 
+		self.init()							#Initialize Player Theme and Dbus
+		
 		self.win.set_default_size(self.UIManager.get_width(), self.UIManager.get_height())			#Window Size
 		self.win.move (int(self.config.get("StartPosition","x")),int(self.config.get("StartPosition","y")))			#Start position
-		self.win.stick()																	#All desktops
+		self.win.stick()															#All desktops
 		#win.set_keep_below(True)													#Keep the window below the others
-		self.win.set_decorated(False)													#No Decoration
-		self.win.set_property("skip-taskbar-hint", True)									#No Deskbar Entry
+		self.win.set_decorated		(False)											#No Decoration
+		self.win.set_property		("skip-taskbar-hint", True)						#No Deskbar Entry
 
-		self.win.connect('delete-event', gtk.main_quit)
-		self.win.set_app_paintable(True)
-		self.win.connect('expose-event',	  self.expose)
+		self.win.connect			('delete-event', gtk.main_quit)
+		self.win.set_app_paintable	(True)
+		self.win.connect			('expose-event', self.expose)
 
-		self.win.add_events(gdk.BUTTON_PRESS_MASK)
-		self.win.connect('button-press-event', self.clicked)
+		self.win.add_events			( gdk.BUTTON_PRESS_MASK )
+		self.win.connect			('button-press-event', self.clicked)
 		
-		self.win.set_colormap(self.win.get_screen().get_rgba_colormap())						#Set Alpha Screen
+		self.win.set_colormap		(self.win.get_screen().get_rgba_colormap())		#Set Alpha Screen
 
 		self.win.show_all()
-		gobject.timeout_add (2000, self.check_new_song, self.win)
-		
-		print os.path
-		    
-		    
+		gobject.timeout_add 		(2000, self.check_new_song, self.win)
+				    
 		gtk.main()
-		
-		
 	
 		return True
 
