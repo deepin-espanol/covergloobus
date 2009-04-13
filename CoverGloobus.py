@@ -141,7 +141,7 @@ class CoverGloobus:
 		    self.UIManager.rating_item.set_rating(self.player.get_rating())
 
 		except:
-			print "There's been some error"
+			print "Some fields cannot be retieved"
 			
 		for i in self.UIManager.items[:]:						#Draw each interface item
 		    i.draw(cr)
@@ -218,9 +218,16 @@ class CoverGloobus:
 	## The redraw function will get the new information
 	##
 	def set_player_control_callbacks(self):
-		self.UIManager.playercontrols_item.prev_button.connect		('button-press-event',self.player.previous)
-		self.UIManager.playercontrols_item.play_pause_button.connect	('button-press-event',self.player.play)
-		self.UIManager.playercontrols_item.next_button.connect		('button-press-event',self.player.next)
+
+		if self.UIManager.playercontrols_item:
+			if self.UIManager.playercontrols_item.prev_button:
+				self.UIManager.playercontrols_item.prev_button.connect	('button-press-event',self.player.previous)
+
+			if self.UIManager.playercontrols_item.play_pause_button:
+				self.UIManager.playercontrols_item.play_pause_button.connect('button-press-event',self.player.play)
+
+			if self.UIManager.playercontrols_item.next_button:
+				self.UIManager.playercontrols_item.next_button.connect	('button-press-event',self.player.next)
 		
 	# ===================================== MAIN ===================================== #
 	## Main function

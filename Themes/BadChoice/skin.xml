@@ -11,9 +11,9 @@
   <albumname 	x="18" y="220" width="230" maxchars="44" align="center" font="Lucida Grande 10" color="#ffffffFF"  shadowcolor="#000000ff"/>
 
   <playercontrols spacing="0" x="106" y="298">
-     <prev 			x="70" y="150"  src="prev.png"/> 
-     <play		 	x="100" y="150" src="play.png"/> 
-	 <next 			x="130" y="150"	src="next.png"/> 
+     <prev 			x="103"  y="150" src="prev.png"/> 
+     <play		 	x="125" y="150" src="play.png"/> 
+	 <next 			x="145" y="150"	src="next.png"/> 
   </playercontrols>
   
 </skin>

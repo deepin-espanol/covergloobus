@@ -406,15 +406,16 @@ class PlayerControls(GenericItem):
 		image = gtk.Image()
 		image.set_from_file(src)
 		
+		ebox = gtk.EventBox()
+		ebox.set_visible_window(False)
+		ebox.add(image)
+		
 		if image_type == "prev":
-			self.prev_button = gtk.EventBox()
-			self.prev_button.add(image)
+			self.prev_button = ebox
 			self.fixed.put(self.prev_button, int(x),int(y))
 		elif image_type == "play":
-			self.play_pause_button = gtk.EventBox()
-			self.play_pause_button.add(image)
+			self.play_pause_button = ebox
 			self.fixed.put(self.play_pause_button, int(x),int(y))
 		elif image_type == "next":
-			self.next_button = gtk.EventBox()
-			self.next_button.add(image)
+			self.next_button = ebox
 			self.fixed.put(self.next_button, int(x),int(y))	
