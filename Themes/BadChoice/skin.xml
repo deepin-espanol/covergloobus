@@ -1,4 +1,4 @@
-<skin name="Lucid-dark" width="270" height="250">
+<skin name="BadChoice" width="270" height="250">
 
 
   <rating					x="75" y="10"  width="20" height="20" spacing = "3" star="star.png" nostar="noStar.png" />
@@ -10,5 +10,11 @@
   <artistname 	x="18" y="205" width="230" maxchars="44" align="center" font="Lucida Grande 10"	color="#ffffffFF" shadowcolor="#000000ff" />
   <albumname 	x="18" y="220" width="230" maxchars="44" align="center" font="Lucida Grande 10" color="#ffffffFF"  shadowcolor="#000000ff"/>
 
+  <playercontrols spacing="0" x="106" y="298">
+     <prev 			width="50" height="50" 	src="prev.png"/> 
+     <play_pause 	width="50" height="50" 	src="play_pause.png"/> 
+     <next 			width="50" height="50" 	src="next.png"/> 
+  </playercontrols>
+  
 </skin>
 

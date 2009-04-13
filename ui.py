@@ -94,7 +94,20 @@ class UI:
 						align 			=	domitem.getAttribute("align")
 						maxchars 		=	domitem.getAttribute("maxchars")
 						item = TextItem("", font, color, x, y, display, shadowcolor, maxchars, align, w, h)
-						exec "self."+type+"_item = item"   
+						exec "self."+type+"_item = item"
+					elif type == "playercontrols":
+						xd = float(x)/self.width
+						yd = float(y)/self.height
+						spacing = domitem.getAttribute("spacing")
+						item = PlayerControls(int(spacing), xd, yd, display)
+						for controlitem in domitem.childNodes:
+							if controlitem.nodeType == 1: 
+								src = controlitem.getAttribute("src")
+								cw = controlitem.getAttribute("width")
+								ch = controlitem.getAttribute("height")
+								ctype = controlitem.nodeName
+								item.add(ctype,src,cw,ch)
+						self.playercontrols_item = item
 					if item: self.items.append(item)
 				
 # ============================ GENERIC ITEM =========================== #
@@ -102,9 +115,9 @@ class UI:
 ## Each interface item will be part of this GeneriItem class, everyone will have a position and a display mode
 ##
 class GenericItem:
-	type 			= ""
-	x     			= 0
-	y     			= 0
+	type 		= ""
+	x     		= 0
+	y     		= 0
 	width		= 0
 	height 		= 0
 	display 		= True
@@ -112,8 +125,8 @@ class GenericItem:
 
 	def __init__(self, type, x, y, w, h, display):
 		self.type 	= type
-		self.x 	= x
-		self.y 	= y
+		self.x 		= x
+		self.y 		= y
 		self.width 	= w
 		self.height	= h
 		if display: self.display = display
@@ -137,43 +150,23 @@ class ImageItem(GenericItem):
 	def set_image(self, src):
 		if (src) and (os.path.exists(src)):
 			self.imgobj = gtk.gdk.pixbuf_new_from_file(src)
-		else: self.imgobj = None
+		else: 
+			self.imgobj = None
+
 		cl 	= self.imgobj.__class__.__name__
 		mod = self.imgobj.__class__.__module__
-		if    cl =='Handle': self.image_type = "rsvg"
-		elif cl=='ImageSurface': self.image_type = "surface"
-		elif cl=='Pixbuf': self.image_type = "pixbuf"
+		if    cl == 'Handle': 		self.image_type = "rsvg"
+		elif  cl == 'ImageSurface': self.image_type = "surface"
+		elif  cl == 'Pixbuf': 		self.image_type = "pixbuf"
 		else: 
 			self.image_type = None
 			
 		#print mod+", "+cl
 
 	def draw(self, ctx):
-		# Check for the type of the image object (rsvg, surface, pixbuf)
 		# Draw accordingly
 		#print "Drawing Image :"+self.src + " - " + str(self.image_type)
 		if self.imgobj != None:
-			if self.image_type == "rsvg":
-				size=self.imgobj.get_dimension_data()
-				if size:
-					ctx.save()
-					ctx.move_to(self.x,self.y)
-					if self.width and self.height:
-						ctx.scale(float(self.width)/size[0], float(self.height)/size[1])
-					self.imgobj.render_cairo(ctx)
-					ctx.restore()
-			elif self.image_type == "surface":
-				pattern = cairo.SurfacePattern(self.imgobj)
-				matrix = cairo.Matrix()
-				if self.width and self.height:
-					iw = float(self.imgobj.get_width())
-					ih = float(self.imgobj.get_height())
-					matrix.scale(iw/self.width, ih/self.height)
-				matrix.translate(-self.x, -self.y)
-				pattern.set_matrix(matrix)
-				ctx.set_source(pattern)
-				ctx.paint()
-			elif self.image_type == "pixbuf":
 				ctx.save()
 				pw = float(self.imgobj.get_width())
 				ph = float(self.imgobj.get_height())
@@ -188,6 +181,7 @@ class ImageItem(GenericItem):
 				ctx.paint()
 				ctx.restore()	
 
+# ============================= RATING ITEM ============================== #	
 ##
 ## Class for the rating items
 ##	
@@ -373,4 +367,34 @@ class TextItem(GenericItem):
 				ctx.rectangle(x-fh, y, fh, self.width)
 			#ctx.stroke()
 			ctx.clip()
+
+# ============================= PlayerControls ITEM ============================== #	
+##
+## Class for the player controls
+##			
+class PlayerControls(GenericItem):
+	type = "playercontrols"
+
+	box 				= False
+	window 				= False
+	theme 				= False
+	player 				= False
+
+	prev_button 		= False
+	play_pause_button 	= False
+	next_button 		= False
+	
+	display = True
         
+	def __init__(self, spacing, x, y, display, w=0, h=0):
+		GenericItem.__init__(self, "text", x, y, w, h, display)
+		self.box = gtk.HBox(spacing=spacing)
+		alignment = gtk.Alignment(xalign=x, yalign=y)
+		alignment.add(self.box)
+		#self.window = win
+		#self.window.add(alignment)
+		if display: self.display = display       
+		
+	def add(self, image_type, src, w, h):
+		print "Adding"
+	
