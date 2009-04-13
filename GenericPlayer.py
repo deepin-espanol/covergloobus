@@ -57,4 +57,15 @@ class GenericPlayer:
 	## \return true if the player is running
 	def is_playing(self):						# Returns Boolean
 		pass
-   
+
+	## \changes song to previous	
+	def previous(self ,widget, event):
+		pass
+
+	## \Plays or pauses the song	
+	def previous(self ,widget, event):
+		pass  
+
+	## \Changes the song to next
+	def previous(self ,widget, event):
+		pass

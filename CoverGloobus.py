@@ -108,8 +108,8 @@ class CoverGloobus:
 		        print "The song has " + str(lrc.count("\n")) + " lines "
 		    else:
 		        print "Song not found"   
-		else:
-		    self.win.begin_move_drag(event.button, int(event.x_root), int(event.y_root), event.time)
+		#else:
+		    #self.win.begin_move_drag(event.button, int(event.x_root), int(event.y_root), event.time)
 
 	# ===================================== EXPOSE ===================================== #
 	## 
@@ -120,7 +120,7 @@ class CoverGloobus:
 	## This function draws the theme
 	## It draws a black background then, gets the new information and finally draws each item in the theme config file
 	## 
-	def expose(self,widget, event):
+	def expose(self, widget, event):
 		global supports_alpha
 
 		(width, height) = widget.get_size()			 	#Get window size
@@ -204,18 +204,29 @@ class CoverGloobus:
 		if not self.player.is_active(self.dbus_iface) and self.player.active:
 			print "Player Stopped" 
 			self.player.active = False
+			self.UIManager.albumcover_item.set_image(None)
+			self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),self.UIManager.get_height()),False)
+			
 		
 		
 		return True
 
 
-
+	# ===================================== Set Callbacks ======= #
+	## This function is called every <b>2 seconds</b>, firsts checks if player is active,
+	## Then checks the status and if it is playing then will it will launch a screen redraw
+	## The redraw function will get the new information
+	##
+	def set_player_control_callbacks(self):
+		self.UIManager.playercontrols_item.prev_button.connect		('button-press-event',self.player.previous)
+		self.UIManager.playercontrols_item.play_pause_button.connect	('button-press-event',self.player.play)
+		self.UIManager.playercontrols_item.next_button.connect		('button-press-event',self.player.next)
+		
 	# ===================================== MAIN ===================================== #
 	## Main function
 	## It creates the window depending on the config file and then runs the main gtk bucle 
 	## It creates a timeout of 2 seconds to call <b>check_new_song</b> function
 	def main(self):
-		
 		
 		
 		self.win = gtk.Window()   
@@ -241,6 +252,9 @@ class CoverGloobus:
 
 		self.win.show_all()
 		gobject.timeout_add 		(2000, self.check_new_song, self.win)
+		
+		self.set_player_control_callbacks()												#Set button callbacks
+		
 				    
 		gtk.main()
 	

@@ -23,6 +23,7 @@ class UI:
     albumname_item 		= False
     artistname_item 	= False
     rating_item 		= False
+    playercontrols_item = False
     
     gtkwin 				= None
     
@@ -406,11 +407,14 @@ class PlayerControls(GenericItem):
 		image.set_from_file(src)
 		
 		if image_type == "prev":
-			prev_button = image
-			self.fixed.put(prev_button, int(x),int(y))
+			self.prev_button = gtk.EventBox()
+			self.prev_button.add(image)
+			self.fixed.put(self.prev_button, int(x),int(y))
 		elif image_type == "play":
-			play_pause_button = image
-			self.fixed.put(play_pause_button, int(x),int(y))
+			self.play_pause_button = gtk.EventBox()
+			self.play_pause_button.add(image)
+			self.fixed.put(self.play_pause_button, int(x),int(y))
 		elif image_type == "next":
-			next_button = image
-			self.fixed.put(next_button, int(x),int(y))	
+			self.next_button = gtk.EventBox()
+			self.next_button.add(image)
+			self.fixed.put(self.next_button, int(x),int(y))	

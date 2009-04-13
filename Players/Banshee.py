@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 
-# Songbird
+# Banshee
 
 import os
 import dbus
@@ -18,7 +18,6 @@ class BansheePlayer(GenericPlayer):
 	
     dbus_object = None;
 
-		
     def is_active(self, dbus_iface):		#Is the player open?
         if self.ns in dbus_iface.ListNames(): return True
         else: return False
@@ -57,8 +56,22 @@ class BansheePlayer(GenericPlayer):
         return os.path.expanduser(path)
 	
     def is_playing(self):					# Returns Boolean
-        if self.dbus_object.GetCurrentTrack()["currentStatus"] == "Playing":
+    	#print self.dbus_object.GetCurrentTrack()
+        if self.dbus_object.GetCurrentTrack()["CurrentStatus"] == "Playing":
             return True
         else:
             return False
+    
+    def previous(self, widget, event):
+        print "previous"
+        dbus_obj = self.session_bus.get_object(self.DBUS_NAME, '/org/bansheeproject/Banshee/PlaybackController')
+        dbus_obj.Previous(True)	
+
+    def play(self, widget, event):
+        print "play or pause"
+        self.dbus_object.TogglePlaying()
         
+    def next(self, widget, event):
+        dbus_obj = self.session_bus.get_object(self.DBUS_NAME, '/org/bansheeproject/Banshee/PlaybackController')
+        dbus_obj.Next(True)	
+        print "next"	
