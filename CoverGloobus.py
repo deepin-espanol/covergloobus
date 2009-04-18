@@ -141,7 +141,11 @@ class CoverGloobus:
 		    self.UIManager.rating_item.set_rating(self.player.get_rating())
 
 		except:
-			print "Some fields cannot be retieved"
+		    self.UIManager.titlename_item.set_text("")
+		    self.UIManager.albumname_item.set_text("")
+		    self.UIManager.artistname_item.set_text("")
+		    self.UIManager.rating_item.set_rating(0)
+		    print "Some fields cannot be retieved"
 			
 		for i in self.UIManager.items[:]:						#Draw each interface item
 		    i.draw(cr)
@@ -199,15 +203,18 @@ class CoverGloobus:
 				self.UIManager.albumcover_item.set_image(self.player.get_cover_path())				
 				
 				self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),self.UIManager.get_height()),False)
-				print "Song Changed: " + self.player.last_song
+				try:
+					print "Song Changed: " + self.player.last_song
+				except:
+					print "Song Changed ???"
 		    	
 		if not self.player.is_active(self.dbus_iface) and self.player.active:
 			print "Player Stopped" 
 			self.player.active = False
+			self.player.last_song = ""
 			self.UIManager.albumcover_item.set_image(None)
 			self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),self.UIManager.get_height()),False)
 			
-		
 		
 		return True
 

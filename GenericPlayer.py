@@ -51,7 +51,7 @@ class GenericPlayer:
 		pass
 
 	## \return the path of the album art as string (not URI)
-	def get_cover_path(self):			#Get Cover Path
+	def get_cover_path(self):					#Get Cover Path
 		pass
 
 	## \return true if the player is running
@@ -63,9 +63,9 @@ class GenericPlayer:
 		pass
 
 	## \Plays or pauses the song	
-	def previous(self ,widget, event):
+	def play(self ,widget, event):
 		pass  
 
 	## \Changes the song to next
-	def previous(self ,widget, event):
+	def next(self ,widget, event):
 		pass
