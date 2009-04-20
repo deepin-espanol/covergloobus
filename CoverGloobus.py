@@ -128,31 +128,49 @@ class CoverGloobus:
 		
 	   
 		cr.set_source_rgba(1.0, 1.0, 1.0, 0.0)		#Make the window transparent
-		cr.set_operator(cairo.OPERATOR_SOURCE)	#Make the window transparent
-		cr.paint()													#Make the window transparent
+		cr.set_operator(cairo.OPERATOR_SOURCE)		#Make the window transparent
+		cr.paint()									#Make the window transparent
 		cr.set_operator(cairo.OPERATOR_OVER);
 
 		#draw_nice_background(cr,width,height)	 	#Draw the nice background
 	  
-		try:
-		    self.UIManager.titlename_item.set_text(self.player.get_title())
-		    self.UIManager.albumname_item.set_text(self.player.get_album())
-		    self.UIManager.artistname_item.set_text(self.player.get_artist())
-		    self.UIManager.rating_item.set_rating(self.player.get_rating())
+		if self.UIManager.titlename_item and self.player.get_title():
+			self.UIManager.titlename_item.set_text(self.player.get_title())
 
-		except:
-		    self.UIManager.titlename_item.set_text("")
-		    self.UIManager.albumname_item.set_text("")
-		    self.UIManager.artistname_item.set_text("")
-		    self.UIManager.rating_item.set_rating(0)
-		    print "Some fields cannot be retieved"
+		if self.UIManager.albumname_item and self.player.get_album():
+			self.UIManager.albumname_item.set_text(self.player.get_album())
+		
+		if self.UIManager.artistname_item and self.player.get_artist():
+			self.UIManager.artistname_item.set_text(self.player.get_artist())
+
+		if self.UIManager.rating_item and self.player.get_rating():
+			self.UIManager.rating_item.set_rating(self.player.get_rating())
+
 			
 		for i in self.UIManager.items[:]:						#Draw each interface item
 		    i.draw(cr)
 	
 		return False
 
-	# ===================================== EXPOSE ===================================== #
+	# ===================================== Reset info ===================================== #
+	##
+	## This function resets the info so when the player is closed the data is cleared
+	def reset_info(self):
+		if self.UIManager.titlename_item:
+			self.UIManager.titlename_item.set_text("")
+
+		if self.UIManager.albumname_item:
+			self.UIManager.albumname_item.set_text("")
+		
+		if self.UIManager.artistname_item:
+			self.UIManager.artistname_item.set_text("")
+
+		if self.UIManager.rating_item:
+			self.UIManager.rating_item.set_rating(0)
+		
+		if self.UIManager.albumcover_item:	
+			self.UIManager.albumcover_item.set_image(None)
+	# ===================================== Draw Nice Backgroun ===================================== #
 	## 
 	## @param cr Cairo context
 	## @param w width of the rectangle to draw
@@ -212,7 +230,7 @@ class CoverGloobus:
 			print "Player Stopped" 
 			self.player.active = False
 			self.player.last_song = ""
-			self.UIManager.albumcover_item.set_image(None)
+			self.reset_info()
 			self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),self.UIManager.get_height()),False)
 			
 		
