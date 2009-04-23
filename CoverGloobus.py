@@ -145,6 +145,8 @@ class CoverGloobus:
 
 		if self.UIManager.rating_item and self.player.get_rating():
 			self.UIManager.rating_item.set_rating(self.player.get_rating())
+		else:
+			self.UIManager.rating_item.set_rating(0)
 
 			
 		for i in self.UIManager.items[:]:						#Draw each interface item
