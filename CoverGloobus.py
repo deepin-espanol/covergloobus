@@ -143,11 +143,10 @@ class CoverGloobus:
 		if self.UIManager.artistname_item and self.player.get_artist():
 			self.UIManager.artistname_item.set_text(self.player.get_artist())
 
-		if self.UIManager.rating_item and self.player.get_rating():
+		if self.UIManager.rating_item and self.player.get_rating():					#Theme has rating and audio gives it
 			self.UIManager.rating_item.set_rating(self.player.get_rating())
-		else:
+		elif self.UIManager.rating_item:
 			self.UIManager.rating_item.set_rating(0)
-
 			
 		for i in self.UIManager.items[:]:						#Draw each interface item
 		    i.draw(cr)
