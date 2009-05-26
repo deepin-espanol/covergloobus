@@ -1,0 +1,22 @@
+<skin name="Postcard" width="350" height="250">
+
+
+
+  <image src="nocover.png" 	x="53" y="23"  width="115" height="115"/> 
+  <albumcover   			x="53" y="23"  width="115" height="115"/>
+  <image src="case.png" 	x="0" y="0"  width="204" height="168"/> 
+ 
+
+  <titlename 	x="0" y="158" width="220" maxchars="18" align="center" font="Lucida Grande bold 11" color="#ffffffFF" shadowcolor="#000000ff" />     
+   <artistname 	x="10" y="175" width="90" maxchars="12" align="right" font="Lucida Grande 9"	color="#ffffffFF" shadowcolor="#000000ff" />
+  	<albumname 	x="120" y="175" width="100" maxchars="12" align="left" font="Lucida Grande 9" color="#ffffffFF"  shadowcolor="#000000ff"/>
+
+   <rating		x="100" y="191" width="15" height="15" spacing = "2" star="star.png" nostar="nostar.png" /> 
+  <playercontrols spacing="0" x="106" y="298">
+     <prev 			x="35"  y="191" src="prev.png"/> 
+     <play		 	x="55" y="191" src="play.png"/> 
+	 <next 			x="75" y="191"	src="next.png"/> 
+  </playercontrols>
+  
+</skin>
+
