@@ -1,4 +1,4 @@
-<skin name="Postcard" width="350" height="250">
+<skin name="Postcard" width="210" height="250">
 
 
 
@@ -8,7 +8,7 @@
  
 
   <titlename 	x="0" y="158" width="220" maxchars="18" align="center" font="Lucida Grande bold 11" color="#ffffffFF" shadowcolor="#000000ff" />     
-   <artistname 	x="10" y="175" width="90" maxchars="12" align="right" font="Lucida Grande 9"	color="#ffffffFF" shadowcolor="#000000ff" />
+   <artistname 	x="11" y="175" width="90" maxchars="12" align="right" font="Lucida Grande 9"	color="#ffffffFF" shadowcolor="#000000ff" />
   	<albumname 	x="120" y="175" width="100" maxchars="12" align="left" font="Lucida Grande 9" color="#ffffffFF"  shadowcolor="#000000ff"/>
 
    <rating		x="100" y="191" width="15" height="15" spacing = "2" star="star.png" nostar="nostar.png" /> 
