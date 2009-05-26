@@ -1,0 +1,20 @@
+<skin name="polaroid" width="350" height="250">
+
+
+
+  <image src="nocover.png" 	x="34" y="32"  width="135" height="135"/> 
+  <albumcover   			x="34" y="32"  width="135" height="135"/>
+  <image src="case.png" 	x="0" y="0"  width="200" height="230"/> 
+ 
+
+  <titlename 	x="0" y="172" width="200" maxchars="18" align="center" font="Lucida Grande bold 9" color="#000000ff" shadowcolor="#ffffffFF" />     
+
+   <rating		x="85" y="189" width="15" height="15" spacing = "2" star="star.png" nostar="nostar.png" /> 
+  <playercontrols spacing="0" x="106" y="298">
+     <prev 			x="30"  y="189" src="prev.png"/> 
+     <play		 	x="47" y="189" src="play.png"/> 
+	 <next 			x="65" y="189"	src="next.png"/> 
+  </playercontrols>
+  
+</skin>
+

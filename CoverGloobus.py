@@ -219,7 +219,9 @@ class CoverGloobus:
 			
 			if self.player.get_title() != self.player.last_song:
 				self.player.last_song = self.player.get_title()
-				self.UIManager.albumcover_item.set_image(self.player.get_cover_path())				
+				
+				if self.UIManager.albumcover_item:
+				    self.UIManager.albumcover_item.set_image(self.player.get_cover_path())				
 				
 				self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),self.UIManager.get_height()),False)
 				try:
