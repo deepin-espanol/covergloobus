@@ -62,6 +62,7 @@ def load_config():
 	print "Position to start: " + config.get('StartPosition','x') + "," + config.get ("StartPosition",'y')
 	print "Theme Name:" + config.get("Theme","name")
 	print "Player Name:" + config.get("Player","name")
+	print "Player Name:" + config.get("StartPosition","ontop")
 
 	print get_themes_names()
 	print get_player_names()
@@ -89,6 +90,9 @@ class GUI:
 		container3 = gtk.HBox(True,5)
 		container4 = gtk.HBox(True,5)
 		container5 = gtk.HBox(True,5)
+
+		container6 = gtk.HBox(True,5) ##
+
 		general_container = gtk.VBox(True,5)
 
 		label1 = gtk.Label("Start Position x:")
@@ -127,11 +131,17 @@ class GUI:
 		container4.add(label4)
 		container4.add(self.entry4)
 
+		self.entry5 = gtk.CheckButton(label=" Always on top", use_underline=False)  ##
+		print bool(config.get("StartPosition","ontop"))
+		self.entry5.set_active(bool(config.get("StartPosition","ontop")))
+
+		container5.add(self.entry5)			##
+
 		ok_button = gtk.Button("Save")
 		cancel_button = gtk.Button("Cancel")
 
-		container5.add(cancel_button)
-		container5.add(ok_button)
+		container6.add(cancel_button)			##
+		container6.add(ok_button)			##
 		cancel_button.connect('clicked', gtk.main_quit)
 		ok_button.connect('clicked', self.save_conf)
 
@@ -140,6 +150,8 @@ class GUI:
 		general_container.add(container3)
 		general_container.add(container4)
 		general_container.add(container5)
+
+		general_container.add(container6) ##
 
 		win.add(general_container)
 		win.show_all()
@@ -150,11 +162,14 @@ class GUI:
 		print "y:" + self.entry2.get_text()
 		print "Theme:" + self.entry3.get_active_text()
 		print "Player:" + self.entry4.get_active_text()
+		print "Ontop:" + str(int(self.entry5.get_active()))			##
 		config.set('StartPosition', 'x', self.entry1.get_text())
 		config.set('StartPosition', 'y', self.entry2.get_text())
+		config.set('StartPosition', 'ontop', str(int(self.entry5.get_active())))
+
 		config.set('Theme', 'name', self.entry3.get_active_text())
-		config.set('Player', 'name', self.entry4.get_active_text())
-		
+		config.set('Player', 'name', self.entry4.get_active_text())		
+
 		f = open('CoverGloobus.cfg', 'wb')
 		config.write(f)
 		gtk.main_quit()

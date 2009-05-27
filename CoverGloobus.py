@@ -46,6 +46,7 @@ from GenericPlayer import *
 from Songbird import *
 from Banshee import *
 from Rhythmbox import *
+from Listen import *
 
 sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])) + "/Lyrics")
 from lyrics import *
@@ -98,18 +99,57 @@ class CoverGloobus:
 	## @param event Clicked Event
 	## @return None
 	##
-	## This function starts a draw when the window is clicked
+	## This function mask the buttons from mouse
 	def clicked(self, widget, event):
-		if event.button == 2:
-		    l = Lyrics()
-		    lrc =  l.get_song2(self.player.get_artist(), self.player.get_title())
-		    l.create_window()
-		    if lrc:
-		        print "The song has " + str(lrc.count("\n")) + " lines "
-		    else:
-		        print "Song not found"   
-		#else:
-		    #self.win.begin_move_drag(event.button, int(event.x_root), int(event.y_root), event.time)
+		    print event.button
+		    try:
+			if event.button == 2:
+				l = Lyrics()
+			    	lrc =  l.get_song2(self.player.get_artist(), self.player.get_title())
+				l.create_window()
+				if lrc:
+					print "The song has " + str(lrc.count("\n")) + " lines "
+				else:
+					print "Song not found"   
+			elif event.button == 1:
+			    self.win.begin_move_drag(event.button, int(event.x_root), int(event.y_root), event.time)
+		    except UnicodeError: 
+				print "Unicode title"
+
+	# ===================================== PRESSED ===================================== #
+	## 
+	## @param widget Main Application window
+	## @param event Pressed Event
+	## @return None
+	##
+	## This function mask the key pressed by keyboard
+	def keypressed(self, widget, event):
+		    #try:
+			#print event.keyval
+			global k_ctrl
+			global ontop
+			if event.keyval == 65507:
+				print "Keypress: CONTROL"
+				k_ctrl=True
+			if event.keyval == 65307:
+				print "Keypress: ESC"
+				save_pos = self.win.get_position()
+				self.config.set('StartPosition', 'x', str(save_pos[0]))
+				self.config.set('StartPosition', 'y', str(save_pos[1]))
+				self.config.set('StartPosition', 'ontop', str(int(ontop)))
+				f = open('CoverGloobus.cfg', 'wb')
+				self.config.write(f)
+				print "Position saved"
+				gtk.main_quit()
+			elif event.keyval == 116 or event.keyval == 84:
+				#t or T
+				print "Keypress: t or T"
+				self.win.set_keep_above(ontop)
+				k_ctrl=False
+				ontop=not ontop
+		    #except: 
+			#	print "Keypress error"
+
 
 	# ===================================== EXPOSE ===================================== #
 	## 
@@ -191,13 +231,13 @@ class CoverGloobus:
 		
 		cr.move_to	( x+r,y )                     	# Move to A
 		cr.line_to	( x+w-r,y )                    	# Straight line to B
-		cr.curve_to	( x+w-r,y,x+w,y,x+w,y+r )	# Curve to C
+		cr.curve_to	( x+w-r,y,x+w,y,x+w,y+r )		# Curve to C
 		cr.line_to	( x+w,y+h-r )                	# Move to D
 		cr.curve_to	( x+w,y+h-r,x+w,y+h,x+w-r,y+h )	# Curve to E
 		cr.line_to	( x+r,y+h )                  	# Line to F
-		cr.curve_to	( x+r,y+h,x,y+h,x,y+h-r )   # Curve to G
+		cr.curve_to	( x+r,y+h,x,y+h,x,y+h-r )   	# Curve to G
 		cr.line_to	( x,y+r )                      	# Line to H
-		cr.curve_to	( x,y+r,x,y,x+r,y)      	# Curve to G
+		cr.curve_to	( x,y+r,x,y,x+r,y)      		# Curve to G
 		cr.fill		( )    
 
 		
@@ -262,7 +302,9 @@ class CoverGloobus:
 	## It creates the window depending on the config file and then runs the main gtk bucle 
 	## It creates a timeout of 2 seconds to call <b>check_new_song</b> function
 	def main(self):
-		
+		global k_ctrl
+		global ontop		
+		k_ctrl=False		##
 		
 		self.win = gtk.Window()   
 		self.win.set_title('CoverGloobus')
@@ -282,8 +324,14 @@ class CoverGloobus:
 
 		self.win.add_events			( gdk.BUTTON_PRESS_MASK )
 		self.win.connect			('button-press-event', self.clicked)
+
+		self.win.add_events			( gdk.KEY_PRESS_MASK )							##
+		self.win.connect			('key-press-event', self.keypressed)			##
 		
 		self.win.set_colormap		(self.win.get_screen().get_rgba_colormap())		#Set Alpha Screen
+
+		self.win.set_keep_above(bool(self.config.get("StartPosition","ontop")))		##always on top
+		ontop = not bool(self.config.get("StartPosition","ontop"))
 
 		self.win.show_all()
 		gobject.timeout_add 		(2000, self.check_new_song, self.win)
