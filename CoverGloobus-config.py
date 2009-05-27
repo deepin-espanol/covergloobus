@@ -133,15 +133,15 @@ class GUI:
 
 		self.entry5 = gtk.CheckButton(label=" Always on top", use_underline=False)  ##
 		print bool(config.get("StartPosition","ontop"))
-		self.entry5.set_active(bool(config.get("StartPosition","ontop")))
+		self.entry5.set_active(int(config.get("StartPosition","ontop")))
 
-		container5.add(self.entry5)			##
+		container5.add(self.entry5)				##
 
 		ok_button = gtk.Button("Save")
 		cancel_button = gtk.Button("Cancel")
 
 		container6.add(cancel_button)			##
-		container6.add(ok_button)			##
+		container6.add(ok_button)				##
 		cancel_button.connect('clicked', gtk.main_quit)
 		ok_button.connect('clicked', self.save_conf)
 
@@ -151,7 +151,7 @@ class GUI:
 		general_container.add(container4)
 		general_container.add(container5)
 
-		general_container.add(container6) ##
+		general_container.add(container6) 		##
 
 		win.add(general_container)
 		win.show_all()

@@ -144,9 +144,10 @@ class CoverGloobus:
 			elif event.keyval == 116 or event.keyval == 84:
 				#t or T
 				print "Keypress: t or T"
+				ontop=not ontop
 				self.win.set_keep_above(ontop)
 				k_ctrl=False
-				ontop=not ontop
+
 		    #except: 
 			#	print "Keypress error"
 
@@ -330,13 +331,14 @@ class CoverGloobus:
 		
 		self.win.set_colormap		(self.win.get_screen().get_rgba_colormap())		#Set Alpha Screen
 
-		self.win.set_keep_above(bool(self.config.get("StartPosition","ontop")))		##always on top
-		ontop = not bool(self.config.get("StartPosition","ontop"))
+		print self.config.get("StartPosition","ontop")
+		self.win.set_keep_above(int(self.config.get("StartPosition","ontop")))		##always on top
+		ontop = int(self.config.get("StartPosition","ontop"))
 
 		self.win.show_all()
 		gobject.timeout_add 		(2000, self.check_new_song, self.win)
 		
-		self.set_player_control_callbacks()												#Set button callbacks
+		self.set_player_control_callbacks()											#Set button callbacks
 		
 				    
 		gtk.main()
