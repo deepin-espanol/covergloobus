@@ -331,7 +331,6 @@ class CoverGloobus:
 		
 		self.win.set_colormap		(self.win.get_screen().get_rgba_colormap())		#Set Alpha Screen
 
-		print self.config.get("StartPosition","ontop")
 		self.win.set_keep_above(int(self.config.get("StartPosition","ontop")))		##always on top
 		ontop = int(self.config.get("StartPosition","ontop"))
 
