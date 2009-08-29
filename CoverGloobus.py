@@ -47,6 +47,7 @@ from Songbird import *
 from Banshee import *
 from Rhythmbox import *
 from Listen import *
+from Exaile import *
 
 sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])) + "/Lyrics")
 from lyrics import *
