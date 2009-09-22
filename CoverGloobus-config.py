@@ -32,7 +32,7 @@ import glob
 import gtk
 import gtk.glade
 
-# =============== GET THEMES ==============#
+# =============== GET PLAYERS ==============#
 def get_player_names():
 	path = 'Players/'
 	players = []
@@ -42,7 +42,7 @@ def get_player_names():
 		players.append(infile[8:-3])
 	return players
 
-# =============== GET PLAYERS ==============#
+# =============== GET THEMES ==============#
 def get_themes_names():
 	path = 'Themes/'
 	themes = []
@@ -77,10 +77,11 @@ def load_config():
 
 class GUI:
 
-	entry1 = None
-	entry2 = None
-	entry3 = None
-	entry4 = None
+	entry1 = None			#X start position
+	entry2 = None			#Y start position
+	entry3 = None			#Themes combo box
+	entry4 = None			#Player combo box
+	image = None			#Image to show theme screenshot
 
 	def __init__(self):
 		load_config() 		#Run program
@@ -90,18 +91,21 @@ class GUI:
 		container3 = gtk.HBox(True,5)
 		container4 = gtk.HBox(True,5)
 		container5 = gtk.HBox(True,5)
+		container6 = gtk.HBox(True,5)
+		container7 = gtk.HBox(True,5) 
+		self.image = gtk.Image()
 
-		container6 = gtk.HBox(True,5) ##
+		general_container = gtk.VBox(False,5)
 
-		general_container = gtk.VBox(True,5)
-
-		label1 = gtk.Label("Start Position x:")
+		#================= X START POS ================= #
+		label1 = gtk.Label	("Start Position x:")
 		self.entry1 = gtk.Entry(5)
 		self.entry1.set_text(config.get('StartPosition','x') )
 		self.entry1.set_width_chars(5)
 		container1.add(label1)
 		container1.add(self.entry1)
 
+		#================= Y START POS ================= #
 		label2 = gtk.Label("Start Position y:")
 		self.entry2 = gtk.Entry(5)
 		self.entry2.set_text(config.get('StartPosition','y') )
@@ -109,6 +113,7 @@ class GUI:
 		container2.add(label2)
 		container2.add(self.entry2)
 
+		#=================== THEME ================== #
 		label3 = gtk.Label("Theme:")
 		self.entry3 = gtk.combo_box_new_text()
 		for i in range(len(get_themes_names())):
@@ -116,10 +121,17 @@ class GUI:
 			if get_themes_names()[i] == config.get("Theme","name"):
 				self.entry3.set_active(i)
 				print "Active:" + get_themes_names()[i]
-
+				
 		container3.add(label3)
 		container3.add(self.entry3)
 
+		self.entry3.connect('changed',self.change)	#Process changed signal
+
+		#============== THEME SCREENSHOT ================ #
+		self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file("./Themes/"+  self.entry3.get_active_text() + "/screenshot.png"))
+		container7.add(self.image)
+		
+		#=================== PLAYER ================== #
 		label4 = gtk.Label("Player:")
 		self.entry4 = gtk.combo_box_new_text()
 		for i in range(len(get_player_names())):
@@ -131,38 +143,44 @@ class GUI:
 		container4.add(label4)
 		container4.add(self.entry4)
 
-		self.entry5 = gtk.CheckButton(label=" Always on top", use_underline=False)  ##
+		#=============== ALLWAYS ON TOP ================== #
+		self.entry5 = gtk.CheckButton(label=" Always on top", use_underline=False)  
 		print bool(config.get("StartPosition","ontop"))
 		self.entry5.set_active(int(config.get("StartPosition","ontop")))
 
-		container5.add(self.entry5)				##
+		container5.add(self.entry5)				
 
+		#=================== SAVE  ===================== #
 		ok_button = gtk.Button("Save")
 		cancel_button = gtk.Button("Cancel")
 
-		container6.add(cancel_button)			##
-		container6.add(ok_button)				##
+		#================= CANCEL ===================== #
+		container6.add(cancel_button)			
+		container6.add(ok_button)				
 		cancel_button.connect('clicked', gtk.main_quit)
 		ok_button.connect('clicked', self.save_conf)
 
+		#============ GENERAL CONTAINER ================== #
 		general_container.add(container1)
 		general_container.add(container2)
 		general_container.add(container3)
+		general_container.add(container7)
 		general_container.add(container4)
 		general_container.add(container5)
-
-		general_container.add(container6) 		##
+		general_container.add(container6) 		
 
 		win.add(general_container)
 		win.show_all()
 
+		
+	#=================== SAVE CONFIGURATION ================== #
 	def save_conf(self,button):
 		print "Saving New Conf"
 		print "x:" + self.entry1.get_text()
 		print "y:" + self.entry2.get_text()
 		print "Theme:" + self.entry3.get_active_text()
 		print "Player:" + self.entry4.get_active_text()
-		print "Ontop:" + str(int(self.entry5.get_active()))			##
+		print "Ontop:" + str(int(self.entry5.get_active()))			
 		config.set('StartPosition', 'x', self.entry1.get_text())
 		config.set('StartPosition', 'y', self.entry2.get_text())
 		config.set('StartPosition', 'ontop', str(int(self.entry5.get_active())))
@@ -174,7 +192,14 @@ class GUI:
 		config.write(f)
 		gtk.main_quit()
 
-
+	#=================== LOAD THEME SCREENSHOT =============== #
+	def change(self,widget):
+		print "Changed!!!!"
+		self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file("./Themes/"+ self.entry3.get_active_text() + "/screenshot.png"))
+		
+#=========================================#
+#												 MAIN 												#
+#=========================================#
 global win
 
 win = gtk.Window()
