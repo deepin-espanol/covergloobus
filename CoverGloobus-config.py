@@ -128,7 +128,11 @@ class GUI:
 		self.entry3.connect('changed',self.change)	#Process changed signal
 
 		#============== THEME SCREENSHOT ================ #
-		self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file("./Themes/"+  self.entry3.get_active_text() + "/screenshot.png"))
+		try:
+			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file("./Themes/"+  self.entry3.get_active_text() + "/screenshot.png"))
+		except: 
+			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file("./Themes/noscreenshot.png"))
+		
 		container7.add(self.image)
 		
 		#=================== PLAYER ================== #
@@ -194,8 +198,11 @@ class GUI:
 
 	#=================== LOAD THEME SCREENSHOT =============== #
 	def change(self,widget):
-		print "Changed!!!!"
-		self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file("./Themes/"+ self.entry3.get_active_text() + "/screenshot.png"))
+		#print "Changed!!!!"
+		try:
+			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file("./Themes/"+ self.entry3.get_active_text() + "/screenshot.png"))
+		except:
+			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file("./Themes/noscreenshot.png"))
 		
 #=========================================#
 #												 MAIN 												#
