@@ -5,6 +5,8 @@ import re
 import gtk
 import cairo
 from gtk import gdk
+
+from wikilyrics import *
 """
 Class for getting the lyrics of a song, it will have another classes that will implement diferent search engines
 """
@@ -19,23 +21,13 @@ class Lyrics:
 	# ========================== GET SONG 2============================== #
 	def get_song2(self, artist, song):
 	
-		artist_name = artist.replace(" ","_")
-		song_name = song.replace(" ","_")
-		URL = "http://lyricwiki.org/" + artist_name + ":" + song_name
-		print URL
-		web = urllib.urlopen(URL)
-		web_code = web.read()
+		l = WikiLyrics()
+		sg = l.get_song(artist,song)
 		
-		regexp = re.compile ("<div class='lyricbox' >(.*)<p>",re.DOTALL)
-		m = re.search(regexp, web_code)
-
-		if m:		
-			lyric = m.group(1).replace("<br />", "\n")
-			#print lyric		
-			self.song = unicode.encode(song) +"\n" + unicode.encode(artist) + "\n\n" + lyric
-			return lyric
+		if sg:
+			return sg
 		else:
-			self.song = unicode.encode("No Lyrics for this song found...\n\nIf you have the lyrics frome somewhere else, you can fill them here:\n\n          " + URL + "\n\n\nThanks\n\n")
+			self.song = "\n\n\n\nNo Lyrics for this song found...\n\n\n\n"
 		
 	# ========================== GET SONG ============================== #
 	def get_song( self , artist, song ):
