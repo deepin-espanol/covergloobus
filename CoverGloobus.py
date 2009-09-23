@@ -36,6 +36,8 @@ from gtk import gdk
 import cairo
 import os.path
 import ConfigParser
+import os
+import dbus
 
 from ui import *
 
@@ -43,7 +45,7 @@ from ui import *
 
 sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])) + "/Players")
 from GenericPlayer import *
-from Songbird import *
+#from Songbird import *
 #from Banshee import *
 #from Rhythmbox import *
 #from Listen import *
