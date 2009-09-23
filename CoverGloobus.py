@@ -45,11 +45,7 @@ from ui import *
 
 sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])) + "/Players")
 from GenericPlayer import *
-#from Songbird import *
-#from Banshee import *
-#from Rhythmbox import *
-#from Listen import *
-#from Exaile import *
+
 
 sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])) + "/Lyrics")
 from lyrics import *
@@ -88,7 +84,7 @@ class CoverGloobus:
 
 
 		#print "player = " +  config.get("Player","name") + "Player()"
-		exec "from "+ self.config.get("Player","name") + " import *"
+		exec "from "+ self.config.get("Player","name") + " import *"			#Import player
 		exec "self.player = " + self.config.get("Player","name") + "Player()"	#Create the player 
 
 		if self.player.is_active(self.dbus_iface):
@@ -115,8 +111,13 @@ class CoverGloobus:
 					print "The song has " + str(lrc.count("\n")) + " lines "
 				else:
 					print "Song not found"   
+
 			elif event.button == 1:
 			    self.win.begin_move_drag(event.button, int(event.x_root), int(event.y_root), event.time)
+
+			elif event.button == 3:
+					print "Right Button Pressed, Launch menu"
+					
 		    except UnicodeError: 
 				print "Unicode title"
 
