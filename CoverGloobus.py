@@ -117,6 +117,7 @@ class CoverGloobus:
 
 			elif event.button == 3:
 					print "Right Button Pressed, Launch menu"
+					self.menu()
 					
 		    except UnicodeError: 
 				print "Unicode title"
@@ -156,6 +157,47 @@ class CoverGloobus:
 		    #except: 
 			#	print "Keypress error"
 
+	# ===================================== MENU ===================================== #
+	## 
+	## @param widget Main Application window
+	## @param event Pressed Event
+	## @return None
+	##
+	## This function creates and shows the menu
+	def menu(self):
+		menu 	= gtk.Menu();
+		config 	= gtk.MenuItem("Configure");
+		blog 	= gtk.MenuItem("Blog");
+		donate 	= gtk.MenuItem("Donate");
+		bug 	= gtk.MenuItem("Report Bug");
+		quit 	= gtk.MenuItem("Quit");
+
+		menu.append (config);
+		menu.append (blog);
+		menu.append (donate);
+		menu.append (bug);
+		menu.append (quit);
+
+		config.connect 	('button-press-event', self.menu_option_config);
+		blog.connect	('button-press-event', self.menu_option_blog);
+		donate.connect	('button-press-event', self.menu_option_donate);
+		bug.connect	('button-press-event', self.menu_option_bug);
+		quit.connect	('button-press-event', gtk.main_quit);
+
+		menu.show_all();
+		menu.popup(None,None,None,3,0,0);
+
+	# ===================================== MENU OPTION===================================== #
+	## 
+	def menu_option_config(self,widget,event):
+		print "MENU OPTION: config";
+	def menu_option_blog(self,widget,event):
+		print "MENU OPTION: blog";
+	def menu_option_donate(self,widget,event):
+		print "MENU OPTION: donate";
+	def menu_option_bug(self,widget,event):
+		print "MENU OPTION: bug";
+	
 
 	# ===================================== EXPOSE ===================================== #
 	## 
