@@ -166,29 +166,36 @@ class CoverGloobus:
 	## This function creates and shows the menu
 	def menu(self):
 		menu 	= gtk.Menu();
+		lyrics 	= gtk.MenuItem("Show Lyrics");
 		config 	= gtk.MenuItem("Configure");
 		blog 	= gtk.MenuItem("Blog");
 		donate 	= gtk.MenuItem("Donate");
 		bug 	= gtk.MenuItem("Report Bug");
 		quit 	= gtk.MenuItem("Quit");
 
+		menu.append (lyrics);
 		menu.append (config);
 		menu.append (blog);
 		menu.append (donate);
 		menu.append (bug);
 		menu.append (quit);
 
+		lyrics.connect 	('button-press-event', self.menu_option_lyrics);
 		config.connect 	('button-press-event', self.menu_option_config);
 		blog.connect	('button-press-event', self.menu_option_blog);
 		donate.connect	('button-press-event', self.menu_option_donate);
-		bug.connect	('button-press-event', self.menu_option_bug);
+		bug.connect		('button-press-event', self.menu_option_bug);
 		quit.connect	('button-press-event', gtk.main_quit);
 
 		menu.show_all();
 		menu.popup(None,None,None,3,0,0);
 
 	# ===================================== MENU OPTION===================================== #
-	## 
+	##
+	def menu_option_lyrics(self,widget,event):
+		l 	= Lyrics();
+		lrc = l.get_song2(self.player.get_artist(), self.player.get_title());
+		l.create_window();
 	def menu_option_config(self,widget,event):
 		print "MENU OPTION: config";
 	def menu_option_blog(self,widget,event):
