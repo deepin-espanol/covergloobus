@@ -199,11 +199,11 @@ class CoverGloobus:
 	def menu_option_config(self,widget,event):
 		print "MENU OPTION: config";
 	def menu_option_blog(self,widget,event):
-		print "MENU OPTION: blog";
+		os.system("gnome-open http://gloobus.wordpress.com/");
 	def menu_option_donate(self,widget,event):
-		print "MENU OPTION: donate";
+		os.system("gnome-open \"https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=guitarboy000%40gmail%2ecom&item_name=Gloobus%2c%20A%20Quicklook%20for%20linux&no_shipping=0&no_note=1&tax=0&currency_code=EUR&lc=US&bn=PP%2dDonationsBF&chars\"");
 	def menu_option_bug(self,widget,event):
-		print "MENU OPTION: bug";
+		os.system("gnome-open https://bugs.launchpad.net/covergloobus");
 	
 
 	# ===================================== EXPOSE ===================================== #
