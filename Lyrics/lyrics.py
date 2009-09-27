@@ -23,6 +23,7 @@ class Lyrics:
 	
 		l = WikiLyrics()
 		sg = l.get_song(artist,song)
+		self.song = sg;
 		
 		if sg:
 			return sg
