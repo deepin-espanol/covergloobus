@@ -199,7 +199,7 @@ class CoverGloobus:
 	def menu_option_config(self,widget,event):
 		print "MENU OPTION: config";
 		#sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])));
-		#os.system("python "+ os.path.abspath(os.path.dirname(sys.argv[0])) + "/CoverGloobus-config.py &");
+		os.system("python "+ os.path.abspath(os.path.dirname(sys.argv[0])) + "/CoverGloobus-config.py &");
 	def menu_option_blog(self,widget,event):
 		os.system("gnome-open http://gloobus.wordpress.com/");
 	def menu_option_donate(self,widget,event):

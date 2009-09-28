@@ -28,36 +28,38 @@
 
 import ConfigParser
 import os
+import sys
 import glob
 import gtk
 import gtk.glade
 
 # =============== GET PLAYERS ==============#
 def get_player_names():
-	path = 'Players/'
+	path = abspath +'/Players/'
 	players = []
 
 	for infile in glob.glob( os.path.join(path, '*.py') ):
 		#print "current file is: " + infile
-		players.append(infile[8:-3])
+		players.append(infile[len(abspath)+9:-3])
 	return players
 
 # =============== GET THEMES ==============#
 def get_themes_names():
-	path = 'Themes/'
+	path = abspath +'/Themes/'
 	themes = []
+
 
 	for infile in glob.glob( os.path.join(path, '*') ):
 		if os.path.exists(infile + "/skin.xml"):
 			#print "current file is: " + infile
-			themes.append(infile[7:])
+			themes.append(infile[len(abspath)+8:])
 	return themes
 
 # ================== MAIN ================#
 def load_config():
 	global config
 	config = ConfigParser.RawConfigParser()
-	config.read('CoverGloobus.cfg')
+	config.read(abspath + '/CoverGloobus.cfg')
 
 	print "Position to start: " + config.get('StartPosition','x') + "," + config.get ("StartPosition",'y')
 	print "Theme Name:" + config.get("Theme","name")
@@ -129,9 +131,9 @@ class GUI:
 
 		#============== THEME SCREENSHOT ================ #
 		try:
-			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file("./Themes/"+  self.entry3.get_active_text() + "/screenshot.png"))
+			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file(abspath + "/Themes/"+  self.entry3.get_active_text() + "/screenshot.png"))
 		except: 
-			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file("./Themes/noscreenshot.png"))
+			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file(abspath + "/Themes/noscreenshot.png"))
 		
 		container7.add(self.image)
 		
@@ -192,7 +194,7 @@ class GUI:
 		config.set('Theme', 'name', self.entry3.get_active_text())
 		config.set('Player', 'name', self.entry4.get_active_text())		
 
-		f = open('CoverGloobus.cfg', 'wb')
+		f = open(abspath + '/CoverGloobus.cfg', 'wb')
 		config.write(f)
 		gtk.main_quit()
 
@@ -200,14 +202,17 @@ class GUI:
 	def change(self,widget):
 		#print "Changed!!!!"
 		try:
-			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file("./Themes/"+ self.entry3.get_active_text() + "/screenshot.png"))
+			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file(abspath + "/Themes/"+ self.entry3.get_active_text() + "/screenshot.png"))
 		except:
-			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file("./Themes/noscreenshot.png"))
+			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file(abspath +"/Themes/noscreenshot.png"))
 		
 #=========================================#
 #												 MAIN 												#
 #=========================================#
 global win
+global path
+
+abspath = os.path.abspath(os.path.dirname(sys.argv[0]))	#Set the current path
 
 win = gtk.Window()
 win.set_title('CoverGloobus Configuration')
@@ -216,4 +221,3 @@ win.connect('delete-event', gtk.main_quit)
 gui = GUI()
 
 gtk.main()
-
