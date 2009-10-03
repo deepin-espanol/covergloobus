@@ -117,7 +117,7 @@ class CoverGloobus:
 
 			elif event.button == 3:
 					print "Right Button Pressed, Launch menu"
-					self.menu()
+					self.menu(event)
 					
 		    except UnicodeError: 
 				print "Unicode title"
@@ -164,7 +164,7 @@ class CoverGloobus:
 	## @return None
 	##
 	## This function creates and shows the menu
-	def menu(self):
+	def menu(self, event):
 		menu 	= gtk.Menu();
 		lyrics 	= gtk.MenuItem("Show Lyrics");
 		config 	= gtk.MenuItem("Configure");
@@ -188,7 +188,7 @@ class CoverGloobus:
 		quit.connect	('button-press-event', gtk.main_quit);
 
 		menu.show_all();
-		menu.popup(None,None,None,3,0,0);
+		menu.popup(None,None,None,3,event.get_time(),0);
 
 	# ===================================== MENU OPTION===================================== #
 	##
