@@ -23,7 +23,7 @@ class lyricscom():
 		
 		#print web_code
 		
-		regexp = re.compile ('<div id="lyrics" class="SCREENONLY">(.*)Lyrics submitted by',re.DOTALL)
+		regexp = re.compile ('<div id="lyric_space">(.*)---',re.DOTALL)
 		m = re.search(regexp, web_code)
 		
 		#print "===================================\n\n\n"
@@ -31,6 +31,7 @@ class lyricscom():
 		
 		if m:		
 			lyric = m.group(1).replace("<br />", "")
+			lyric = lyric.replace("&#xD;", "")
 			#print lyric		
 			self.song = unicode.encode(song) +"\n" + unicode.encode(artist) + "\n\n" + lyric
 			return lyric
