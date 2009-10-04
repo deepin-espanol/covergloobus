@@ -16,6 +16,7 @@ class lyricscom():
     
    		artist_name = artist.replace(" ","-")
 		song_name = song.replace(" ","-")
+		
 		URL = "http://lyrics.com/lyrics/" + artist_name + "/" + song_name +".html"
 		print URL
 		web = urllib.urlopen(URL)
