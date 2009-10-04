@@ -4,7 +4,7 @@ import urllib
 import re
 
 
-class WikiLyrics():
+class wikilyrics():
     __name__ = 'WikiLyrics'
     __version__ = '0.1'
     __author__ = 'BadChoice <guitarboy000@gmail.com>'
@@ -22,7 +22,8 @@ class WikiLyrics():
 		
 		regexp = re.compile ("<div class='lyricbox' >(.*)<p>",re.DOTALL)
 		m = re.search(regexp, web_code)
-
+		
+		
 		if m:		
 			lyric = m.group(1).replace("<br />", "\n")
 			#print lyric		

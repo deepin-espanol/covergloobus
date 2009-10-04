@@ -7,6 +7,9 @@ import cairo
 from gtk import gdk
 
 from wikilyrics import *
+from absolutelyrics	import *
+from lyricscom	import *
+
 """
 Class for getting the lyrics of a song, it will have another classes that will implement diferent search engines
 """
@@ -21,7 +24,7 @@ class Lyrics:
 	# ========================== GET SONG 2============================== #
 	def get_song2(self, artist, song):
 	
-		l = WikiLyrics()
+		l = lyricscom()
 		sg = l.get_song(artist,song)
 		self.song = sg;
 		
