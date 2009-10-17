@@ -8,8 +8,8 @@ from GenericPlayer import GenericPlayer
 
 class Exaile3Player(GenericPlayer):
     __name__ = 'Exaile3'
-    __version__ = '0.0'
-    __author__ = 'Rune Svendsen <runesvend@gmail.com>'
+    __version__ = '0.1'
+    __author__ = 'Rune Svendsen <runesvend@gmail.com> & Jaap Broekhuizen <jaapz.b@gmail.com>'
     __desc__ = 'API to the Exaile Music Player'
 	
     ns = "org.exaile.Exaile"
@@ -46,12 +46,14 @@ class Exaile3Player(GenericPlayer):
     	try:        return int((float(self.dbus_object.GetTrackAttr('__rating')) * 5) / 100)
         except:     return 0
 		
-    def get_cover_path(self):					#Get Cover Path and disable Exaile logo when no cover
-	##print self.dbus_object.get_cover_path()
-	#ns=self.dbus_object.get_cover_path()
-        #if "nocover.png" in ns: return None
-	#else:  return self.dbus_object.get_cover_path()
-	return None #Exaile 0.3.0.1 provides no way of fetching cover path via DBus
+    def get_cover_path(self):				#Get Cover Path and disable Exaile logo when no cover
+        path = str(self.dbus_object.GetCoverPath())
+        if len(path) == 0:
+            #print path						#FOR DEBUGGING
+            return None
+        else:
+            #print path						#FOR DEBUGGING
+            return path
 		
     def is_playing(self):
 	return self.dbus_object.IsPlaying()
