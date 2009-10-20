@@ -33,6 +33,17 @@ import glob
 import gtk
 import gtk.glade
 
+# =============== GET LYRYCS  =======#
+def get_lyrics_names():
+
+	path = abspath + '/Lyrics/'
+	lyrics = []
+	for infile in glob.glob( os.path.join(path, '*.py') ):
+		#print "current file is: " + infile[len(abspath)+8:]
+		if infile[len(abspath)+8:]!="lyrics.py":
+			lyrics.append(infile[len(abspath)+8:-3])
+	return lyrics	
+
 # =============== GET PLAYERS ==============#
 def get_player_names():
 	path = abspath +'/Players/'
@@ -64,10 +75,12 @@ def load_config():
 	print "Position to start: " + config.get('StartPosition','x') + "," + config.get ("StartPosition",'y')
 	print "Theme Name:" + config.get("Theme","name")
 	print "Player Name:" + config.get("Player","name")
+	print "Lyrics Name:" + config.get("Lyrics","name")
 	print "Player Name:" + config.get("StartPosition","ontop")
 
 	print get_themes_names()
 	print get_player_names()
+	print get_lyrics_names()
 
 	#config.set('StartPosition', 'z', '200')
 
@@ -83,6 +96,8 @@ class GUI:
 	entry2 = None			#Y start position
 	entry3 = None			#Themes combo box
 	entry4 = None			#Player combo box
+	entry5 = None			#Lyric combo box
+	entry6 = None			#On top checkbox
 	image = None			#Image to show theme screenshot
 
 	def __init__(self):
@@ -95,6 +110,7 @@ class GUI:
 		container5 = gtk.HBox(True,5)
 		container6 = gtk.HBox(True,5)
 		container7 = gtk.HBox(True,5) 
+		imagecontainer = gtk.HBox(True,5) 
 		self.image = gtk.Image()
 
 		general_container = gtk.VBox(False,5)
@@ -135,7 +151,7 @@ class GUI:
 		except: 
 			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file(abspath + "/Themes/noscreenshot.png"))
 		
-		container7.add(self.image)
+		imagecontainer.add(self.image)
 		
 		#=================== PLAYER ================== #
 		label4 = gtk.Label("Player:")
@@ -149,20 +165,31 @@ class GUI:
 		container4.add(label4)
 		container4.add(self.entry4)
 
-		#=============== ALLWAYS ON TOP ================== #
-		self.entry5 = gtk.CheckButton(label=" Always on top", use_underline=False)  
-		print bool(config.get("StartPosition","ontop"))
-		self.entry5.set_active(int(config.get("StartPosition","ontop")))
+		#=================== LYRICS ================== #
+		label5 = gtk.Label("Lyric Engine:")
+		self.entry5 = gtk.combo_box_new_text()
+		for i in range(len(get_lyrics_names())):
+			self.entry5.append_text(get_lyrics_names()[i])
+			if get_lyrics_names()[i] == config.get("Lyrics","name"):
+				self.entry5.set_active(i)
+				print "Active:" + get_lyrics_names()[i]
 
-		container5.add(self.entry5)				
+		container5.add(label5)
+		container5.add(self.entry5)
+		#=============== ALLWAYS ON TOP ================== #
+		self.entry6 = gtk.CheckButton(label=" Always on top", use_underline=False)  
+		print bool(config.get("StartPosition","ontop"))
+		self.entry6.set_active(int(config.get("StartPosition","ontop")))
+
+		container6.add(self.entry6)				
 
 		#=================== SAVE  ===================== #
 		ok_button = gtk.Button("Save")
 		cancel_button = gtk.Button("Cancel")
 
 		#================= CANCEL ===================== #
-		container6.add(cancel_button)			
-		container6.add(ok_button)				
+		container7.add(cancel_button)			
+		container7.add(ok_button)				
 		cancel_button.connect('clicked', gtk.main_quit)
 		ok_button.connect('clicked', self.save_conf)
 
@@ -170,10 +197,11 @@ class GUI:
 		general_container.add(container1)
 		general_container.add(container2)
 		general_container.add(container3)
-		general_container.add(container7)
+		general_container.add(imagecontainer)
 		general_container.add(container4)
 		general_container.add(container5)
 		general_container.add(container6) 		
+		general_container.add(container7)
 
 		win.add(general_container)
 		win.show_all()
@@ -186,14 +214,17 @@ class GUI:
 		print "y:" + self.entry2.get_text()
 		print "Theme:" + self.entry3.get_active_text()
 		print "Player:" + self.entry4.get_active_text()
-		print "Ontop:" + str(int(self.entry5.get_active()))			
+		print "Lyrics:" + self.entry5.get_active_text()
+		print "Ontop:" + str(int(self.entry6.get_active()))			
 		config.set('StartPosition', 'x', self.entry1.get_text())
 		config.set('StartPosition', 'y', self.entry2.get_text())
-		config.set('StartPosition', 'ontop', str(int(self.entry5.get_active())))
+		config.set('StartPosition', 'ontop', str(int(self.entry6.get_active())))
 
-		config.set('Theme', 'name', self.entry3.get_active_text())
+		config.set('Theme', 'name',  self.entry3.get_active_text())
 		config.set('Player', 'name', self.entry4.get_active_text())		
+		config.set('Lyrics', 'name', self.entry5.get_active_text())
 
+		#print "PATH==> "+ path;
 		f = open(abspath + '/CoverGloobus.cfg', 'wb')
 		config.write(f)
 		gtk.main_quit()
@@ -221,3 +252,4 @@ win.connect('delete-event', gtk.main_quit)
 gui = GUI()
 
 gtk.main()
+
