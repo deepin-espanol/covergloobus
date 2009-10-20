@@ -31,7 +31,7 @@ import os
 import sys
 import glob
 import gtk
-import gtk.glade
+import signal
 
 # =============== GET LYRYCS ENGINES =======#
 def get_lyrics_names():
@@ -227,6 +227,9 @@ class GUI:
 		#print "PATH==> "+ path;
 		f = open(abspath + '/CoverGloobus.cfg', 'wb')
 		config.write(f)
+
+		os.kill(int(pid),signal.SIGKILL);
+		os.system("python "+ abspath + "/CoverGloobus.py &")
 		gtk.main_quit()
 
 	#=================== LOAD THEME SCREENSHOT =============== #
@@ -244,6 +247,9 @@ global win
 global path
 
 abspath = os.path.abspath(os.path.dirname(sys.argv[0]))	#Set the current path
+pid = sys.argv[1]
+
+print "PID: " + pid
 
 win = gtk.Window()
 win.set_title('CoverGloobus Configuration')

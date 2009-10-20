@@ -105,7 +105,7 @@ class CoverGloobus:
 		    try:
 			if event.button == 2:
 				l = Lyrics( self.config )
-				lrc = l.get_song2(self.player.get_artist(), self.player.get_title())
+			    	lrc =  l.get_song2(self.player.get_artist(), self.player.get_title())
 				l.create_window()
 				if lrc:
 					print "The song has " + str(lrc.count("\n")) + " lines "
@@ -199,7 +199,7 @@ class CoverGloobus:
 	def menu_option_config(self,widget,event):
 		print "MENU OPTION: config";
 		#sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])));
-		#os.system("python "+ os.path.abspath(os.path.dirname(sys.argv[0])) + "/CoverGloobus-config.py &");
+		os.system("python "+ os.path.abspath(os.path.dirname(sys.argv[0])) + "/CoverGloobus-config.py " + str(os.getpid()) + " &");
 	def menu_option_blog(self,widget,event):
 		os.system("gnome-open http://gloobus.wordpress.com/");
 	def menu_option_donate(self,widget,event):
