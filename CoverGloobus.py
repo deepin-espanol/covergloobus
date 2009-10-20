@@ -93,6 +93,17 @@ class CoverGloobus:
 		else:
 			print "Player not started"
 
+	def quit(self,arg1="",arg2=""):
+		save_pos = self.win.get_position()
+		self.config.set('StartPosition', 'x', str(save_pos[0]))
+		self.config.set('StartPosition', 'y', str(save_pos[1]))
+		self.config.set('StartPosition', 'ontop', str(int(ontop)))
+		f = open('CoverGloobus.cfg', 'wb')
+		self.config.write(f)
+		print "Position saved"
+		gtk.main_quit()
+	
+	
 	# ===================================== CLICKED ===================================== #
 	## 
 	## @param widget Main Application window
@@ -138,15 +149,7 @@ class CoverGloobus:
 				print "Keypress: CONTROL"
 				k_ctrl=True
 			if event.keyval == 65307:
-				print "Keypress: ESC"
-				save_pos = self.win.get_position()
-				self.config.set('StartPosition', 'x', str(save_pos[0]))
-				self.config.set('StartPosition', 'y', str(save_pos[1]))
-				self.config.set('StartPosition', 'ontop', str(int(ontop)))
-				f = open('CoverGloobus.cfg', 'wb')
-				self.config.write(f)
-				print "Position saved"
-				gtk.main_quit()
+				self.quit()
 			elif event.keyval == 116 or event.keyval == 84:
 				#t or T
 				print "Keypress: t or T"
@@ -184,8 +187,8 @@ class CoverGloobus:
 		config.connect 	('button-press-event', self.menu_option_config);
 		blog.connect	('button-press-event', self.menu_option_blog);
 		donate.connect	('button-press-event', self.menu_option_donate);
-		bug.connect	('button-press-event', self.menu_option_bug);
-		quit.connect	('button-press-event', gtk.main_quit);
+		bug.connect		('button-press-event', self.menu_option_bug);
+		quit.connect	('button-press-event', self.quit);
 
 		menu.show_all();
 		menu.popup(None,None,None,3,0,0);
