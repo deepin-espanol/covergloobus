@@ -1,14 +1,12 @@
 #!/usr/bin/env python
 
+import ConfigParser
 import urllib
 import re
 import gtk
 import cairo
 from gtk import gdk
 
-from wikilyrics import *
-from absolutelyrics	import *
-from lyricscom	import *
 
 """
 Class for getting the lyrics of a song, it will have another classes that will implement diferent search engines
@@ -20,18 +18,31 @@ class Lyrics:
 	"""	
 	song 	= ""
 	win 	= None
+	abspath = ""
 	
+	# ========================= CONSTRUCTOR ============================= #
+	def __init__(self, config):
+		self.config = config	
+
 	# ========================== GET SONG 2============================== #
 	def get_song2(self, artist, song):
 	
-		l = lyricscom()
-		sg = l.get_song(artist,song)
-		self.song = sg;
+		if artist != "" and song != "":
+			lyricname = self.config.get("Lyrics","name")
+
+			exec "from " + lyricname + " import *"		
+			exec "l = " + lyricname + "()"
+			#l = lyricscom()
+			sg = l.get_song(artist,song)
+			self.song = sg;
 		
-		if sg:
-			return sg
+			if sg:
+				return sg
+			else:
+				self.song = "\n\n\n\nNo Lyrics for this song found...\n\n\n\n"
 		else:
-			self.song = "\n\n\n\nNo Lyrics for this song found...\n\n\n\n"
+			self.song = "\n\nNo Song Playing so no lyrics displayed...\n\n\n"
+			return "\n\nNo Song Playing so no lyrics displayed...\n\n\n"
 		
 	# ========================== GET SONG ============================== #
 	def get_song( self , artist, song ):

@@ -104,8 +104,8 @@ class CoverGloobus:
 		    print event.button
 		    try:
 			if event.button == 2:
-				l = Lyrics()
-			    	lrc =  l.get_song2(self.player.get_artist(), self.player.get_title())
+				l = Lyrics( self.config )
+				lrc = l.get_song2(self.player.get_artist(), self.player.get_title())
 				l.create_window()
 				if lrc:
 					print "The song has " + str(lrc.count("\n")) + " lines "
@@ -117,7 +117,7 @@ class CoverGloobus:
 
 			elif event.button == 3:
 					print "Right Button Pressed, Launch menu"
-					self.menu(event)
+					self.menu()
 					
 		    except UnicodeError: 
 				print "Unicode title"
@@ -164,7 +164,7 @@ class CoverGloobus:
 	## @return None
 	##
 	## This function creates and shows the menu
-	def menu(self, event):
+	def menu(self):
 		menu 	= gtk.Menu();
 		lyrics 	= gtk.MenuItem("Show Lyrics");
 		config 	= gtk.MenuItem("Configure");
@@ -184,22 +184,22 @@ class CoverGloobus:
 		config.connect 	('button-press-event', self.menu_option_config);
 		blog.connect	('button-press-event', self.menu_option_blog);
 		donate.connect	('button-press-event', self.menu_option_donate);
-		bug.connect		('button-press-event', self.menu_option_bug);
+		bug.connect	('button-press-event', self.menu_option_bug);
 		quit.connect	('button-press-event', gtk.main_quit);
 
 		menu.show_all();
-		menu.popup(None,None,None,3,event.get_time(),0);
+		menu.popup(None,None,None,3,0,0);
 
 	# ===================================== MENU OPTION===================================== #
 	##
 	def menu_option_lyrics(self,widget,event):
-		l 	= Lyrics();
+		l 	= Lyrics( self.config );
 		lrc = l.get_song2(self.player.get_artist(), self.player.get_title());
 		l.create_window();
 	def menu_option_config(self,widget,event):
 		print "MENU OPTION: config";
 		#sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])));
-		os.system("python "+ os.path.abspath(os.path.dirname(sys.argv[0])) + "/CoverGloobus-config.py &");
+		#os.system("python "+ os.path.abspath(os.path.dirname(sys.argv[0])) + "/CoverGloobus-config.py &");
 	def menu_option_blog(self,widget,event):
 		os.system("gnome-open http://gloobus.wordpress.com/");
 	def menu_option_donate(self,widget,event):

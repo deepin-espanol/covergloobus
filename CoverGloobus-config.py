@@ -33,7 +33,7 @@ import glob
 import gtk
 import gtk.glade
 
-# =============== GET LYRYCS  =======#
+# =============== GET LYRYCS ENGINES =======#
 def get_lyrics_names():
 
 	path = abspath + '/Lyrics/'
