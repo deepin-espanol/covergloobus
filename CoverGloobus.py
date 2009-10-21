@@ -93,17 +93,6 @@ class CoverGloobus:
 		else:
 			print "Player not started"
 
-	def quit(self,arg1="",arg2=""):
-		save_pos = self.win.get_position()
-		self.config.set('StartPosition', 'x', str(save_pos[0]))
-		self.config.set('StartPosition', 'y', str(save_pos[1]))
-		self.config.set('StartPosition', 'ontop', str(int(ontop)))
-		f = open('CoverGloobus.cfg', 'wb')
-		self.config.write(f)
-		print "Position saved"
-		gtk.main_quit()
-	
-	
 	# ===================================== CLICKED ===================================== #
 	## 
 	## @param widget Main Application window
@@ -116,12 +105,8 @@ class CoverGloobus:
 		    try:
 			if event.button == 2:
 				l = Lyrics( self.config )
-			    	lrc =  l.get_song2(self.player.get_artist(), self.player.get_title())
-				l.create_window()
-				if lrc:
-					print "The song has " + str(lrc.count("\n")) + " lines "
-				else:
-					print "Song not found"   
+				l.show_lyrics(self.player.get_artist(), self.player.get_title());
+		
 
 			elif event.button == 1:
 			    self.win.begin_move_drag(event.button, int(event.x_root), int(event.y_root), event.time)
@@ -149,7 +134,15 @@ class CoverGloobus:
 				print "Keypress: CONTROL"
 				k_ctrl=True
 			if event.keyval == 65307:
-				self.quit()
+				print "Keypress: ESC"
+				save_pos = self.win.get_position()
+				self.config.set('StartPosition', 'x', str(save_pos[0]))
+				self.config.set('StartPosition', 'y', str(save_pos[1]))
+				self.config.set('StartPosition', 'ontop', str(int(ontop)))
+				f = open('CoverGloobus.cfg', 'wb')
+				self.config.write(f)
+				print "Position saved"
+				gtk.main_quit()
 			elif event.keyval == 116 or event.keyval == 84:
 				#t or T
 				print "Keypress: t or T"
@@ -187,8 +180,8 @@ class CoverGloobus:
 		config.connect 	('button-press-event', self.menu_option_config);
 		blog.connect	('button-press-event', self.menu_option_blog);
 		donate.connect	('button-press-event', self.menu_option_donate);
-		bug.connect		('button-press-event', self.menu_option_bug);
-		quit.connect	('button-press-event', self.quit);
+		bug.connect	('button-press-event', self.menu_option_bug);
+		quit.connect	('button-press-event', gtk.main_quit);
 
 		menu.show_all();
 		menu.popup(None,None,None,3,0,0);
@@ -196,9 +189,8 @@ class CoverGloobus:
 	# ===================================== MENU OPTION===================================== #
 	##
 	def menu_option_lyrics(self,widget,event):
-		l 	= Lyrics( self.config );
-		lrc = l.get_song2(self.player.get_artist(), self.player.get_title());
-		l.create_window();
+		l = Lyrics( self.config )
+		l.show_lyrics(self.player.get_artist(), self.player.get_title());
 	def menu_option_config(self,widget,event):
 		print "MENU OPTION: config";
 		#sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])));

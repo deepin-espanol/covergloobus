@@ -24,58 +24,24 @@ class Lyrics:
 	def __init__(self, config):
 		self.config = config	
 
-	# ========================== GET SONG 2============================== #
-	def get_song2(self, artist, song):
+	# ========================== SHOW LYRICS============================== #
+	def show_lyrics(self, artist, song):
+		self.get_lyrics(artist,song)
+		self.create_window()
+		
+	# ========================== GET SONG ============================== #
+	def get_lyrics(self, artist, song):
 	
 		if artist != "" and song != "":
 			lyricname = self.config.get("Lyrics","name")
 
 			exec "from " + lyricname + " import *"		
 			exec "l = " + lyricname + "()"
-			#l = lyricscom()
-			sg = l.get_song(artist,song)
-			self.song = sg;
-		
-			if sg:
-				return sg
-			else:
-				self.song = "\n\n\n\nNo Lyrics for this song found...\n\n\n\n"
+
+			self.song = l.get_lyrics(artist,song)
+			print self.song	
 		else:
-			self.song = "\n\nNo Song Playing so no lyrics displayed...\n\n\n"
-			return "\n\nNo Song Playing so no lyrics displayed...\n\n\n"
-		
-	# ========================== GET SONG ============================== #
-	def get_song( self , artist, song ):
-
-
-		artist_name = artist.replace(" ","_")
-		song_name = song.replace(" ","_")
-
-		#proxies = {'http' : 'http://172.20.17.150:80'}
-		#opener = urllib.FancyURLopener(proxies)
-
-		#print "http://www.autolyrics.com/lyrics/for/" + song_name + "/by/" + artist_name
-		print "http://lyricwiki.org/" + artist_name + ":" + song_name
-		#web  = opener.open("http://www.autolyrics.com/lyrics/for/" + song_name + "/by/" + artist_name, "172.20.17.150:80")
-		web = urllib.urlopen("http://www.autolyrics.com/lyrics/for/" + song_name + "/by/" + artist_name)
-
-		web_code = web.read()
-		regexp = re.compile('<h2>(.+)&nbsp')
-		song_found = re.search(regexp, web_code)
-		regexp = re.compile('<h3>(.+)</h3>')
-		artist_found = re.search(regexp, web_code)
-		regexp = re.compile('<p>(.+)</p></td>', re.DOTALL)
-		m = re.search(regexp, web_code)
-		lyric = m.group(1).replace("<br />", "")
-
-		print song_found.group(1) + " - " + artist_found.group(1)
-		
-		if song_found.group(1).capitalize() == song.capitalize() and artist_found.group(1).capitalize() == artist.capitalize():
-			self.song = lyric
-			return lyric
-		else:
-			self.song = ""
-			return None
+			self.song = "\n\n\n No song playing... \n\n\n";	
 
 	# ========================== CREATE WINDOW ============================== #
 	def create_window(self):
@@ -96,6 +62,8 @@ class Lyrics:
     
 		self.win.set_colormap( self.win.get_screen().get_rgba_colormap())						#Set Alpha Screen
 		self.win.show_all()
+
+		print "window created"
 	
 	# ========================== EXPOSE EVENT ============================== #
 	def expose(self, widget, event):
@@ -154,9 +122,12 @@ class Lyrics:
 	# ========================== GET HEIGHT ============================== #
 	def get_height(self):
 		if self.song == "":
-			return 10
+			return 50
 		else:
-			return int(self.song.count("\n")*17)
+			if(int(self.song.count("\n")*17) > 70):
+				return int(self.song.count("\n")*17) 
+			else:
+				return 70
 
 	# ========================== GET WIDTH ============================== #
 	def	get_width(self):
@@ -164,7 +135,7 @@ class Lyrics:
 			print "No Song so we return 10"
 			return 10
 		else:
-			size = 0
+			size = 40
 			for line in self.song.splitlines():
 				if len(line) > size:
 					size = len(line)

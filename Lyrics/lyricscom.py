@@ -12,7 +12,7 @@ class lyricscom():
     __desc__ = 'API to load Lyrics.com lyrics'
     
     
-    def get_song( self , artist, song ):
+    def get_lyrics( self , artist, song ):
     
    		artist_name = artist.replace(" ","-")
 		song_name = song.replace(" ","-")
@@ -20,21 +20,26 @@ class lyricscom():
 		URL = "http://lyrics.com/lyrics/" + artist_name + "/" + song_name +".html"
 		print URL
 		web = urllib.urlopen(URL)
-		web_code = web.read()
+		webcode = web.read()
 		
-		#print web_code
-		
-		regexp = re.compile ('<div id="lyric_space">(.*)---',re.DOTALL)
-		m = re.search(regexp, web_code)
-		
-		#print "===================================\n\n\n"
-		#print m
-		
-		if m:		
-			lyric = m.group(1).replace("<br />", "")
-			lyric = lyric.replace("&#xD;", "")
-			#print lyric		
-			self.song = unicode.encode(song) +"\n" + unicode.encode(artist) + "\n\n" + lyric
-			return lyric
+		#the *? is non greedy so it takes just one <div
+		#<div id="lyric_space"> ===> Start of the div where the song is located
+		#(?:\s*?<.*?>)?                ===> Take out all the leading spaces and one <*>  (Non greedy!!!!)
+		#	(?:          ==> don't count it on group
+		#	\s*?         ==> leading whitespaces (Non greddy)
+		#	<.*?>        ==> the <*> (Non greedy)
+		#	)?           ==> one time or zero
+			   
+		#(.*)         ===> The lyric
+		#---<br />    ===> Match the end of the lyric
+
+		regexp = re.compile ('<div id="lyric_space">(?:\s*?<.*?>)?(.*)---<br />',re.DOTALL)
+		m = re.search(regexp, webcode)
+
+		if m:
+				lyric = m.group(1).replace("<br />", "")
+				lyric = lyric.replace("&#xD;", "")
+				lyric = lyric.strip()
+				return lyric
 		else:
-			return False
+				return "\n       No lyric found"

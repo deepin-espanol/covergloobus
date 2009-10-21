@@ -12,7 +12,7 @@ class absolutelyrics():
     __desc__ = 'API to load AbsoluteLyrics.com lyrics'
     
     
-    def get_song( self , artist, song ):
+    def get_lyrics( self , artist, song ):
     
    		artist_name = artist.replace(" ","_")
 		song_name = song.replace(" ","_")
