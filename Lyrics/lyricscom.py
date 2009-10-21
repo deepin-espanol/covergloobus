@@ -11,6 +11,7 @@ class lyricscom():
     __author__ = 'BadChoice <guitarboy000@gmail.com>'
     __desc__ = 'API to load Lyrics.com lyrics'
     
+	URL = ""
     
     def get_lyrics( self , artist, song ):
     
@@ -19,6 +20,7 @@ class lyricscom():
 		
 		URL = "http://lyrics.com/lyrics/" + artist_name + "/" + song_name +".html"
 		print URL
+		self.URL = URL
 		web = urllib.urlopen(URL)
 		webcode = web.read()
 		
@@ -42,4 +44,8 @@ class lyricscom():
 				lyric = lyric.strip()
 				return lyric
 		else:
-				return "\n       No lyric found"
+				return "       No lyric found"
+				
+    #==================== GET WEBPAGE ============================= #
+	def get_webpage(self):
+		return self.URL

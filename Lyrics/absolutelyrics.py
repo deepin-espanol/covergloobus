@@ -35,4 +35,4 @@ class absolutelyrics():
 			self.song = unicode.encode(song) +"\n" + unicode.encode(artist) + "\n\n" + lyric
 			return lyric
 		else:
-			return False
+			return "\n       No Lyric Found"

@@ -6,6 +6,7 @@ import re
 import gtk
 import cairo
 from gtk import gdk
+import os
 
 
 """
@@ -16,9 +17,10 @@ class Lyrics:
 	This class crates a window and download the lyrics of the song from http://lyricwiki.org/
 	It uses Cairo to draw a nice backgroun and the lyrics
 	"""	
-	song 	= ""
-	win 	= None
-	abspath = ""
+	song 		= ""
+	win 		= None
+	abspath 	= ""
+	lyricengine = None
 	
 	# ========================= CONSTRUCTOR ============================= #
 	def __init__(self, config):
@@ -36,10 +38,10 @@ class Lyrics:
 			lyricname = self.config.get("Lyrics","name")
 
 			exec "from " + lyricname + " import *"		
-			exec "l = " + lyricname + "()"
+			exec "self.lyricengine = " + lyricname + "()"
 
-			self.song = l.get_lyrics(artist,song)
-			print self.song	
+			self.song = self.lyricengine.get_lyrics(artist,song)
+			#print self.song	
 		else:
 			self.song = "\n\n\n No song playing... \n\n\n";	
 
@@ -62,6 +64,8 @@ class Lyrics:
     
 		self.win.set_colormap( self.win.get_screen().get_rgba_colormap())						#Set Alpha Screen
 		self.win.show_all()
+		
+		self.draw_buttons()
 
 		print "window created"
 	
@@ -69,7 +73,7 @@ class Lyrics:
 	def expose(self, widget, event):
 		(width, height) = widget.get_size()			 	#Get window size
 		cr = widget.window.cairo_create()				#Get a cairo context
-		
+				
 		cr.set_source_rgba(1.0, 1.0, 1.0, 0.0)			#Make the window transparent
 		cr.set_operator(cairo.OPERATOR_SOURCE)			#Make the window transparent
 		cr.paint()										#Make the window transparent
@@ -131,6 +135,8 @@ class Lyrics:
 
 	# ========================== GET WIDTH ============================== #
 	def	get_width(self):
+	
+		print "GETTING WIDTH "
 		if self.song == "":
 			print "No Song so we return 10"
 			return 10
@@ -139,8 +145,8 @@ class Lyrics:
 			for line in self.song.splitlines():
 				if len(line) > size:
 					size = len(line)
-					#print line
-					#print len(line)
+					print line
+					print len(line)
 			return size * 8  			#Need to find this value
 	
 	# ========================= CLICKED ===================================== #
@@ -155,4 +161,22 @@ class Lyrics:
 			self.win.destroy()
 		else:
 			self.win.begin_move_drag(event.button, int(event.x_root), int(event.y_root), event.time)
+			
+	#====================== BUTTONS ======================================== #
+	def draw_buttons(self):
+		button = gtk.Button("Go to webpage")
+		button.connect 	('button-press-event', self.button_webpage);
+		fixed = gtk.Fixed()
+		
+		fixed.put(button,self.get_width()/2-50, self.get_height() - 35 )
+		
+		fixed.show_all()
+		self.win.add(fixed)
+		
+	#==================BUTTON_WEBPAGE =====================================#
+	def button_webpage(self,widget,event):
+		webpage = self.lyricengine.get_webpage()
+		print webpage
+		os.system("gnome-open " + webpage);
+	
 
