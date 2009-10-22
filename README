@@ -1,0 +1,29 @@
+#  CoverGloobus by BadChoice <guitarboy000@gmail.com>
+#  - Reused a lot of code from NowPlaying Screenlet done by Magicrobomonkey and modified by Vrunner
+#
+# INFO:
+# - a simple viewer for currently playing and lyrics searcher
+# - Webpage: http://launchpad.net/covergloobus
+# - Blog:	 http://gloobus.wordpress.com
+# - Donate:  guitarboy000@gmail.com via PayPal
+
+================================ KEYS =================================
+t: Toogle allways on top
+ESC: Quit
+Mouse middle button: Search the lyrics
+Mouse left button: Start drag
+
+
+Changelog 1.5
+	Esc quits and saves position
+	Always on top implementation
+	Drag the widget pressing the mouse 1
+	Unicode control for lyrics
+	Lyrics engines as plugin
+	Theme preview on config
+	When configuration changed, covergloobus is restarted
+	Go to webpage in lyrics
+	
+Changelog 1.4
+	Fixed some bugs when loading art in diferent themes
+	Added 4 themes
