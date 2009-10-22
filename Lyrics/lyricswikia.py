@@ -42,10 +42,42 @@ class lyricswikia():
 				m = re.search(regexp, lyric)
 				lyric =  m.group(1)
 
+				lyric = self.replace_webcode(lyric)
 				return lyric
 		else:
-				return "       No Lyric Found"
+				return "       No Lyric Found \n\nAnyway, You can fill it going to the webpage \n\n"
 				
+        
+	#=================== REPLACE WEB CODE ==================== #
+    def replace_webcode(self,string):
+
+        #=== CAPITAL LETTERS ====#
+        letters = ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z']
+        i = 65
+
+        for l in letters:
+                code = '&#'+ str(i) +';'
+                #print "Replace " + code + " => " + l
+                i = i+1
+                string = string.replace(code,l)
+
+        letters2 = ['a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z']
+        i = 97
+
+        #=== NON CAPITAL LETTERS ====#
+        for l in letters2:
+                code = '&#'+ str(i) +';'
+                #print "Replace " + code + " => " + l
+                i = i+1
+                string = string.replace(code,l)
+
+        #=== SPECIAL CHARACTERS ====#
+        string = string.replace("&#32;"," ")
+        string = string.replace("&#39;","\'")
+        string = string.replace("&#44;",",") 
+        
+        return string
+        
 	#==================== GET WEBPAGE ============================= #
     def get_webpage(self):
         return self.URL

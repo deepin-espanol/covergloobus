@@ -128,10 +128,10 @@ class Lyrics:
 		if self.song == "":
 			return 50
 		else:
-			if(int(self.song.count("\n")*17) > 70):
+			if(int(self.song.count("\n")*17) > 100):
 				return int(self.song.count("\n")*17) 
 			else:
-				return 70
+				return 100
 
 	# ========================== GET WIDTH ============================== #
 	def	get_width(self):
