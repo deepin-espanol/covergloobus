@@ -1,0 +1,31 @@
+<skin name="Box Of Tricks Mod By d0od" width="200" height="280">
+
+<!-- this theme is free to distribute, mod and such as long as you accredit it back to d0od (omgubuntu.co.uk) and Kshegyaj (kshegzyaj.deviantart.com) below --> 
+	
+  	<image src="case.png" x="0" y="2" width="200" height="200"/>
+
+  	<albumcover x="20" y="20" width="160" height="164"/>
+
+ 	<image src="overlay.png" x="0" y="2" width="200" height="200"/>
+
+	<titlename 	x="0" y="-2" width="200" maxchars="41" align="center" font="Trebuchet MS Bold 10" color="#FFFFFFFF" shadowcolor="#000000BB" /> 
+
+	<artistname x="0" y="215" width="200" align="center" font="Trebuchet MS 9" color="#FFFFFFFF" shadowcolor="#000000BB" maxchars="43" scroll="true"/> 	
+
+  	<albumname x="0" y="225" width="200" align="center" font="Trebuchet MS 9" color="#FFFFFFFF" shadowcolor="#000000BB" maxchars="35" scroll="true"/>
+
+<!--
+	This player buttons in this theme were created by Razanajato Harenome, also known as Kshegzyaj on the internet.
+
+	Website : http://kshegzyaj.deviantart.com
+	Contact : kshegzyaj@gmail.com
+-->
+
+<playercontrols spacing="50" x="100" y="200">
+     <prev 			x="20"  y="182" src="prev.png"/> 
+     <play		 	x="70" y="182" src="play.png"/> 
+	 <next 			x="120" y="182"	src="next.png"/> 
+  </playercontrols>
+
+	</skin>
+
