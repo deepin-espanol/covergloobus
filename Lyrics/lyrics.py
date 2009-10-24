@@ -165,10 +165,20 @@ class Lyrics:
 	#====================== BUTTONS ======================================== #
 	def draw_buttons(self):
 		button = gtk.Button("Go to webpage")
-		button.connect 	('button-press-event', self.button_webpage);
+		button.connect 	('button-press-event', self.button_webpage)
+		
+		quitimage = gtk.Image()
+		quitimage.set_from_file("images/close_button.png")
+		quitimage.show
+		
+		quit = gtk.Button()
+		quit.add(quitimage)
+		quit.connect("clicked", self.close_lyrics_win)
+		
 		fixed = gtk.Fixed()
 		
-		fixed.put(button,self.get_width()/2-50, self.get_height() - 35 )
+		fixed.put(quit,self.get_width()/2+30,self.get_height())
+		fixed.put(button,self.get_width()/2-80, self.get_height())
 		
 		fixed.show_all()
 		self.win.add(fixed)
@@ -178,5 +188,8 @@ class Lyrics:
 		webpage = self.lyricengine.get_webpage()
 		print webpage
 		os.system("gnome-open " + webpage);
-	
-
+		
+		
+	#================== CLOSE LYRICS WINDOW ===============================#
+	def close_lyrics_win(self,widget):
+		self.win.destroy()
