@@ -26,7 +26,7 @@ class lyricswikia():
 		web = urllib.urlopen(URL)
 		webcode = web.read()
 		
-		 #print webcode
+		#print webcode
         #<div class='lyricbox'>                        ==> Lyric start
         #(.*)                                        ==> Lyric itself with some divs
         #(?:<!--(.*?)<p>)                        ==> End of the lyric
@@ -34,7 +34,7 @@ class lyricswikia():
 		regexp = re.compile ("<div class='lyricbox'>(.*)(?:<!--(.*?)<p>)",re.DOTALL)
 		m = re.search(regexp, webcode)
 
-		if m:
+		try:
 				lyric = m.group(1).replace("<br />", "\n")
 				#(?:<div.*>)                 ==> Leading divs
 				#(.*)                        ==> Finally the lyric
@@ -44,7 +44,7 @@ class lyricswikia():
 
 				lyric = self.replace_webcode(lyric)
 				return lyric
-		else:
+		except:
 				return "       No Lyric Found \n\nAnyway, You can fill it going to the webpage \n\n"
 				
         
