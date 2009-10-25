@@ -71,12 +71,25 @@ class lyricswikia():
                 i = i+1
                 string = string.replace(code,l)
 
+        numbers = ['0','1','2','3','4','5','6','7','8','9']
+        i = 48
+        
+        #=== NUMBERS ====#
+        for l in numbers:
+                code = '&#'+ str(i) +';'
+                #print "Replace " + code + " => " + l
+                i = i+1
+                string = string.replace(code,l)
+
+
         #=== SPECIAL CHARACTERS ====#
         string = string.replace("&#32;"," ")
+        string = string.replace("&#33;","!")
         string = string.replace("&#39;","\'")
         string = string.replace("&#44;",",") 
         string = string.replace("&#63;","?") 
         string = string.replace("&#34;","\"") 
+        string = string.replace("&#45;","-") 
         
         return string
         
