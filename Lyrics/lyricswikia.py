@@ -75,6 +75,8 @@ class lyricswikia():
         string = string.replace("&#32;"," ")
         string = string.replace("&#39;","\'")
         string = string.replace("&#44;",",") 
+        string = string.replace("&#63;","?") 
+        string = string.replace("&#34;","\"") 
         
         return string
         
