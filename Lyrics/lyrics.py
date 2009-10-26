@@ -156,7 +156,7 @@ class Lyrics:
 	## @return None
 	##
 	## This function starts a draw when the window is clicked
-	def clicked(self,widget, event):
+	def clicked(self,widget,event):
 		if event.button == 2:
 			self.win.destroy()
 		else:
@@ -165,20 +165,20 @@ class Lyrics:
 	#====================== BUTTONS ======================================== #
 	def draw_buttons(self):
 		button = gtk.Button("Go to webpage")
-		button.connect 	('button-press-event', self.button_webpage)
+		button.connect('button-press-event', self.button_webpage)
 		
 		quitimage = gtk.Image()
 		quitimage.set_from_file("images/close_button.png")
-		quitimage.show
 		
-		quit = gtk.Button()
-		quit.add(quitimage)
-		quit.connect("clicked", self.close_lyrics_win)
+		quit = gtk.EventBox()										# Create EventBox
+		quit.set_visible_window(False)								# Make EventBox transparent
+		quit.add(quitimage)											# Add our image to EventBox
+		quit.connect("button-press-event", self.close_lyrics_win)	# Bind EventBox to quit function on click
 		
 		fixed = gtk.Fixed()
 		
-		fixed.put(quit,self.get_width()/2+30,self.get_height())
-		fixed.put(button,self.get_width()/2-80, self.get_height())
+		fixed.put(quit,self.get_width()-20,5)
+		fixed.put(button,self.get_width()/2-50, self.get_height()-35)		
 		
 		fixed.show_all()
 		self.win.add(fixed)
@@ -191,5 +191,5 @@ class Lyrics:
 		
 		
 	#================== CLOSE LYRICS WINDOW ===============================#
-	def close_lyrics_win(self,widget):
+	def close_lyrics_win(self,widget,event):
 		self.win.destroy()
