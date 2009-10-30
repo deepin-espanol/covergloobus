@@ -193,3 +193,4 @@ class Lyrics:
 	#================== CLOSE LYRICS WINDOW ===============================#
 	def close_lyrics_win(self,widget,event):
 		self.win.destroy()
+		print "lyric window closed"
