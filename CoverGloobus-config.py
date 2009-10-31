@@ -32,6 +32,7 @@ import sys
 import glob
 import gtk
 import signal
+from colors import *
 
 # =============== GET LYRYCS ENGINES =======#
 def get_lyrics_names():
@@ -72,11 +73,11 @@ def load_config():
 	config = ConfigParser.RawConfigParser()
 	config.read(abspath + '/CoverGloobus.cfg')
 
-	print "Position to start: " + config.get('StartPosition','x') + "," + config.get ("StartPosition",'y')
-	print "Theme Name:" + config.get("Theme","name")
-	print "Player Name:" + config.get("Player","name")
-	print "Lyrics Name:" + config.get("Lyrics","name")
-	print "Player Name:" + config.get("StartPosition","ontop")
+	c.debug("Position to start: " + config.get('StartPosition','x') + "," + config.get ("StartPosition",'y'))
+	c.debug("Theme Name:" + config.get("Theme","name"))
+	c.debug("Player Name:" + config.get("Player","name"))
+	c.debug("Lyrics Name:" + config.get("Lyrics","name"))
+	c.debug("Player Name:" + config.get("StartPosition","ontop"))
 
 	print get_themes_names()
 	print get_player_names()
@@ -209,13 +210,13 @@ class GUI:
 		
 	#=================== SAVE CONFIGURATION ================== #
 	def save_conf(self,button):
-		print "Saving New Conf"
-		print "x:" + self.entry1.get_text()
-		print "y:" + self.entry2.get_text()
-		print "Theme:" + self.entry3.get_active_text()
-		print "Player:" + self.entry4.get_active_text()
-		print "Lyrics:" + self.entry5.get_active_text()
-		print "Ontop:" + str(int(self.entry6.get_active()))			
+		c.info("\033[1;33mSaving New Conf\033[1;m")
+		c.debug("x:" + self.entry1.get_text())
+		c.debug("y:" + self.entry2.get_text())
+		c.debug("Theme:" + self.entry3.get_active_text())
+		c.debug("Player:" + self.entry4.get_active_text())
+		c.debug("Lyrics:" + self.entry5.get_active_text())
+		c.debug("Ontop:" + str(int(self.entry6.get_active()))	)
 		config.set('StartPosition', 'x', self.entry1.get_text())
 		config.set('StartPosition', 'y', self.entry2.get_text())
 		config.set('StartPosition', 'ontop', str(int(self.entry6.get_active())))
@@ -227,11 +228,14 @@ class GUI:
 		#print "PATH==> "+ path;
 		f = open(abspath + '/CoverGloobus.cfg', 'wb')
 		config.write(f)
-
-		os.kill(int(pid),signal.SIGKILL);
-		os.system("python "+ abspath + "/CoverGloobus.py &")
-		gtk.main_quit()
-
+		
+		try:
+			os.kill(int(pid),signal.SIGKILL);
+			os.system("python "+ abspath + "/CoverGloobus.py &")
+			gtk.main_quit()
+		except:
+			gtk.main_quit()
+			
 	#=================== LOAD THEME SCREENSHOT =============== #
 	def change(self,widget):
 		#print "Changed!!!!"
@@ -245,11 +249,23 @@ class GUI:
 #=========================================#
 global win
 global path
+global debug
+
+debug = False
+pid = None
+c = colors()
 
 abspath = os.path.abspath(os.path.dirname(sys.argv[0]))	#Set the current path
-pid = sys.argv[1]
-
-print "PID: " + pid
+#Know the pid to restart covergloobus
+try:        
+        for i in range(len(sys.argv)):
+                if sys.argv[i] == "--debug":
+                        c.set_debug(True)
+                else:
+                        pid = sys.argv[i]
+except:
+        if(pid == None):
+                print c.info("Running config in standalone mode")
 
 win = gtk.Window()
 win.set_title('CoverGloobus Configuration')
