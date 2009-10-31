@@ -39,6 +39,7 @@ import ConfigParser
 import os
 import dbus
 
+from colors import *
 from ui import *
 
 #print os.path.abspath(os.path.dirname(sys.argv[0]))
@@ -51,7 +52,7 @@ sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])) + "/Lyrics")
 from lyrics import *
 
 if gtk.pygtk_version < (2,10,0):
-    print "PyGtk 2.10.0 or later required"
+    g.error("PyGtk 2.10.0 or later required")
     raise SystemExit
 
 #=====================================================================================#
@@ -91,7 +92,7 @@ class CoverGloobus:
 			self.player.active = True
 			self.player.connect()
 		else:
-			print "Player not started"
+			g.warning("Player not started")
 
 	# ===================================== CLICKED ===================================== #
 	## 
@@ -101,7 +102,7 @@ class CoverGloobus:
 	##
 	## This function mask the buttons from mouse
 	def clicked(self, widget, event):
-		    print event.button
+		    g.debug("event.button")
 		    try:
 			if event.button == 2:
 				l = Lyrics( self.config )
@@ -112,7 +113,7 @@ class CoverGloobus:
 			    self.win.begin_move_drag(event.button, int(event.x_root), int(event.y_root), event.time)
 
 			elif event.button == 3:
-					print "Right Button Pressed, Launch menu"
+					g.debug("Right Button Pressed, Launch menu")
 					self.menu(event)
 					
 		    except UnicodeError: 
@@ -131,21 +132,21 @@ class CoverGloobus:
 			global k_ctrl
 			global ontop
 			if event.keyval == 65507:
-				print "Keypress: CONTROL"
+				g.debug("Keypress: CONTROL")
 				k_ctrl=True
 			if event.keyval == 65307:
-				print "Keypress: ESC"
+				g.debug("Keypress: ESC")
 				save_pos = self.win.get_position()
 				self.config.set('StartPosition', 'x', str(save_pos[0]))
 				self.config.set('StartPosition', 'y', str(save_pos[1]))
 				self.config.set('StartPosition', 'ontop', str(int(ontop)))
 				f = open('CoverGloobus.cfg', 'wb')
 				self.config.write(f)
-				print "Position saved"
+				g.debug("Position saved")
 				gtk.main_quit()
 			elif event.keyval == 116 or event.keyval == 84:
 				#t or T
-				print "Keypress: t or T"
+				g.debug("Keypress: t or T")
 				ontop=not ontop
 				self.win.set_keep_above(ontop)
 				k_ctrl=False
@@ -192,7 +193,7 @@ class CoverGloobus:
 		l = Lyrics( self.config )
 		l.show_lyrics(self.player.get_artist(), self.player.get_title());
 	def menu_option_config(self,widget,event):
-		print "MENU OPTION: config";
+		g.debug("MENU OPTION: config")
 		#sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])));
 		os.system("python "+ os.path.abspath(os.path.dirname(sys.argv[0])) + "/CoverGloobus-config.py " + str(os.getpid()) + " &");
 	def menu_option_blog(self,widget,event):
@@ -304,7 +305,7 @@ class CoverGloobus:
 	def check_new_song(self,win):
 		if self.player.is_active(self.dbus_iface):
 			if not self.player.active: 
-				print "Player Active"
+				g.info("Player Active")
 				self.player.active = True
 				self.player.connect()
 			
@@ -317,12 +318,12 @@ class CoverGloobus:
 				
 				self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),self.UIManager.get_height()),False)
 				try:
-					print "Song Changed: " + self.player.last_song
+					g.info("Song Changed: " + self.player.last_song)
 				except:
-					print "Song Changed ???"
+					g.warning("Song Changed ???")
 		    	
 		if not self.player.is_active(self.dbus_iface) and self.player.active:
-			print "Player Stopped" 
+			g.warning("Player Stopped")
 			self.player.active = False
 			self.player.last_song = ""
 			self.reset_info()
@@ -396,6 +397,13 @@ class CoverGloobus:
 		return True
 
 if __name__ == '__main__':
+    g = colors()
+    try:
+    	sys.argv[1] == '--debug'
+    	g.set_debug(True)	
+    except:
+       	g.set_debug(False)
+    	
     c = CoverGloobus()
     sys.exit(c.main())    
 
