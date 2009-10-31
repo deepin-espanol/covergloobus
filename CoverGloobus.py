@@ -102,7 +102,7 @@ class CoverGloobus:
 	##
 	## This function mask the buttons from mouse
 	def clicked(self, widget, event):
-		    g.debug("event.button")
+		    g.debug("Button Pressed: " + str(event.button))
 		    try:
 			if event.button == 2:
 				l = Lyrics( self.config )
@@ -182,7 +182,7 @@ class CoverGloobus:
 		blog.connect	('button-press-event', self.menu_option_blog);
 		donate.connect	('button-press-event', self.menu_option_donate);
 		bug.connect		('button-press-event', self.menu_option_bug);
-		quit.connect	('button-press-event', gtk.main_quit);
+		quit.connect	('button-press-event', self.menu_option_quit);
 
 		menu.show_all();
 		menu.popup(None,None,None,3,event.get_time(),0);
@@ -202,6 +202,15 @@ class CoverGloobus:
 		os.system("gnome-open \"https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=guitarboy000%40gmail%2ecom&item_name=Gloobus%2c%20A%20Quicklook%20for%20linux&no_shipping=0&no_note=1&tax=0&currency_code=EUR&lc=US&bn=PP%2dDonationsBF&chars\"");
 	def menu_option_bug(self,widget,event):
 		os.system("gnome-open https://bugs.launchpad.net/covergloobus");
+	def menu_option_quit(self,widget,event):
+		save_pos = self.win.get_position()
+		self.config.set('StartPosition', 'x', str(save_pos[0]))
+		self.config.set('StartPosition', 'y', str(save_pos[1]))
+		self.config.set('StartPosition', 'ontop', str(int(ontop)))
+		f = open('CoverGloobus.cfg', 'wb')
+		self.config.write(f)
+		g.debug("Position saved")
+		gtk.main_quit()
 	
 
 	# ===================================== EXPOSE ===================================== #
