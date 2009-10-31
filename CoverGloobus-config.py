@@ -77,11 +77,12 @@ def load_config():
 	c.debug("Theme Name:" + config.get("Theme","name"))
 	c.debug("Player Name:" + config.get("Player","name"))
 	c.debug("Lyrics Name:" + config.get("Lyrics","name"))
-	c.debug("Player Name:" + config.get("StartPosition","ontop"))
+	c.debug("On top?:" + config.get("StartPosition","ontop"))
 
-	print get_themes_names()
-	print get_player_names()
-	print get_lyrics_names()
+	if(debug):
+		print get_themes_names()
+		print get_player_names()
+		print get_lyrics_names()
 
 	#config.set('StartPosition', 'z', '200')
 
@@ -139,7 +140,7 @@ class GUI:
 			self.entry3.append_text(get_themes_names()[i])
 			if get_themes_names()[i] == config.get("Theme","name"):
 				self.entry3.set_active(i)
-				print "Active:" + get_themes_names()[i]
+				c.debug("Active:" + get_themes_names()[i])
 				
 		container3.add(label3)
 		container3.add(self.entry3)
@@ -161,7 +162,7 @@ class GUI:
 			self.entry4.append_text(get_player_names()[i])
 			if get_player_names()[i] == config.get("Player","name"):
 				self.entry4.set_active(i)
-				print "Active:" + get_player_names()[i]
+				c.debug("Active:" + get_player_names()[i])
 
 		container4.add(label4)
 		container4.add(self.entry4)
@@ -173,13 +174,13 @@ class GUI:
 			self.entry5.append_text(get_lyrics_names()[i])
 			if get_lyrics_names()[i] == config.get("Lyrics","name"):
 				self.entry5.set_active(i)
-				print "Active:" + get_lyrics_names()[i]
+				c.debug("Active:" + get_lyrics_names()[i])
 
 		container5.add(label5)
 		container5.add(self.entry5)
 		#=============== ALLWAYS ON TOP ================== #
 		self.entry6 = gtk.CheckButton(label=" Always on top", use_underline=False)  
-		print bool(config.get("StartPosition","ontop"))
+		c.debug("On Top:" + str(bool(config.get("StartPosition","ontop"))))
 		self.entry6.set_active(int(config.get("StartPosition","ontop")))
 
 		container6.add(self.entry6)				
@@ -261,11 +262,12 @@ try:
         for i in range(len(sys.argv)):
                 if sys.argv[i] == "--debug":
                         c.set_debug(True)
+                        debug=True
                 else:
                         pid = sys.argv[i]
 except:
         if(pid == None):
-                print c.info("Running config in standalone mode")
+                c.info("Running config in standalone mode")
 
 win = gtk.Window()
 win.set_title('CoverGloobus Configuration')
