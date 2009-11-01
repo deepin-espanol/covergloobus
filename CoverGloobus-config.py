@@ -45,6 +45,17 @@ def get_lyrics_names():
 			lyrics.append(infile[len(abspath)+8:-3])
 	return lyrics	
 
+# =============== GET TABS ENGINES =========#
+def get_tabs_names():
+
+	path = abspath + '/Tabs/'
+	tabs = []
+	for infile in glob.glob( os.path.join(path, '*.py') ):
+		#print "current file is: " + infile[len(abspath)+6:]
+		if infile[len(abspath)+6:]!="tabs.py":
+			tabs.append(infile[len(abspath)+6:-3])
+	return tabs
+
 # =============== GET PLAYERS ==============#
 def get_player_names():
 	path = abspath +'/Players/'
@@ -77,12 +88,14 @@ def load_config():
 	c.debug("Theme Name:" + config.get("Theme","name"))
 	c.debug("Player Name:" + config.get("Player","name"))
 	c.debug("Lyrics Name:" + config.get("Lyrics","name"))
+	c.debug("Tabs Name:" + config.get("Tabs","name"))
 	c.debug("On top?:" + config.get("StartPosition","ontop"))
 
 	if(debug):
 		print get_themes_names()
 		print get_player_names()
 		print get_lyrics_names()
+		print get_tabs_names()
 
 	#config.set('StartPosition', 'z', '200')
 
@@ -100,6 +113,7 @@ class GUI:
 	entry4 = None			#Player combo box
 	entry5 = None			#Lyric combo box
 	entry6 = None			#On top checkbox
+	entry9 = None			#Tabs combo box
 	image = None			#Image to show theme screenshot
 
 	def __init__(self):
@@ -112,6 +126,8 @@ class GUI:
 		container5 = gtk.HBox(True,5)
 		container6 = gtk.HBox(True,5)
 		container7 = gtk.HBox(True,5) 
+		container8 = gtk.HBox(True,5) 
+		container9 = gtk.HBox(True,5) 
 		imagecontainer = gtk.HBox(True,5) 
 		self.image = gtk.Image()
 
@@ -178,6 +194,19 @@ class GUI:
 
 		container5.add(label5)
 		container5.add(self.entry5)
+		
+		#=================== TABS ================== #
+		label9 = gtk.Label("Tab Engine:")
+		self.entry9 = gtk.combo_box_new_text()
+		for i in range(len(get_tabs_names())):
+			self.entry9.append_text(get_tabs_names()[i])
+			if get_tabs_names()[i] == config.get("Tabs","name"):
+				self.entry9.set_active(i)
+				c.debug("Active:" + get_tabs_names()[i])
+
+		container9.add(label9)
+		container9.add(self.entry9)		
+		
 		#=============== ALLWAYS ON TOP ================== #
 		self.entry6 = gtk.CheckButton(label=" Always on top", use_underline=False)  
 		c.debug("On Top:" + str(bool(config.get("StartPosition","ontop"))))
@@ -202,6 +231,7 @@ class GUI:
 		general_container.add(imagecontainer)
 		general_container.add(container4)
 		general_container.add(container5)
+		general_container.add(container9)
 		general_container.add(container6) 		
 		general_container.add(container7)
 
@@ -225,6 +255,7 @@ class GUI:
 		config.set('Theme', 'name',  self.entry3.get_active_text())
 		config.set('Player', 'name', self.entry4.get_active_text())		
 		config.set('Lyrics', 'name', self.entry5.get_active_text())
+		config.set('Tabs', 'name', self.entry9.get_active_text())
 
 		#print "PATH==> "+ path;
 		f = open(abspath + '/CoverGloobus.cfg', 'wb')

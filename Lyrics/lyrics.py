@@ -43,7 +43,7 @@ class Lyrics:
 			self.song = self.lyricengine.get_lyrics(artist,song)
 			#print self.song	
 		else:
-			self.song = "\n\n\n No song playing... \n\n\n";	
+			self.song = "\n No song playing... \n\n\n";	
 
 	# ========================== CREATE WINDOW ============================== #
 	def create_window(self):

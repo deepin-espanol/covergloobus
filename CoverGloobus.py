@@ -51,6 +51,10 @@ from GenericPlayer import *
 sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])) + "/Lyrics")
 from lyrics import *
 
+
+sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])) + "/Tabs")
+from tabs import *
+
 if gtk.pygtk_version < (2,10,0):
     g.error("PyGtk 2.10.0 or later required")
     raise SystemExit
@@ -164,6 +168,7 @@ class CoverGloobus:
 	def menu(self,event):
 		menu 	= gtk.Menu();
 		lyrics 	= gtk.MenuItem("Show Lyrics");
+		tabs 	= gtk.MenuItem("Show Tabs");
 		config 	= gtk.MenuItem("Configure");
 		blog 	= gtk.MenuItem("Blog");
 		donate 	= gtk.MenuItem("Donate");
@@ -171,6 +176,7 @@ class CoverGloobus:
 		quit 	= gtk.MenuItem("Quit");
 
 		menu.append (lyrics);
+		menu.append (tabs);
 		menu.append (config);
 		menu.append (blog);
 		menu.append (donate);
@@ -178,6 +184,7 @@ class CoverGloobus:
 		menu.append (quit);
 
 		lyrics.connect 	('button-press-event', self.menu_option_lyrics);
+		tabs.connect 	('button-press-event', self.menu_option_tabs);
 		config.connect 	('button-press-event', self.menu_option_config);
 		blog.connect	('button-press-event', self.menu_option_blog);
 		donate.connect	('button-press-event', self.menu_option_donate);
@@ -192,6 +199,9 @@ class CoverGloobus:
 	def menu_option_lyrics(self,widget,event):
 		l = Lyrics( self.config )
 		l.show_lyrics(self.player.get_artist(), self.player.get_title());
+	def menu_option_tabs(self,widget,event):
+	    t = Tabs(self.config)
+	    t.show_tabs(self.player.get_artist(), self.player.get_title())
 	def menu_option_config(self,widget,event):
 		g.debug("MENU OPTION: config")
 		#sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])));
