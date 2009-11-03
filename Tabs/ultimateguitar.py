@@ -2,16 +2,14 @@
 
 import urllib
 import re
+import sys
 
+class ultimateguitar():
 
-class guitartabs():
-
-	__name__ = 'GuitarTabs.cc'
+	__name__ = 'Ultimate-Guitar.com'
 	__version__ = '0.1'
 	__author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>'
-	__desc__ = 'API to load guitartabs.cc tabs'
-	
-	#Example URL:http://www.guitartabs.cc/tabs/j/jason_mraz/im_yours_tab.html
+	__desc__ = 'API to load Ultimate-Guitar.com tabs'
 	
 	def get_tabs(self,artist,song):
    		artist_name = artist.replace(" ","_")
@@ -22,21 +20,16 @@ class guitartabs():
 		
 		first_letter = artist_name[:1]
 		#URL = "http://www.guitartabs.cc/tabs/" + first_letter + "/" + artist_name + "/" + song_name +".html"
-		URL = "http://www.guitartabs.cc/tabs/e/eagles/after_the_thrill_is_gone_crd.html"
+		URL = "http://www.ultimate-guitar.com/tabs/j/johnny_cash/a_boy_named_sue_crd.htm"
 		print URL
 		web = urllib.urlopen(URL)
 		web_code = web.read()
-		
-		regexp = re.compile ('<pre>(.*)</pre>',re.DOTALL)
+
+		regexp = re.compile ("<xmp>(.*)</xmp>",re.DOTALL)
 		tabs = re.search(regexp, web_code)
-		
-		print web_code
-		print "--------"
-		
-		if tabs:		
-			tabs = tabs.group(1)
-			print tabs		
+
+		if tabs:
+			print tabs
 			return tabs
 		else:
-			return "\n No Tabs Found"
-		
+			return "\n No tabs found"
