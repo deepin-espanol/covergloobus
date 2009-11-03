@@ -127,7 +127,6 @@ class GUI:
 		container6 = gtk.HBox(True,5)
 		container7 = gtk.HBox(True,5) 
 		container8 = gtk.HBox(True,5) 
-		container9 = gtk.HBox(True,5) 
 		imagecontainer = gtk.HBox(True,5) 
 		self.image = gtk.Image()
 
@@ -196,31 +195,30 @@ class GUI:
 		container5.add(self.entry5)
 		
 		#=================== TABS ================== #
-		label9 = gtk.Label("Tab Engine:")
-		self.entry9 = gtk.combo_box_new_text()
+		label6 = gtk.Label("Tab Engine:")
+		self.entry6 = gtk.combo_box_new_text()
 		for i in range(len(get_tabs_names())):
-			self.entry9.append_text(get_tabs_names()[i])
+			self.entry6.append_text(get_tabs_names()[i])
 			if get_tabs_names()[i] == config.get("Tabs","name"):
-				self.entry9.set_active(i)
+				self.entry6.set_active(i)
 				c.debug("Active:" + get_tabs_names()[i])
 
-		container9.add(label9)
-		container9.add(self.entry9)		
+		container6.add(label6)
+		container6.add(self.entry6)		
 		
 		#=============== ALLWAYS ON TOP ================== #
-		self.entry6 = gtk.CheckButton(label=" Always on top", use_underline=False)  
+		self.entry7 = gtk.CheckButton(label=" Always on top", use_underline=False)  
 		c.debug("On Top:" + str(bool(config.get("StartPosition","ontop"))))
-		self.entry6.set_active(int(config.get("StartPosition","ontop")))
+		self.entry7.set_active(int(config.get("StartPosition","ontop")))
 
-		container6.add(self.entry6)				
+		container7.add(self.entry7)				
 
-		#=================== SAVE  ===================== #
+		#=================== BUTTONS  ===================== #
 		ok_button = gtk.Button("Save")
 		cancel_button = gtk.Button("Cancel")
 
-		#================= CANCEL ===================== #
-		container7.add(cancel_button)			
-		container7.add(ok_button)				
+		container8.add(cancel_button)			
+		container8.add(ok_button)				
 		cancel_button.connect('clicked', gtk.main_quit)
 		ok_button.connect('clicked', self.save_conf)
 
@@ -231,9 +229,9 @@ class GUI:
 		general_container.add(imagecontainer)
 		general_container.add(container4)
 		general_container.add(container5)
-		general_container.add(container9)
 		general_container.add(container6) 		
 		general_container.add(container7)
+		general_container.add(container8)
 
 		win.add(general_container)
 		win.show_all()
@@ -247,15 +245,16 @@ class GUI:
 		c.debug("Theme:" + self.entry3.get_active_text())
 		c.debug("Player:" + self.entry4.get_active_text())
 		c.debug("Lyrics:" + self.entry5.get_active_text())
-		c.debug("Ontop:" + str(int(self.entry6.get_active()))	)
+		c.debug("Tabs:" + self.entry6.get_active_text())
+		c.debug("Ontop:" + str(int(self.entry7.get_active())))
+		
 		config.set('StartPosition', 'x', self.entry1.get_text())
 		config.set('StartPosition', 'y', self.entry2.get_text())
-		config.set('StartPosition', 'ontop', str(int(self.entry6.get_active())))
-
+		config.set('StartPosition', 'ontop', str(int(self.entry7.get_active())))
 		config.set('Theme', 'name',  self.entry3.get_active_text())
 		config.set('Player', 'name', self.entry4.get_active_text())		
 		config.set('Lyrics', 'name', self.entry5.get_active_text())
-		config.set('Tabs', 'name', self.entry9.get_active_text())
+		config.set('Tabs', 'name', self.entry6.get_active_text())
 
 		#print "PATH==> "+ path;
 		f = open(abspath + '/CoverGloobus.cfg', 'wb')
