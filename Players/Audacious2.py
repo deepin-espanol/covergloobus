@@ -56,9 +56,6 @@ class Audacious2Player(GenericPlayer):
 		except:
 			""
 		
-	def get_cover_path(self):				#Get Cover Path
-		pass
-		
 	def is_playing(self):
 		if self.now_playing() == "":
 			return False

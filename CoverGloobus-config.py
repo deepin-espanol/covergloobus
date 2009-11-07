@@ -90,6 +90,7 @@ def load_config():
 	c.debug("Lyrics Name:" + config.get("Lyrics","name"))
 	c.debug("Tabs Name:" + config.get("Tabs","name"))
 	c.debug("On top?:" + config.get("StartPosition","ontop"))
+	c.debug("Amazon Covers:" + config.get("AmazonCovers","value"))
 
 	if(debug):
 		print get_themes_names()
@@ -113,7 +114,8 @@ class GUI:
 	entry4 = None			#Player combo box
 	entry5 = None			#Lyric combo box
 	entry6 = None			#On top checkbox
-	entry9 = None			#Tabs combo box
+	entry8 = None			#Tabs combo box
+	entry9 = None			#Amazon checkbox
 	image = None			#Image to show theme screenshot
 
 	def __init__(self):
@@ -127,6 +129,7 @@ class GUI:
 		container6 = gtk.HBox(True,5)
 		container7 = gtk.HBox(True,5) 
 		container8 = gtk.HBox(True,5) 
+		container9 = gtk.HBox(True,5)
 		imagecontainer = gtk.HBox(True,5) 
 		self.image = gtk.Image()
 
@@ -211,7 +214,14 @@ class GUI:
 		c.debug("On Top:" + str(bool(config.get("StartPosition","ontop"))))
 		self.entry7.set_active(int(config.get("StartPosition","ontop")))
 
-		container7.add(self.entry7)				
+		container7.add(self.entry7)		
+		
+		#=============== ENABLE AMAZON ================== #
+		self.entry9 = gtk.CheckButton(label=" Enable Amazon Covers", use_underline=False)  
+		c.debug("Amazon Covers:" + str(bool(config.get("AmazonCovers","value"))))
+		self.entry9.set_active(int(config.get("AmazonCovers","value")))
+
+		container9.add(self.entry9)			
 
 		#=================== BUTTONS  ===================== #
 		ok_button = gtk.Button("Save")
@@ -231,6 +241,7 @@ class GUI:
 		general_container.add(container5)
 		general_container.add(container6) 		
 		general_container.add(container7)
+		general_container.add(container9)
 		general_container.add(container8)
 
 		win.add(general_container)
@@ -247,6 +258,7 @@ class GUI:
 		c.debug("Lyrics:" + self.entry5.get_active_text())
 		c.debug("Tabs:" + self.entry6.get_active_text())
 		c.debug("Ontop:" + str(int(self.entry7.get_active())))
+		c.debug("Amazon Covers:" + str(int(self.entry9.get_active())))
 		
 		config.set('StartPosition', 'x', self.entry1.get_text())
 		config.set('StartPosition', 'y', self.entry2.get_text())
@@ -255,6 +267,7 @@ class GUI:
 		config.set('Player', 'name', self.entry4.get_active_text())		
 		config.set('Lyrics', 'name', self.entry5.get_active_text())
 		config.set('Tabs', 'name', self.entry6.get_active_text())
+		config.set('AmazonCovers', 'value', str(int(self.entry9.get_active())))
 
 		#print "PATH==> "+ path;
 		f = open(abspath + '/CoverGloobus.cfg', 'wb')

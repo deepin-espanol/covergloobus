@@ -38,6 +38,8 @@ import os.path
 import ConfigParser
 import os
 import dbus
+import urllib
+import re
 
 from colors import *
 from ui import *
@@ -333,7 +335,21 @@ class CoverGloobus:
 				self.player.last_song = self.player.get_title()
 				
 				if self.UIManager.albumcover_item:
-				    self.UIManager.albumcover_item.set_image(self.player.get_cover_path())				
+					#get the vars we need
+					cover = self.player.get_cover_path()
+					artist = self.player.get_artist()
+					album = self.player.get_album()
+					if cover == "":
+						#no cover given
+						if int(self.config.get("AmazonCovers", "value")) == 1:
+							#download cover
+							self.UIManager.albumcover_item.set_image(self.amazon_fetch_cover(artist, album))
+						else:
+							#set cover 0
+							self.UIManager.albumcover_item.set_image("")
+					else:
+						#set cover the normal way
+						self.UIManager.albumcover_item.set_image(self.player.get_cover_path())				
 				
 				self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),self.UIManager.get_height()),False)
 				try:
@@ -351,6 +367,45 @@ class CoverGloobus:
 		
 		return True
 
+	# ==================== FETCH COVER FROM AMAZON.COM ============================== #
+	def amazon_fetch_cover(self, artist, album):
+		# make the vars lower
+		artist = artist.lower()
+		album = album.lower()
+		
+		# first check if we already have the cover
+		file = "~/.covers/"+artist+"-"+album+".jpg"
+		file = os.path.expanduser(file)
+		
+		if os.path.isfile(file):
+			print "file already exists!"
+			return file
+		
+		# strip the vars from spaces
+		artist = artist.replace(" ", "+")
+		album = album.replace(" ", "+")
+		
+		# cover is not yet downloaded!
+		URL = "http://www.albumart.org/index.php?srchkey="+artist+"+"+album+"&searchindex=Music"
+		
+		web = urllib.urlopen(URL)
+		webcode = web.read()
+		
+		regex = re.compile("<img src=\"(.*)\" border=\"0\" class=\"image_border\"")
+		
+		# find the url we need
+		try:
+			search = re.search(regex, webcode)
+			path = search.group(1)
+			print path
+		except:
+			return 0
+		
+		# actually download it
+		urllib.urlretrieve(path, file)
+		
+		# return the path nice and sweet
+		return file
 
 	# ===================================== Set Callbacks ======= #
 	## This function is called every <b>2 seconds</b>, firsts checks if player is active,
