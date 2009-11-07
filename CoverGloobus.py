@@ -339,16 +339,17 @@ class CoverGloobus:
 					cover = self.player.get_cover_path()
 					artist = self.player.get_artist()
 					album = self.player.get_album()
+					
 					if cover == "":
-						#no cover given
+						g.debug("No cover given")
 						if int(self.config.get("AmazonCovers", "value")) == 1:
-							#download cover
+							g.debug("Try to download cover")
 							self.UIManager.albumcover_item.set_image(self.amazon_fetch_cover(artist, album))
 						else:
-							#set cover 0
+							g.debug("No cover")
 							self.UIManager.albumcover_item.set_image("")
 					else:
-						#set cover the normal way
+						g.debug("Set cover the normal way")
 						self.UIManager.albumcover_item.set_image(self.player.get_cover_path())				
 				
 				self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),self.UIManager.get_height()),False)
@@ -370,15 +371,18 @@ class CoverGloobus:
 	# ==================== FETCH COVER FROM AMAZON.COM ============================== #
 	def amazon_fetch_cover(self, artist, album):
 		# make the vars lower
-		artist = artist.lower()
-		album = album.lower()
+		try:
+			artist = artist.lower()
+			album = album.lower()
+		except:
+			return ""
 		
 		# first check if we already have the cover
 		file = "~/.covers/"+artist+"-"+album+".jpg"
 		file = os.path.expanduser(file)
 		
 		if os.path.isfile(file):
-			print "file already exists!"
+			g.debug("Coverfile already exists!")
 			return file
 		
 		# strip the vars from spaces
@@ -397,7 +401,7 @@ class CoverGloobus:
 		try:
 			search = re.search(regex, webcode)
 			path = search.group(1)
-			print path
+			g.debug("Image url: "+path)
 		except:
 			return 0
 		
