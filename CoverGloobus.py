@@ -40,6 +40,7 @@ import os
 import dbus
 import urllib
 import re
+import subprocess
 
 from colors import *
 from ui import *
@@ -71,6 +72,7 @@ class CoverGloobus:
 	UIManager 	= None
 	dbus_iface 	= None
 	player 		= None
+	configprcs  = None
 	
 	def init(self):
 
@@ -111,7 +113,7 @@ class CoverGloobus:
 		    g.debug("Button Pressed: " + str(event.button))
 		    try:
 			if event.button == 2:
-				l = Lyrics( self.config )
+				l = Lyrics(self.config,g)
 				l.show_lyrics(self.player.get_artist(), self.player.get_title());
 		
 
@@ -199,10 +201,10 @@ class CoverGloobus:
 	# ===================================== MENU OPTION===================================== #
 	##
 	def menu_option_lyrics(self,widget,event):
-		l = Lyrics( self.config )
+		l = Lyrics(self.config,g)
 		l.show_lyrics(self.player.get_artist(), self.player.get_title());
 	def menu_option_tabs(self,widget,event):
-	    t = Tabs(self.config)
+	    t = Tabs(self.config,g)
 	    t.show_tabs(self.player.get_artist(), self.player.get_title())
 	def menu_option_config(self,widget,event):
 		g.debug("MENU OPTION: config")
@@ -483,5 +485,5 @@ if __name__ == '__main__':
        	g.set_debug(False)
     	
     c = CoverGloobus()
-    sys.exit(c.main())    
+    sys.exit(c.main())  
 

@@ -23,8 +23,9 @@ class Lyrics:
 	lyricengine = None
 	
 	# ========================= CONSTRUCTOR ============================= #
-	def __init__(self, config):
-		self.config = config	
+	def __init__(self, config, colors):
+		self.config = config
+		self.g = colors	
 
 	# ========================== SHOW LYRICS============================== #
 	def show_lyrics(self, artist, song):
@@ -67,7 +68,7 @@ class Lyrics:
 		
 		self.draw_buttons()
 
-		print "window created"
+		self.g.debug("Lyric window created")
 	
 	# ========================== EXPOSE EVENT ============================== #
 	def expose(self, widget, event):
@@ -135,10 +136,9 @@ class Lyrics:
 
 	# ========================== GET WIDTH ============================== #
 	def	get_width(self):
-	
-		print "GETTING WIDTH "
+		self.g.debug("Getting width")
 		if self.song == "":
-			print "No Song so we return 10"
+			self.g.debug("No Song so we return 10")
 			return 10
 		else:
 			size = 40
@@ -186,11 +186,11 @@ class Lyrics:
 	#==================BUTTON_WEBPAGE =====================================#
 	def button_webpage(self,widget,event):
 		webpage = self.lyricengine.get_webpage()
-		print webpage
+		self.g.debug("URL: "+webpage)
 		os.system("gnome-open " + webpage);
 		
 		
 	#================== CLOSE LYRICS WINDOW ===============================#
 	def close_lyrics_win(self,widget,event):
 		self.win.destroy()
-		print "lyric window closed"
+		self.g.debug("Lyric window closed")

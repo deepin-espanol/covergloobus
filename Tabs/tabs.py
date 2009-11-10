@@ -24,8 +24,9 @@ class Tabs:
 	tabsengine = None
 	
 	# ========================= CONSTRUCTOR ============================= #
-	def __init__(self, config):
-		self.config = config	
+	def __init__(self, config, colors):
+		self.config = config
+		self.g = colors	
 
 	# ========================== SHOW TABS ============================== #
 	def show_tabs(self, artist, song):
@@ -68,7 +69,7 @@ class Tabs:
 		
 		self.draw_buttons()
 
-		print "tabs window created"
+		self.g.debug("Tabs window created")
 	
 	# ========================== EXPOSE EVENT ============================== #
 	def expose(self, widget, event):
@@ -136,10 +137,9 @@ class Tabs:
 
 	# ========================== GET WIDTH ============================== #
 	def	get_width(self):
-	
-		print "GETTING WIDTH "
+		self.g.debug("Getting width")
 		if self.song == "":
-			print "No Song so we return 10"
+			self.g.debug("No Song so we return 10")
 			return 10
 		else:
 			size = 40
@@ -187,11 +187,11 @@ class Tabs:
 	#==================BUTTON_WEBPAGE =====================================#
 	def button_webpage(self,widget,event):
 		webpage = self.lyricengine.get_webpage()
-		print webpage
+		self.g.debug("URL:"+webpage)
 		os.system("gnome-open " + webpage);
 		
 		
 	#================== CLOSE LYRICS WINDOW ===============================#
 	def close_tabs_win(self,widget,event):
 		self.win.destroy()
-		print "tabs window closed"
+		self.g.debug("Tabs window closed")
