@@ -372,6 +372,17 @@ class CoverGloobus:
 
 	# ==================== FETCH COVER FROM AMAZON.COM ============================== #
 	def amazon_fetch_cover(self, artist, album):
+		# check connection
+		checkurl = "http://www.google.com/robots.txt"
+		try:
+			connection = urllib.urlopen(checkurl)
+			# succesfull, close connection
+			connection.close()
+		except:
+			# no internets!!! go return nothing
+			g.warning("No internet connection!")
+			return ""
+			
 		# make the vars lower
 		try:
 			artist = artist.lower()
