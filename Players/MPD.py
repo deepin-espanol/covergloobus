@@ -23,12 +23,14 @@ class MPDPlayer(GenericPlayer):
 		# Connect to player
 		try:
 			status = self.client.status()
+			return True
 		except:
 			self.client.connect("localhost", 6601)
 
 		# Check status
 		try:
 			self.client.status()
+			return True
 		except:
 			return False
 	
