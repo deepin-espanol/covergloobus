@@ -79,7 +79,7 @@ class CoverGloobus:
 		self.config = ConfigParser.RawConfigParser()
 		self.config.read(os.path.abspath(os.path.dirname(sys.argv[0])) + '/CoverGloobus.cfg')
 
-		self.UIManager = UI(self.win)  
+		self.UIManager = UI(self.win,g)  
 		self.UIManager.load_xml(os.path.abspath(os.path.dirname(sys.argv[0])) +"/Themes/"+ self.config.get("Theme","name") + "/skin.xml")   
 
 		DBUS_NAME = "org.freedesktop.DBus"

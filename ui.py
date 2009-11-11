@@ -32,8 +32,9 @@ class UI:
 	##
 	## it load
 
-    def __init__(self, win):
+    def __init__(self, win, colors):
         self.gtkwin = win
+        self.g = colors
 
     def get_width(self):
         return self.width
@@ -57,10 +58,10 @@ class UI:
     def load_xml(self,filename):
 		if os.path.exists(filename):
 			self.theme_path = os.path.expanduser(os.path.dirname(filename))
-			print "Theme path: " + self.theme_path
+			self.g.debug("Theme path: " + self.theme_path)
 			dom 	= xml.dom.minidom.parse(filename)
 			skinobj 	= dom.getElementsByTagName("skin")[0]
-			print  	"Theme: " + skinobj.getAttribute("name")				#Print Theme Name
+			self.g.info("Theme: " + skinobj.getAttribute("name"))				#Print Theme Name
 			self.width 	= int(skinobj.getAttribute("width"))
 			self.height = int(skinobj.getAttribute("height"))
 			self.draw_background = skinobj.getAttribute("drawBackground")
@@ -84,7 +85,7 @@ class UI:
 					elif type == "albumcover":
 						item = ImageItem(None, x, y, w, h, display)
 						self.albumcover_item = item
-						print "Loading AlbumCover xml info"
+						self.g.debug("Loading AlbumCover xml info")
 					elif type== "rating":
 						src_star  	= domitem.getAttribute("star")
 						src_noStar = domitem.getAttribute("nostar") 
