@@ -8,8 +8,10 @@ class ultimateguitar():
 
 	__name__ = 'Ultimate-Guitar.com'
 	__version__ = '0.1'
-	__author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>'
+	__author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com> And Jordi Hernandez <guitarboy000@gmail.com>'
 	__desc__ = 'API to load Ultimate-Guitar.com tabs'
+	
+	URL = ""
 	
 	def get_tabs(self,artist,song):
    		artist_name = artist.replace(" ","_")
@@ -20,16 +22,26 @@ class ultimateguitar():
 		
 		first_letter = artist_name[:1]
 		#URL = "http://www.guitartabs.cc/tabs/" + first_letter + "/" + artist_name + "/" + song_name +".html"
-		URL = "http://www.ultimate-guitar.com/tabs/j/johnny_cash/a_boy_named_sue_crd.htm"
-		print URL
-		web = urllib.urlopen(URL)
+		#self.URL = "http://www.ultimate-guitar.com/tabs/r/rise_against/any_way_you_want_it_solo_tab.htm"
+		self.URL = "http://www.ultimate-guitar.com/tabs/" + first_letter +"/"+artist_name+"/"+song_name+"_tab.htm"
+		print "TAB URL:" + self.URL
+		web = urllib.urlopen(self.URL)
 		web_code = web.read()
 
-		regexp = re.compile ("<xmp>(.*)</xmp>",re.DOTALL)
-		tabs = re.search(regexp, web_code)
+		#print web_code
+		regexp = re.compile ("<pre>(.*)</pre>",re.DOTALL)
+		m = re.search(regexp, web_code)
+		
 
-		if tabs:
-			print tabs
-			return tabs
-		else:
+		try:
+			tabs = m.group(1)
+			tabs = tabs.replace("\n\n\n\n", "")
+			#print tabs
+			return tabs + "\n\n"
+		except:
 			return "\n No tabs found"
+			
+#==================== GET WEBPAGE ============================= #
+	def get_webpage(self):
+		return self.URL
+		

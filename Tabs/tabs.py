@@ -186,7 +186,7 @@ class Tabs:
 		
 	#==================BUTTON_WEBPAGE =====================================#
 	def button_webpage(self,widget,event):
-		webpage = self.lyricengine.get_webpage()
+		webpage = self.tabsengine.get_webpage()
 		self.g.debug("URL:"+webpage)
 		os.system("gnome-open " + webpage);
 		
