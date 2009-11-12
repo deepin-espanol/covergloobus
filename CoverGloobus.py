@@ -38,6 +38,9 @@ import os.path
 import ConfigParser
 import os
 import dbus
+import urllib
+import re
+import subprocess
 
 from colors import *
 from ui import *
@@ -50,6 +53,10 @@ from GenericPlayer import *
 
 sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])) + "/Lyrics")
 from lyrics import *
+
+
+sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])) + "/Tabs")
+from tabs import *
 
 if gtk.pygtk_version < (2,10,0):
     g.error("PyGtk 2.10.0 or later required")
@@ -65,13 +72,14 @@ class CoverGloobus:
 	UIManager 	= None
 	dbus_iface 	= None
 	player 		= None
+	configprcs  = None
 	
 	def init(self):
 
 		self.config = ConfigParser.RawConfigParser()
 		self.config.read(os.path.abspath(os.path.dirname(sys.argv[0])) + '/CoverGloobus.cfg')
 
-		self.UIManager = UI(self.win)  
+		self.UIManager = UI(self.win,g)  
 		self.UIManager.load_xml(os.path.abspath(os.path.dirname(sys.argv[0])) +"/Themes/"+ self.config.get("Theme","name") + "/skin.xml")   
 
 		DBUS_NAME = "org.freedesktop.DBus"
@@ -105,7 +113,7 @@ class CoverGloobus:
 		    g.debug("Button Pressed: " + str(event.button))
 		    try:
 			if event.button == 2:
-				l = Lyrics( self.config )
+				l = Lyrics(self.config,g)
 				l.show_lyrics(self.player.get_artist(), self.player.get_title());
 		
 
@@ -164,6 +172,7 @@ class CoverGloobus:
 	def menu(self,event):
 		menu 	= gtk.Menu();
 		lyrics 	= gtk.MenuItem("Show Lyrics");
+		tabs 	= gtk.MenuItem("Show Tabs");
 		config 	= gtk.MenuItem("Configure");
 		blog 	= gtk.MenuItem("Blog");
 		donate 	= gtk.MenuItem("Donate");
@@ -171,6 +180,7 @@ class CoverGloobus:
 		quit 	= gtk.MenuItem("Quit");
 
 		menu.append (lyrics);
+		menu.append (tabs);
 		menu.append (config);
 		menu.append (blog);
 		menu.append (donate);
@@ -178,6 +188,7 @@ class CoverGloobus:
 		menu.append (quit);
 
 		lyrics.connect 	('button-press-event', self.menu_option_lyrics);
+		tabs.connect 	('button-press-event', self.menu_option_tabs);
 		config.connect 	('button-press-event', self.menu_option_config);
 		blog.connect	('button-press-event', self.menu_option_blog);
 		donate.connect	('button-press-event', self.menu_option_donate);
@@ -190,8 +201,11 @@ class CoverGloobus:
 	# ===================================== MENU OPTION===================================== #
 	##
 	def menu_option_lyrics(self,widget,event):
-		l = Lyrics( self.config )
+		l = Lyrics(self.config,g)
 		l.show_lyrics(self.player.get_artist(), self.player.get_title());
+	def menu_option_tabs(self,widget,event):
+	    t = Tabs(self.config,g)
+	    t.show_tabs(self.player.get_artist(), self.player.get_title())
 	def menu_option_config(self,widget,event):
 		g.debug("MENU OPTION: config")
 		#sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])));
@@ -323,7 +337,25 @@ class CoverGloobus:
 				self.player.last_song = self.player.get_title()
 				
 				if self.UIManager.albumcover_item:
-				    self.UIManager.albumcover_item.set_image(self.player.get_cover_path())				
+					#get the vars we need
+					cover =  self.player.get_cover_path()
+					artist = self.player.get_artist()
+					album =  self.player.get_album()
+					
+					#================================= GETTING COVER FROM AMAZON ============================== #
+					g.debug("COVER PATH:"+ cover)
+					if ( cover=="" or os.path.exists(cover)==False ):
+					#if (True):
+						g.debug("No cover given")
+						if int(self.config.get("AmazonCovers", "value")) == 1:
+							g.debug("Try to download cover")
+							self.UIManager.albumcover_item.set_image(self.amazon_fetch_cover(artist, album))
+						else:
+							g.debug("No cover")
+							self.UIManager.albumcover_item.set_image("")
+					else:
+						g.debug("Set cover the normal way")
+						self.UIManager.albumcover_item.set_image(self.player.get_cover_path())				
 				
 				self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),self.UIManager.get_height()),False)
 				try:
@@ -341,6 +373,61 @@ class CoverGloobus:
 		
 		return True
 
+	# ==================== FETCH COVER FROM AMAZON.COM ============================== #
+	def amazon_fetch_cover(self, artist, album):
+		# check connection
+		checkurl = "http://www.google.com/robots.txt"
+		try:
+			connection = urllib.urlopen(checkurl)
+			# succesfull, close connection
+			connection.close()
+		except:
+			# no internets!!! go return nothing
+			g.warning("No internet connection!")
+			return ""
+			
+		# make the vars lower
+		try:
+			artist = artist.lower()
+			album = album.lower()
+		except:
+			return ""
+		
+		# first check if we already have the cover
+		filepath = "~/.covers/"+artist+"-"+album+".jpg"
+		filepath = filepath.replace(" ","_")
+		filepath = os.path.expanduser(filepath)
+		
+		if os.path.isfile(filepath):
+			g.debug("Coverfile already exists!")
+			return filepath
+		
+		# strip the vars from spaces
+		artist = artist.replace(" ", "+")
+		album = album.replace(" ", "+")
+		
+		# cover is not yet downloaded!
+		URL = "http://www.albumart.org/index.php?srchkey="+artist+"+"+album+"&searchindex=Music"
+		
+		web = urllib.urlopen(URL)
+		webcode = web.read()
+		
+		regex = re.compile("<img src=\"(.*)\" border=\"0\" class=\"image_border\"")
+		
+		# find the url we need
+		try:
+			search = re.search(regex, webcode)
+			path = search.group(1)
+			g.debug("Image url: "+path)
+		except:
+			g.warning("Cover not found")
+			return 0
+		
+		# actually download it
+		urllib.urlretrieve(path, filepath)
+		
+		# return the path nice and sweet
+		return filepath
 
 	# ===================================== Set Callbacks ======= #
 	## This function is called every <b>2 seconds</b>, firsts checks if player is active,
@@ -414,5 +501,5 @@ if __name__ == '__main__':
        	g.set_debug(False)
     	
     c = CoverGloobus()
-    sys.exit(c.main())    
+    sys.exit(c.main())  
 

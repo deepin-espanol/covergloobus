@@ -52,7 +52,7 @@ class GenericPlayer:
 
 	## \return the path of the album art as string (not URI)
 	def get_cover_path(self):					#Get Cover Path
-		pass
+		return ""
 
 	## \return true if the player is running
 	def is_playing(self):						# Returns Boolean

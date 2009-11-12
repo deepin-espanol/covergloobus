@@ -23,8 +23,9 @@ class Lyrics:
 	lyricengine = None
 	
 	# ========================= CONSTRUCTOR ============================= #
-	def __init__(self, config):
-		self.config = config	
+	def __init__(self, config, colors):
+		self.config = config
+		self.g = colors	
 
 	# ========================== SHOW LYRICS============================== #
 	def show_lyrics(self, artist, song):
@@ -43,7 +44,7 @@ class Lyrics:
 			self.song = self.lyricengine.get_lyrics(artist,song)
 			#print self.song	
 		else:
-			self.song = "\n\n\n No song playing... \n\n\n";	
+			self.song = "\n No song playing... \n\n\n";	
 
 	# ========================== CREATE WINDOW ============================== #
 	def create_window(self):
@@ -67,7 +68,7 @@ class Lyrics:
 		
 		self.draw_buttons()
 
-		print "window created"
+		self.g.debug("Lyric window created")
 	
 	# ========================== EXPOSE EVENT ============================== #
 	def expose(self, widget, event):
@@ -135,10 +136,9 @@ class Lyrics:
 
 	# ========================== GET WIDTH ============================== #
 	def	get_width(self):
-	
-		print "GETTING WIDTH "
+		self.g.debug("Getting width")
 		if self.song == "":
-			print "No Song so we return 10"
+			self.g.debug("No Song so we return 10")
 			return 10
 		else:
 			size = 40
@@ -156,7 +156,7 @@ class Lyrics:
 	## @return None
 	##
 	## This function starts a draw when the window is clicked
-	def clicked(self,widget, event):
+	def clicked(self,widget,event):
 		if event.button == 2:
 			self.win.destroy()
 		else:
@@ -165,10 +165,20 @@ class Lyrics:
 	#====================== BUTTONS ======================================== #
 	def draw_buttons(self):
 		button = gtk.Button("Go to webpage")
-		button.connect 	('button-press-event', self.button_webpage);
+		button.connect('button-press-event', self.button_webpage)
+		
+		quitimage = gtk.Image()
+		quitimage.set_from_file("images/close_button.png")
+		
+		quit = gtk.EventBox()										# Create EventBox
+		quit.set_visible_window(False)								# Make EventBox transparent
+		quit.add(quitimage)											# Add our image to EventBox
+		quit.connect("button-press-event", self.close_lyrics_win)	# Bind EventBox to quit function on click
+		
 		fixed = gtk.Fixed()
 		
-		fixed.put(button,self.get_width()/2-50, self.get_height() - 35 )
+		fixed.put(quit,self.get_width()-20,5)
+		fixed.put(button,self.get_width()/2-50, self.get_height()-35)		
 		
 		fixed.show_all()
 		self.win.add(fixed)
@@ -176,7 +186,11 @@ class Lyrics:
 	#==================BUTTON_WEBPAGE =====================================#
 	def button_webpage(self,widget,event):
 		webpage = self.lyricengine.get_webpage()
-		print webpage
+		self.g.debug("URL: "+webpage)
 		os.system("gnome-open " + webpage);
-	
-
+		
+		
+	#================== CLOSE LYRICS WINDOW ===============================#
+	def close_lyrics_win(self,widget,event):
+		self.win.destroy()
+		self.g.debug("Lyric window closed")
