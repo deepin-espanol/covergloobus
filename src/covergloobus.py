@@ -79,8 +79,14 @@ class CoverGloobus:
 	def init(self):
 
 		homedir = os.path.expanduser("~")
-		self.config = ConfigParser.RawConfigParser()
-		self.config.read(homedir + '/.config/CoverGloobus/CoverGloobus.cfg')
+		self.config = ConfigParser.SafeConfigParser({'bar': 'Life', 'baz': 'hard'})
+
+		#Check if there is a config file, if not, create one with defaults
+		f = homedir + '/.config/CoverGloobus/CoverGloobus.cfg'
+		if os.path.isfile(f):
+			self.config.read(f)
+		else:
+			self.config = self.default_config(self.config)
 
 		self.UIManager = UI(self.win,g)  
 		self.UIManager.load_xml(os.path.abspath(os.path.dirname(sys.argv[0])) +"/themes/"+ self.config.get("Theme","name") + "/skin.xml")   
@@ -107,6 +113,25 @@ class CoverGloobus:
 		else:
 			g.warning("Player not started")
 
+	# ===================================== DEFAULT CONFIG ============================== #
+	def default_config(self,config):
+		config.add_section('StartPosition')
+		config.add_section('Theme')
+		config.add_section('Player')
+		config.add_section('Lyrics')
+		config.add_section('Tabs')
+		config.add_section('AmazonCovers')
+		config.set('StartPosition', 'x', 		"20")
+		config.set('StartPosition', 'y', 		"20")
+		config.set('StartPosition', 'ontop',	"0")
+		config.set('Theme',			'name',  	'BadChoice')
+		config.set('Player', 		'name',		'Rhythmbox')		
+		config.set('Lyrics', 		'name', 	'lyricswikia')
+		config.set('Tabs', 			'name', 	'ultimateguitar')
+		config.set('AmazonCovers', 	'value', 	'1')
+		
+		return config
+		
 	# ===================================== CLICKED ===================================== #
 	## 
 	## @param widget Main Application window
