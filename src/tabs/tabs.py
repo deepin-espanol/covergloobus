@@ -147,8 +147,8 @@ class Tabs:
 			for line in self.song.splitlines():
 				if len(line) > size:
 					size = len(line)
-					print line
-					print len(line)
+					#print line
+					#print len(line)
 			return size * 8  			#Need to find this value
 	
 	# ========================= CLICKED ===================================== #
