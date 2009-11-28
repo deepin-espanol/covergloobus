@@ -1,0 +1,3 @@
+#!/bin/bash
+
+python @prefix@/share/covergloobus/covergloobus.py $1

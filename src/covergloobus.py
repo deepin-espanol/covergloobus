@@ -47,15 +47,15 @@ from ui import *
 
 #print os.path.abspath(os.path.dirname(sys.argv[0]))
 
-sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])) + "/Players")
+sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])) + "/players")
 from GenericPlayer import *
 
 
-sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])) + "/Lyrics")
+sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])) + "/lyrics")
 from lyrics import *
 
 
-sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])) + "/Tabs")
+sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])) + "/tabs")
 from tabs import *
 
 if gtk.pygtk_version < (2,10,0):
@@ -76,11 +76,12 @@ class CoverGloobus:
 	
 	def init(self):
 
+		homedir = os.path.expanduser("~")
 		self.config = ConfigParser.RawConfigParser()
-		self.config.read(os.path.abspath(os.path.dirname(sys.argv[0])) + '/CoverGloobus.cfg')
+		self.config.read(homedir + '/.config/CoverGloobus/CoverGloobus.cfg')
 
 		self.UIManager = UI(self.win,g)  
-		self.UIManager.load_xml(os.path.abspath(os.path.dirname(sys.argv[0])) +"/Themes/"+ self.config.get("Theme","name") + "/skin.xml")   
+		self.UIManager.load_xml(os.path.abspath(os.path.dirname(sys.argv[0])) +"/themes/"+ self.config.get("Theme","name") + "/skin.xml")   
 
 		DBUS_NAME = "org.freedesktop.DBus"
 		DBUS_OBJECT = "/org/freedesktop/DBus"
@@ -95,6 +96,8 @@ class CoverGloobus:
 		#print "player = " +  config.get("Player","name") + "Player()"
 		exec "from "+ self.config.get("Player","name") + " import *"			#Import player
 		exec "self.player = " + self.config.get("Player","name") + "Player()"	#Create the player 
+		g.debug("Player: "+ self.config.get("Player","name"))
+		g.debug("Theme: "+ self.config.get("Theme","name"))
 
 		if self.player.is_active(self.dbus_iface):
 			self.player.active = True
@@ -148,7 +151,9 @@ class CoverGloobus:
 				self.config.set('StartPosition', 'x', str(save_pos[0]))
 				self.config.set('StartPosition', 'y', str(save_pos[1]))
 				self.config.set('StartPosition', 'ontop', str(int(ontop)))
-				f = open('CoverGloobus.cfg', 'wb')
+
+				homedir = os.path.expanduser("~")
+				f = open(homedir + '/.config/CoverGloobus/CoverGloobus.cfg', 'wb')
 				self.config.write(f)
 				g.debug("Position saved")
 				gtk.main_quit()
@@ -203,25 +208,32 @@ class CoverGloobus:
 	def menu_option_lyrics(self,widget,event):
 		l = Lyrics(self.config,g)
 		l.show_lyrics(self.player.get_artist(), self.player.get_title());
+
 	def menu_option_tabs(self,widget,event):
 	    t = Tabs(self.config,g)
 	    t.show_tabs(self.player.get_artist(), self.player.get_title())
+
 	def menu_option_config(self,widget,event):
 		g.debug("MENU OPTION: config")
 		#sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])));
-		os.system("python "+ os.path.abspath(os.path.dirname(sys.argv[0])) + "/CoverGloobus-config.py " + str(os.getpid()) + " &");
+		os.system("python "+ os.path.abspath(os.path.dirname(sys.argv[0])) + "/covergloobus-config.py " + str(os.getpid()) + " &");
+
 	def menu_option_blog(self,widget,event):
 		os.system("gnome-open http://gloobus.wordpress.com/");
+
 	def menu_option_donate(self,widget,event):
 		os.system("gnome-open \"https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=guitarboy000%40gmail%2ecom&item_name=Gloobus%2c%20A%20Quicklook%20for%20linux&no_shipping=0&no_note=1&tax=0&currency_code=EUR&lc=US&bn=PP%2dDonationsBF&chars\"");
+
 	def menu_option_bug(self,widget,event):
 		os.system("gnome-open https://bugs.launchpad.net/covergloobus");
+
 	def menu_option_quit(self,widget,event):
 		save_pos = self.win.get_position()
 		self.config.set('StartPosition', 'x', str(save_pos[0]))
 		self.config.set('StartPosition', 'y', str(save_pos[1]))
 		self.config.set('StartPosition', 'ontop', str(int(ontop)))
-		f = open('CoverGloobus.cfg', 'wb')
+		homedir = os.path.expanduser("~")
+		f = open(homedir + '/.config/CoverGloobus/CoverGloobus.cfg', 'wb')
 		self.config.write(f)
 		g.debug("Position saved")
 		gtk.main_quit()
@@ -239,8 +251,8 @@ class CoverGloobus:
 	def expose(self, widget, event):
 		global supports_alpha
 
-		(width, height) = widget.get_size()			 	#Get window size
-		cr = widget.window.cairo_create()				#Get a cairo context
+		(width, height) = widget.get_size()			#Get window size
+		cr = widget.window.cairo_create()			#Get a cairo context
 		
 	   
 		cr.set_source_rgba(1.0, 1.0, 1.0, 0.0)		#Make the window transparent

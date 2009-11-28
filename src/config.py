@@ -1,0 +1,8 @@
+prefix="/home/jordi/TEST"
+datadir="/home/jordi/TEST/share"
+localedir=datadir+"/locale"
+pkgdatadir="/home/jordi/TEST/share/covergloobus"
+libdir="/home/jordi/TEST/lib"
+libexecdir="/home/jordi/TEST/libexec"
+PACKAGE="covergloobus"
+VERSION="1.6"

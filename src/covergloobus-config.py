@@ -33,11 +33,13 @@ import glob
 import gtk
 import signal
 from colors import *
+import gettext
+import config
 
 # =============== GET LYRYCS ENGINES =======#
 def get_lyrics_names():
 
-	path = abspath + '/Lyrics/'
+	path = abspath + '/lyrics/'
 	lyrics = []
 	for infile in glob.glob( os.path.join(path, '*.py') ):
 		#print "current file is: " + infile[len(abspath)+8:]
@@ -48,7 +50,7 @@ def get_lyrics_names():
 # =============== GET TABS ENGINES =========#
 def get_tabs_names():
 
-	path = abspath + '/Tabs/'
+	path = abspath + '/tabs/'
 	tabs = []
 	for infile in glob.glob( os.path.join(path, '*.py') ):
 		#print "current file is: " + infile[len(abspath)+6:]
@@ -58,7 +60,7 @@ def get_tabs_names():
 
 # =============== GET PLAYERS ==============#
 def get_player_names():
-	path = abspath +'/Players/'
+	path = abspath +'/players/'
 	players = []
 
 	for infile in glob.glob( os.path.join(path, '*.py') ):
@@ -68,7 +70,7 @@ def get_player_names():
 
 # =============== GET THEMES ==============#
 def get_themes_names():
-	path = abspath +'/Themes/'
+	path = abspath +'/themes/'
 	themes = []
 
 
@@ -82,15 +84,16 @@ def get_themes_names():
 def load_config():
 	global config
 	config = ConfigParser.RawConfigParser()
-	config.read(abspath + '/CoverGloobus.cfg')
+	homedir = os.path.expanduser("~")
+	config.read(homedir + '/.config/CoverGloobus/CoverGloobus.cfg')
 
-	c.debug("Position to start: " + config.get('StartPosition','x') + "," + config.get ("StartPosition",'y'))
-	c.debug("Theme Name:" + config.get("Theme","name"))
-	c.debug("Player Name:" + config.get("Player","name"))
-	c.debug("Lyrics Name:" + config.get("Lyrics","name"))
-	c.debug("Tabs Name:" + config.get("Tabs","name"))
-	c.debug("On top?:" + config.get("StartPosition","ontop"))
-	c.debug("Amazon Covers:" + config.get("AmazonCovers","value"))
+	c.debug("Position to start: " 	+ config.get('StartPosition','x') + "," + config.get ("StartPosition",'y'))
+	c.debug("Theme Name:" 			+ config.get("Theme","name"))
+	c.debug("Player Name:" 			+ config.get("Player","name"))
+	c.debug("Lyrics Name:" 			+ config.get("Lyrics","name"))
+	c.debug("Tabs Name:" 			+ config.get("Tabs","name"))
+	c.debug("On top?:" 				+ config.get("StartPosition","ontop"))
+	c.debug("Amazon Covers:" 		+ config.get("AmazonCovers","value"))
 
 	if(debug):
 		print get_themes_names()
@@ -136,7 +139,7 @@ class GUI:
 		general_container = gtk.VBox(False,5)
 
 		#================= X START POS ================= #
-		label1 = gtk.Label	("Start Position x:")
+		label1 = gtk.Label(_("Start Position x:"))
 		self.entry1 = gtk.Entry(5)
 		self.entry1.set_text(config.get('StartPosition','x') )
 		self.entry1.set_width_chars(5)
@@ -144,7 +147,7 @@ class GUI:
 		container1.add(self.entry1)
 
 		#================= Y START POS ================= #
-		label2 = gtk.Label("Start Position y:")
+		label2 = gtk.Label(_("Start Position y:"))
 		self.entry2 = gtk.Entry(5)
 		self.entry2.set_text(config.get('StartPosition','y') )
 		self.entry2.set_width_chars(5)
@@ -152,7 +155,7 @@ class GUI:
 		container2.add(self.entry2)
 
 		#=================== THEME ================== #
-		label3 = gtk.Label("Theme:")
+		label3 = gtk.Label(_("Theme:"))
 		self.entry3 = gtk.combo_box_new_text()
 		for i in range(len(get_themes_names())):
 			self.entry3.append_text(get_themes_names()[i])
@@ -167,14 +170,15 @@ class GUI:
 
 		#============== THEME SCREENSHOT ================ #
 		try:
-			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file(abspath + "/Themes/"+  self.entry3.get_active_text() + "/screenshot.png"))
+			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file(abspath + "/themes/"+  self.entry3.get_active_text() + "/screenshot.png"))
 		except: 
-			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file(abspath + "/Themes/noscreenshot.png"))
+			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file(abspath + "/themes/noscreenshot.png"))
+			c.warning("No Screenshoot")
 		
 		imagecontainer.add(self.image)
 		
 		#=================== PLAYER ================== #
-		label4 = gtk.Label("Player:")
+		label4 = gtk.Label(_("Player:"))
 		self.entry4 = gtk.combo_box_new_text()
 		for i in range(len(get_player_names())):
 			self.entry4.append_text(get_player_names()[i])
@@ -186,7 +190,7 @@ class GUI:
 		container4.add(self.entry4)
 
 		#=================== LYRICS ================== #
-		label5 = gtk.Label("Lyric Engine:")
+		label5 = gtk.Label(_("Lyric Engine:"))
 		self.entry5 = gtk.combo_box_new_text()
 		for i in range(len(get_lyrics_names())):
 			self.entry5.append_text(get_lyrics_names()[i])
@@ -210,22 +214,22 @@ class GUI:
 		container6.add(self.entry6)		
 		
 		#=============== ALLWAYS ON TOP ================== #
-		self.entry7 = gtk.CheckButton(label=" Always on top", use_underline=False)  
+		self.entry7 = gtk.CheckButton(label=_("Always on top"), use_underline=False)  
 		c.debug("On Top:" + str(bool(config.get("StartPosition","ontop"))))
 		self.entry7.set_active(int(config.get("StartPosition","ontop")))
 
 		container7.add(self.entry7)		
 		
 		#=============== ENABLE AMAZON ================== #
-		self.entry9 = gtk.CheckButton(label=" Enable Amazon Covers", use_underline=False)  
+		self.entry9 = gtk.CheckButton(label=_("Enable Amazon Covers"), use_underline=False)  
 		c.debug("Amazon Covers:" + str(bool(config.get("AmazonCovers","value"))))
 		self.entry9.set_active(int(config.get("AmazonCovers","value")))
 
 		container9.add(self.entry9)			
 
 		#=================== BUTTONS  ===================== #
-		ok_button = gtk.Button("Save")
-		cancel_button = gtk.Button("Cancel")
+		ok_button = gtk.Button(_("Save"))
+		cancel_button = gtk.Button(_("Cancel"))
 
 		container8.add(cancel_button)			
 		container8.add(ok_button)				
@@ -270,12 +274,13 @@ class GUI:
 		config.set('AmazonCovers', 'value', str(int(self.entry9.get_active())))
 
 		#print "PATH==> "+ path;
-		f = open(abspath + '/CoverGloobus.cfg', 'wb')
+		homedir = os.path.expanduser("~")
+		f = open(homedir + '/.config/CoverGloobus/CoverGloobus.cfg', 'wb')
 		config.write(f)
 		
 		try:
 			os.kill(int(pid),signal.SIGKILL);
-			os.system("python "+ abspath + "/CoverGloobus.py &")
+			os.system("python "+ abspath + "/covergloobus.py &")
 			gtk.main_quit()
 		except:
 			gtk.main_quit()
@@ -284,9 +289,9 @@ class GUI:
 	def change(self,widget):
 		#print "Changed!!!!"
 		try:
-			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file(abspath + "/Themes/"+ self.entry3.get_active_text() + "/screenshot.png"))
+			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file(abspath + "/themes/"+ self.entry3.get_active_text() + "/screenshot.png"))
 		except:
-			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file(abspath +"/Themes/noscreenshot.png"))
+			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file(abspath +"/themes/noscreenshot.png"))
 		
 #=========================================#
 #												 MAIN 												#
@@ -295,11 +300,18 @@ global win
 global path
 global debug
 
+#TRANSLATIONS
+gettext.bindtextdomain('covergloobus', config.prefix+'/share/locale/')		##TODO GET IT FROM CONFIG
+gettext.textdomain('covergloobus')
+_ = gettext.gettext
+
 debug = False
 pid = None
 c = colors()
 
 abspath = os.path.abspath(os.path.dirname(sys.argv[0]))	#Set the current path
+
+
 #Know the pid to restart covergloobus
 try:        
         for i in range(len(sys.argv)):
@@ -310,7 +322,10 @@ try:
                         pid = sys.argv[i]
 except:
         if(pid == None):
-                c.info("Running config in standalone mode")
+                c.info(_("Running config in standalone mode"))
+
+c.debug("Prefix: " + config.prefix)
+c.debug("Path: "   + abspath)
 
 win = gtk.Window()
 win.set_title('CoverGloobus Configuration')
