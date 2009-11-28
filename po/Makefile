@@ -73,6 +73,7 @@ $(POFILES) $(GMOFILES) \
 $(DISTFILES.extra1) $(DISTFILES.extra2) $(DISTFILES.extra3)
 
 POTFILES = \
+     ../src/covergloobus.py \
      ../src/covergloobus-config.py
 
 CATALOGS =  ca.gmo

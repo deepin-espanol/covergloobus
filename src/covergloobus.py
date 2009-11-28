@@ -41,6 +41,8 @@ import dbus
 import urllib
 import re
 import subprocess
+import gettext
+import config
 
 from colors import *
 from ui import *
@@ -176,13 +178,13 @@ class CoverGloobus:
 	## This function creates and shows the menu
 	def menu(self,event):
 		menu 	= gtk.Menu();
-		lyrics 	= gtk.MenuItem("Show Lyrics");
-		tabs 	= gtk.MenuItem("Show Tabs");
-		config 	= gtk.MenuItem("Configure");
-		blog 	= gtk.MenuItem("Blog");
-		donate 	= gtk.MenuItem("Donate");
-		bug 	= gtk.MenuItem("Report Bug");
-		quit 	= gtk.MenuItem("Quit");
+		lyrics 	= gtk.MenuItem(_("Show Lyrics"));
+		tabs 	= gtk.MenuItem(_("Show Tabs"));
+		config 	= gtk.MenuItem(_("Configure"));
+		blog 	= gtk.MenuItem(_("Blog"));
+		donate 	= gtk.MenuItem(_("Donate"));
+		bug 	= gtk.MenuItem(_("Report Bug"));
+		quit 	= gtk.MenuItem(_("Quit"));
 
 		menu.append (lyrics);
 		menu.append (tabs);
@@ -371,7 +373,7 @@ class CoverGloobus:
 				
 				self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),self.UIManager.get_height()),False)
 				try:
-					g.info("Song Changed: " + self.player.last_song)
+					g.info(_("Song Changed: " + self.player.last_song))
 				except:
 					g.warning("Song Changed ???")
 		    	
@@ -511,13 +513,19 @@ class CoverGloobus:
 		return True
 
 if __name__ == '__main__':
-    g = colors()
-    try:
-    	sys.argv[1] == '--debug'
-    	g.set_debug(True)	
-    except:
-       	g.set_debug(False)
+
+	#TRANSLATIONS
+	gettext.bindtextdomain('covergloobus', config.prefix+'/share/locale/')		##TODO GET IT FROM CONFIG
+	gettext.textdomain('covergloobus')
+	_ = gettext.gettext
+
+	g = colors()
+	try:
+		sys.argv[1] == '--debug'
+		g.set_debug(True)	
+	except:
+		g.set_debug(False)
     	
-    c = CoverGloobus()
-    sys.exit(c.main())  
+	c = CoverGloobus()
+	sys.exit(c.main())  
 
