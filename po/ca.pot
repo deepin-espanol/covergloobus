@@ -1,0 +1,57 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR Jordi Hernandez
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: covergloobus 1.6\n"
+"Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
+"POT-Creation-Date: 2009-11-28 11:57+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: Jordi Hernandez <EMAIL@ADDRESS>\n"
+"Language-Team: ca <ca@ca.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/covergloobus-config.py:216
+msgid "Always on top"
+msgstr "Sempre Per Damunt"
+
+#: src/covergloobus-config.py:231
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: src/covergloobus-config.py:223
+msgid "Enable Amazon Covers"
+msgstr "Habilitar les covertes de Amazon"
+
+#: src/covergloobus-config.py:192
+msgid "Lyric Engine:"
+msgstr "Motor de lletres"
+
+#: src/covergloobus-config.py:180
+msgid "Player:"
+msgstr "Reproductor"
+
+#: src/covergloobus-config.py:321
+msgid "Running config in standalone mode"
+msgstr "L'aplicació de configuració s'estè executant en mode solitari"
+
+#: src/covergloobus-config.py:230
+msgid "Save"
+msgstr "Desar"
+
+#: src/covergloobus-config.py:141
+msgid "Start Position x:"
+msgstr "Posició d'arrancada x"
+
+#: src/covergloobus-config.py:149
+msgid "Start Position y:"
+msgstr "Posició d'arrancada y"
+
+#: src/covergloobus-config.py:157
+msgid "Theme:"
+msgstr "Pell"

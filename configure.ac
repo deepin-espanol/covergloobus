@@ -1,0 +1,54 @@
+AC_INIT(src/covergloobus-config.py)
+
+AM_INIT_AUTOMAKE(covergloobus, 1.6, http://launchpad.net/covergloobus)
+
+AM_SILENT_RULES([yes])
+
+AM_MAINTAINER_MODE
+
+#check for python
+AM_PATH_PYTHON
+AM_GNU_GETTEXT([external])
+
+AC_CONFIG_HEADER(config.h)
+
+#PKG_CHECK_MODULES(PYGTK, pygtk-2.0)
+AC_SUBST(PYGTK_CFLAGS)
+AC_SUBST(PYGTK_LIBS)
+
+
+#Set PACKAGE PREFIX
+if test "x${prefix}" = "xNONE"; then
+	prefix=/usr/
+fi
+
+AC_DEFINE_UNQUOTED(PACKAGE_DATA_PATH, 	"${prefix}/share/covergloobus","Dynamic Data path")
+
+
+AC_CONFIG_FILES([ po/Makefile.in
+	Makefile
+	src/Makefile
+	src/players/Makefile
+	src/lyrics/Makefile
+	src/tabs/Makefile
+	data/Makefile
+	data/themes/Makefile
+	data/themes/simple/Makefile 
+	data/images/Makefile	 	
+])
+
+
+AC_OUTPUT
+
+echo
+echo
+echo "           $PACKAGE - $VERSION"
+echo
+echo
+echo "          Prefix .............$prefix"
+echo
+echo
+echo "Run \"make\" to create the needed files"
+echo "then run \"make install\" as root to install the $PACKAGE $VERSION"
+echo 
+echo
