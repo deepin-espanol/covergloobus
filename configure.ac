@@ -27,13 +27,15 @@ AC_DEFINE_UNQUOTED(PACKAGE_DATA_PATH, 	"${prefix}/share/covergloobus","Dynamic D
 AC_CONFIG_FILES([ po/Makefile.in
 	Makefile
 	src/Makefile
+	src/scripts/Makefile
 	src/players/Makefile
 	src/lyrics/Makefile
 	src/tabs/Makefile
 	data/Makefile
 	data/themes/Makefile
 	data/themes/simple/Makefile 
-	data/images/Makefile	 	
+	data/images/Makefile
+
 ])
 
 

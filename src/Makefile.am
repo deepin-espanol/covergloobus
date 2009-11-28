@@ -4,10 +4,10 @@ SUBDIRS = lyrics players tabs scripts
 	
 covergloobusdir = $(prefix)/share/covergloobus
 covergloobus_PYTHON = \
+	covergloobus.py \
 	covergloobus-config.py \
-	config.py \
 	colors.py \
 	ui.py \
-	GenericPlayer.py \
-	covergloobus.py
+	GenericPlayer.py 
+
 

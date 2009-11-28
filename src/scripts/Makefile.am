@@ -1,6 +1,5 @@
 #We create the config.py file from the template config.py.in 
 #replacing the variable names for the good ones
-SUBDIRS = lyrics players tabs
 
 do_subst = sed \
 	-e s![@]PYTHON[@]![@]PYTHON[@]! 	\
@@ -12,18 +11,9 @@ do_subst = sed \
 	-e s![@]PACKAGE[@]!$(PACKAGE)!g		\
 	-e s![@]VERSION[@]!$(VERSION)!g		
 	
-covergloobusdir = $(prefix)/share/covergloobus
-covergloobus_PYTHON = \
-	covergloobus-config.py \
-	config.py \
-	colors.py \
-	ui.py \
-	GenericPlayer.py \
-	covergloobus.py
-
 bin_SCRIPTS = covergloobus covergloobus-config
 
-CLEANFILES = config.py
+CLEANFILES = config.py covergloobus co
 EXTRA_DIST = config.py.in covergloobus.in covergloobus-config.in
 
 all: all-am
