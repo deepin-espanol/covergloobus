@@ -1,3 +1,0 @@
-#!/bin/bash
-
-python /home/jordi/TEST/share/covergloobus/covergloobus-config.py $1
