@@ -34,6 +34,7 @@ AC_CONFIG_FILES([ po/Makefile.in
 	data/Makefile
 	data/themes/Makefile
 	data/themes/simple/Makefile 
+	data/themes/BadChoice/Makefile 
 	data/images/Makefile
 
 ])
