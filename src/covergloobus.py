@@ -405,6 +405,12 @@ class CoverGloobus:
 		except:
 			return ""
 		
+		# check for ~/.covers
+		d = os.path.dirname(os.path.expanduser("~") + "/.covers/")
+		if not os.path.exists(d):
+			g.debug("no .covers dir so creating it")
+			os.makedirs(d)
+
 		# first check if we already have the cover
 		filepath = "~/.covers/"+artist+"-"+album+".jpg"
 		filepath = filepath.replace(" ","_")

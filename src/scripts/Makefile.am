@@ -13,7 +13,10 @@ do_subst = sed \
 	
 bin_SCRIPTS = covergloobus covergloobus-config
 
-CLEANFILES = config.py covergloobus co
+covergloobusdir = $(prefix)/share/covergloobus
+covergloobus_PYTHON = config.py
+
+CLEANFILES = config.py covergloobus covergloobus-config
 EXTRA_DIST = config.py.in covergloobus.in covergloobus-config.in
 
 all: all-am
