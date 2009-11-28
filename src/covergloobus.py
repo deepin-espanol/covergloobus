@@ -115,6 +115,7 @@ class CoverGloobus:
 
 	# ===================================== DEFAULT CONFIG ============================== #
 	def default_config(self,config):
+		g.warning("Using default Configuration")
 		config.add_section('StartPosition')
 		config.add_section('Theme')
 		config.add_section('Player')
@@ -129,7 +130,20 @@ class CoverGloobus:
 		config.set('Lyrics', 		'name', 	'lyricswikia')
 		config.set('Tabs', 			'name', 	'ultimateguitar')
 		config.set('AmazonCovers', 	'value', 	'1')
-		
+	
+		homedir = os.path.expanduser("~")
+
+		d = os.path.dirname(homedir + '/.config/CoverGloobus/CoverGloobus.cfg')
+		g.debug("Configuration dir path" + d)
+		if not os.path.exists(d):
+				g.warning("Create configuration directory")
+				os.makedirs(d)
+			
+
+		f = open(homedir + '/.config/CoverGloobus/CoverGloobus.cfg', 'wb')
+		config.write(f)
+		f.close()
+	
 		return config
 		
 	# ===================================== CLICKED ===================================== #
@@ -433,7 +447,8 @@ class CoverGloobus:
 			return ""
 		
 		# check for ~/.covers
-		d = os.path.dirname(os.path.expanduser("~") + "/.covers/")
+		d = os.path.dirname(os.path.expanduser("~") + "/.covers/something.XXX")
+		g.debug("Path for Amazon covers: " + d)
 		if not os.path.exists(d):
 			g.debug("no .covers dir so creating it")
 			os.makedirs(d)

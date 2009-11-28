@@ -80,12 +80,51 @@ def get_themes_names():
 			themes.append(infile[len(abspath)+8:])
 	return themes
 
+#=================== DEFAULT CONFIGURATION ================== #			
+def default_config(config):
+	c.warning("Using default Configuration")
+	config.add_section('StartPosition')
+	config.add_section('Theme')
+	config.add_section('Player')
+	config.add_section('Lyrics')
+	config.add_section('Tabs')
+	config.add_section('AmazonCovers')
+	config.set('StartPosition', 'x', 		"20")
+	config.set('StartPosition', 'y', 		"20")
+	config.set('StartPosition', 'ontop',	"0")
+	config.set('Theme',			'name',  	'BadChoice')
+	config.set('Player', 		'name',		'Rhythmbox')		
+	config.set('Lyrics', 		'name', 	'lyricswikia')
+	config.set('Tabs', 			'name', 	'ultimateguitar')
+	config.set('AmazonCovers', 	'value', 	'1')
+	
+	homedir = os.path.expanduser("~")
+
+	d = os.path.dirname(homedir + '/.config/CoverGloobus/CoverGloobus.cfg')
+	c.debug("Configuration dir path" + d)
+	if not os.path.exists(d):
+			c.warning("Create configuration directory")
+			os.makedirs(d)
+			
+
+	f = open(homedir + '/.config/CoverGloobus/CoverGloobus.cfg', 'wb')
+	config.write(f)
+	f.close()
+	
+	return config
+		
 # ================== MAIN ================#
 def load_config():
 	global config
 	config = ConfigParser.RawConfigParser()
+
+	#Check if there is a config file, if not, create one with defaults
 	homedir = os.path.expanduser("~")
-	config.read(homedir + '/.config/CoverGloobus/CoverGloobus.cfg')
+	f = homedir + '/.config/CoverGloobus/CoverGloobus.cfg'
+	if os.path.isfile(f):
+		config.read(f)
+	else:
+		config = default_config(config)
 
 	c.debug("Position to start: " 	+ config.get('StartPosition','x') + "," + config.get ("StartPosition",'y'))
 	c.debug("Theme Name:" 			+ config.get("Theme","name"))
@@ -284,6 +323,7 @@ class GUI:
 			gtk.main_quit()
 		except:
 			gtk.main_quit()
+
 			
 	#=================== LOAD THEME SCREENSHOT =============== #
 	def change(self,widget):
