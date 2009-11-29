@@ -35,12 +35,12 @@ INSTALL_DATA = ${INSTALL} -m 644
 # We use $(mkdir_p).
 # In automake <= 1.9.x, $(mkdir_p) is defined either as "mkdir -p --" or as
 # "$(mkinstalldirs)" or as "$(install_sh) -d". For these automake versions,
-# ${SHELL} /home/jordi/Escriptori/CoverGloobus/install-sh does not start with $(SHELL), so we add it.
+# ${SHELL} /home/jordi/Escriptori/covergloobus/install-sh does not start with $(SHELL), so we add it.
 # In automake >= 1.10, /bin/mkdir -p is derived from ${MKDIR_P}, which is defined
 # either as "/path/to/mkdir -p" or ".../install-sh -c -d". For these automake
 # versions, $(mkinstalldirs) and $(install_sh) are unused.
-mkinstalldirs = $(SHELL) ${SHELL} /home/jordi/Escriptori/CoverGloobus/install-sh -d
-install_sh = $(SHELL) ${SHELL} /home/jordi/Escriptori/CoverGloobus/install-sh
+mkinstalldirs = $(SHELL) ${SHELL} /home/jordi/Escriptori/covergloobus/install-sh -d
+install_sh = $(SHELL) ${SHELL} /home/jordi/Escriptori/covergloobus/install-sh
 MKDIR_P = /bin/mkdir -p
 mkdir_p = /bin/mkdir -p
 
@@ -62,10 +62,10 @@ MSGINIT = msginit
 MSGCONV = msgconv
 MSGFILTER = msgfilter
 
-POFILES =  ca.po
-GMOFILES =  ca.gmo
-UPDATEPOFILES =  ca.po-update
-DUMMYPOFILES =  ca.nop
+POFILES =  ca.po es.po fr.po hu.po
+GMOFILES =  ca.gmo es.gmo fr.gmo hu.gmo
+UPDATEPOFILES =  ca.po-update es.po-update fr.po-update hu.po-update
+DUMMYPOFILES =  ca.nop es.nop fr.nop hu.nop
 DISTFILES.common = Makefile.in.in remove-potcdate.sin \
 $(DISTFILES.common.extra1) $(DISTFILES.common.extra2) $(DISTFILES.common.extra3)
 DISTFILES = $(DISTFILES.common) Makevars POTFILES.in \
@@ -76,7 +76,7 @@ POTFILES = \
      ../src/covergloobus.py \
      ../src/covergloobus-config.py
 
-CATALOGS =  ca.gmo
+CATALOGS =  ca.gmo es.gmo fr.gmo hu.gmo
 
 # Makevars gets inserted here. (Don't remove this line!)
 # Makefile variables for PO directory in any package using GNU gettext.
