@@ -43,6 +43,8 @@ AC_CONFIG_FILES([ po/Makefile.in
 	data/themes/iSticky/Makefile
 	data/themes/LucidDark/Makefile
 	data/themes/Polaroid/Makefile
+	data/themes/Postcard/Makefile
+	data/themes/Postcard2/Makefile
 	data/themes/simple/Makefile 
 	data/images/Makefile
 
