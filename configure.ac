@@ -46,6 +46,7 @@ AC_CONFIG_FILES([ po/Makefile.in
 	data/themes/Postcard/Makefile
 	data/themes/Postcard2/Makefile
 	data/themes/simple/Makefile 
+	data/themes/Vinyl/Makefile
 	data/images/Makefile
 
 ])
