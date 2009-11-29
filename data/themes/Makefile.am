@@ -1,4 +1,4 @@
-SUBDIRS = simple BadChoice 45Controls BoxOfTricks BoxOfTricksMod
+SUBDIRS = simple BadChoice 45Controls BoxOfTricks BoxOfTricksMod corner
 
 themesdir = $(prefix)/share/covergloobus/themes
 

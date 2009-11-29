@@ -1,5 +1,5 @@
 themesdir = $(prefix)/share/covergloobus/themes
-thisthemedir = $(themesdir)/BoxOfTricks
+thisthemedir = $(themesdir)/BoxOfTricksMod
 
 thistheme_DATA = \
 	case.png \
