@@ -40,6 +40,7 @@ AC_CONFIG_FILES([ po/Makefile.in
 	data/themes/corner/Makefile
 	data/themes/Coversutra/Makefile
 	data/themes/Dirty/Makefile
+	data/themes/iSticky/Makefile
 	data/themes/simple/Makefile 
 	data/images/Makefile
 

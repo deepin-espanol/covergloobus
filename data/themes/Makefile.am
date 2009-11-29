@@ -1,4 +1,4 @@
-SUBDIRS = simple BadChoice 45Controls BoxOfTricks BoxOfTricksMod corner Coversutra Dirty
+SUBDIRS = 45Controls BadChoice BoxOfTricks BoxOfTricksMod corner Coversutra Dirty iSticky simple
 
 themesdir = $(prefix)/share/covergloobus/themes
 
