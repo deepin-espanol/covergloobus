@@ -1,0 +1,58 @@
+# Brazilian Portuguese translation for covergloobus
+# Copyright (c) 2009 Rosetta Contributors and Canonical Ltd 2009
+# This file is distributed under the same license as the covergloobus package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2009.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: covergloobus\n"
+"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
+"POT-Creation-Date: 2009-11-28 11:57+0100\n"
+"PO-Revision-Date: 2009-11-29 11:30+0000\n"
+"Last-Translator: Raylton <Unknown>\n"
+"Language-Team: Brazilian Portuguese <pt_BR@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Launchpad-Export-Date: 2009-11-30 04:39+0000\n"
+"X-Generator: Launchpad (build Unknown)\n"
+
+#: src/covergloobus-config.py:216
+msgid "Always on top"
+msgstr "Sempre no topo"
+
+#: src/covergloobus-config.py:231
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: src/covergloobus-config.py:223
+msgid "Enable Amazon Covers"
+msgstr "Habilitar Amazon Covers"
+
+#: src/covergloobus-config.py:192
+msgid "Lyric Engine:"
+msgstr "Motor de Legenda:"
+
+#: src/covergloobus-config.py:180
+msgid "Player:"
+msgstr "Tocador:"
+
+#: src/covergloobus-config.py:321
+msgid "Running config in standalone mode"
+msgstr "Iniciar configuração no modo autônomo"
+
+#: src/covergloobus-config.py:230
+msgid "Save"
+msgstr "Salvar"
+
+#: src/covergloobus-config.py:141
+msgid "Start Position x:"
+msgstr "Posição inicial x:"
+
+#: src/covergloobus-config.py:149
+msgid "Start Position y:"
+msgstr "Posição inicial y:"
+
+#: src/covergloobus-config.py:157
+msgid "Theme:"
+msgstr "Tema:"

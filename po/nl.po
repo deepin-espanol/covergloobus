@@ -1,0 +1,58 @@
+# Dutch translation for covergloobus
+# Copyright (c) 2009 Rosetta Contributors and Canonical Ltd 2009
+# This file is distributed under the same license as the covergloobus package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2009.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: covergloobus\n"
+"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
+"POT-Creation-Date: 2009-11-28 11:57+0100\n"
+"PO-Revision-Date: 2009-11-29 13:56+0000\n"
+"Last-Translator: Jaap Broekhuizen <Unknown>\n"
+"Language-Team: Dutch <nl@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Launchpad-Export-Date: 2009-11-30 04:39+0000\n"
+"X-Generator: Launchpad (build Unknown)\n"
+
+#: src/covergloobus-config.py:216
+msgid "Always on top"
+msgstr "Altijd op voorgrond"
+
+#: src/covergloobus-config.py:231
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: src/covergloobus-config.py:223
+msgid "Enable Amazon Covers"
+msgstr "Activeer Amazon Albumhoezen"
+
+#: src/covergloobus-config.py:192
+msgid "Lyric Engine:"
+msgstr "Songtekst Engine:"
+
+#: src/covergloobus-config.py:180
+msgid "Player:"
+msgstr "Speler"
+
+#: src/covergloobus-config.py:321
+msgid "Running config in standalone mode"
+msgstr "Configuratie in standalone modus uitvoeren"
+
+#: src/covergloobus-config.py:230
+msgid "Save"
+msgstr "Opslaan"
+
+#: src/covergloobus-config.py:141
+msgid "Start Position x:"
+msgstr "Start positie x:"
+
+#: src/covergloobus-config.py:149
+msgid "Start Position y:"
+msgstr "Start positie y:"
+
+#: src/covergloobus-config.py:157
+msgid "Theme:"
+msgstr "Thema:"
