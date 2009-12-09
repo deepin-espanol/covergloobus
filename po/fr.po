@@ -6,85 +6,53 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
-"Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
-"POT-Creation-Date: 2009-11-29 12:05+0100\n"
-"PO-Revision-Date: 2009-11-28 20:09+0000\n"
+"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
+"POT-Creation-Date: 2009-11-28 11:57+0100\n"
+"PO-Revision-Date: 2009-12-08 13:09+0000\n"
 "Last-Translator: Pierre Slamich <pierre.slamich@gmail.com>\n"
 "Language-Team: French <fr@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2009-11-29 04:36+0000\n"
+"X-Launchpad-Export-Date: 2009-12-09 04:33+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
-#: src/covergloobus-config.py:256
+#: src/covergloobus-config.py:216
 msgid "Always on top"
 msgstr "Toujours au premier plan"
 
-#: src/covergloobus.py:223
-msgid "Blog"
-msgstr ""
-
-#: src/covergloobus-config.py:271
+#: src/covergloobus-config.py:231
 msgid "Cancel"
 msgstr "Annuler"
 
-#: src/covergloobus.py:222
-msgid "Configure"
-msgstr ""
-
-#: src/covergloobus.py:224
-msgid "Donate"
-msgstr ""
-
-#: src/covergloobus-config.py:263
+#: src/covergloobus-config.py:223
 msgid "Enable Amazon Covers"
 msgstr "Activer les Couvertures Amazon"
 
-#: src/covergloobus-config.py:232
+#: src/covergloobus-config.py:192
 msgid "Lyric Engine:"
 msgstr "Moteur de recherche de paroles :"
 
-#: src/covergloobus-config.py:220
+#: src/covergloobus-config.py:180
 msgid "Player:"
 msgstr "Lecteur :"
 
-#: src/covergloobus.py:226
-msgid "Quit"
-msgstr ""
-
-#: src/covergloobus.py:225
-msgid "Report Bug"
-msgstr ""
-
-#: src/covergloobus-config.py:365
+#: src/covergloobus-config.py:321
 msgid "Running config in standalone mode"
-msgstr ""
+msgstr "Exécution de l'interface de configuration en mode autonome"
 
-#: src/covergloobus-config.py:270
+#: src/covergloobus-config.py:230
 msgid "Save"
 msgstr "Enregistrer"
 
-#: src/covergloobus.py:220
-msgid "Show Lyrics"
-msgstr ""
-
-#: src/covergloobus.py:221
-msgid "Show Tabs"
-msgstr ""
-
-#: src/covergloobus.py:415
-msgid "Song Changed: "
-msgstr ""
-
-#: src/covergloobus-config.py:181
+#: src/covergloobus-config.py:141
 msgid "Start Position x:"
 msgstr "Abscisse x de démarrage :"
 
-#: src/covergloobus-config.py:189
+#: src/covergloobus-config.py:149
 msgid "Start Position y:"
 msgstr "Ordonnée y de démarrage :"
 
-#: src/covergloobus-config.py:197
+#: src/covergloobus-config.py:157
 msgid "Theme:"
 msgstr "Thème :"
