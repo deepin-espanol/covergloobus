@@ -1,0 +1,14 @@
+<!-- Based on the Jewel case display from Coversutra but everything done from scratch in GIMP -->
+<skin name="45 Controls" width="400" height="150">
+         <image src="nocover.png" x="19" y="17" width="112" height="112" display="on-playing" />
+        <image src="noSong.png" x="19" y="17" width="112" height="112" display="on-stopped" />
+	<image src="45.png" x="0" y="0" width="220" height="148"/> 
+        <albumcover x="19" y="17" width="112" height="112"/>
+  
+  <titlename x="225" y="66" font="HandelGotDLig 10" color="#ffffffFF" shadowcolor="#000000BB"/>   
+  <artistname x="225" y="84" font="HandelGotDLig 9" color="#ffffffFF" shadowcolor="#000000BB"/>
+  <albumname x="225" y="100" font="HandelGotDLig 9" color="#ffffffFF" shadowcolor="#000000BB"/>
+  
+</skin>
+
+
