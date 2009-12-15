@@ -138,12 +138,12 @@ class SpotifyPlayer(GenericPlayer):
             #Unexpected format
             return {'title': self._spotify_title[10:]}
 
+    def get_title(self):
+        return self.get_song()["title"]
+
+    def get_artist(self):
+        return self.get_song()["artist"]
+
     def is_active(self, dbus_iface):		#Is the player open?
         return True
 
-	
-if __name__ == "__main__":
-    s = SpotifyPlayer()
-    song = s.get_song()
-    #print song
-    print "Current Song: " + song["artist"] + " - " + song["title"] 

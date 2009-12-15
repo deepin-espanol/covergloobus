@@ -382,8 +382,6 @@ class CoverGloobus:
 			
 		if self.player.is_active(self.dbus_iface):
 			g.info("PLAYER ACTIVE!!!!")
-			print self.player.get_song()
-
 
 			if not self.player.active: 
 				g.info("Player Active")
