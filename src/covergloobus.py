@@ -379,7 +379,12 @@ class CoverGloobus:
 	## The redraw function will get the new information
 	##
 	def check_new_song(self,win):
+			
 		if self.player.is_active(self.dbus_iface):
+			g.info("PLAYER ACTIVE!!!!")
+			print self.player.get_song()
+
+
 			if not self.player.active: 
 				g.info("Player Active")
 				self.player.active = True
@@ -415,7 +420,9 @@ class CoverGloobus:
 					g.info(_("Song Changed: " + self.player.last_song))
 				except:
 					g.warning("Song Changed ???")
-		    	
+		else:
+			g.debug("Player not started")
+
 		if not self.player.is_active(self.dbus_iface) and self.player.active:
 			g.warning("Player Stopped")
 			self.player.active = False

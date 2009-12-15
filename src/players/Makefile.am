@@ -9,5 +9,6 @@ players_PYTHON = \
 	Listen.py \
 	MPD.py \
 	QuodLibet.py \
-	Rhythmbox.py 
+	Rhythmbox.py \
+	Spotify.py 
 	
