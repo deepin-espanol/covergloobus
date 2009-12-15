@@ -381,7 +381,9 @@ class CoverGloobus:
 	def check_new_song(self,win):
 			
 		if self.player.is_active(self.dbus_iface):
-			g.info("PLAYER ACTIVE!!!!")
+			self.player.get_song()			
+			self.player.get_title()
+			self.player.get_artist()
 
 			if not self.player.active: 
 				g.info("Player Active")

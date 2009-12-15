@@ -28,7 +28,6 @@ class SpotifyPlayer(GenericPlayer):
 
 
     def __init__(self):
-        print "****Creating Spotify Player"
         self._dsp = display.Display()
         self._screen  = self._dsp.screen()
         self._root    = self._screen.root
@@ -46,7 +45,6 @@ class SpotifyPlayer(GenericPlayer):
     
     def _init_spotify_data(self):
         """Search the spotify window and initialize the data"""
-        print "****Creating Spotify Player 2"
         tasks = self._root.get_full_property(
                         self._dsp.intern_atom("_NET_CLIENT_LIST"),
                         Xatom.WINDOW
@@ -73,8 +71,6 @@ class SpotifyPlayer(GenericPlayer):
         
     
     def _update_spotify_title(self):
-        """Update the song data"""
-        print "****Updateing Spotify Title"
         name = ( self._spotify_obj.get_full_property(self._dsp.intern_atom("_NET_WM_NAME"), 0) or
                  self._spotify_obj.get_full_property(Xatom.WM_NAME, 0) )
         title = getattr(name,'value','')
@@ -82,14 +78,12 @@ class SpotifyPlayer(GenericPlayer):
             self._spotify_title = title
     
     def _delete_spotify_data(self):
-        print "****Deleting Spotify Data"
         self._spotify_task = None
         self._spotify_obj = None
         self._spotify_title = None
     
     
     def _update(self):
-        print "****Updating Spotify"
         while self._dsp.pending_events():
             e = self._dsp.next_event()
             #print e
@@ -118,7 +112,6 @@ class SpotifyPlayer(GenericPlayer):
                             pass
     
     def get_song(self):
-        print "****Getting Spotify Song"
         self._update()
         # self._spotify_title -> "Spotify \xe2\x80\x93 Title - Artist"
         
@@ -143,6 +136,7 @@ class SpotifyPlayer(GenericPlayer):
 
     def get_artist(self):
         return self.get_song()["artist"]
+		#return "TEST"
 
     def is_active(self, dbus_iface):		#Is the player open?
         return True
