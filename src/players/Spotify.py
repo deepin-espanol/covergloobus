@@ -6,6 +6,9 @@
 # Developed by BadChoice (jordi.hernandezp@gmail.com)
 
 import os, time, sys, datetime, string
+import urllib2
+import re
+from xml.dom import minidom 
 from GenericPlayer import GenericPlayer
 
 
@@ -42,6 +45,8 @@ class SpotifyPlayer(GenericPlayer):
         
         
         self._init_spotify_data()
+        self.song = ""
+        self.album = ""
     
     def _init_spotify_data(self):
         """Search the spotify window and initialize the data"""
@@ -131,6 +136,29 @@ class SpotifyPlayer(GenericPlayer):
             #Unexpected format
             return {'title': self._spotify_title[10:]}
 
+    def get_album(self):					#Get Album
+
+		if self.song != self.get_song()["title"]:
+
+			self.song = self.get_song()["title"]
+			artist = self.get_song()["artist"] 
+			artist_name = artist.replace(" ","_")
+   			artist_name = artist_name.replace("\'","")
+			song_name = self.song.replace(" ","_")
+   			song_name = song_name.replace("\'","")
+
+			URL = "http://api.lyricsfly.com/api/api.php?i=b544f8356580eb51f-temporary.API.access&a="+ artist_name +"&t="+ song_name 
+			#print URL
+			web = urllib2.urlopen(URL) 
+			try: 
+				xml = minidom.parseString(web.read())
+			  	self.album = xml.getElementsByTagName("al")[0].childNodes[0].nodeValue
+			except:
+				return ""
+			
+		else:
+			return self.album
+
     def get_title(self):
         return self.get_song()["title"]
 
@@ -140,4 +168,6 @@ class SpotifyPlayer(GenericPlayer):
 
     def is_active(self, dbus_iface):		#Is the player open?
         return True
+
+
 

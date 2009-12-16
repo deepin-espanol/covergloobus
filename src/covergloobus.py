@@ -306,6 +306,7 @@ class CoverGloobus:
 		if self.UIManager.titlename_item and self.player.get_title():
 			self.UIManager.titlename_item.set_text(self.player.get_title())
 
+
 		if self.UIManager.albumname_item and self.player.get_album():
 			self.UIManager.albumname_item.set_text(self.player.get_album())
 		
@@ -381,9 +382,6 @@ class CoverGloobus:
 	def check_new_song(self,win):
 			
 		if self.player.is_active(self.dbus_iface):
-			self.player.get_song()			
-			self.player.get_title()
-			self.player.get_artist()
 
 			if not self.player.active: 
 				g.info("Player Active")
