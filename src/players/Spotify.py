@@ -154,6 +154,7 @@ class SpotifyPlayer(GenericPlayer):
 				xml = minidom.parseString(web.read())
 			  	self.album = xml.getElementsByTagName("al")[0].childNodes[0].nodeValue
 			except:
+				self.album = ""
 				return ""
 			
 		else:

@@ -117,10 +117,16 @@ class Lyrics:
 		for line in self.song.splitlines():
 			cr.move_to(19,y)						#Shadow
 			cr.set_source_rgba(0.0, 0.0, 0.0,0.9)	#Shadow
-			cr.show_text(unicode(line, "utf-8"))	#Shadow
+			try:
+				cr.show_text(unicode(line, "utf-8"))	#Shadow
+			except:
+				cr.show_text(line)	#Shadow
 			cr.move_to(20,y)						#Normal
 			cr.set_source_rgb(1.0, 1.0, 1.0)		#Normal
-			cr.show_text(unicode(line, "utf-8"))	#Normal
+			try:
+				cr.show_text(unicode(line, "utf-8"))	#Normal
+			except:
+				cr.show_text(line)	#Normal
 
 			y = y + 15		
 		cr.restore()
