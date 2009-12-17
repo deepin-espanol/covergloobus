@@ -38,11 +38,10 @@ import os.path
 import ConfigParser
 import os
 import dbus
-import urllib
-import re
 import subprocess
 import gettext
 import config
+import WEBServices
 
 from colors import *
 from ui import *
@@ -405,9 +404,9 @@ class CoverGloobus:
 						g.debug("No cover given")
 						if int(self.config.get("AmazonCovers", "value")) == 1:
 							g.debug("Try to download cover")
-							self.UIManager.albumcover_item.set_image(self.amazon_fetch_cover(artist, album))
+							self.UIManager.albumcover_item.set_image(WEBServices.amazon_download_cover(artist, album, g))
 						else:
-							g.debug("No cover")
+							g.debug("No download (in config)")
 							self.UIManager.albumcover_item.set_image("")
 					else:
 						g.debug("Set cover the normal way")

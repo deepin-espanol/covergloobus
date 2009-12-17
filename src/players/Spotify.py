@@ -8,6 +8,7 @@
 import os, time, sys, datetime, string
 import urllib2
 import re
+import WEBServices
 from xml.dom import minidom 
 from GenericPlayer import GenericPlayer
 
@@ -139,25 +140,9 @@ class SpotifyPlayer(GenericPlayer):
     def get_album(self):					#Get Album
 
 		if self.song != self.get_song()["title"]:
-
 			self.song = self.get_song()["title"]
-			artist = self.get_song()["artist"] 
-			artist_name = artist.replace(" ","_")
-   			artist_name = artist_name.replace("\'","")
-			song_name = self.song.replace(" ","_")
-   			song_name = song_name.replace("\'","")
-
-			URL = "http://api.lyricsfly.com/api/api.php?i=b544f8356580eb51f-temporary.API.access&a="+ artist_name +"&t="+ song_name 
-			#print URL
-			web = urllib2.urlopen(URL) 
-			try: 
-				xml = minidom.parseString(web.read())
-			  	self.album = xml.getElementsByTagName("al")[0].childNodes[0].nodeValue
-				return self.album
-			except:
-				self.album = ""
-				return ""
-			
+			self.album = WEBServices.wikiLyrics_get_album(self.get_song()["artist"] ,self.get_song()["title"])	
+			return self.album
 		else:
 			return self.album
 

@@ -8,6 +8,7 @@ covergloobus_PYTHON = \
 	covergloobus-config.py \
 	colors.py \
 	ui.py \
+	WEBServices.py \
 	GenericPlayer.py 
 
 
