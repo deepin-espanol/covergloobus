@@ -430,69 +430,7 @@ class CoverGloobus:
 		
 		return True
 
-	# ==================== FETCH COVER FROM AMAZON.COM ============================== #
-	def amazon_fetch_cover(self, artist, album):
-		# check connection
-		checkurl = "http://www.google.com/robots.txt"
-		try:
-			connection = urllib.urlopen(checkurl)
-			# succesfull, close connection
-			connection.close()
-		except:
-			# no internets!!! go return nothing
-			g.warning("No internet connection!")
-			return ""
-			
-		# make the vars lower
-		try:
-			artist = artist.lower()
-			album = album.lower()
-		except:
-			return ""
-		
-		# check for ~/.covers
-		d = os.path.dirname(os.path.expanduser("~") + "/.covers/something.XXX")
-		g.debug("Path for Amazon covers: " + d)
-		if not os.path.exists(d):
-			g.debug("no .covers dir so creating it")
-			os.makedirs(d)
-
-		# first check if we already have the cover
-		filepath = "~/.covers/"+artist+"-"+album+".jpg"
-		filepath = filepath.replace(" ","_")
-		filepath = os.path.expanduser(filepath)
-		
-		if os.path.isfile(filepath):
-			g.debug("Coverfile already exists!")
-			return filepath
-		
-		# strip the vars from spaces
-		artist = artist.replace(" ", "+")
-		album = album.replace(" ", "+")
-		
-		# cover is not yet downloaded!
-		URL = "http://www.albumart.org/index.php?srchkey="+artist+"+"+album+"&searchindex=Music"
-		
-		web = urllib.urlopen(URL)
-		webcode = web.read()
-		
-		regex = re.compile("<img src=\"(.*)\" border=\"0\" class=\"image_border\"")
-		
-		# find the url we need
-		try:
-			search = re.search(regex, webcode)
-			path = search.group(1)
-			g.debug("Image url: "+path)
-		except:
-			g.warning("Cover not found")
-			return 0
-		
-		# actually download it
-		urllib.urlretrieve(path, filepath)
-		
-		# return the path nice and sweet
-		return filepath
-
+	
 	# ===================================== Set Callbacks ======= #
 	## This function is called every <b>2 seconds</b>, firsts checks if player is active,
 	## Then checks the status and if it is playing then will it will launch a screen redraw
