@@ -1,0 +1,24 @@
+<skin name="intrepid-ibex-mockup by d0od" width="180" height="284">
+
+	<image src="case.png" x="0" y="0" width="180" height="284"/> 
+
+	<albumcover x="21" y="35" width="137" height="146"/>
+
+        <image src="case1.png" 	x="0" y="0"  width="180" height="284"/>
+
+	<artistname x="16" y="190" width="150" font="URW Gothic L Book 8" align="center" color="#ffffffFF" shadowcolor="#000000BB" maxchqars="20" scroll="true"/>	
+
+	<titlename x="16" y="200" width="150" height="49" font="URW Gothic L Book 8" align="center" color="#999B9494" shadowcolor="#000000BB" maxchars="20" scroll="true"/>
+
+	<albumname x="16" y="210" width="150" font="URW Gothic L Book 8" align="center" color="#999B9494" shadowcolor="#000000BB" maxchars="20" scroll="true"/>
+
+	<rating	x="46" y="239" width="15" height="15" spacing = "2" star="star.png" nostar="nostar.png" />
+
+<playercontrols spacing="0" x="15" y="170">
+     <prev 			x="20" y="168" src="prev.png" shadowcolor="#000000BB"/> cov
+     <play		 	x="80" y="167" src="play.png"/> 
+	 <next 			x="139" y="167" src="next.png"/> 
+  </playercontrols>
+  
+</skin>
+
