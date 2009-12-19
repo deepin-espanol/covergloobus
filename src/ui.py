@@ -155,7 +155,10 @@ class ImageItem(GenericItem):
 
 	def set_image(self, src):
 		if (src) and (os.path.exists(src)):
-			self.imgobj = gtk.gdk.pixbuf_new_from_file(src)
+			try:
+				self.imgobj = gtk.gdk.pixbuf_new_from_file(src)
+			except:
+				self.imgobj = None
 		else: 
 			self.imgobj = None
 

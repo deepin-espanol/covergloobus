@@ -498,8 +498,8 @@ class CoverGloobus:
 
 		#If docky, show in taskbar, if not, don't show
 		if self.config.get("Docky","value"):
-			self.dockyManager = docky()
-			gobject.timeout_add 		(3000, self.docky_connect)
+			self.dockyManager 		= docky()
+			gobject.timeout_add 	(3000, self.docky_connect)
 		else:
 			self.win.set_property	("skip-taskbar-hint", True)						#No Deskbar Entry
 		
