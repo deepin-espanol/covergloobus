@@ -1,0 +1,58 @@
+# Ukrainian translation for covergloobus
+# Copyright (c) 2009 Rosetta Contributors and Canonical Ltd 2009
+# This file is distributed under the same license as the covergloobus package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2009.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: covergloobus\n"
+"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
+"POT-Creation-Date: 2009-11-28 11:57+0100\n"
+"PO-Revision-Date: 2009-12-17 22:52+0000\n"
+"Last-Translator: Сергій Матрунчик (SkyMan) <Unknown>\n"
+"Language-Team: Ukrainian <uk@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Launchpad-Export-Date: 2009-12-19 04:34+0000\n"
+"X-Generator: Launchpad (build Unknown)\n"
+
+#: src/covergloobus-config.py:216
+msgid "Always on top"
+msgstr "Завжди зверху"
+
+#: src/covergloobus-config.py:231
+msgid "Cancel"
+msgstr "Скасувати"
+
+#: src/covergloobus-config.py:223
+msgid "Enable Amazon Covers"
+msgstr "Увімкнути обкладинки Amazon"
+
+#: src/covergloobus-config.py:192
+msgid "Lyric Engine:"
+msgstr "Рушій текстів пісень:"
+
+#: src/covergloobus-config.py:180
+msgid "Player:"
+msgstr "Програвач:"
+
+#: src/covergloobus-config.py:321
+msgid "Running config in standalone mode"
+msgstr "Виконання налаштувань в монопольному режимі"
+
+#: src/covergloobus-config.py:230
+msgid "Save"
+msgstr "Зберегти"
+
+#: src/covergloobus-config.py:141
+msgid "Start Position x:"
+msgstr "Початкова позиція x:"
+
+#: src/covergloobus-config.py:149
+msgid "Start Position y:"
+msgstr "Початкова позиція y:"
+
+#: src/covergloobus-config.py:157
+msgid "Theme:"
+msgstr "Оформлення:"
