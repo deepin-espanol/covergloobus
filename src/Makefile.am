@@ -9,6 +9,7 @@ covergloobus_PYTHON = \
 	colors.py \
 	ui.py \
 	WEBServices.py \
+	docky.py \
 	GenericPlayer.py 
 
 

@@ -154,7 +154,9 @@ class SpotifyPlayer(GenericPlayer):
 		#return "TEST"
 
     def is_active(self, dbus_iface):		#Is the player open?
-        return True
-
+		if self._spotify_title:
+			return True
+		else:
+			return False
 
 

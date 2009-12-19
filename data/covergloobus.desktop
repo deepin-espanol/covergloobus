@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=CoverGloobus
+Type=Application
+Exec=covergloobus
+Terminal=false
+Icon=gloobus-preview
+Comment=See what you are listening to
+Categories=Utility;

@@ -43,6 +43,7 @@ import gettext
 import config
 import WEBServices
 
+from docky import*
 from colors import *
 from ui import *
 
@@ -74,6 +75,7 @@ class CoverGloobus:
 	dbus_iface 	= None
 	player 		= None
 	configprcs  = None
+	dockyManager = None
 	
 	def init(self):
 
@@ -112,6 +114,7 @@ class CoverGloobus:
 		else:
 			g.warning("Player not started")
 
+
 	# ===================================== DEFAULT CONFIG ============================== #
 	def default_config(self,config):
 		g.warning("Using default Configuration")
@@ -121,6 +124,7 @@ class CoverGloobus:
 		config.add_section('Lyrics')
 		config.add_section('Tabs')
 		config.add_section('AmazonCovers')
+		config.add_section('Docky')
 		config.set('StartPosition', 'x', 		"20")
 		config.set('StartPosition', 'y', 		"20")
 		config.set('StartPosition', 'ontop',	"0")
@@ -129,6 +133,7 @@ class CoverGloobus:
 		config.set('Lyrics', 		'name', 	'lyricswikia')
 		config.set('Tabs', 			'name', 	'ultimateguitar')
 		config.set('AmazonCovers', 	'value', 	'1')
+		config.set('Docky', 		'value', 	'0')
 	
 		homedir = os.path.expanduser("~")
 
@@ -301,24 +306,36 @@ class CoverGloobus:
 		cr.set_operator(cairo.OPERATOR_OVER);
 
 		#draw_nice_background(cr,width,height)	 	#Draw the nice background
-	  
+  
+		title=""
+		album=""
+		artist=""
+		rating=0
+	
 		if self.UIManager.titlename_item and self.player.get_title():
-			self.UIManager.titlename_item.set_text(self.player.get_title())
-
+			title = self.player.get_title()
+			self.UIManager.titlename_item.set_text(title)
 
 		if self.UIManager.albumname_item and self.player.get_album():
-			self.UIManager.albumname_item.set_text(self.player.get_album())
+			album = self.player.get_album()
+			self.UIManager.albumname_item.set_text(album)
 		
 		if self.UIManager.artistname_item and self.player.get_artist():
-			self.UIManager.artistname_item.set_text(self.player.get_artist())
+			artist = self.player.get_artist()
+			self.UIManager.artistname_item.set_text(artist)
 
 		if self.UIManager.rating_item and self.player.get_rating():					#Theme has rating and audio gives it
-			self.UIManager.rating_item.set_rating(self.player.get_rating())
+			rating = self.player.get_rating()
+			self.UIManager.rating_item.set_rating(rating)
 		elif self.UIManager.rating_item:
-			self.UIManager.rating_item.set_rating(0)
+			self.UIManager.rating_item.set_rating(rating)
 			
 		for i in self.UIManager.items[:]:						#Draw each interface item
 		    i.draw(cr)
+	
+		#update Docky
+		if self.dockyManager:
+			self.dockyManager.set_title(artist,title)
 	
 		return False
 
@@ -390,6 +407,9 @@ class CoverGloobus:
 			
 			if self.player.get_title() != self.player.last_song:
 				self.player.last_song = self.player.get_title()
+
+				if self.dockyManager:
+					self.dockyManager.set_waiting()
 				
 				if self.UIManager.albumcover_item:
 					#get the vars we need
@@ -404,13 +424,17 @@ class CoverGloobus:
 						g.debug("No cover given")
 						if int(self.config.get("AmazonCovers", "value")) == 1:
 							g.debug("Try to download cover")
-							self.UIManager.albumcover_item.set_image(WEBServices.amazon_download_cover(artist, album, g))
+							cover = WEBServices.amazon_download_cover(artist, album, g)
 						else:
 							g.debug("No download (in config)")
-							self.UIManager.albumcover_item.set_image("")
-					else:
-						g.debug("Set cover the normal way")
-						self.UIManager.albumcover_item.set_image(self.player.get_cover_path())				
+							cover = ""
+
+					self.UIManager.albumcover_item.set_image(cover)
+					
+				if self.dockyManager:
+					self.dockyManager.set_cover(cover)
+					self.dockyManager.unset_waiting()
+										
 				
 				self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),self.UIManager.get_height()),False)
 				try:
@@ -447,6 +471,10 @@ class CoverGloobus:
 
 			if self.UIManager.playercontrols_item.next_button:
 				self.UIManager.playercontrols_item.next_button.connect	('button-press-event',self.player.next)
+
+	def docky_connect(self):
+		self.dockyManager.connect()
+		self.dockyManager.create_menu()
 		
 	# ===================================== MAIN ===================================== #
 	## Main function
@@ -467,7 +495,14 @@ class CoverGloobus:
 		self.win.stick()															#All desktops
 		#win.set_keep_below(True)													#Keep the window below the others
 		self.win.set_decorated		(False)											#No Decoration
-		self.win.set_property		("skip-taskbar-hint", True)						#No Deskbar Entry
+
+		#If docky, show in taskbar, if not, don't show
+		if self.config.get("Docky","value"):
+			self.dockyManager = docky()
+			gobject.timeout_add 		(3000, self.docky_connect)
+		else:
+			self.win.set_property	("skip-taskbar-hint", True)						#No Deskbar Entry
+		
 
 		self.win.connect			('delete-event', gtk.main_quit)
 		self.win.set_app_paintable	(True)
@@ -486,10 +521,12 @@ class CoverGloobus:
 
 		self.win.show_all()
 		gobject.timeout_add 		(2000, self.check_new_song, self.win)
+
 		
 		self.set_player_control_callbacks()											#Set button callbacks
 		
-				    
+
+		
 		gtk.main()
 	
 		return True
@@ -497,7 +534,7 @@ class CoverGloobus:
 if __name__ == '__main__':
 
 	#TRANSLATIONS
-	gettext.bindtextdomain('covergloobus', config.prefix+'/share/locale/')		##TODO GET IT FROM CONFIG
+	gettext.bindtextdomain('covergloobus', config.prefix+'/share/locale/')			##TODO GET IT FROM CONFIG
 	gettext.textdomain('covergloobus')
 	_ = gettext.gettext
 

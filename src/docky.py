@@ -1,0 +1,116 @@
+#!/usr/bin/python
+
+import dbus
+import cairo
+import gtk
+import gtk.gdk
+
+
+class docky:
+
+	DBUS_NAME = "org.freedesktop.DBus"
+	DBUS_OBJECT = "/org/freedesktop/DBus"
+
+	DOCKY_DBUS_NAME   = 'org.gnome.Docky'
+	DOCKY_DBUS_OBJECT = '/org/gnome/Docky'
+
+	launcher_dbus = None
+
+	def connect(self):
+		session_bus = None
+		session_bus = dbus.SessionBus()
+		dbus_object = session_bus.get_object(self.DBUS_NAME, self.DBUS_OBJECT)
+		dbus_iface  = dbus.Interface(dbus_object, self.DBUS_NAME)
+
+		docky_session_bus = dbus.SessionBus()
+		docky_dbus_object = docky_session_bus.get_object(self.DOCKY_DBUS_NAME, self.DOCKY_DBUS_OBJECT)
+
+		#print "DBUS PATH: " + docky_dbus_object.DockItemPathForDesktopFile("/usr/share/applications/covergloobus.desktop")
+		launcher_dbus_path  = docky_dbus_object.DockItemPathForDesktopFile("/usr/share/applications/covergloobus.desktop")
+		self.launcher_dbus 	= docky_session_bus.get_object(self.DOCKY_DBUS_NAME, launcher_dbus_path)
+
+
+	def create_menu(self):
+		self.launcher_dbus.AddMenuItem("Play/Pause","","Controls")
+		self.launcher_dbus.AddMenuItem("Next","","Controls")
+		self.launcher_dbus.AddMenuItem("Previous","","Controls")
+		self.launcher_dbus.AddFileMenuItem("Configure","Configure")
+
+	def set_title(self, artist, song):
+		try:
+			self.launcher_dbus.SetText(artist + " - " + song)
+		except:
+			#Not connected so we connect
+			self.connect()
+			self.launcher_dbus.SetText(artist + " - " + song)
+
+	def set_waiting(self):
+		try:
+			self.launcher_dbus.SetWaiting()
+		except:
+			self.connect()
+			self.launcher_dbus.SetWaiting()
+
+	def unset_waiting(self):
+		self.launcher_dbus.UnsetWaiting()
+
+	def set_cover(self, path):
+		self.round_image(path)
+		self.launcher_dbus.SetIcon("/tmp/cover.png")
+		
+	def round_image(self,filename):
+		pixbuf = gtk.gdk.pixbuf_new_from_file(filename)
+		w = pixbuf.get_width()
+		h = pixbuf.get_height()
+
+		surface = cairo.ImageSurface(0,w,h)		#Create a new cairo surface to place the image on
+		#nostar	= cairo.ImageSurface.create_from_png("/home/jordi/Escriptori/star.png")
+
+		ct = cairo.Context(surface)				#Create a context to the new surface
+		self.roundedrec(ct,0,0,w,h,40)				#Rounded Rectangle
+		ct.clip()								#Clip the out of the rectangle
+
+		ct.new_path()							#Path not afected by clip
+
+		ct2 = gtk.gdk.CairoContext(ct)			#Create GDK formated cairo contex
+		ct2.set_source_pixbuf(pixbuf,0,0)		#Draw pixbuf to the new surface
+		ct2.paint()								#Paint
+	
+		ct2.new_path()
+		ct2.set_source_rgba(1,1,1,1)
+		ct2.set_line_width(10)
+		self.roundedrec(ct2,0,0,w,h,40)
+		ct2.stroke()
+
+		#ct2.move_to(10,10)
+		#ct2.set_source_surface(nostar)
+		#ct2.scale(0.1,0.1)
+		#ct2.paint()
+
+
+		surface.write_to_png("/tmp/cover.png")
+
+
+	def roundedrec(self,context,x,y,w,h,r = 10):
+		"Draw a rounded rectangle"
+		#   A****BQ
+		#  H      C
+		#  *      *
+		#  G      D
+		#   F****E
+
+		context.move_to(x+r,y)                      # Move to A
+		context.line_to(x+w-r,y)                    # Straight line to B
+		context.curve_to(x+w,y,x+w,y,x+w,y+r)       # Curve to C, Control points are both at Q
+		context.line_to(x+w,y+h-r)                  # Move to D
+		context.curve_to(x+w,y+h,x+w,y+h,x+w-r,y+h) # Curve to E
+		context.line_to(x+r,y+h)                    # Line to F
+		context.curve_to(x,y+h,x,y+h,x,y+h-r)       # Curve to G
+		context.line_to(x,y+r)                      # Line to H
+		context.curve_to(x,y,x,y,x+r,y)             # Curve to A
+		return
+
+
+
+
+

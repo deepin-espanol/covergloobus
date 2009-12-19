@@ -89,6 +89,7 @@ def default_config(config):
 	config.add_section('Lyrics')
 	config.add_section('Tabs')
 	config.add_section('AmazonCovers')
+	config.add_section('Docky')
 	config.set('StartPosition', 'x', 		"20")
 	config.set('StartPosition', 'y', 		"20")
 	config.set('StartPosition', 'ontop',	"0")
@@ -97,6 +98,7 @@ def default_config(config):
 	config.set('Lyrics', 		'name', 	'lyricswikia')
 	config.set('Tabs', 			'name', 	'ultimateguitar')
 	config.set('AmazonCovers', 	'value', 	'1')
+	config.set('Docky', 		'value', 	'0')
 	
 	homedir = os.path.expanduser("~")
 
@@ -133,6 +135,7 @@ def load_config():
 	c.debug("Tabs Name:" 			+ config.get("Tabs","name"))
 	c.debug("On top?:" 				+ config.get("StartPosition","ontop"))
 	c.debug("Amazon Covers:" 		+ config.get("AmazonCovers","value"))
+	c.debug("Docky:" 				+ config.get("Docky","value"))
 
 	if(debug):
 		print get_themes_names()
@@ -158,6 +161,7 @@ class GUI:
 	entry6 = None			#On top checkbox
 	entry8 = None			#Tabs combo box
 	entry9 = None			#Amazon checkbox
+	entry10 = None			#Docky chekcbox
 	image = None			#Image to show theme screenshot
 
 	def __init__(self):
@@ -264,7 +268,13 @@ class GUI:
 		c.debug("Amazon Covers:" + str(bool(config.get("AmazonCovers","value"))))
 		self.entry9.set_active(int(config.get("AmazonCovers","value")))
 
-		container9.add(self.entry9)			
+		container9.add(self.entry9)		
+
+		#=============== ENABLE DOCKY ================== #
+		self.entry10 = gtk.CheckButton(label=_("Enable Covers on Docky"), use_underline=False)  
+		c.debug("Docky:" + str(bool(config.get("Docky","value"))))
+		self.entry10.set_active(int(config.get("Docky","value")))
+
 
 		#=================== BUTTONS  ===================== #
 		ok_button = gtk.Button(_("Save"))
@@ -284,8 +294,10 @@ class GUI:
 		general_container.add(container5)
 		general_container.add(container6) 		
 		general_container.add(container7)
-		general_container.add(container9)
+		general_container.add(container9)	#Amazon Covers
+		general_container.add(self.entry10)	#Docky
 		general_container.add(container8)
+
 
 		win.add(general_container)
 		win.show_all()
@@ -310,7 +322,8 @@ class GUI:
 		config.set('Player', 'name', self.entry4.get_active_text())		
 		config.set('Lyrics', 'name', self.entry5.get_active_text())
 		config.set('Tabs', 'name', self.entry6.get_active_text())
-		config.set('AmazonCovers', 'value', str(int(self.entry9.get_active())))
+		config.set('AmazonCovers', 'value', str(int(self.entry9.get_active())))		#Amazon Covers
+		config.set('Docky', 'value', str(int(self.entry10.get_active())))			#Docky
 
 		#print "PATH==> "+ path;
 		homedir = os.path.expanduser("~")
