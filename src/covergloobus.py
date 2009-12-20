@@ -335,6 +335,7 @@ class CoverGloobus:
 	
 		#update Docky
 		if self.dockyManager:
+			g.debug("Docky: Setting Title")
 			self.dockyManager.set_title(artist,title)
 	
 		return False
@@ -409,6 +410,7 @@ class CoverGloobus:
 				self.player.last_song = self.player.get_title()
 
 				if self.dockyManager:
+					g.debug("Docky: Setting Waiting")
 					self.dockyManager.set_waiting()
 				
 				if self.UIManager.albumcover_item:
@@ -432,6 +434,7 @@ class CoverGloobus:
 					self.UIManager.albumcover_item.set_image(cover)
 					
 				if self.dockyManager:
+					g.debug("Docky: Setting Cover")
 					self.dockyManager.set_cover(cover)
 					self.dockyManager.unset_waiting()
 										
@@ -497,9 +500,10 @@ class CoverGloobus:
 		self.win.set_decorated		(False)											#No Decoration
 
 		#If docky, show in taskbar, if not, don't show
-		if self.config.get("Docky","value"):
+		if self.config.get("Docky","value") == "1":
+			g.debug("Creating Docky Interafce")
 			self.dockyManager 		= docky()
-			gobject.timeout_add 	(3000, self.docky_connect)
+			gobject.timeout_add 	(4000, self.docky_connect)
 		else:
 			self.win.set_property	("skip-taskbar-hint", True)						#No Deskbar Entry
 		
