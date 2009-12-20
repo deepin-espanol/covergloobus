@@ -112,7 +112,7 @@ class Tabs:
 		cr.save()
 
 		cr.move_to(20,20)
-		cr.select_font_face("Lucida Grande", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+		cr.select_font_face("monospace", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
 		cr.set_font_size(12)
 		y = 20
 		for line in self.song.splitlines():

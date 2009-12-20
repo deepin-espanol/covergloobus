@@ -134,6 +134,7 @@ class Lyrics:
 	# ========================== GET HEIGHT ============================== #
 	def get_height(self):
 		if self.song == "":
+			self.g.debug("No song so we return 50")
 			return 50
 		else:
 			if(int(self.song.count("\n")*17) > 100):
