@@ -15,6 +15,7 @@ class docky:
 	DOCKY_DBUS_OBJECT = '/org/gnome/Docky'
 
 	launcher_dbus = None
+	connected = False
 
 	def connect(self):
 		session_bus = None
@@ -26,37 +27,39 @@ class docky:
 		docky_dbus_object = docky_session_bus.get_object(self.DOCKY_DBUS_NAME, self.DOCKY_DBUS_OBJECT)
 
 		#print "DBUS PATH: " + docky_dbus_object.DockItemPathForDesktopFile("/usr/share/applications/covergloobus.desktop")
-		launcher_dbus_path  = docky_dbus_object.DockItemPathForDesktopFile("/usr/share/applications/covergloobus.desktop")
-		self.launcher_dbus 	= docky_session_bus.get_object(self.DOCKY_DBUS_NAME, launcher_dbus_path)
+
+		while not self.connected:
+			try:
+				launcher_dbus_path  = docky_dbus_object.DockItemPathForDesktopFile("/usr/share/applications/covergloobus.desktop")
+				self.launcher_dbus 	= docky_session_bus.get_object(self.DOCKY_DBUS_NAME, launcher_dbus_path)
+				self.connected = True
+			except:
+				self.connected = False
 
 
 	def create_menu(self):
-		self.launcher_dbus.AddMenuItem("Play/Pause","","Controls")
-		self.launcher_dbus.AddMenuItem("Next","","Controls")
-		self.launcher_dbus.AddMenuItem("Previous","","Controls")
-		self.launcher_dbus.AddFileMenuItem("Configure","Configure")
+		if self.connected:
+			self.launcher_dbus.AddMenuItem("Play/Pause","","Controls")
+			self.launcher_dbus.AddMenuItem("Next","","Controls")
+			self.launcher_dbus.AddMenuItem("Previous","","Controls")
+			self.launcher_dbus.AddFileMenuItem("Configure","Configure")
 
 	def set_title(self, artist, song):
-		try:
-			self.launcher_dbus.SetText(artist + " - " + song)
-		except:
-			#Not connected so we connect
-			self.connect()
+		if self.connected:
 			self.launcher_dbus.SetText(artist + " - " + song)
 
 	def set_waiting(self):
-		try:
+		if self.connected:
 			self.launcher_dbus.SetWaiting()
-		except:
-			self.connect()
-			self.launcher_dbus.SetWaiting()
-
+		
 	def unset_waiting(self):
-		self.launcher_dbus.UnsetWaiting()
+		if self.connected:
+			self.launcher_dbus.UnsetWaiting()
 
 	def set_cover(self, path):
-		self.round_image(path)
-		self.launcher_dbus.SetIcon("/tmp/cover.png")
+		if self.connected:
+			self.round_image(path)
+			self.launcher_dbus.SetIcon("/tmp/cover.png")
 		
 	def round_image(self,filename):
 		pixbuf = gtk.gdk.pixbuf_new_from_file(filename)
