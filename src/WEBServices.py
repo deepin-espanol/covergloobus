@@ -68,7 +68,10 @@ def amazon_download_cover(artist, album, g):
 		return 0
 	
 	# actually download it
-	urllib.urlretrieve(path, filepath)
+	try:
+		urllib.urlretrieve(path, filepath)
+	except:
+		return ""
 	
 	# return the path nice and sweet
 	return filepath
