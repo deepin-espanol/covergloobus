@@ -358,6 +358,9 @@ class CoverGloobus:
 		
 		if self.UIManager.albumcover_item:	
 			self.UIManager.albumcover_item.set_image(None)
+		
+		if self.dockyManager:
+			self.dockyManager.set_cover("")
 	# ===================================== Draw Nice Backgroun ===================================== #
 	## 
 	## @param cr Cairo context
@@ -432,6 +435,7 @@ class CoverGloobus:
 							cover = ""
 
 					self.UIManager.albumcover_item.set_image(cover)
+			
 					
 				if self.dockyManager:
 					g.debug("Docky: Setting Cover")
