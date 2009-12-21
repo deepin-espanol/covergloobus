@@ -7,52 +7,84 @@ msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
-"POT-Creation-Date: 2009-11-28 11:57+0100\n"
-"PO-Revision-Date: 2009-12-17 01:49+0000\n"
+"POT-Creation-Date: 2009-11-29 12:05+0100\n"
+"PO-Revision-Date: 2009-12-17 01:48+0000\n"
 "Last-Translator: Миладин Миладиноски <Unknown>\n"
 "Language-Team: Macedonian <mk@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2009-12-21 04:44+0000\n"
+"X-Launchpad-Export-Date: 2009-12-21 17:00+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
-#: src/covergloobus-config.py:216
+#: src/covergloobus-config.py:256
 msgid "Always on top"
 msgstr "Секогаш на врв"
 
-#: src/covergloobus-config.py:231
+#: src/covergloobus.py:223
+msgid "Blog"
+msgstr "Блог"
+
+#: src/covergloobus-config.py:271
 msgid "Cancel"
 msgstr "Откажи"
 
-#: src/covergloobus-config.py:223
+#: src/covergloobus.py:222
+msgid "Configure"
+msgstr "Конфигурирај"
+
+#: src/covergloobus.py:224
+msgid "Donate"
+msgstr "Донирај"
+
+#: src/covergloobus-config.py:263
 msgid "Enable Amazon Covers"
 msgstr "Приклучи превземање на обвивки од Amazon"
 
-#: src/covergloobus-config.py:192
+#: src/covergloobus-config.py:232
 msgid "Lyric Engine:"
 msgstr "Извор на текстови:"
 
-#: src/covergloobus-config.py:180
+#: src/covergloobus-config.py:220
 msgid "Player:"
 msgstr "Музички плеер:"
 
-#: src/covergloobus-config.py:321
+#: src/covergloobus.py:226
+msgid "Quit"
+msgstr "Напушти"
+
+#: src/covergloobus.py:225
+msgid "Report Bug"
+msgstr "Извести за грешката"
+
+#: src/covergloobus-config.py:365
 msgid "Running config in standalone mode"
 msgstr "Приклучување на конфигурација во самостоен облик"
 
-#: src/covergloobus-config.py:230
+#: src/covergloobus-config.py:270
 msgid "Save"
 msgstr "Зачувај"
 
-#: src/covergloobus-config.py:141
+#: src/covergloobus.py:220
+msgid "Show Lyrics"
+msgstr "Прикажи текстови од песни"
+
+#: src/covergloobus.py:221
+msgid "Show Tabs"
+msgstr "Прикажи јазичиња"
+
+#: src/covergloobus.py:415
+msgid "Song Changed: "
+msgstr "Променета песна: "
+
+#: src/covergloobus-config.py:181
 msgid "Start Position x:"
 msgstr "Почетна позиција x:"
 
-#: src/covergloobus-config.py:149
+#: src/covergloobus-config.py:189
 msgid "Start Position y:"
 msgstr "Почетна позиција y:"
 
-#: src/covergloobus-config.py:157
+#: src/covergloobus-config.py:197
 msgid "Theme:"
 msgstr "Тема:"

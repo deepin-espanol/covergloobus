@@ -6,53 +6,90 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
-"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
-"POT-Creation-Date: 2009-11-28 11:57+0100\n"
-"PO-Revision-Date: 2009-11-30 10:00+0000\n"
+"Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
+"POT-Creation-Date: 2009-12-21 18:11+0100\n"
+"PO-Revision-Date: 2009-11-28 20:01+0000\n"
 "Last-Translator: Richard Somlói <ricsipontaz@gmail.com>\n"
 "Language-Team: Hungarian <hu@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2009-12-01 04:46+0000\n"
+"X-Launchpad-Export-Date: 2009-12-21 17:00+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
-#: src/covergloobus-config.py:216
+#: src/covergloobus-config.py:260
 msgid "Always on top"
 msgstr "Mindig felül"
 
-#: src/covergloobus-config.py:231
+#: src/covergloobus.py:227
+msgid "Blog"
+msgstr "Blog"
+
+#: src/covergloobus-config.py:281
 msgid "Cancel"
 msgstr "Mégse"
 
-#: src/covergloobus-config.py:223
+#: src/covergloobus.py:226
+msgid "Configure"
+msgstr "Beállítások"
+
+#: src/covergloobus.py:228
+msgid "Donate"
+msgstr "Támogatás"
+
+#: src/covergloobus-config.py:267
 msgid "Enable Amazon Covers"
 msgstr "Amazonos borítók engedélyezése"
 
-#: src/covergloobus-config.py:192
+#: src/covergloobus-config.py:274
+#, fuzzy
+msgid "Enable Covers on Docky"
+msgstr "Amazonos borítók engedélyezése"
+
+#: src/covergloobus-config.py:236
 msgid "Lyric Engine:"
 msgstr "Dalszöveg forrása:"
 
-#: src/covergloobus-config.py:180
+#: src/covergloobus-config.py:224
 msgid "Player:"
 msgstr "Lejátszó:"
 
-#: src/covergloobus-config.py:321
+#: src/covergloobus.py:230
+msgid "Quit"
+msgstr "Kilépés"
+
+#: src/covergloobus.py:229
+msgid "Report Bug"
+msgstr "Hibajelentés"
+
+#: src/covergloobus-config.py:378
 msgid "Running config in standalone mode"
 msgstr "A konfiguráció külön ablakban futtatása"
 
-#: src/covergloobus-config.py:230
+#: src/covergloobus-config.py:280
 msgid "Save"
 msgstr "Mentés"
 
-#: src/covergloobus-config.py:141
+#: src/covergloobus.py:224
+msgid "Show Lyrics"
+msgstr "Dalszöveg mutatása"
+
+#: src/covergloobus.py:225
+msgid "Show Tabs"
+msgstr "Lapok megjelenítése"
+
+#: src/covergloobus.py:444
+msgid "Song Changed: "
+msgstr "A Dal Megváltozott: "
+
+#: src/covergloobus-config.py:185
 msgid "Start Position x:"
-msgstr "X Kezdőpontja:"
+msgstr "X Kezdőpontja"
 
-#: src/covergloobus-config.py:149
+#: src/covergloobus-config.py:193
 msgid "Start Position y:"
-msgstr "Y Kezdőpontja:"
+msgstr "Y Kezdőpontja"
 
-#: src/covergloobus-config.py:157
+#: src/covergloobus-config.py:201
 msgid "Theme:"
 msgstr "Téma:"

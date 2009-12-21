@@ -6,53 +6,90 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
-"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
-"POT-Creation-Date: 2009-11-28 11:57+0100\n"
-"PO-Revision-Date: 2009-12-08 13:09+0000\n"
+"Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
+"POT-Creation-Date: 2009-12-21 18:11+0100\n"
+"PO-Revision-Date: 2009-12-08 13:08+0000\n"
 "Last-Translator: Pierre Slamich <pierre.slamich@gmail.com>\n"
 "Language-Team: French <fr@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2009-12-09 04:33+0000\n"
+"X-Launchpad-Export-Date: 2009-12-21 17:00+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
-#: src/covergloobus-config.py:216
+#: src/covergloobus-config.py:260
 msgid "Always on top"
 msgstr "Toujours au premier plan"
 
-#: src/covergloobus-config.py:231
+#: src/covergloobus.py:227
+msgid "Blog"
+msgstr "Blogue"
+
+#: src/covergloobus-config.py:281
 msgid "Cancel"
 msgstr "Annuler"
 
-#: src/covergloobus-config.py:223
+#: src/covergloobus.py:226
+msgid "Configure"
+msgstr "Configuration"
+
+#: src/covergloobus.py:228
+msgid "Donate"
+msgstr "Faire un don"
+
+#: src/covergloobus-config.py:267
 msgid "Enable Amazon Covers"
 msgstr "Activer les Couvertures Amazon"
 
-#: src/covergloobus-config.py:192
+#: src/covergloobus-config.py:274
+#, fuzzy
+msgid "Enable Covers on Docky"
+msgstr "Activer les Couvertures Amazon"
+
+#: src/covergloobus-config.py:236
 msgid "Lyric Engine:"
 msgstr "Moteur de recherche de paroles :"
 
-#: src/covergloobus-config.py:180
+#: src/covergloobus-config.py:224
 msgid "Player:"
 msgstr "Lecteur :"
 
-#: src/covergloobus-config.py:321
+#: src/covergloobus.py:230
+msgid "Quit"
+msgstr "Quitter"
+
+#: src/covergloobus.py:229
+msgid "Report Bug"
+msgstr "Signaler un bogue"
+
+#: src/covergloobus-config.py:378
 msgid "Running config in standalone mode"
 msgstr "Exécution de l'interface de configuration en mode autonome"
 
-#: src/covergloobus-config.py:230
+#: src/covergloobus-config.py:280
 msgid "Save"
 msgstr "Enregistrer"
 
-#: src/covergloobus-config.py:141
+#: src/covergloobus.py:224
+msgid "Show Lyrics"
+msgstr "Afficher les paroles"
+
+#: src/covergloobus.py:225
+msgid "Show Tabs"
+msgstr "Afficher les onglets"
+
+#: src/covergloobus.py:444
+msgid "Song Changed: "
+msgstr "La chanson a changé : "
+
+#: src/covergloobus-config.py:185
 msgid "Start Position x:"
 msgstr "Abscisse x de démarrage :"
 
-#: src/covergloobus-config.py:149
+#: src/covergloobus-config.py:193
 msgid "Start Position y:"
 msgstr "Ordonnée y de démarrage :"
 
-#: src/covergloobus-config.py:157
+#: src/covergloobus-config.py:201
 msgid "Theme:"
 msgstr "Thème :"
