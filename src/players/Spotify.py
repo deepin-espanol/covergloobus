@@ -138,22 +138,31 @@ class SpotifyPlayer(GenericPlayer):
             return {'title': self._spotify_title[10:]}
 
     def get_album(self):					#Get Album
-
-		if self.song != self.get_song()["title"]:
-			self.song = self.get_song()["title"]
-			self.album = WEBServices.wikiLyrics_get_album(self.get_song()["artist"] ,self.get_song()["title"])	
-			return self.album
-		else:
-			return self.album
+        try:
+            if self.song != self.get_song()["title"]:
+                self.song = self.get_song()["title"]
+                self.album = WEBServices.wikiLyrics_get_album(self.get_song()["artist"] ,self.get_song()["title"])	
+                return self.album
+            else:
+                return self.album
+        except:
+            return ""
 
     def get_title(self):
-        return self.get_song()["title"]
+        try:
+            return self.get_song()["title"]
+        except:
+            return ""
 
     def get_artist(self):
-        return self.get_song()["artist"]
-		#return "TEST"
+        try:
+            return self.get_song()["artist"]
+			#return "TEST"
+        except:
+            return ""
 
     def is_active(self, dbus_iface):		#Is the player open?
+		self._update()
 		if self._spotify_title:
 			return True
 		else:
