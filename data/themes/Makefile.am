@@ -1,4 +1,4 @@
-SUBDIRS = 45Controls BadChoice BoxOfTricks BoxOfTricksMod corner Coversutra Dirty iSticky  LucidDark Polaroid Postcard Postcard2 simple Vinyl
+SUBDIRS = 45Controls BadChoice BoxOfTricks BoxOfTricksMod corner Coversutra Dirty iSticky  LucidDark Polaroid Postcard Postcard2 simple Vinyl Ibex
 
 themesdir = $(prefix)/share/covergloobus/themes
 
