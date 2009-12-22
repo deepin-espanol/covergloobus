@@ -56,9 +56,9 @@ class docky:
 			self.playpause 	= self.launcher_dbus.AddMenuItem(_("Play/Pause"),"",	_("Controls"))
 			self.next 		= self.launcher_dbus.AddMenuItem(_("Next"),"",			_("Controls"))
 			self.previous 	= self.launcher_dbus.AddMenuItem(_("Previous"),"",		_("Controls"))
-			self.lyrics 	= self.launcher_dbus.AddMenuItem(_("Show Lyrics"),"",	_("Controls"))
-			self.tabs 		= self.launcher_dbus.AddMenuItem(_("Show Tabs"),"",		_("Controls"))
-			self.config 	= self.launcher_dbus.AddMenuItem(_("Configure"),"",		_("Configure"))
+			self.lyrics 	= self.launcher_dbus.AddMenuItem(_("Show Lyrics"),"",	_("Song"))
+			self.tabs 		= self.launcher_dbus.AddMenuItem(_("Show Tabs"),"",		_("Song"))
+			self.config 	= self.launcher_dbus.AddMenuItem(_("Settings"),"",		"")
 	
 	def bind_signals(self,cg):
 			self.cg = cg

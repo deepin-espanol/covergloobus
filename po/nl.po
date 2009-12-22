@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
-"POT-Creation-Date: 2009-12-22 12:50+0100\n"
+"POT-Creation-Date: 2009-12-22 13:18+0100\n"
 "PO-Revision-Date: 2009-11-29 13:54+0000\n"
 "Last-Translator: Jaap Broekhuizen <Unknown>\n"
 "Language-Team: Dutch <nl@li.org>\n"
@@ -29,12 +29,11 @@ msgstr "Blog"
 msgid "Cancel"
 msgstr "Annuleren"
 
-#: src/covergloobus.py:228 src/docky.py:61
+#: src/covergloobus.py:228
 msgid "Configure"
 msgstr "Configureren"
 
-#: src/docky.py:56 src/docky.py:57 src/docky.py:58 src/docky.py:59
-#: src/docky.py:60
+#: src/docky.py:56 src/docky.py:57 src/docky.py:58
 msgid "Controls"
 msgstr ""
 
@@ -87,6 +86,10 @@ msgstr "In standalone mode uitvoeren"
 msgid "Save"
 msgstr "Opslaan"
 
+#: src/docky.py:61
+msgid "Settings"
+msgstr ""
+
 #: src/covergloobus.py:226 src/docky.py:59
 msgid "Show Lyrics"
 msgstr "Songtekst"
@@ -95,7 +98,11 @@ msgstr "Songtekst"
 msgid "Show Tabs"
 msgstr "Tabs weergeven"
 
-#: src/covergloobus.py:450
+#: src/docky.py:59 src/docky.py:60
+msgid "Song"
+msgstr ""
+
+#: src/covergloobus.py:451
 msgid "Song Changed: "
 msgstr "Geluid veranderd "
 

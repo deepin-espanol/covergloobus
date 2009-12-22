@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
-"POT-Creation-Date: 2009-12-22 12:50+0100\n"
+"POT-Creation-Date: 2009-12-22 13:18+0100\n"
 "PO-Revision-Date: 2009-12-20 17:29+0000\n"
 "Last-Translator: weiss <dima.nikitenko@gmail.com>\n"
 "Language-Team: Russian <ru@li.org>\n"
@@ -29,12 +29,11 @@ msgstr "Блог"
 msgid "Cancel"
 msgstr "Отменить"
 
-#: src/covergloobus.py:228 src/docky.py:61
+#: src/covergloobus.py:228
 msgid "Configure"
 msgstr "Настройка"
 
-#: src/docky.py:56 src/docky.py:57 src/docky.py:58 src/docky.py:59
-#: src/docky.py:60
+#: src/docky.py:56 src/docky.py:57 src/docky.py:58
 msgid "Controls"
 msgstr ""
 
@@ -87,6 +86,10 @@ msgstr "Запуск конфигурации в обособленном реж
 msgid "Save"
 msgstr "Сохранить"
 
+#: src/docky.py:61
+msgid "Settings"
+msgstr ""
+
 #: src/covergloobus.py:226 src/docky.py:59
 msgid "Show Lyrics"
 msgstr "Показать текст"
@@ -95,7 +98,11 @@ msgstr "Показать текст"
 msgid "Show Tabs"
 msgstr "Показать вкладки"
 
-#: src/covergloobus.py:450
+#: src/docky.py:59 src/docky.py:60
+msgid "Song"
+msgstr ""
+
+#: src/covergloobus.py:451
 msgid "Song Changed: "
 msgstr "Новая песня: "
 

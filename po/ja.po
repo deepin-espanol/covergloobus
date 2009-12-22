@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
-"POT-Creation-Date: 2009-12-22 12:50+0100\n"
+"POT-Creation-Date: 2009-12-22 13:18+0100\n"
 "PO-Revision-Date: 2009-12-10 18:17+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Japanese <ja@li.org>\n"
@@ -29,12 +29,11 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: src/covergloobus.py:228 src/docky.py:61
+#: src/covergloobus.py:228
 msgid "Configure"
 msgstr ""
 
-#: src/docky.py:56 src/docky.py:57 src/docky.py:58 src/docky.py:59
-#: src/docky.py:60
+#: src/docky.py:56 src/docky.py:57 src/docky.py:58
 msgid "Controls"
 msgstr ""
 
@@ -86,6 +85,10 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
+#: src/docky.py:61
+msgid "Settings"
+msgstr ""
+
 #: src/covergloobus.py:226 src/docky.py:59
 msgid "Show Lyrics"
 msgstr ""
@@ -94,7 +97,11 @@ msgstr ""
 msgid "Show Tabs"
 msgstr ""
 
-#: src/covergloobus.py:450
+#: src/docky.py:59 src/docky.py:60
+msgid "Song"
+msgstr ""
+
+#: src/covergloobus.py:451
 msgid "Song Changed: "
 msgstr ""
 
