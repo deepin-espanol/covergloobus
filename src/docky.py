@@ -5,6 +5,7 @@ import cairo
 import gtk
 import gtk.gdk
 import gettext
+import config
 
 _ = gettext.gettext
 
@@ -78,6 +79,9 @@ class docky:
 
 	def set_cover(self, path):
 		if self.connected:
+			print "SETING DOCKY COVER: " + path
+			if path=="":
+				path = config.prefix + "/share/covergloobus/images/nocover.png"
 			self.round_image(path)
 			self.launcher_dbus.SetIcon("/tmp/cover.png")
 		else:

@@ -1,3 +1,11 @@
+covergloobus (1.6-4) karmic; urgency=low
+
+  * Docky Menus Signals Handel
+  * Badchoice Theme fixed maxCharacters
+  * New Ibex Theme
+
+ -- Jordi Hernandez <guitarboy000@gmail.com>  Sun, 21 Dec 2009 13:51:53 +0100
+
 covergloobus (1.6-3) karmic; urgency=low
 
   * Hope now compiles

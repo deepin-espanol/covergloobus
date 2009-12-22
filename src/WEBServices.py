@@ -65,7 +65,7 @@ def amazon_download_cover(artist, album, g):
 		g.debug("Image url: "+path)
 	except:
 		g.warning("Cover not found")
-		return 0
+		return ""
 	
 	# actually download it
 	try:
