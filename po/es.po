@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
-"POT-Creation-Date: 2009-12-22 09:14+0100\n"
+"POT-Creation-Date: 2009-12-22 12:50+0100\n"
 "PO-Revision-Date: 2009-11-28 23:18+0000\n"
 "Last-Translator: Angel Gallegos <angelgallegosmartin@gmail.com>\n"
 "Language-Team: Spanish <es@li.org>\n"
@@ -21,7 +21,7 @@ msgstr ""
 msgid "Always on top"
 msgstr "Siempre Visible"
 
-#: src/covergloobus.py:227
+#: src/covergloobus.py:229
 msgid "Blog"
 msgstr "Blog"
 
@@ -29,11 +29,16 @@ msgstr "Blog"
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: src/covergloobus.py:226
+#: src/covergloobus.py:228 src/docky.py:61
 msgid "Configure"
 msgstr "Configurar"
 
-#: src/covergloobus.py:228
+#: src/docky.py:56 src/docky.py:57 src/docky.py:58 src/docky.py:59
+#: src/docky.py:60
+msgid "Controls"
+msgstr ""
+
+#: src/covergloobus.py:230
 msgid "Donate"
 msgstr "Hacer Una Donación"
 
@@ -50,15 +55,27 @@ msgstr "Habilitar Carátulas de Amazon"
 msgid "Lyric Engine:"
 msgstr "Motor de Lyrics:"
 
+#: src/docky.py:57
+msgid "Next"
+msgstr ""
+
+#: src/docky.py:56
+msgid "Play/Pause"
+msgstr ""
+
 #: src/covergloobus-config.py:224
 msgid "Player:"
 msgstr "Reproductor:"
 
-#: src/covergloobus.py:230
+#: src/docky.py:58
+msgid "Previous"
+msgstr ""
+
+#: src/covergloobus.py:232
 msgid "Quit"
 msgstr "Salir"
 
-#: src/covergloobus.py:229
+#: src/covergloobus.py:231
 msgid "Report Bug"
 msgstr "Informar de un Error"
 
@@ -70,15 +87,15 @@ msgstr "Ejecutar configuración en modo independiente"
 msgid "Save"
 msgstr "Guardar"
 
-#: src/covergloobus.py:224
+#: src/covergloobus.py:226 src/docky.py:59
 msgid "Show Lyrics"
 msgstr "Mostrar Lyrics"
 
-#: src/covergloobus.py:225
+#: src/covergloobus.py:227 src/docky.py:60
 msgid "Show Tabs"
 msgstr "Mostrar Solapas"
 
-#: src/covergloobus.py:448
+#: src/covergloobus.py:450
 msgid "Song Changed: "
 msgstr "Canción Cambiada: "
 

@@ -4,8 +4,11 @@ import dbus
 import cairo
 import gtk
 import gtk.gdk
+import gettext
+import os
+import sys
 
-
+_ = gettext.gettext
 
 class docky:
 
@@ -50,12 +53,12 @@ class docky:
 
 	def create_menu(self):
 		if self.connected:
-			self.playpause 	= self.launcher_dbus.AddMenuItem("Play/Pause","","Controls")
-			self.next 		= self.launcher_dbus.AddMenuItem("Next","","Controls")
-			self.previous 	= self.launcher_dbus.AddMenuItem("Previous","","Controls")
-			self.lyrics 	= self.launcher_dbus.AddMenuItem("Show Lyrics","","Controls")
-			self.tabs 		= self.launcher_dbus.AddMenuItem("Show Tabs","","Controls")
-			self.config 	= self.launcher_dbus.AddMenuItem("Configure","","Configure")
+			self.playpause 	= self.launcher_dbus.AddMenuItem(_("Play/Pause"),"",	_("Controls"))
+			self.next 		= self.launcher_dbus.AddMenuItem(_("Next"),"",			_("Controls"))
+			self.previous 	= self.launcher_dbus.AddMenuItem(_("Previous"),"",		_("Controls"))
+			self.lyrics 	= self.launcher_dbus.AddMenuItem(_("Show Lyrics"),"",	_("Controls"))
+			self.tabs 		= self.launcher_dbus.AddMenuItem(_("Show Tabs"),"",		_("Controls"))
+			self.config 	= self.launcher_dbus.AddMenuItem(_("Configure"),"",		_("Configure"))
 	
 	def bind_signals(self):
 			self.launcher_dbus.connect_to_signal("MenuItemActivated",self.signal_handler,None)
@@ -140,6 +143,7 @@ class docky:
 			print "DOCKY: PREV"
 		if args == self.config:
 			print "DOCKY: config"
+			os.system("python "+ os.path.abspath(os.path.dirname(sys.argv[0])) + "/covergloobus-config.py " + str(os.getpid()) + " &");
 		if args == self.lyrics:
 			print "DOCKY: lyrics"
 		if args == self.tabs:
