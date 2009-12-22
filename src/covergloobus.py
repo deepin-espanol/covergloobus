@@ -542,6 +542,7 @@ class CoverGloobus:
 if __name__ == '__main__':
 
 	#TRANSLATIONS
+	print config.prefix+'/share/locale/' 
 	gettext.bindtextdomain('covergloobus', config.prefix+'/share/locale/')			##TODO GET IT FROM CONFIG
 	gettext.textdomain('covergloobus')
 	_ = gettext.gettext

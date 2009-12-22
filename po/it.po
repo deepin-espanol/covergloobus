@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
-"POT-Creation-Date: 2009-12-21 18:11+0100\n"
+"POT-Creation-Date: 2009-12-22 09:14+0100\n"
 "PO-Revision-Date: 2009-12-12 16:36+0000\n"
 "Last-Translator: Serverless <Unknown>\n"
 "Language-Team: Italian <it@li.org>\n"
@@ -78,7 +78,7 @@ msgstr "Mostra testi"
 msgid "Show Tabs"
 msgstr "Mostra tablature"
 
-#: src/covergloobus.py:444
+#: src/covergloobus.py:448
 msgid "Song Changed: "
 msgstr ""
 
