@@ -5,8 +5,6 @@ import cairo
 import gtk
 import gtk.gdk
 import gettext
-import os
-import sys
 
 _ = gettext.gettext
 
@@ -27,6 +25,8 @@ class docky:
 	config = 0
 	lyrics = 0
 	tabs = 0
+	
+	cg = None				#The main object to launch common functions such as next prev pause stop...
 
 	def connect(self):
 
@@ -60,7 +60,8 @@ class docky:
 			self.tabs 		= self.launcher_dbus.AddMenuItem(_("Show Tabs"),"",		_("Controls"))
 			self.config 	= self.launcher_dbus.AddMenuItem(_("Configure"),"",		_("Configure"))
 	
-	def bind_signals(self):
+	def bind_signals(self,cg):
+			self.cg = cg
 			self.launcher_dbus.connect_to_signal("MenuItemActivated",self.signal_handler,None)
 
 	def set_title(self, artist, song):
@@ -79,6 +80,8 @@ class docky:
 		if self.connected:
 			self.round_image(path)
 			self.launcher_dbus.SetIcon("/tmp/cover.png")
+		else:
+			print("Docky Not connected")
 		
 	def round_image(self,filename):
 		pixbuf = gtk.gdk.pixbuf_new_from_file(filename)
@@ -132,22 +135,21 @@ class docky:
 		context.curve_to(x,y,x,y,x+r,y)             # Curve to A
 		return
 
+	#====================== DOCKY MENU SIGNAL HANDLER ================#
 	def signal_handler(self,args):
-		print "**************** SIGNAL ********************"  + str(args)
-	
+
 		if args == self.playpause:
-			print "DOCKY: PLAY PAUSE"
+			self.cg.player.play(None,None)
 		if args == self.next:
-			print "DOCKY: NEXT"
+			self.cg.player.next(None,None)
 		if args == self.prev:
-			print "DOCKY: PREV"
+			self.cg.player.previous(None,None)
 		if args == self.config:
-			print "DOCKY: config"
-			os.system("python "+ os.path.abspath(os.path.dirname(sys.argv[0])) + "/covergloobus-config.py " + str(os.getpid()) + " &");
+			self.cg.menu_option_config(None,None)
 		if args == self.lyrics:
-			print "DOCKY: lyrics"
+			self.cg.menu_option_lyrics(None,None)
 		if args == self.tabs:
-			print "DOCKY: tabs"
+			self.cg.menu_option_tabs(None,None)
 
 
 

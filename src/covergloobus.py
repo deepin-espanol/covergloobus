@@ -440,6 +440,7 @@ class CoverGloobus:
 			
 					
 				if self.dockyManager:
+					self.dockyManager.connect()			#If its still not connecte :D
 					g.debug("Docky: Setting Cover")
 					self.dockyManager.set_cover(cover)
 					self.dockyManager.unset_waiting()
@@ -484,7 +485,7 @@ class CoverGloobus:
 	def docky_connect(self):
 		self.dockyManager.connect()
 		self.dockyManager.create_menu()
-		self.dockyManager.bind_signals()
+		self.dockyManager.bind_signals(self)
 		
 	# ===================================== MAIN ===================================== #
 	## Main function
