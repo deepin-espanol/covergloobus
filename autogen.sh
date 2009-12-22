@@ -2,5 +2,5 @@
 
 aclocal -I m4
 autoconf
-automake --add-missing
+automake --add-missing --copy
 
