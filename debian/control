@@ -1,0 +1,12 @@
+Source: covergloobus
+Section: sound
+Priority: extra
+Maintainer: Jordi Hernandez <guitarboy000@gmail.com>
+Build-Depends: debhelper (>= 7), autotools-dev
+Standards-Version: 3.8.1
+Homepage: http://gloobus.net
+
+Package: covergloobus
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Display the playing song in a nice widget on your desktop, download the lyrics and tablatures of the songs, Customize it with a lot of themes.
