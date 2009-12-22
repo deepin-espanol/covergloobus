@@ -6,15 +6,15 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
-"Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
+"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2009-12-21 18:11+0100\n"
-"PO-Revision-Date: 2009-11-28 20:01+0000\n"
+"PO-Revision-Date: 2009-12-21 19:32+0000\n"
 "Last-Translator: Richard Somlói <ricsipontaz@gmail.com>\n"
 "Language-Team: Hungarian <hu@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2009-12-21 17:00+0000\n"
+"X-Launchpad-Export-Date: 2009-12-22 04:37+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus-config.py:260
@@ -42,9 +42,8 @@ msgid "Enable Amazon Covers"
 msgstr "Amazonos borítók engedélyezése"
 
 #: src/covergloobus-config.py:274
-#, fuzzy
 msgid "Enable Covers on Docky"
-msgstr "Amazonos borítók engedélyezése"
+msgstr "Albumborítók engedélyezése a Dockyn"
 
 #: src/covergloobus-config.py:236
 msgid "Lyric Engine:"
