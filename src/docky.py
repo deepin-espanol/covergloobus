@@ -6,6 +6,7 @@ import gtk
 import gtk.gdk
 
 
+
 class docky:
 
 	DBUS_NAME = "org.freedesktop.DBus"
@@ -16,12 +17,22 @@ class docky:
 
 	launcher_dbus = None
 	connected = False
+	
+	playpause = 0
+	next = 0
+	prev = 0
+	config = 0
+	lyrics = 0
+	tabs = 0
 
 	def connect(self):
+
+		
 		session_bus = None
 		session_bus = dbus.SessionBus()
 		dbus_object = session_bus.get_object(self.DBUS_NAME, self.DBUS_OBJECT)
 		dbus_iface  = dbus.Interface(dbus_object, self.DBUS_NAME)
+	
 
 		docky_session_bus = dbus.SessionBus()
 		docky_dbus_object = docky_session_bus.get_object(self.DOCKY_DBUS_NAME, self.DOCKY_DBUS_OBJECT)
@@ -39,10 +50,15 @@ class docky:
 
 	def create_menu(self):
 		if self.connected:
-			self.launcher_dbus.AddMenuItem("Play/Pause","","Controls")
-			self.launcher_dbus.AddMenuItem("Next","","Controls")
-			self.launcher_dbus.AddMenuItem("Previous","","Controls")
-			self.launcher_dbus.AddFileMenuItem("Configure","Configure")
+			self.playpause 	= self.launcher_dbus.AddMenuItem("Play/Pause","","Controls")
+			self.next 		= self.launcher_dbus.AddMenuItem("Next","","Controls")
+			self.previous 	= self.launcher_dbus.AddMenuItem("Previous","","Controls")
+			self.lyrics 	= self.launcher_dbus.AddMenuItem("Show Lyrics","","Controls")
+			self.tabs 		= self.launcher_dbus.AddMenuItem("Show Tabs","","Controls")
+			self.config 	= self.launcher_dbus.AddMenuItem("Configure","","Configure")
+	
+	def bind_signals(self):
+			self.launcher_dbus.connect_to_signal("MenuItemActivated",self.signal_handler,None)
 
 	def set_title(self, artist, song):
 		if self.connected:
@@ -113,6 +129,21 @@ class docky:
 		context.curve_to(x,y,x,y,x+r,y)             # Curve to A
 		return
 
+	def signal_handler(self,args):
+		print "**************** SIGNAL ********************"  + str(args)
+	
+		if args == self.playpause:
+			print "DOCKY: PLAY PAUSE"
+		if args == self.next:
+			print "DOCKY: NEXT"
+		if args == self.prev:
+			print "DOCKY: PREV"
+		if args == self.config:
+			print "DOCKY: config"
+		if args == self.lyrics:
+			print "DOCKY: lyrics"
+		if args == self.tabs:
+			print "DOCKY: tabs"
 
 
 

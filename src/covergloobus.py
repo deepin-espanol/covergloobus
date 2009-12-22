@@ -38,6 +38,7 @@ import os.path
 import ConfigParser
 import os
 import dbus
+from dbus.mainloop.glib import DBusGMainLoop
 import subprocess
 import gettext
 import config
@@ -95,6 +96,7 @@ class CoverGloobus:
 		DBUS_NAME = "org.freedesktop.DBus"
 		DBUS_OBJECT = "/org/freedesktop/DBus"
 
+		dbus.set_default_main_loop(DBusGMainLoop(set_as_default=True))		#SET Global dbus main loop
 		session_bus = None
 		session_bus = dbus.SessionBus()
 		dbus_object = session_bus.get_object(DBUS_NAME, DBUS_OBJECT)
@@ -482,6 +484,7 @@ class CoverGloobus:
 	def docky_connect(self):
 		self.dockyManager.connect()
 		self.dockyManager.create_menu()
+		self.dockyManager.bind_signals()
 		
 	# ===================================== MAIN ===================================== #
 	## Main function
