@@ -415,7 +415,6 @@ class CoverGloobus:
 				self.player.last_song = self.player.get_title()
 
 				if self.dockyManager:
-					g.debug("Docky: Setting Waiting")
 					self.dockyManager.set_waiting()
 				
 				if self.UIManager.albumcover_item:
@@ -441,7 +440,6 @@ class CoverGloobus:
 					
 				if self.dockyManager:
 					self.dockyManager.connect()			#If its still not connecte :D
-					g.debug("Docky: Setting Cover")
 					self.dockyManager.set_cover(cover)
 					self.dockyManager.unset_waiting()
 										
@@ -509,8 +507,7 @@ class CoverGloobus:
 
 		#If docky, show in taskbar, if not, don't show
 		if self.config.get("Docky","value") == "1":
-			g.debug("Creating Docky Interafce")
-			self.dockyManager 		= docky()
+			self.dockyManager 		= docky(g)
 			gobject.timeout_add 	(4000, self.docky_connect)
 		else:
 			self.win.set_property	("skip-taskbar-hint", True)						#No Deskbar Entry

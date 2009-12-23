@@ -28,10 +28,14 @@ class docky:
 	tabs = 0
 	
 	cg = None				#The main object to launch common functions such as next prev pause stop...
+	g = None
+
+	def __init__(self,g):
+		self.g = g
+		self.g.debug("Creating Docky")
 
 	def connect(self):
-
-		
+		self.g.debug("Docky: Connect DBUS")
 		session_bus = None
 		session_bus = dbus.SessionBus()
 		dbus_object = session_bus.get_object(self.DBUS_NAME, self.DBUS_OBJECT)
@@ -53,6 +57,7 @@ class docky:
 
 
 	def create_menu(self):
+		self.g.debug("Docky: Create Menu")
 		if self.connected:
 			self.playpause 	= self.launcher_dbus.AddMenuItem(_("Play/Pause"),"",	_("Controls"))
 			self.next 		= self.launcher_dbus.AddMenuItem(_("Next"),"",			_("Controls"))
@@ -62,6 +67,7 @@ class docky:
 			self.config 	= self.launcher_dbus.AddMenuItem(_("Settings"),"",		"")
 	
 	def bind_signals(self,cg):
+			self.g.debug("Docky: Bind Menu Signals")
 			self.cg = cg
 			self.launcher_dbus.connect_to_signal("MenuItemActivated",self.signal_handler,None)
 
@@ -70,16 +76,18 @@ class docky:
 			self.launcher_dbus.SetText(artist + " - " + song)
 
 	def set_waiting(self):
+		self.g.debug("Docky: Set Waiting")
 		if self.connected:
 			self.launcher_dbus.SetWaiting()
 		
 	def unset_waiting(self):
+		self.g.debug("Docky: Unset Waiting")
 		if self.connected:
 			self.launcher_dbus.UnsetWaiting()
 
 	def set_cover(self, path):
 		if self.connected:
-			print "SETING DOCKY COVER: " + path
+			self.g.debug("SETING DOCKY COVER: " + path)
 			if path=="":
 				path = config.prefix + "/share/covergloobus/images/nocover.png"
 			self.round_image(path)
