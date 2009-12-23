@@ -337,7 +337,6 @@ class CoverGloobus:
 	
 		#update Docky
 		if self.dockyManager:
-			g.debug("Docky: Setting Title")
 			self.dockyManager.set_title(artist,title)
 	
 		return False
@@ -483,7 +482,7 @@ class CoverGloobus:
 	def docky_connect(self):
 		self.dockyManager.connect()
 		self.dockyManager.create_menu()
-		self.dockyManager.bind_signals(self)
+		self.dockyManager.bind_signals()
 		
 	# ===================================== MAIN ===================================== #
 	## Main function
@@ -507,7 +506,7 @@ class CoverGloobus:
 
 		#If docky, show in taskbar, if not, don't show
 		if self.config.get("Docky","value") == "1":
-			self.dockyManager 		= docky(g)
+			self.dockyManager 		= docky(self, g)
 			gobject.timeout_add 	(4000, self.docky_connect)
 		else:
 			self.win.set_property	("skip-taskbar-hint", True)						#No Deskbar Entry

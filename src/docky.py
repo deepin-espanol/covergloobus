@@ -30,7 +30,8 @@ class docky:
 	cg = None				#The main object to launch common functions such as next prev pause stop...
 	g = None
 
-	def __init__(self,g):
+	def __init__(self,cg,g):
+		self.cg = cg
 		self.g = g
 		self.g.debug("Creating Docky")
 
@@ -57,21 +58,22 @@ class docky:
 
 
 	def create_menu(self):
-		self.g.debug("Docky: Create Menu")
 		if self.connected:
+			self.g.debug("Docky: Create Menu")
 			self.playpause 	= self.launcher_dbus.AddMenuItem(_("Play/Pause"),"",	_("Controls"))
 			self.next 		= self.launcher_dbus.AddMenuItem(_("Next"),"",			_("Controls"))
-			self.previous 	= self.launcher_dbus.AddMenuItem(_("Previous"),"",		_("Controls"))
+			self.prev	 	= self.launcher_dbus.AddMenuItem(_("Previous"),"",		_("Controls"))
 			self.lyrics 	= self.launcher_dbus.AddMenuItem(_("Show Lyrics"),"",	_("Song"))
 			self.tabs 		= self.launcher_dbus.AddMenuItem(_("Show Tabs"),"",		_("Song"))
 			self.config 	= self.launcher_dbus.AddMenuItem(_("Settings"),"",		"")
-	
-	def bind_signals(self,cg):
-			self.g.debug("Docky: Bind Menu Signals")
-			self.cg = cg
-			self.launcher_dbus.connect_to_signal("MenuItemActivated",self.signal_handler,None)
+
+	def bind_signals(self):
+		self.g.debug("Docky: Bind Menu Signals")
+		self.launcher_dbus.connect_to_signal("MenuItemActivated",self.signal_handler,None)
+		self.launcher_dbus.connect_to_signal("ItemConfirmationNeeded",self.item_confirmation,None)
 
 	def set_title(self, artist, song):
+		self.g.debug("Docky: Set Title")
 		if self.connected:
 			self.launcher_dbus.SetText(artist + " - " + song)
 
@@ -86,12 +88,15 @@ class docky:
 			self.launcher_dbus.UnsetWaiting()
 
 	def set_cover(self, path):
+		self.g.debug("Docky: Set Cover: " + path)
 		if self.connected:
-			self.g.debug("SETING DOCKY COVER: " + path)
-			if path=="":
-				path = config.prefix + "/share/covergloobus/images/nocover.png"
-			self.round_image(path)
-			self.launcher_dbus.SetIcon("/tmp/cover.png")
+			try:
+				self.round_image(path)
+				self.launcher_dbus.SetIcon("/tmp/cover.png")
+			except:
+				self.launcher_dbus.SetIcon(config.prefix + "/share/covergloobus/images/nocover.png")
+				
+			
 		else:
 			print("Docky Not connected")
 		
@@ -163,5 +168,12 @@ class docky:
 		if args == self.tabs:
 			self.cg.menu_option_tabs(None,None)
 
-
+	def item_confirmation(self):
+		self.g.warning("***********CONFIRMATION REQUIRED***********")
+		self.launcher_dbus.ConfirmItem(self.playpause)
+		self.launcher_dbus.ConfirmItem(self.next)
+		self.launcher_dbus.ConfirmItem(self.prev)
+		self.launcher_dbus.ConfirmItem(self.config)
+		self.launcher_dbus.ConfirmItem(self.lyrics)
+		self.launcher_dbus.ConfirmItem(self.tabs)
 
