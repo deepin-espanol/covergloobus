@@ -168,8 +168,9 @@ class docky:
 		if args == self.tabs:
 			self.cg.menu_option_tabs(None,None)
 
+	#== Docky ask for confirmations every 2 min or so, we listen to its signal and send confirmation
 	def item_confirmation(self):
-		self.g.warning("***********CONFIRMATION REQUIRED***********")
+		self.g.debug("Docky: Menu items confirmation required")
 		self.launcher_dbus.ConfirmItem(self.playpause)
 		self.launcher_dbus.ConfirmItem(self.next)
 		self.launcher_dbus.ConfirmItem(self.prev)
