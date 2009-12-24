@@ -6,15 +6,15 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
-"Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
+"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2009-12-22 13:18+0100\n"
-"PO-Revision-Date: 2009-12-20 17:29+0000\n"
-"Last-Translator: weiss <dima.nikitenko@gmail.com>\n"
+"PO-Revision-Date: 2009-12-23 09:18+0000\n"
+"Last-Translator: Alyx Nikolaenko <ceekay80@gmail.com>\n"
 "Language-Team: Russian <ru@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2009-12-21 17:00+0000\n"
+"X-Launchpad-Export-Date: 2009-12-24 04:41+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus-config.py:260
@@ -35,7 +35,7 @@ msgstr "Настройка"
 
 #: src/docky.py:56 src/docky.py:57 src/docky.py:58
 msgid "Controls"
-msgstr ""
+msgstr "Управление"
 
 #: src/covergloobus.py:230
 msgid "Donate"
@@ -46,9 +46,8 @@ msgid "Enable Amazon Covers"
 msgstr "Включить загрузку обложек"
 
 #: src/covergloobus-config.py:274
-#, fuzzy
 msgid "Enable Covers on Docky"
-msgstr "Включить загрузку обложек"
+msgstr "Показывать обложки на панели"
 
 #: src/covergloobus-config.py:236
 msgid "Lyric Engine:"
@@ -56,11 +55,11 @@ msgstr "Для текстов использовать:"
 
 #: src/docky.py:57
 msgid "Next"
-msgstr ""
+msgstr "Следующая"
 
 #: src/docky.py:56
 msgid "Play/Pause"
-msgstr ""
+msgstr "Играть/Пауза"
 
 #: src/covergloobus-config.py:224
 msgid "Player:"
@@ -68,7 +67,7 @@ msgstr "Проигрыватель:"
 
 #: src/docky.py:58
 msgid "Previous"
-msgstr ""
+msgstr "Предыдущая"
 
 #: src/covergloobus.py:232
 msgid "Quit"
@@ -88,7 +87,7 @@ msgstr "Сохранить"
 
 #: src/docky.py:61
 msgid "Settings"
-msgstr ""
+msgstr "Параметры"
 
 #: src/covergloobus.py:226 src/docky.py:59
 msgid "Show Lyrics"
@@ -100,7 +99,7 @@ msgstr "Показать вкладки"
 
 #: src/docky.py:59 src/docky.py:60
 msgid "Song"
-msgstr ""
+msgstr "Композиция"
 
 #: src/covergloobus.py:451
 msgid "Song Changed: "
