@@ -127,6 +127,7 @@ class CoverGloobus:
 		config.add_section('Tabs')
 		config.add_section('AmazonCovers')
 		config.add_section('Docky')
+		config.add_section('DesktopStick')
 		config.set('StartPosition', 'x', 		"20")
 		config.set('StartPosition', 'y', 		"20")
 		config.set('StartPosition', 'ontop',	"0")
