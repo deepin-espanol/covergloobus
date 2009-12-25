@@ -90,6 +90,7 @@ def default_config(config):
 	config.add_section('Tabs')
 	config.add_section('AmazonCovers')
 	config.add_section('Docky')
+	config.add_section('DesktopStick')
 	config.set('StartPosition', 'x', 		"20")
 	config.set('StartPosition', 'y', 		"20")
 	config.set('StartPosition', 'ontop',	"0")
@@ -99,6 +100,7 @@ def default_config(config):
 	config.set('Tabs', 			'name', 	'ultimateguitar')
 	config.set('AmazonCovers', 	'value', 	'1')
 	config.set('Docky', 		'value', 	'0')
+	config.set('DesktopStick',	'value',	'1')
 	
 	homedir = os.path.expanduser("~")
 
@@ -136,6 +138,7 @@ def load_config():
 	c.debug("On top?:" 				+ config.get("StartPosition","ontop"))
 	c.debug("Amazon Covers:" 		+ config.get("AmazonCovers","value"))
 	c.debug("Docky:" 				+ config.get("Docky","value"))
+	c.debug("Stick to desktop:"		+ config.get("DesktopStick","value"))
 
 	if(debug):
 		print get_themes_names()
@@ -161,7 +164,8 @@ class GUI:
 	entry6 = None			#On top checkbox
 	entry8 = None			#Tabs combo box
 	entry9 = None			#Amazon checkbox
-	entry10 = None			#Docky chekcbox
+	entry10 = None			#Docky checkbox
+	entry11 = None			#Stick to Desktop checkbox
 	image = None			#Image to show theme screenshot
 
 	def __init__(self):
@@ -274,7 +278,11 @@ class GUI:
 		self.entry10 = gtk.CheckButton(label=_("Enable Covers on Docky"), use_underline=False)  
 		c.debug("Docky:" + str(bool(config.get("Docky","value"))))
 		self.entry10.set_active(int(config.get("Docky","value")))
-
+		
+		#============= STICK TO DESKTOP ================ #
+		self.entry11 = gtk.CheckButton(label=_("Stick to Desktop"), use_underline=False)  
+		c.debug("Stick to desktop:" + str(bool(config.get("DesktopStick","value"))))
+		self.entry11.set_active(int(config.get("DesktopStick","value")))
 
 		#=================== BUTTONS  ===================== #
 		ok_button = gtk.Button(_("Save"))
@@ -296,6 +304,7 @@ class GUI:
 		general_container.add(container7)
 		general_container.add(container9)	#Amazon Covers
 		general_container.add(self.entry10)	#Docky
+		general_container.add(self.entry11)	#Stick to Desktop
 		general_container.add(container8)
 
 
@@ -314,6 +323,8 @@ class GUI:
 		c.debug("Tabs:" + self.entry6.get_active_text())
 		c.debug("Ontop:" + str(int(self.entry7.get_active())))
 		c.debug("Amazon Covers:" + str(int(self.entry9.get_active())))
+		c.debug("Docky:" + str(int(self.entry10.get_active())))
+		c.debug("Stick to desktop:" + str(int(self.entry11.get_active())))
 		
 		config.set('StartPosition', 'x', self.entry1.get_text())
 		config.set('StartPosition', 'y', self.entry2.get_text())
@@ -324,6 +335,7 @@ class GUI:
 		config.set('Tabs', 'name', self.entry6.get_active_text())
 		config.set('AmazonCovers', 'value', str(int(self.entry9.get_active())))		#Amazon Covers
 		config.set('Docky', 'value', str(int(self.entry10.get_active())))			#Docky
+		config.set('DesktopStick', 'value', str(int(self.entry11.get_active())))	#Stick to Desktop
 
 		#print "PATH==> "+ path;
 		homedir = os.path.expanduser("~")
