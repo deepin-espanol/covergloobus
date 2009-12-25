@@ -165,10 +165,14 @@ class CoverGloobus:
 			if event.button == 2:
 				l = Lyrics(self.config,g)
 				l.show_lyrics(self.player.get_artist(), self.player.get_title());
-		
 
 			elif event.button == 1:
-			    self.win.begin_move_drag(event.button, int(event.x_root), int(event.y_root), event.time)
+				stick = int(self.config.get("DesktopStick", "value"))
+				if stick == 0:
+					g.debug("Moving")
+					self.win.begin_move_drag(event.button, int(event.x_root), int(event.y_root), event.time)
+				else:
+					g.debug("Sticked to desktop, can't move!")
 
 			elif event.button == 3:
 					g.debug("Right Button Pressed, Launch menu")
