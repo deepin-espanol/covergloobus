@@ -136,6 +136,7 @@ class CoverGloobus:
 		config.set('Tabs', 			'name', 	'ultimateguitar')
 		config.set('AmazonCovers', 	'value', 	'1')
 		config.set('Docky', 		'value', 	'0')
+		config.set('DesktopStick',	'value',	'1')
 	
 		homedir = os.path.expanduser("~")
 
