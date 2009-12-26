@@ -1,0 +1,118 @@
+# Portuguese translation for covergloobus
+# Copyright (c) 2009 Rosetta Contributors and Canonical Ltd 2009
+# This file is distributed under the same license as the covergloobus package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2009.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: covergloobus\n"
+"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
+"POT-Creation-Date: 2009-12-22 13:18+0100\n"
+"PO-Revision-Date: 2009-12-25 15:15+0000\n"
+"Last-Translator: Daniel Rodrigues <Unknown>\n"
+"Language-Team: Portuguese <pt@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Launchpad-Export-Date: 2009-12-26 04:34+0000\n"
+"X-Generator: Launchpad (build Unknown)\n"
+
+#: src/covergloobus-config.py:260
+msgid "Always on top"
+msgstr "Sempre no topo"
+
+#: src/covergloobus.py:229
+msgid "Blog"
+msgstr "Blogue"
+
+#: src/covergloobus-config.py:281
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: src/covergloobus.py:228
+msgid "Configure"
+msgstr "Configurar"
+
+#: src/docky.py:56 src/docky.py:57 src/docky.py:58
+msgid "Controls"
+msgstr "Controlos"
+
+#: src/covergloobus.py:230
+msgid "Donate"
+msgstr "Fazer donativo"
+
+#: src/covergloobus-config.py:267
+msgid "Enable Amazon Covers"
+msgstr "Activar capas da Amazon"
+
+#: src/covergloobus-config.py:274
+msgid "Enable Covers on Docky"
+msgstr ""
+
+#: src/covergloobus-config.py:236
+msgid "Lyric Engine:"
+msgstr "Fonte das letras:"
+
+#: src/docky.py:57
+msgid "Next"
+msgstr "Seguinte"
+
+#: src/docky.py:56
+msgid "Play/Pause"
+msgstr "Reproduzir/Pausar"
+
+#: src/covergloobus-config.py:224
+msgid "Player:"
+msgstr "Reprodutor:"
+
+#: src/docky.py:58
+msgid "Previous"
+msgstr "Anterior"
+
+#: src/covergloobus.py:232
+msgid "Quit"
+msgstr "Sair"
+
+#: src/covergloobus.py:231
+msgid "Report Bug"
+msgstr "Reportar um problema"
+
+#: src/covergloobus-config.py:378
+msgid "Running config in standalone mode"
+msgstr ""
+
+#: src/covergloobus-config.py:280
+msgid "Save"
+msgstr "Guardar"
+
+#: src/docky.py:61
+msgid "Settings"
+msgstr "Definições"
+
+#: src/covergloobus.py:226 src/docky.py:59
+msgid "Show Lyrics"
+msgstr "Apresentar as letras"
+
+#: src/covergloobus.py:227 src/docky.py:60
+msgid "Show Tabs"
+msgstr "Apresentar Separadores"
+
+#: src/docky.py:59 src/docky.py:60
+msgid "Song"
+msgstr "Música"
+
+#: src/covergloobus.py:451
+msgid "Song Changed: "
+msgstr "Música mudou: "
+
+#: src/covergloobus-config.py:185
+msgid "Start Position x:"
+msgstr "Posição inicial x:"
+
+#: src/covergloobus-config.py:193
+msgid "Start Position y:"
+msgstr "Posição inicial y:"
+
+#: src/covergloobus-config.py:201
+msgid "Theme:"
+msgstr "Tema:"
