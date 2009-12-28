@@ -4,6 +4,7 @@ import pygtk
 pygtk.require('2.0')
 import gtk
 import gettext
+import config
 
 _ = gettext.gettext
 
@@ -12,5 +13,28 @@ class about:
 	def create(self):
 		win = gtk.Window()   
 		win.set_title(_("About"))
-		win.set_default_size(250, 300)				#All desktops
+		#win.set_default_size(250, 300)				#All desktops
+
+		package		= gtk.Label("CoverGloobus")
+		version		= gtk.Label(config.VERSION)
+		description = gtk.Label("CoverGloobus. See what you're listening to\n from another point of view")
+		copyright 	= gtk.Label("Copyright (C) 2010. Gloobus Developers")
+		credits		= gtk.Button(_("Credits"))
+		close		= gtk.Button(_("Close"))
+
+		vbox 		= gtk.VBox(True)
+		hbox		= gtk.HBox(True)
+
+		hbox.add(credits)
+		hbox.add(close)
+
+		vbox.add(package)
+		vbox.add(version)
+		vbox.add(description)
+		vbox.add(copyright)
+		vbox.add(hbox)
+
+		win.add(vbox)
+		
+
 		win.show_all()
