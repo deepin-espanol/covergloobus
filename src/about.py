@@ -19,7 +19,7 @@ class about:
 		font_desc = pango.FontDescription()
 
 		package		= gtk.Label("CoverGloobus")
-		version		= gtk.Label(config.VERSION)
+		version		= gtk.Label(config.VERSION + " - RevNo: " + config.BZRNO)
 		description = gtk.Label(_("CoverGloobus. See what you're listening to\n from another point of view"))
 		copyright 	= gtk.Label("Copyright (C) 2010. Gloobus Developers")
 		credits		= gtk.Button(_("Credits"))

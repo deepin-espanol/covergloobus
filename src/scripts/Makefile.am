@@ -9,7 +9,8 @@ do_subst = sed \
 	-e s![@]libexecdir[@]!$(libexecdir)!g	\
 	-e s![@]libdir[@]!$(libdir)!g		\
 	-e s![@]PACKAGE[@]!$(PACKAGE)!g		\
-	-e s![@]VERSION[@]!$(VERSION)!g		
+	-e s![@]VERSION[@]!$(VERSION)!g		\
+	-e s![@]BZRNO[@]!`bzr revno`!g
 	
 bin_SCRIPTS = covergloobus covergloobus-config
 
