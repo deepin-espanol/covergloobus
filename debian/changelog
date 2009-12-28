@@ -1,3 +1,18 @@
+covergloobus (1.6-7) karmic; urgency=low
+
+  * Exaile bug fixed
+  * Stick to desktop option added
+
+
+ -- Jordi Hernandez <guitarboy000@gmail.com>  Sun, 21 Dec 2009 13:51:53 +0100
+
+covergloobus (1.6-6) karmic; urgency=low
+
+  * Some bugs solved
+  * ppa for gloobus-dev
+
+ -- Jordi Hernandez <guitarboy000@gmail.com>  Sun, 21 Dec 2009 13:51:53 +0100
+
 covergloobus (1.6-5) karmic; urgency=low
 
   * Docky Menus Confirmation required, sended

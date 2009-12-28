@@ -6,6 +6,7 @@ covergloobusdir = $(prefix)/share/covergloobus
 covergloobus_PYTHON = \
 	covergloobus.py \
 	covergloobus-config.py \
+	about.py \
 	colors.py \
 	ui.py \
 	WEBServices.py \

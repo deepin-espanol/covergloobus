@@ -47,6 +47,7 @@ import WEBServices
 from docky import*
 from colors import *
 from ui import *
+from about import *
 
 #print os.path.abspath(os.path.dirname(sys.argv[0]))
 
@@ -234,7 +235,8 @@ class CoverGloobus:
 		config 	= gtk.MenuItem(_("Configure"));
 		blog 	= gtk.MenuItem(_("Blog"));
 		donate 	= gtk.MenuItem(_("Donate"));
-		bug 	= gtk.MenuItem(_("Report Bug"));
+		bug 	= gtk.MenuItem(_("Report a Bug"));
+		about 	= gtk.MenuItem(_("About"));
 		quit 	= gtk.MenuItem(_("Quit"));
 
 		menu.append (lyrics);
@@ -243,6 +245,7 @@ class CoverGloobus:
 		menu.append (blog);
 		menu.append (donate);
 		menu.append (bug);
+		menu.append (about);
 		menu.append (quit);
 
 		lyrics.connect 	('button-press-event', self.menu_option_lyrics);
@@ -251,6 +254,7 @@ class CoverGloobus:
 		blog.connect	('button-press-event', self.menu_option_blog);
 		donate.connect	('button-press-event', self.menu_option_donate);
 		bug.connect		('button-press-event', self.menu_option_bug);
+		about.connect	('button-press-event', self.menu_option_about);
 		quit.connect	('button-press-event', self.menu_option_quit);
 
 		menu.show_all();
@@ -279,6 +283,10 @@ class CoverGloobus:
 
 	def menu_option_bug(self,widget,event):
 		os.system("gnome-open https://bugs.launchpad.net/covergloobus");
+
+	def menu_option_about(self,widget,event):
+		a = about()
+		a.create()
 
 	def menu_option_quit(self,widget,event):
 		save_pos = self.win.get_position()

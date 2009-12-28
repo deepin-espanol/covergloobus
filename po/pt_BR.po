@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
-"POT-Creation-Date: 2009-12-22 13:18+0100\n"
+"POT-Creation-Date: 2009-12-28 17:47+0100\n"
 "PO-Revision-Date: 2009-11-29 11:41+0000\n"
 "Last-Translator: Raylton <Unknown>\n"
 "Language-Team: Brazilian Portuguese <pt_BR@li.org>\n"
@@ -17,103 +17,112 @@ msgstr ""
 "X-Launchpad-Export-Date: 2009-12-21 17:00+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
-#: src/covergloobus-config.py:260
+#: src/about.py:14 src/covergloobus.py:239
+msgid "About"
+msgstr ""
+
+#: src/covergloobus-config.py:264
 msgid "Always on top"
 msgstr "Sempre no topo"
 
-#: src/covergloobus.py:229
+#: src/covergloobus.py:236
 msgid "Blog"
 msgstr "Blog"
 
-#: src/covergloobus-config.py:281
+#: src/covergloobus-config.py:289
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: src/covergloobus.py:228
+#: src/covergloobus.py:235
 msgid "Configure"
 msgstr "Configurar"
 
-#: src/docky.py:56 src/docky.py:57 src/docky.py:58
+#: src/docky.py:63 src/docky.py:64 src/docky.py:65
 msgid "Controls"
 msgstr ""
 
-#: src/covergloobus.py:230
+#: src/covergloobus.py:237
 msgid "Donate"
 msgstr "Doar"
 
-#: src/covergloobus-config.py:267
+#: src/covergloobus-config.py:271
 msgid "Enable Amazon Covers"
 msgstr "Habilitar Amazon Covers"
 
-#: src/covergloobus-config.py:274
+#: src/covergloobus-config.py:278
 #, fuzzy
 msgid "Enable Covers on Docky"
 msgstr "Habilitar Amazon Covers"
 
-#: src/covergloobus-config.py:236
+#: src/covergloobus-config.py:240
 msgid "Lyric Engine:"
 msgstr "Motor de Legenda:"
 
-#: src/docky.py:57
+#: src/docky.py:64
 msgid "Next"
 msgstr ""
 
-#: src/docky.py:56
+#: src/docky.py:63
 msgid "Play/Pause"
 msgstr ""
 
-#: src/covergloobus-config.py:224
+#: src/covergloobus-config.py:228
 msgid "Player:"
 msgstr "Player:"
 
-#: src/docky.py:58
+#: src/docky.py:65
 msgid "Previous"
 msgstr ""
 
-#: src/covergloobus.py:232
+#: src/covergloobus.py:240
 msgid "Quit"
 msgstr "Sair"
 
-#: src/covergloobus.py:231
-msgid "Report Bug"
+#: src/covergloobus.py:238
+#, fuzzy
+msgid "Report a Bug"
 msgstr "Relatar Erro"
 
-#: src/covergloobus-config.py:378
+#: src/covergloobus-config.py:390
 msgid "Running config in standalone mode"
 msgstr "Iniciar configuração no modo autônomo"
 
-#: src/covergloobus-config.py:280
+#: src/covergloobus-config.py:288
 msgid "Save"
 msgstr "Salvar"
 
-#: src/docky.py:61
+#: src/docky.py:68
 msgid "Settings"
 msgstr ""
 
-#: src/covergloobus.py:226 src/docky.py:59
+#: src/covergloobus.py:233 src/docky.py:66
 msgid "Show Lyrics"
 msgstr "Mostrar Latra"
 
-#: src/covergloobus.py:227 src/docky.py:60
+#: src/covergloobus.py:234 src/docky.py:67
 msgid "Show Tabs"
 msgstr "Mostrar Abas"
 
-#: src/docky.py:59 src/docky.py:60
+#: src/docky.py:66 src/docky.py:67
 msgid "Song"
 msgstr ""
 
-#: src/covergloobus.py:451
+#: src/covergloobus.py:462
 msgid "Song Changed: "
 msgstr "Canção Alterada: "
 
-#: src/covergloobus-config.py:185
+#: src/covergloobus-config.py:189
 msgid "Start Position x:"
 msgstr "Posição inicial x:"
 
-#: src/covergloobus-config.py:193
+#: src/covergloobus-config.py:197
 msgid "Start Position y:"
 msgstr "Posição inicial y:"
 
-#: src/covergloobus-config.py:201
+#: src/covergloobus-config.py:283
+msgid "Stick to Desktop"
+msgstr ""
+
+#: src/covergloobus-config.py:205
 msgid "Theme:"
 msgstr "Tema:"
