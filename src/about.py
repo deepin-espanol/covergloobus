@@ -43,5 +43,10 @@ class about:
 
 		win.add(vbox)
 		
-
 		win.show_all()
+
+	def create_credits(self):
+		win = gtk.Window()   
+		win.set_title(_("Credits"))
+		#win.set_default_size(250, 300)				#All desktops
+		
