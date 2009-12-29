@@ -66,7 +66,7 @@ class RhythmboxPlayer(GenericPlayer):
                 path = tmp[7:]
                 #print tmp
 	        
-            path = self.getProperty('rb:coverArt-uri').encode('utf-8')
+            path = path.encode('utf-8')
             path = urllib.unquote(path).decode('utf-8')
             #print path
             return path
