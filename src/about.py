@@ -23,6 +23,6 @@ class about:
 
 		dialog.set_authors(["Jordi Puigdellivol <guitarboy000@gmail.com>",
 						   "Jaap Broekhuizen"])
-		dialog.show_all()
-
+		dialog.run()
+		dialog.destroy()
 		
