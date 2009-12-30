@@ -286,7 +286,7 @@ class CoverGloobus:
 
 	def menu_option_about(self,widget,event):
 		a = about()
-		a.create2()
+		a.create()
 
 	def menu_option_quit(self,widget,event):
 		save_pos = self.win.get_position()
