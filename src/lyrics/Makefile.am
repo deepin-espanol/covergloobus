@@ -5,4 +5,5 @@ lyrics_PYTHON = \
 	absolutelyrics.py \
 	lyricscom.py \
 	lyricsfly.py \
+	lyricsmirkforce.py \
 	lyricswikia.py 
