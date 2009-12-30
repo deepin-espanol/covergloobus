@@ -20,13 +20,16 @@ class docky:
 	launcher_dbus = None
 	connected = False
 	
+	#Menu Items
 	playpause = 0
 	next = 0
 	prev = 0
 	config = 0
 	lyrics = 0
 	tabs = 0
+	about = 0
 	
+	#Main Items
 	cg = None				#The main object to launch common functions such as next prev pause stop...
 	g = None
 
@@ -66,6 +69,7 @@ class docky:
 			self.lyrics 	= self.launcher_dbus.AddMenuItem(_("Show Lyrics"),"",	_("Song"))
 			self.tabs 		= self.launcher_dbus.AddMenuItem(_("Show Tabs"),"",		_("Song"))
 			self.config 	= self.launcher_dbus.AddMenuItem(_("Settings"),"",		"")
+			self.about 		= self.launcher_dbus.AddMenuItem(_("About"),"",		"")
 
 	def bind_signals(self):
 		self.g.debug("Docky: Bind Menu Signals")
@@ -167,6 +171,8 @@ class docky:
 			self.cg.menu_option_lyrics(None,None)
 		if args == self.tabs:
 			self.cg.menu_option_tabs(None,None)
+		if args == self.about:
+			self.cg.menu_option_about(None,None)
 
 	#== Docky ask for confirmations every 2 min or so, we listen to its signal and send confirmation
 	def item_confirmation(self):
@@ -177,4 +183,5 @@ class docky:
 		self.launcher_dbus.ConfirmItem(self.config)
 		self.launcher_dbus.ConfirmItem(self.lyrics)
 		self.launcher_dbus.ConfirmItem(self.tabs)
+		self.launcher_dbus.ConfirmItem(self.about)
 
