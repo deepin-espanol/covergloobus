@@ -49,4 +49,19 @@ class about:
 		win = gtk.Window()   
 		win.set_title(_("Credits"))
 		#win.set_default_size(250, 300)				#All desktops
+
+	def create2(self):
+		dialog = gtk.AboutDialog()
+		dialog.set_logo_icon_name("covergloobus")
+		dialog.set_name("CoverGloobus")
+		dialog.set_comments(_("CoverGloobus. See what you're listening to\n from another point of view"))
+		dialog.set_copyright("Copyright (C) 2010. Gloobus Developers")
+		dialog.set_version(config.VERSION)
+		dialog.set_website_label("http://www.gloobus.net")
+		dialog.set_website("http://www.gloobus.net")
+
+		dialog.set_authors(["Jordi Puigdellivol <guitarboy000@gmail.com",
+						   "Jaap"])
+		dialog.show_all()
+
 		
