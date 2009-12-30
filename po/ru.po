@@ -6,20 +6,20 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
-"Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
+"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2009-12-28 17:47+0100\n"
-"PO-Revision-Date: 2009-12-23 09:18+0000\n"
-"Last-Translator: Alyx Nikolaenko <ceekay80@gmail.com>\n"
+"PO-Revision-Date: 2009-12-29 20:50+0000\n"
+"Last-Translator: cahr_g <Unknown>\n"
 "Language-Team: Russian <ru@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2009-12-25 04:42+0000\n"
+"X-Launchpad-Export-Date: 2009-12-30 04:48+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/about.py:14 src/covergloobus.py:239
 msgid "About"
-msgstr ""
+msgstr "О программе"
 
 #: src/covergloobus-config.py:264
 msgid "Always on top"
@@ -78,7 +78,6 @@ msgid "Quit"
 msgstr "Выйти"
 
 #: src/covergloobus.py:238
-#, fuzzy
 msgid "Report a Bug"
 msgstr "Сообщить об ошибке"
 
@@ -120,7 +119,7 @@ msgstr "Начальная позиция по Y:"
 
 #: src/covergloobus-config.py:283
 msgid "Stick to Desktop"
-msgstr ""
+msgstr "Прикрепить к Рабочему Столу"
 
 #: src/covergloobus-config.py:205
 msgid "Theme:"
