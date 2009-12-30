@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
-"POT-Creation-Date: 2009-12-28 17:47+0100\n"
+"POT-Creation-Date: 2009-12-30 14:37+0100\n"
 "PO-Revision-Date: 2009-12-23 03:19+0000\n"
 "Last-Translator: mathgeek618 <Unknown>\n"
 "Language-Team: Spanish <es@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "X-Launchpad-Export-Date: 2009-12-25 04:42+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
-#: src/about.py:14 src/covergloobus.py:239
+#: src/covergloobus.py:239
 msgid "About"
 msgstr ""
 
@@ -40,6 +40,12 @@ msgstr "Configurar"
 #: src/docky.py:63 src/docky.py:64 src/docky.py:65
 msgid "Controls"
 msgstr "Controles"
+
+#: src/about.py:18
+msgid ""
+"CoverGloobus. See what you're listening to\n"
+" from another point of view"
+msgstr ""
 
 #: src/covergloobus.py:237
 msgid "Donate"
