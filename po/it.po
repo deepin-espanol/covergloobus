@@ -6,15 +6,15 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
-"Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
+"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2009-12-30 14:37+0100\n"
-"PO-Revision-Date: 2009-12-29 20:57+0000\n"
+"PO-Revision-Date: 2009-12-31 00:11+0000\n"
 "Last-Translator: cahr_g <Unknown>\n"
 "Language-Team: Italian <it@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2009-12-30 04:48+0000\n"
+"X-Launchpad-Export-Date: 2009-12-31 04:59+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:239
@@ -35,17 +35,19 @@ msgstr "Cancella"
 
 #: src/covergloobus.py:235
 msgid "Configure"
-msgstr "Configurare"
+msgstr "Configura"
 
 #: src/docky.py:63 src/docky.py:64 src/docky.py:65
 msgid "Controls"
-msgstr ""
+msgstr "Controlli"
 
 #: src/about.py:18
 msgid ""
 "CoverGloobus. See what you're listening to\n"
 " from another point of view"
 msgstr ""
+"CoverGloobus. Vedi cosa stai ascoltando\n"
+"da un'altro punto di vista."
 
 #: src/covergloobus.py:237
 msgid "Donate"
@@ -57,7 +59,7 @@ msgstr "Scarica copertine da Amazon"
 
 #: src/covergloobus-config.py:278
 msgid "Enable Covers on Docky"
-msgstr ""
+msgstr "Abilita Cover in Docky."
 
 #: src/covergloobus-config.py:240
 msgid "Lyric Engine:"
@@ -89,7 +91,7 @@ msgstr "Segnala un Bug"
 
 #: src/covergloobus-config.py:390
 msgid "Running config in standalone mode"
-msgstr ""
+msgstr "Configurazione eseguita in modalità indipendente"
 
 #: src/covergloobus-config.py:288
 msgid "Save"
@@ -101,19 +103,19 @@ msgstr "Impostazioni"
 
 #: src/covergloobus.py:233 src/docky.py:66
 msgid "Show Lyrics"
-msgstr "Mostra testi"
+msgstr "Mostra Testi"
 
 #: src/covergloobus.py:234 src/docky.py:67
 msgid "Show Tabs"
-msgstr "Mostra tablature"
+msgstr "Mostra Tablature"
 
 #: src/docky.py:66 src/docky.py:67
 msgid "Song"
-msgstr ""
+msgstr "Brano"
 
 #: src/covergloobus.py:462
 msgid "Song Changed: "
-msgstr ""
+msgstr "Brano Cambiato: "
 
 #: src/covergloobus-config.py:189
 msgid "Start Position x:"
