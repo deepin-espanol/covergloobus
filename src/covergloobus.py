@@ -233,6 +233,7 @@ class CoverGloobus:
 		lyrics 	= gtk.MenuItem(_("Show Lyrics"));
 		tabs 	= gtk.MenuItem(_("Show Tabs"));
 		config 	= gtk.MenuItem(_("Configure"));
+		stick 	= gtk.CheckMenuItem(_("Stick to desktop"));
 		blog 	= gtk.MenuItem(_("Blog"));
 		donate 	= gtk.MenuItem(_("Donate"));
 		bug 	= gtk.MenuItem(_("Report a Bug"));
@@ -242,15 +243,19 @@ class CoverGloobus:
 		menu.append (lyrics);
 		menu.append (tabs);
 		menu.append (config);
+		menu.append (stick);
 		menu.append (blog);
 		menu.append (donate);
 		menu.append (bug);
 		menu.append (about);
 		menu.append (quit);
-
+        
+		stick.set_active(int(self.config.get("DesktopStick","value")))
+        
 		lyrics.connect 	('button-press-event', self.menu_option_lyrics);
 		tabs.connect 	('button-press-event', self.menu_option_tabs);
 		config.connect 	('button-press-event', self.menu_option_config);
+		stick.connect   ("activate"          , self.menu_option_stick)
 		blog.connect	('button-press-event', self.menu_option_blog);
 		donate.connect	('button-press-event', self.menu_option_donate);
 		bug.connect		('button-press-event', self.menu_option_bug);
@@ -274,6 +279,12 @@ class CoverGloobus:
 		g.debug("MENU OPTION: config")
 		#sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])));
 		os.system("python "+ os.path.abspath(os.path.dirname(sys.argv[0])) + "/covergloobus-config.py " + str(os.getpid()) + " &");
+        
+	def menu_option_stick(self,widget):
+		if widget.active:
+			self.config.set('DesktopStick', 'value', '1')
+		else:
+			self.config.set('DesktopStick', 'value', '0')
 
 	def menu_option_blog(self,widget,event):
 		os.system("gnome-open http://gloobus.wordpress.com/");
