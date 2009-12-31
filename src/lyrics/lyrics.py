@@ -8,6 +8,9 @@ import cairo
 from gtk import gdk
 import os
 import sys
+import htmlentitydefs
+import gettext
+import config
 
 
 """
@@ -35,22 +38,23 @@ class Lyrics:
 		
 	# ========================== GET SONG ============================== #
 	def get_lyrics(self, artist, song):
-	
-		if artist != "" and song != "":
-			lyricname = self.config.get("Lyrics","name")
-
-			exec "from " + lyricname + " import *"		
-			exec "self.lyricengine = " + lyricname + "()"
-
-			self.song = self.lyricengine.get_lyrics(artist,song)
-			#print self.song	
-		else:
-			self.song = "\n No song playing... \n\n\n";	
+	    if artist != "" and song != "":
+	        lyricname = self.config.get("Lyrics","name")
+	        
+	        exec "from " + lyricname + " import *"		
+	        exec "self.lyricengine = " + lyricname + "()"
+	        
+	        self.song = self.lyricengine.get_lyrics(artist,song)
+	        if not self.song:
+	            self.song = '\n' + _('No lyrics found') + '\n\n'
+	        
+	    else:
+	        self.song = "\n " + _('No song playing') + "... \n\n";
 
 	# ========================== CREATE WINDOW ============================== #
 	def create_window(self):
 		self.win = gtk.Window()   
-		self.win.set_title('Lyrics')
+		self.win.set_title(_('Lyrics'))
 		self.win.stick()		
 		self.win.set_default_size(self.get_width(), self.get_height())				#All desktops
     	#win.set_keep_below(True)													#Keep the window below the others
@@ -172,7 +176,7 @@ class Lyrics:
 			
 	#====================== BUTTONS ======================================== #
 	def draw_buttons(self):
-		button = gtk.Button("Go to webpage")
+		button = gtk.Button(_("Go to webpage"))
 		button.connect('button-press-event', self.button_webpage)
 		
 		quitimage = gtk.Image()
@@ -202,3 +206,38 @@ class Lyrics:
 	def close_lyrics_win(self,widget,event):
 		self.win.destroy()
 		self.g.debug("Lyric window closed")
+
+# ========================= HTML_UNESCAPE ================================ #
+## 
+## @param text The HTML (or XML) source text.
+## @return The plain text, as a Unicode string, if necessary.
+##
+## Removes HTML or XML character references and entities from a text string.
+## from Fredrik Lundh
+## http://effbot.org/zone/re-sub.htm#unescape-html
+def html_unescape(text):
+    def fixup(m):
+        text = m.group(0)
+        if text[:2] == "&#":
+            # character reference
+            try:
+                if text[:3] == "&#x":
+                    return unichr(int(text[3:-1], 16))
+                else:
+                    return unichr(int(text[2:-1]))
+            except ValueError:
+                pass
+        else:
+            # named entity
+            try:
+                text = unichr(htmlentitydefs.name2codepoint[text[1:-1]])
+            except KeyError:
+                pass
+        return text # leave as is
+    return re.sub("&#?\w+;", fixup, text)
+
+
+#TRANSLATIONS
+gettext.bindtextdomain('covergloobus', config.prefix+'/share/locale/')		##TODO GET IT FROM CONFIG
+gettext.textdomain('covergloobus')
+_ = gettext.gettext
