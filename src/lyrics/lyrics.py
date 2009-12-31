@@ -46,10 +46,10 @@ class Lyrics:
 	        
 	        self.song = self.lyricengine.get_lyrics(artist,song)
 	        if not self.song:
-	            self.song = '\n' + _('No lyric found') + '\n\n'	
+	            self.song = '\n' + _('No lyrics found') + '\n\n'
 	        
 	    else:
-	        self.song = "\n " + _('No song playing') + "... \n\n";	
+	        self.song = "\n " + _('No song playing') + "... \n\n";
 
 	# ========================== CREATE WINDOW ============================== #
 	def create_window(self):

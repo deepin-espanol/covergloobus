@@ -8,6 +8,8 @@ import cairo
 from gtk import gdk
 import os
 import sys
+import gettext
+import config
 
 
 """
@@ -44,14 +46,16 @@ class Tabs:
 			exec "self.tabsengine = " + tabsname + "()"
 
 			self.song = self.tabsengine.get_tabs(artist,song)
-			#print self.song	
+			if not self.song:
+				self.song = '\n' + _('No tabs found') + '\n\n'
+			#print self.song
 		else:
-			self.song = "\n No song playing... \n\n\n";	
+			self.song = "\n " + _('No song playing') + "... \n\n";
 
 	# ========================== CREATE WINDOW ============================== #
 	def create_window(self):
 		self.win = gtk.Window()   
-		self.win.set_title('Tabs')
+		self.win.set_title(_('Tabs'))
 		self.win.stick()		
 		self.win.set_default_size(self.get_width(), self.get_height())				#All desktops
     	#win.set_keep_below(True)													#Keep the window below the others
@@ -166,7 +170,7 @@ class Tabs:
 			
 	#====================== BUTTONS ======================================== #
 	def draw_buttons(self):
-		button = gtk.Button("Go to webpage")
+		button = gtk.Button(_("Go to webpage"))
 		button.connect('button-press-event', self.button_webpage)
 		
 		quitimage = gtk.Image()
@@ -196,3 +200,9 @@ class Tabs:
 	def close_tabs_win(self,widget,event):
 		self.win.destroy()
 		self.g.debug("Tabs window closed")
+        
+
+#TRANSLATIONS
+gettext.bindtextdomain('covergloobus', config.prefix+'/share/locale/')		##TODO GET IT FROM CONFIG
+gettext.textdomain('covergloobus')
+_ = gettext.gettext

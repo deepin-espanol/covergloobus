@@ -14,11 +14,12 @@ class ultimateguitar():
 	URL = ""
 	
 	def get_tabs(self,artist,song):
-   		artist_name = artist.replace(" ","_")
-   		artist_name = artist_name.lower()
-   		
+		artist_name = artist.replace(" ","_")
+		artist_name = artist_name.lower()
+		artist_name = urllib.quote(artist_name.encode('utf-8'))
 		song_name = song.replace(" ","_")
 		song_name = song_name.lower()
+		song_name = urllib.quote(song_name.encode('utf-8'))
 		
 		first_letter = artist_name[:1]
 		#URL = "http://www.guitartabs.cc/tabs/" + first_letter + "/" + artist_name + "/" + song_name +".html"
@@ -41,7 +42,7 @@ class ultimateguitar():
 			#print tabs
 			return tabs + "\n\n"
 		except:
-			return "\n No tabs found"
+			return None
 			
 #==================== GET WEBPAGE ============================= #
 	def get_webpage(self):
