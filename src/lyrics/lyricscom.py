@@ -7,7 +7,7 @@ import re
 class lyricscom():
 
     __name__ = 'Lyrics.com'
-    __version__ = '0.1'
+    __version__ = '0.1.1'
     __author__ = 'BadChoice <guitarboy000@gmail.com>'
     __desc__ = 'API to load Lyrics.com lyrics'
     
@@ -48,7 +48,7 @@ class lyricscom():
             lyric = lyric.strip()
             return lyric
         else:
-            return "       No lyric found"
+            return None
                 
     #==================== GET WEBPAGE ============================= #
     def get_webpage(self):

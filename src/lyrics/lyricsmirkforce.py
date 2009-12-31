@@ -9,7 +9,7 @@ import string
 
 class lyricsmirkforce():
     __name__ = 'lyrics.mirkforce'
-    __version__ = '0.1'
+    __version__ = '0.1.1'
     __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = 'API to load lyrics.mirkforce.net lyrics'
     
@@ -33,7 +33,7 @@ class lyricsmirkforce():
             web = urllib2.urlopen(URL)
             return web.read()
         except:
-            return "No Lyric Found"        
+            return None
         
     
     #====================== PREPARE ================================#

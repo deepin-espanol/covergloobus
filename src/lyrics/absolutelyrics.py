@@ -7,7 +7,7 @@ import re
 class absolutelyrics():
 
     __name__ = 'AbsoluteLyrics'
-    __version__ = '0.1'
+    __version__ = '0.1.1'
     __author__ = 'BadChoice <guitarboy000@gmail.com>'
     __desc__ = 'API to load AbsoluteLyrics.com lyrics'
     
@@ -36,4 +36,4 @@ class absolutelyrics():
             self.song = unicode.encode(song) +"\n" + unicode.encode(artist) + "\n\n" + lyric
             return lyric
         else:
-            return "\n       No Lyric Found"
+            return None

@@ -8,7 +8,7 @@ from xml.dom import minidom
 
 class lyricsfly():
     __name__ = 'lyricsfly'
-    __version__ = '0.1'
+    __version__ = '0.1.1'
     __author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Jordi Hernandez <guitarboy000@gmail.com>'
     __desc__ = 'API to load LyricsFly.com lyrics'
     
@@ -29,9 +29,9 @@ class lyricsfly():
             xml = minidom.parseString(web.read())
             lyric = xml.getElementsByTagName("tx")[0].childNodes[0].nodeValue.replace("[br]","")
         except:
-            lyric="Not Found"
+            lyric = None
 
-        print lyric
+        #print lyric
         return lyric
 
     #==================== GET WEBPAGE ============================= #
