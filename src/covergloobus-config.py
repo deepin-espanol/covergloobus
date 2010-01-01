@@ -35,6 +35,7 @@ import signal
 from colors import *
 import gettext
 import config
+import common
 
 # =============== GET LYRYCS ENGINES =======#
 def get_lyrics_names():
@@ -80,80 +81,7 @@ def get_themes_names():
 			themes.append(infile[len(abspath)+8:])
 	return themes
 
-#=================== DEFAULT CONFIGURATION ================== #			
-def default_config(config):
-	c.warning("Using default Configuration")
-	config.add_section('StartPosition')
-	config.add_section('Theme')
-	config.add_section('Player')
-	config.add_section('Lyrics')
-	config.add_section('Tabs')
-	config.add_section('AmazonCovers')
-	config.add_section('Docky')
-	config.add_section('DesktopStick')
-	config.set('StartPosition', 'x', 		"20")
-	config.set('StartPosition', 'y', 		"20")
-	config.set('StartPosition', 'ontop',	"0")
-	config.set('Theme',			'name',  	'BadChoice')
-	config.set('Player', 		'name',		'Rhythmbox')		
-	config.set('Lyrics', 		'name', 	'lyricswikia')
-	config.set('Tabs', 			'name', 	'ultimateguitar')
-	config.set('AmazonCovers', 	'value', 	'1')
-	config.set('Docky', 		'value', 	'0')
-	config.set('DesktopStick',	'value',	'1')
-	
-	homedir = os.path.expanduser("~")
-
-	d = os.path.dirname(homedir + '/.config/CoverGloobus/CoverGloobus.cfg')
-	c.debug("Configuration dir path" + d)
-	if not os.path.exists(d):
-			c.warning("Create configuration directory")
-			os.makedirs(d)
-			
-
-	f = open(homedir + '/.config/CoverGloobus/CoverGloobus.cfg', 'wb')
-	config.write(f)
-	f.close()
-	
-	return config
-		
 # ================== MAIN ================#
-def load_config():
-	global config
-	config = ConfigParser.RawConfigParser()
-
-	#Check if there is a config file, if not, create one with defaults
-	homedir = os.path.expanduser("~")
-	f = homedir + '/.config/CoverGloobus/CoverGloobus.cfg'
-	if os.path.isfile(f):
-		config.read(f)
-	else:
-		config = default_config(config)
-
-	c.debug("Position to start: " 	+ config.get('StartPosition','x') + "," + config.get ("StartPosition",'y'))
-	c.debug("Theme Name:" 			+ config.get("Theme","name"))
-	c.debug("Player Name:" 			+ config.get("Player","name"))
-	c.debug("Lyrics Name:" 			+ config.get("Lyrics","name"))
-	c.debug("Tabs Name:" 			+ config.get("Tabs","name"))
-	c.debug("On top?:" 				+ config.get("StartPosition","ontop"))
-	c.debug("Amazon Covers:" 		+ config.get("AmazonCovers","value"))
-	c.debug("Docky:" 				+ config.get("Docky","value"))
-	c.debug("Stick to desktop:"		+ config.get("DesktopStick","value"))
-
-	if(debug):
-		print get_themes_names()
-		print get_player_names()
-		print get_lyrics_names()
-		print get_tabs_names()
-
-	#config.set('StartPosition', 'z', '200')
-
-	#f = open('CoverGloobus.cfg', 'wb')
-	#config.write(f)
-
-#=================== SAVE CONFIGURATION================ #
-
-
 class GUI:
 
 	entry1 = None			#X start position
@@ -169,7 +97,8 @@ class GUI:
 	image = None			#Image to show theme screenshot
 
 	def __init__(self):
-		load_config() 		#Run program
+		global config
+		config = common.config_load()
 
 		container1 = gtk.HBox(True,5)
 		container2 = gtk.HBox(True,5)
@@ -217,9 +146,12 @@ class GUI:
 
 		#============== THEME SCREENSHOT ================ #
 		try:
-			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file(abspath + "/themes/"+  self.entry3.get_active_text() + "/screenshot.png"))
+			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file(abspath + 
+                "/themes/"+  self.entry3.get_active_text() + 
+                "/screenshot.png"))
 		except: 
-			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file(abspath + "/themes/noscreenshot.png"))
+			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file(abspath + 
+                "/themes/noscreenshot.png"))
 			c.warning("No Screenshoot")
 		
 		imagecontainer.add(self.image)
@@ -337,14 +269,12 @@ class GUI:
 		config.set('Docky', 'value', str(int(self.entry10.get_active())))			#Docky
 		config.set('DesktopStick', 'value', str(int(self.entry11.get_active())))	#Stick to Desktop
 
-		#print "PATH==> "+ path;
-		homedir = os.path.expanduser("~")
-		f = open(homedir + '/.config/CoverGloobus/CoverGloobus.cfg', 'wb')
-		config.write(f)
+		common.config_save(config)
 		
 		try:
-			os.kill(int(pid),signal.SIGKILL);
-			os.system("python "+ abspath + "/covergloobus.py &")
+			#os.kill(int(pid),signal.SIGKILL);
+			#os.system("python "+ abspath + "/covergloobus.py &")
+			os.kill(int(pid),signal.SIGUSR1)
 			gtk.main_quit()
 		except:
 			gtk.main_quit()
@@ -374,23 +304,28 @@ debug = False
 pid = None
 c = colors()
 
-abspath = os.path.abspath(os.path.dirname(sys.argv[0]))	#Set the current path
+abspath = os.path.abspath(os.path.dirname(sys.argv[0])) #Set the current path
 
 
 #Know the pid to restart covergloobus
 try:        
-        for i in range(len(sys.argv)):
-                if sys.argv[i] == "--debug":
-                        c.set_debug(True)
-                        debug=True
-                else:
-                        pid = sys.argv[i]
+    for i in range(len(sys.argv)):
+        if sys.argv[i] == "--debug":
+            c.set_debug(True)
+            debug=True
+        else:
+            pid = sys.argv[i]
 except:
-        if(pid == None):
-                c.info(_("Running config in standalone mode"))
+    if(pid == None):
+        c.info(_("Running config in standalone mode"))
 
 c.debug("Prefix: " + config.prefix)
 c.debug("Path: "   + abspath)
+if(debug):
+    print get_themes_names()
+    print get_player_names()
+    print get_lyrics_names()
+    print get_tabs_names()
 
 win = gtk.Window()
 win.set_title('CoverGloobus Configuration')
@@ -399,4 +334,6 @@ win.connect('delete-event', gtk.main_quit)
 gui = GUI()
 
 gtk.main()
+
+
 

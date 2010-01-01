@@ -27,6 +27,7 @@
 
 #All imports we need
 import sys
+import signal
 import gobject
 import pango
 import pygtk
@@ -48,6 +49,8 @@ from docky import*
 from colors import *
 from ui import *
 from about import *
+
+import common
 
 #print os.path.abspath(os.path.dirname(sys.argv[0]))
 
@@ -80,20 +83,6 @@ class CoverGloobus:
 	dockyManager = None
 	
 	def init(self):
-
-		homedir = os.path.expanduser("~")
-		self.config = ConfigParser.SafeConfigParser({'bar': 'Life', 'baz': 'hard'})
-
-		#Check if there is a config file, if not, create one with defaults
-		f = homedir + '/.config/CoverGloobus/CoverGloobus.cfg'
-		if os.path.isfile(f):
-			self.config.read(f)
-		else:
-			self.config = self.default_config(self.config)
-
-		self.UIManager = UI(self.win,g)  
-		self.UIManager.load_xml(os.path.abspath(os.path.dirname(sys.argv[0])) +"/themes/"+ self.config.get("Theme","name") + "/skin.xml")   
-
 		DBUS_NAME = "org.freedesktop.DBus"
 		DBUS_OBJECT = "/org/freedesktop/DBus"
 
@@ -116,45 +105,59 @@ class CoverGloobus:
 			self.player.connect()
 		else:
 			g.warning("Player not started")
+            
+	def draw_window(self):
+		self.win = gtk.Window() 
+		#self.win.set_type_hint(gtk.gdk.WINDOW_TYPE_HINT_DOCK)
+		self.win.set_property	("skip-taskbar-hint", True)
+		self.win.set_property	("skip-pager-hint", True)
+		self.win.set_keep_below(True)
+		self.win.set_decorated(False)
+		self.win.stick()
 
-
-	# ===================================== DEFAULT CONFIG ============================== #
-	def default_config(self,config):
-		g.warning("Using default Configuration")
-		config.add_section('StartPosition')
-		config.add_section('Theme')
-		config.add_section('Player')
-		config.add_section('Lyrics')
-		config.add_section('Tabs')
-		config.add_section('AmazonCovers')
-		config.add_section('Docky')
-		config.add_section('DesktopStick')
-		config.set('StartPosition', 'x', 		"20")
-		config.set('StartPosition', 'y', 		"20")
-		config.set('StartPosition', 'ontop',	"0")
-		config.set('Theme',			'name',  	'BadChoice')
-		config.set('Player', 		'name',		'Rhythmbox')		
-		config.set('Lyrics', 		'name', 	'lyricswikia')
-		config.set('Tabs', 			'name', 	'ultimateguitar')
-		config.set('AmazonCovers', 	'value', 	'1')
-		config.set('Docky', 		'value', 	'0')
-		config.set('DesktopStick',	'value',	'1')
-	
-		homedir = os.path.expanduser("~")
-
-		d = os.path.dirname(homedir + '/.config/CoverGloobus/CoverGloobus.cfg')
-		g.debug("Configuration dir path" + d)
-		if not os.path.exists(d):
-				g.warning("Create configuration directory")
-				os.makedirs(d)
-			
-
-		f = open(homedir + '/.config/CoverGloobus/CoverGloobus.cfg', 'wb')
-		config.write(f)
-		f.close()
-	
-		return config
+		self.UIManager = UI(self.win,g)  
+		self.UIManager.load_xml(os.path.abspath(os.path.dirname(sys.argv[0])) 
+            +"/themes/"+ self.config.get("Theme","name") + "/skin.xml")
 		
+		self.win.set_title('CoverGloobus')
+
+		self.win.set_position(gtk.WIN_POS_CENTER)
+		self.win.set_default_size(self.UIManager.get_width(), 
+            self.UIManager.get_height()) #Window Size
+
+		#If docky, show in taskbar, if not, don't show
+		if self.config.get("Docky","value") == "1":
+			self.dockyManager 		= docky(self, g)
+			gobject.timeout_add 	(4000, self.docky_connect)
+			self.win.set_property	("skip-taskbar-hint", False)
+
+		#self.win.connect			('delete-event', gtk.main_quit)
+		screen = self.win.get_screen()
+		rgba = screen.get_rgba_colormap()
+		self.win.set_colormap(rgba)
+		self.win.set_app_paintable	(True)
+		self.win.connect			('expose-event', self.expose)
+
+		self.win.add_events			( gdk.BUTTON_PRESS_MASK )
+		self.win.connect			('button-press-event', self.clicked)
+
+		self.win.add_events			( gdk.KEY_PRESS_MASK )							##
+		self.win.connect			('key-press-event', self.keypressed)			##
+		
+		self.win.set_colormap		(self.win.get_screen().get_rgba_colormap())		#Set Alpha Screen
+
+		self.win.set_keep_above(int(self.config.get("StartPosition","ontop")))		##always on top
+
+		self.win.show_all()
+		self.win.move(int(self.config.get("StartPosition","x")),
+            int(self.config.get("StartPosition","y"))) #start position 
+	
+	def update_config(self):
+		save_pos = self.win.get_position()
+		self.config.set('StartPosition', 'x', str(save_pos[0]))
+		self.config.set('StartPosition', 'y', str(save_pos[1]))
+		self.config.set('StartPosition', 'ontop', str(int(self.ontop)))
+	
 	# ===================================== CLICKED ===================================== #
 	## 
 	## @param widget Main Application window
@@ -173,7 +176,8 @@ class CoverGloobus:
 				stick = int(self.config.get("DesktopStick", "value"))
 				if stick == 0:
 					g.debug("Moving")
-					self.win.begin_move_drag(event.button, int(event.x_root), int(event.y_root), event.time)
+					self.win.begin_move_drag(event.button, int(event.x_root), 
+                        int(event.y_root), event.time)
 				else:
 					g.debug("Sticked to desktop, can't move!")
 
@@ -192,34 +196,25 @@ class CoverGloobus:
 	##
 	## This function mask the key pressed by keyboard
 	def keypressed(self, widget, event):
-		    #try:
-			#print event.keyval
-			global k_ctrl
-			global ontop
 			if event.keyval == 65507:
 				g.debug("Keypress: CONTROL")
-				k_ctrl=True
+				self.k_ctrl=True
 			if event.keyval == 65307:
 				g.debug("Keypress: ESC")
 				save_pos = self.win.get_position()
 				self.config.set('StartPosition', 'x', str(save_pos[0]))
 				self.config.set('StartPosition', 'y', str(save_pos[1]))
-				self.config.set('StartPosition', 'ontop', str(int(ontop)))
-
-				homedir = os.path.expanduser("~")
-				f = open(homedir + '/.config/CoverGloobus/CoverGloobus.cfg', 'wb')
-				self.config.write(f)
+				self.config.set('StartPosition', 'ontop', str(int(self.ontop)))
+				common.config_save(self.config)
 				g.debug("Position saved")
 				gtk.main_quit()
 			elif event.keyval == 116 or event.keyval == 84:
 				#t or T
 				g.debug("Keypress: t or T")
-				ontop=not ontop
-				self.win.set_keep_above(ontop)
-				k_ctrl=False
-
-		    #except: 
-			#	print "Keypress error"
+				self.ontop=not self.ontop
+				self.config.set('StartPosition', 'ontop', str(int(self.ontop)))
+				self.win.set_keep_above(self.ontop)
+				self.k_ctrl=False
 
 	# ===================================== MENU ===================================== #
 	## 
@@ -277,8 +272,10 @@ class CoverGloobus:
 
 	def menu_option_config(self,widget,event):
 		g.debug("MENU OPTION: config")
-		#sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])));
-		os.system("python "+ os.path.abspath(os.path.dirname(sys.argv[0])) + "/covergloobus-config.py " + str(os.getpid()) + " &");
+		self.update_config()
+		common.config_save(self.config)
+		os.system("python "+ os.path.abspath(os.path.dirname(sys.argv[0])) + 
+            "/covergloobus-config.py " + str(os.getpid()) + " &");
         
 	def menu_option_stick(self,widget):
 		if widget.active:
@@ -300,13 +297,12 @@ class CoverGloobus:
 		a.create()
 
 	def menu_option_quit(self,widget,event):
-		save_pos = self.win.get_position()
-		self.config.set('StartPosition', 'x', str(save_pos[0]))
-		self.config.set('StartPosition', 'y', str(save_pos[1]))
-		self.config.set('StartPosition', 'ontop', str(int(ontop)))
-		homedir = os.path.expanduser("~")
-		f = open(homedir + '/.config/CoverGloobus/CoverGloobus.cfg', 'wb')
-		self.config.write(f)
+		#save_pos = self.win.get_position()
+		#self.config.set('StartPosition', 'x', str(save_pos[0]))
+		#self.config.set('StartPosition', 'y', str(save_pos[1]))
+		#self.config.set('StartPosition', 'ontop', str(int(self.ontop)))
+		self.update_config()
+		common.config_save(self.config)
 		g.debug("Position saved")
 		gtk.main_quit()
 	
@@ -321,15 +317,17 @@ class CoverGloobus:
 	## It draws a black background then, gets the new information and finally draws each item in the theme config file
 	## 
 	def expose(self, widget, event):
-		global supports_alpha
+		#global supports_alpha
 
-		(width, height) = widget.get_size()			#Get window size
+		#(width, height) = widget.get_size()			#Get window size
 		cr = widget.window.cairo_create()			#Get a cairo context
-		
-	   
-		cr.set_source_rgba(1.0, 1.0, 1.0, 0.0)		#Make the window transparent
-		cr.set_operator(cairo.OPERATOR_SOURCE)		#Make the window transparent
-		cr.paint()									#Make the window transparent
+		#cr.set_source_rgba(1.0, 1.0, 1.0, 0.0)		#Make the window transparent
+		#cr.set_operator(cairo.OPERATOR_SOURCE)		#Make the window transparent
+		cr.set_operator(cairo.OPERATOR_CLEAR)
+		region = gtk.gdk.region_rectangle(event.area)
+		cr.region(region)
+		cr.fill()
+		#cr.paint()									#Make the window transparent
 		cr.set_operator(cairo.OPERATOR_OVER);
 
 		#draw_nice_background(cr,width,height)	 	#Draw the nice background
@@ -357,7 +355,7 @@ class CoverGloobus:
 		elif self.UIManager.rating_item:
 			self.UIManager.rating_item.set_rating(rating)
 			
-		for i in self.UIManager.items[:]:						#Draw each interface item
+		for i in self.UIManager.items[:]:	#Draw each interface item
 		    i.draw(cr)
 	
 		#update Docky
@@ -425,7 +423,7 @@ class CoverGloobus:
 	## Then checks the status and if it is playing then will it will launch a screen redraw
 	## The redraw function will get the new information
 	##
-	def check_new_song(self,win):
+	def check_new_song(self):
 			
 		if self.player.is_active(self.dbus_iface):
 
@@ -508,57 +506,35 @@ class CoverGloobus:
 		self.dockyManager.connect()
 		self.dockyManager.create_menu()
 		self.dockyManager.bind_signals()
+        
+	def SIGUSR1_handler(self, signum, frame):
+		self.config = common.config_load()
+		self.k_ctrl = False
+		self.ontop = int(self.config.get("StartPosition","ontop"))
+		g.debug('Reloading window')
+		self.player.last_song = None
+		self.win.destroy()
+		#gtk.gdk.flush()
+		#del self.win
+		del self.UIManager
+		self.draw_window()
+		self.set_player_control_callbacks()
 		
 	# ===================================== MAIN ===================================== #
 	## Main function
 	## It creates the window depending on the config file and then runs the main gtk bucle 
 	## It creates a timeout of 2 seconds to call <b>check_new_song</b> function
 	def main(self):
-		global k_ctrl
-		global ontop		
-		k_ctrl=False		##
-		
-		self.win = gtk.Window()   
-		self.win.set_title('CoverGloobus')
-
-		self.init()							#Initialize Player Theme and Dbus
-		
-		self.win.set_default_size(self.UIManager.get_width(), self.UIManager.get_height())			#Window Size
-		self.win.move (int(self.config.get("StartPosition","x")),int(self.config.get("StartPosition","y")))			#Start position
-		self.win.stick()															#All desktops
-		#win.set_keep_below(True)													#Keep the window below the others
-		self.win.set_decorated		(False)											#No Decoration
-
-		#If docky, show in taskbar, if not, don't show
-		if self.config.get("Docky","value") == "1":
-			self.dockyManager 		= docky(self, g)
-			gobject.timeout_add 	(4000, self.docky_connect)
-		else:
-			self.win.set_property	("skip-taskbar-hint", True)						#No Deskbar Entry
-		
-
-		self.win.connect			('delete-event', gtk.main_quit)
-		self.win.set_app_paintable	(True)
-		self.win.connect			('expose-event', self.expose)
-
-		self.win.add_events			( gdk.BUTTON_PRESS_MASK )
-		self.win.connect			('button-press-event', self.clicked)
-
-		self.win.add_events			( gdk.KEY_PRESS_MASK )							##
-		self.win.connect			('key-press-event', self.keypressed)			##
-		
-		self.win.set_colormap		(self.win.get_screen().get_rgba_colormap())		#Set Alpha Screen
-
-		self.win.set_keep_above(int(self.config.get("StartPosition","ontop")))		##always on top
-		ontop = int(self.config.get("StartPosition","ontop"))
-
-		self.win.show_all()
-		gobject.timeout_add 		(2000, self.check_new_song, self.win)
-
-		
-		self.set_player_control_callbacks()											#Set button callbacks
-		
-
+		self.config = common.config_load()
+		self.k_ctrl = False
+		self.ontop = int(self.config.get("StartPosition","ontop"))
+		#k_ctrl=False
+        
+		self.init()
+		self.draw_window()
+		gobject.timeout_add(2000, self.check_new_song)
+		self.set_player_control_callbacks()
+		signal.signal(signal.SIGUSR1, self.SIGUSR1_handler)
 		
 		gtk.main()
 	

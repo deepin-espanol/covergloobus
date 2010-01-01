@@ -10,29 +10,23 @@ import xml.dom.minidom
 ##
 ## Class to manage the themes, Read its xml and then load each item
 ##
-class UI:
-    skin 		= False
-    width 		= 0
-    height 		= 0
-    draw_background = False
-    theme_path 			= None
-
-    items = []						#It will hold all the items :D
-    albumcover_item 	= False
-    titlename_item 		= False
-    albumname_item 		= False
-    artistname_item 	= False
-    rating_item 		= False
-    playercontrols_item = False
-    
-    gtkwin 				= None
-    
-	## @param self pointer to the class object
-	## @param xml_path Path to the xml file
-	##
-	## it load
-
+class UI:    
     def __init__(self, win, colors):
+        self.skin = False
+        self.width = 0
+        self.height	= 0
+        self.draw_background = False
+        self.theme_path	= None
+
+        self.items = []						#It will hold all the items :D
+        self.albumcover_item = False
+        self.titlename_item = False
+        self.albumname_item = False
+        self.artistname_item = False
+        self.rating_item = False
+        self.playercontrols_item = False
+    
+        #gtkwin	= None
         self.gtkwin = win
         self.g = colors
 
