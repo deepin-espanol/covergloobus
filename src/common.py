@@ -1,15 +1,13 @@
-import os, sys, gettext, ConfigParser
+import os, sys, gettext, ConfigParser, glob
 import config
 from colors import *
-
-CONFIG_PATH = os.path.expanduser("~") + '/.config/CoverGloobus/CoverGloobus.cfg'
 
 def config_load():
     conf = ConfigParser.SafeConfigParser()
     if os.path.isfile(CONFIG_PATH):
         conf.read(CONFIG_PATH)
     else:
-        conf = config_deafult(conf)
+        conf = config_default(conf)
         
     c.debug("Position to start: " 	+ conf.get('StartPosition','x') + "," 
         + conf.get ("StartPosition",'y'))
@@ -36,7 +34,9 @@ def config_save(conf):
     conf.write(f)
     f.close()
 
-def config_default(conf):
+def config_default(conf=None):
+    if not conf:
+        conf = ConfigParser.SafeConfigParser()
     c.warning(_("Using default Configuration"))
     
     conf.add_section('StartPosition')
@@ -51,6 +51,7 @@ def config_default(conf):
     conf.set('StartPosition', 'y', 		"20")
     conf.set('StartPosition', 'ontop',	"0")
     conf.set('Theme',		'name',  	'BadChoice')
+    conf.set('Theme',       'path',     ABS_PATH + '/themes/BadChoice')
     conf.set('Player', 		'name',		'Rhythmbox')		
     conf.set('Lyrics', 		'name', 	'lyricswikia')
     conf.set('Tabs', 		'name', 	'ultimateguitar')
@@ -62,13 +63,35 @@ def config_default(conf):
     
     return conf
     
+class Theme:
+	def __init__(self, name, path):
+		self.name = name
+		self.path = path
+		
+def get_themes():
+	themes = []
+	path = ABS_PATH +'/themes/'
+	for infile in glob.glob( os.path.join(path, '*') ):
+		if os.path.exists(infile + "/skin.xml"):
+			#print "current file is: " + infile
+			#themes.append(infile[len(abspath)+8:])
+			themes.append(Theme(infile[len(path):], infile))
+	path = HOME_PATH + '/.CoverGloobus/themes/'
+	if os.path.exists(path)	:
+		for infile in glob.glob( os.path.join(path, '*') ):
+			if os.path.exists(infile + "/skin.xml"):
+				themes.append(Theme(infile[len(path):], infile))
+	return themes
+    
 # ============================================================== #
+ABS_PATH = os.path.abspath(os.path.dirname(sys.argv[0]))
+HOME_PATH = os.path.expanduser("~")
+CONFIG_PATH = HOME_PATH + '/.config/CoverGloobus/CoverGloobus.cfg'
 gettext.bindtextdomain('covergloobus', config.prefix+'/share/locale/')
 gettext.textdomain('covergloobus')
 _ = gettext.gettext
 c = colors()
-try:
-    sys.argv[1] == '--debug'
-    c.set_debug(True)	
-except:
-    c.set_debug(False)
+c.set_debug(False)
+for a in sys.argv:
+	if a == '--debug':
+		c.set_debug(True)

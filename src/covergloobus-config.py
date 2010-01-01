@@ -69,18 +69,6 @@ def get_player_names():
 		players.append(infile[len(abspath)+9:-3])
 	return players
 
-# =============== GET THEMES ==============#
-def get_themes_names():
-	path = abspath +'/themes/'
-	themes = []
-
-
-	for infile in glob.glob( os.path.join(path, '*') ):
-		if os.path.exists(infile + "/skin.xml"):
-			#print "current file is: " + infile
-			themes.append(infile[len(abspath)+8:])
-	return themes
-
 # ================== MAIN ================#
 class GUI:
 
@@ -99,6 +87,9 @@ class GUI:
 	def __init__(self):
 		global config
 		config = common.config_load()
+		self.themes = common.get_themes()
+		current_theme = common.Theme(config.get("Theme","name"), 
+			config.get("Theme","path"))
 
 		container1 = gtk.HBox(True,5)
 		container2 = gtk.HBox(True,5)
@@ -133,27 +124,17 @@ class GUI:
 		#=================== THEME ================== #
 		label3 = gtk.Label(_("Theme:"))
 		self.entry3 = gtk.combo_box_new_text()
-		for i in range(len(get_themes_names())):
-			self.entry3.append_text(get_themes_names()[i])
-			if get_themes_names()[i] == config.get("Theme","name"):
-				self.entry3.set_active(i)
-				c.debug("Active:" + get_themes_names()[i])
-				
+		for theme in self.themes:
+			self.entry3.append_text(theme.name)
+			if theme.name == current_theme.name and theme.path == current_theme.path:
+				self.entry3.set_active(self.themes.index(theme))
+				c.debug("Active: " + theme.name)
+			
 		container3.add(label3)
 		container3.add(self.entry3)
-
+		# theme screenshot:
+		self.change(self)
 		self.entry3.connect('changed',self.change)	#Process changed signal
-
-		#============== THEME SCREENSHOT ================ #
-		try:
-			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file(abspath + 
-                "/themes/"+  self.entry3.get_active_text() + 
-                "/screenshot.png"))
-		except: 
-			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file(abspath + 
-                "/themes/noscreenshot.png"))
-			c.warning("No Screenshoot")
-		
 		imagecontainer.add(self.image)
 		
 		#=================== PLAYER ================== #
@@ -261,7 +242,8 @@ class GUI:
 		config.set('StartPosition', 'x', self.entry1.get_text())
 		config.set('StartPosition', 'y', self.entry2.get_text())
 		config.set('StartPosition', 'ontop', str(int(self.entry7.get_active())))
-		config.set('Theme', 'name',  self.entry3.get_active_text())
+		config.set('Theme', 'name', self.themes[self.entry3.get_active()].name)
+		config.set('Theme', 'path', self.themes[self.entry3.get_active()].path)
 		config.set('Player', 'name', self.entry4.get_active_text())		
 		config.set('Lyrics', 'name', self.entry5.get_active_text())
 		config.set('Tabs', 'name', self.entry6.get_active_text())
@@ -282,11 +264,13 @@ class GUI:
 			
 	#=================== LOAD THEME SCREENSHOT =============== #
 	def change(self,widget):
-		#print "Changed!!!!"
 		try:
-			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file(abspath + "/themes/"+ self.entry3.get_active_text() + "/screenshot.png"))
+			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file(
+				self.themes[self.entry3.get_active()].path + 
+				"/screenshot.png"))
 		except:
-			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file(abspath +"/themes/noscreenshot.png"))
+			self.image.set_from_pixbuf(gtk.gdk.pixbuf_new_from_file(abspath + 
+				"/themes/noscreenshot.png"))
 		
 #=========================================#
 #												 MAIN 												#

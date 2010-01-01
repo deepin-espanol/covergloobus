@@ -115,9 +115,15 @@ class CoverGloobus:
 		self.win.set_decorated(False)
 		self.win.stick()
 
-		self.UIManager = UI(self.win,g)  
-		self.UIManager.load_xml(os.path.abspath(os.path.dirname(sys.argv[0])) 
-            +"/themes/"+ self.config.get("Theme","name") + "/skin.xml")
+		self.UIManager = UI(self.win,g)
+		theme = self.config.get("Theme","path")
+		if not os.path.exists(theme + "/skin.xml"):
+			g.warning(_('Theme not found, setting default theme'))
+			default_conf = common.config_default()
+			theme = default_conf.get("Theme","path")
+			self.config.set('Theme', 'name', default_conf.get('Theme','name'))
+			self.config.set('Theme', 'path', default_conf.get('Theme','path'))
+		self.UIManager.load_xml(theme + "/skin.xml")
 		
 		self.win.set_title('CoverGloobus')
 
@@ -125,7 +131,7 @@ class CoverGloobus:
 		self.win.set_default_size(self.UIManager.get_width(), 
             self.UIManager.get_height()) #Window Size
 
-		#If docky, show in taskbar, if not, don't show
+		# If docky, show in taskbar
 		if self.config.get("Docky","value") == "1":
 			self.dockyManager 		= docky(self, g)
 			gobject.timeout_add 	(4000, self.docky_connect)
