@@ -82,7 +82,7 @@ class CoverGloobus:
 	configprcs  = None
 	dockyManager = None
 	
-	def init(self):
+	def init_dbus(self):
 		DBUS_NAME = "org.freedesktop.DBus"
 		DBUS_OBJECT = "/org/freedesktop/DBus"
 
@@ -91,70 +91,65 @@ class CoverGloobus:
 		session_bus = dbus.SessionBus()
 		dbus_object = session_bus.get_object(DBUS_NAME, DBUS_OBJECT)
 		self.dbus_iface = dbus.Interface(dbus_object, DBUS_NAME)
-		#print dbus_iface.ListNames()
-
-
-		#print "player = " +  config.get("Player","name") + "Player()"
-		exec "from "+ self.config.get("Player","name") + " import *"			#Import player
-		exec "self.player = " + self.config.get("Player","name") + "Player()"	#Create the player 
-		g.debug("Player: "+ self.config.get("Player","name"))
-		g.debug("Theme: "+ self.config.get("Theme","name"))
-
-		if self.player.is_active(self.dbus_iface):
-			self.player.active = True
-			self.player.connect()
-		else:
-			g.warning("Player not started")
+		
+	def init_player(self):
+		p_name = self.config.get("Player","name")
+		if self.player == None or p_name != self.player.get_player_name():
+			exec "from "+ p_name + " import *"	#Import player
+			exec "self.player = " + p_name + "Player()"	#Create the player 
+			g.debug("Player loaded: " + p_name)
             
 	def draw_window(self):
-		self.win = gtk.Window() 
-		#self.win.set_type_hint(gtk.gdk.WINDOW_TYPE_HINT_DOCK)
-		self.win.set_property	("skip-taskbar-hint", True)
-		self.win.set_property	("skip-pager-hint", True)
-		self.win.set_keep_below(True)
-		self.win.set_decorated(False)
-		self.win.stick()
-
-		self.UIManager = UI(self.win,g)
 		theme = self.config.get("Theme","path")
-		if not os.path.exists(theme + "/skin.xml"):
-			g.warning(_('Theme not found, setting default theme'))
-			default_conf = common.config_default()
-			theme = default_conf.get("Theme","path")
-			self.config.set('Theme', 'name', default_conf.get('Theme','name'))
-			self.config.set('Theme', 'path', default_conf.get('Theme','path'))
-		self.UIManager.load_xml(theme + "/skin.xml")
-		
-		self.win.set_title('CoverGloobus')
+		if self.win == None or self.UIManager == None or self.UIManager.theme_path != theme:
+			if self.win != None:
+				self.win.destroy()
+			if self.UIManager != None:
+				del self.UIManager
+			g.debug("Drawing window")
+			self.win = gtk.Window() 
+			#self.win.set_type_hint(gtk.gdk.WINDOW_TYPE_HINT_DOCK)
+			self.win.set_property	("skip-taskbar-hint", True)
+			self.win.set_property	("skip-pager-hint", True)
+			self.win.set_keep_below(True)
+			self.win.set_decorated(False)
+			self.win.stick()
 
-		self.win.set_position(gtk.WIN_POS_CENTER)
-		self.win.set_default_size(self.UIManager.get_width(), 
-            self.UIManager.get_height()) #Window Size
+			self.UIManager = UI(self.win,g)
+			if not os.path.exists(theme + "/skin.xml"):
+				g.warning(_('Theme not found, setting default theme'))
+				default_conf = common.config_default()
+				theme = default_conf.get("Theme","path")
+				self.config.set('Theme', 'name', default_conf.get('Theme','name'))
+				self.config.set('Theme', 'path', default_conf.get('Theme','path'))
+			self.UIManager.load_xml(theme + "/skin.xml")
+			g.debug("Theme name: "+ self.config.get("Theme","name"))
+			g.debug("Theme path: "+ self.config.get("Theme","path"))
+			
+			self.win.set_title('CoverGloobus')
+			self.win.set_position(gtk.WIN_POS_CENTER)
+			self.win.set_default_size(self.UIManager.get_width(), 
+				self.UIManager.get_height()) #Window Size
 
-		# If docky, show in taskbar
-		if self.config.get("Docky","value") == "1":
-			self.dockyManager 		= docky(self, g)
-			gobject.timeout_add 	(4000, self.docky_connect)
-			self.win.set_property	("skip-taskbar-hint", False)
+			# If docky, show in taskbar
+			if self.config.get("Docky","value") == "1":
+				self.dockyManager 		= docky(self, g)
+				gobject.timeout_add 	(4000, self.docky_connect)
+				self.win.set_property	("skip-taskbar-hint", False)
 
-		#self.win.connect			('delete-event', gtk.main_quit)
-		screen = self.win.get_screen()
-		rgba = screen.get_rgba_colormap()
-		self.win.set_colormap(rgba)
-		self.win.set_app_paintable	(True)
-		self.win.connect			('expose-event', self.expose)
-
-		self.win.add_events			( gdk.BUTTON_PRESS_MASK )
-		self.win.connect			('button-press-event', self.clicked)
-
-		self.win.add_events			( gdk.KEY_PRESS_MASK )							##
-		self.win.connect			('key-press-event', self.keypressed)			##
-		
-		self.win.set_colormap		(self.win.get_screen().get_rgba_colormap())		#Set Alpha Screen
-
-		self.win.set_keep_above(int(self.config.get("StartPosition","ontop")))		##always on top
-
-		self.win.show_all()
+			#self.win.connect			('delete-event', gtk.main_quit)
+			self.win.set_app_paintable	(True)
+			self.win.connect			('expose-event', self.expose)
+			self.win.add_events			( gdk.BUTTON_PRESS_MASK )
+			self.win.connect			('button-press-event', self.clicked)
+			self.win.add_events			( gdk.KEY_PRESS_MASK )
+			self.win.connect			('key-press-event', self.keypressed)
+			
+			self.win.set_colormap		(self.win.get_screen().get_rgba_colormap()) #Set Alpha Screen
+			self.win.set_keep_above(int(self.config.get("StartPosition","ontop"))) #Always on top
+			
+			self.set_player_control_callbacks()
+			self.win.show_all()
 		self.win.move(int(self.config.get("StartPosition","x")),
             int(self.config.get("StartPosition","y"))) #start position 
 	
@@ -235,6 +230,7 @@ class CoverGloobus:
 		tabs 	= gtk.MenuItem(_("Show Tabs"));
 		config 	= gtk.MenuItem(_("Configure"));
 		stick 	= gtk.CheckMenuItem(_("Stick to desktop"));
+		ontop 	= gtk.CheckMenuItem(_("Always on top"));
 		blog 	= gtk.MenuItem(_("Blog"));
 		donate 	= gtk.MenuItem(_("Donate"));
 		bug 	= gtk.MenuItem(_("Report a Bug"));
@@ -245,6 +241,7 @@ class CoverGloobus:
 		menu.append (tabs);
 		menu.append (config);
 		menu.append (stick);
+		menu.append (ontop);
 		menu.append (blog);
 		menu.append (donate);
 		menu.append (bug);
@@ -252,11 +249,13 @@ class CoverGloobus:
 		menu.append (quit);
         
 		stick.set_active(int(self.config.get("DesktopStick","value")))
+		ontop.set_active(int(self.config.get("StartPosition","ontop")))
         
 		lyrics.connect 	('button-press-event', self.menu_option_lyrics);
 		tabs.connect 	('button-press-event', self.menu_option_tabs);
 		config.connect 	('button-press-event', self.menu_option_config);
 		stick.connect   ("activate"          , self.menu_option_stick)
+		ontop.connect   ("activate"          , self.menu_option_ontop)
 		blog.connect	('button-press-event', self.menu_option_blog);
 		donate.connect	('button-press-event', self.menu_option_donate);
 		bug.connect		('button-press-event', self.menu_option_bug);
@@ -291,6 +290,14 @@ class CoverGloobus:
 			self.config.set('DesktopStick', 'value', '1')
 		else:
 			self.config.set('DesktopStick', 'value', '0')
+			
+	def menu_option_ontop(self,widget):
+		if widget.active:
+			self.ontop = True
+		else:
+			self.ontop = False
+		self.config.set('StartPosition', 'ontop', str(int(self.ontop)))
+		self.win.set_keep_above(self.ontop)
 
 	def menu_option_blog(self,widget,event):
 		os.system("gnome-open http://gloobus.wordpress.com/");
@@ -306,10 +313,6 @@ class CoverGloobus:
 		a.create()
 
 	def menu_option_quit(self,widget,event):
-		#save_pos = self.win.get_position()
-		#self.config.set('StartPosition', 'x', str(save_pos[0]))
-		#self.config.set('StartPosition', 'y', str(save_pos[1]))
-		#self.config.set('StartPosition', 'ontop', str(int(self.ontop)))
 		self.update_config()
 		common.config_save(self.config)
 		g.debug("Position saved")
@@ -435,12 +438,10 @@ class CoverGloobus:
 	def check_new_song(self):
 			
 		if self.player.is_active(self.dbus_iface):
-
 			if not self.player.active: 
 				g.info("Player Active")
 				self.player.active = True
 				self.player.connect()
-			
 			
 			if self.player.get_title() != self.player.last_song:
 				self.player.last_song = self.player.get_title()
@@ -517,17 +518,14 @@ class CoverGloobus:
 		self.dockyManager.bind_signals()
         
 	def SIGUSR1_handler(self, signum, frame):
+		g.debug('SIGUSR1 catched')
 		self.config = common.config_load()
 		self.k_ctrl = False
 		self.ontop = int(self.config.get("StartPosition","ontop"))
-		g.debug('Reloading window')
+		self.win.set_keep_above(self.ontop)
 		self.player.last_song = None
-		self.win.destroy()
-		#gtk.gdk.flush()
-		#del self.win
-		del self.UIManager
+		self.init_player()
 		self.draw_window()
-		self.set_player_control_callbacks()
 		
 	# ===================================== MAIN ===================================== #
 	## Main function
@@ -536,17 +534,14 @@ class CoverGloobus:
 	def main(self):
 		self.config = common.config_load()
 		self.k_ctrl = False
-		self.ontop = int(self.config.get("StartPosition","ontop"))
-		#k_ctrl=False
-        
-		self.init()
+		self.ontop = int(self.config.get("StartPosition","ontop"))        
+		self.init_dbus()
+		self.init_player()
 		self.draw_window()
 		gobject.timeout_add(2000, self.check_new_song)
-		self.set_player_control_callbacks()
 		signal.signal(signal.SIGUSR1, self.SIGUSR1_handler)
 		
 		gtk.main()
-	
 		return True
 
 if __name__ == '__main__':

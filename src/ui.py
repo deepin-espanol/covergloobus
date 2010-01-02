@@ -12,7 +12,7 @@ import xml.dom.minidom
 ##
 class UI:    
     def __init__(self, win, colors):
-        self.skin = False
+        #self.skin = False
         self.width = 0
         self.height	= 0
         self.draw_background = False

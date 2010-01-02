@@ -76,6 +76,7 @@ class Theme:
 		
 def get_themes():
 	themes = []
+	"""
 	path = ABS_PATH +'/themes/'
 	for infile in glob.glob( os.path.join(path, '*') ):
 		if os.path.exists(infile + "/skin.xml"):
@@ -87,6 +88,12 @@ def get_themes():
 		for infile in glob.glob( os.path.join(path, '*') ):
 			if os.path.exists(infile + "/skin.xml"):
 				themes.append(Theme(infile[len(path):], infile))
+	"""
+	for path in (ABS_PATH+'/themes/' , HOME_PATH+'/.CoverGloobus/themes/'):
+		if os.path.exists(path)	:
+			for infile in glob.glob( os.path.join(path, '*') ):
+				if os.path.exists(infile + "/skin.xml"):
+					themes.append(Theme(infile[len(path):], infile))
 	return sorted(themes)
     
 # ============================================================== #
