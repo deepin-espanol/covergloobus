@@ -227,7 +227,7 @@ class GUI:
 		
 	#=================== SAVE CONFIGURATION ================== #
 	def save_conf(self,button):
-		c.info("\033[1;33mSaving New Conf\033[1;m")
+		c.info(c.color('brown', _('Saving new configuration')))
 		c.debug("x:" + self.entry1.get_text())
 		c.debug("y:" + self.entry2.get_text())
 		c.debug("Theme:" + self.entry3.get_active_text())
@@ -306,10 +306,16 @@ except:
 c.debug("Prefix: " + config.prefix)
 c.debug("Path: "   + abspath)
 if(debug):
-    print get_themes_names()
-    print get_player_names()
-    print get_lyrics_names()
-    print get_tabs_names()
+	c.debug('Installed themes:')
+	for theme in common.get_themes():
+		print theme, ',',
+	print '\n',
+	c.debug('Installed players:')
+	print get_player_names()
+	c.debug('Installed lyrics search engines:')
+	print get_lyrics_names()
+	c.debug('Installed tabs search engines:')
+	print get_tabs_names()
 
 win = gtk.Window()
 win.set_title('CoverGloobus Configuration')

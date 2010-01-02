@@ -68,6 +68,12 @@ class Theme:
 		self.name = name
 		self.path = path
 		
+	def __str__(self):
+		return self.name
+		
+	def __cmp__(self, other):
+		return cmp(self.name, other.name)
+		
 def get_themes():
 	themes = []
 	path = ABS_PATH +'/themes/'
@@ -81,7 +87,7 @@ def get_themes():
 		for infile in glob.glob( os.path.join(path, '*') ):
 			if os.path.exists(infile + "/skin.xml"):
 				themes.append(Theme(infile[len(path):], infile))
-	return themes
+	return sorted(themes)
     
 # ============================================================== #
 ABS_PATH = os.path.abspath(os.path.dirname(sys.argv[0]))

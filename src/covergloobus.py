@@ -280,8 +280,11 @@ class CoverGloobus:
 		g.debug("MENU OPTION: config")
 		self.update_config()
 		common.config_save(self.config)
-		os.system("python "+ os.path.abspath(os.path.dirname(sys.argv[0])) + 
-            "/covergloobus-config.py " + str(os.getpid()) + " &");
+		command = 'python ' + os.path.abspath(os.path.dirname(sys.argv[0])) + '/covergloobus-config.py ' + str(os.getpid())
+		if debug:
+			command = command + ' --debug'
+		command = command + ' &'
+		os.system(command);
         
 	def menu_option_stick(self,widget):
 		if widget.active:
@@ -555,11 +558,11 @@ if __name__ == '__main__':
 	_ = gettext.gettext
 
 	g = colors()
-	try:
-		sys.argv[1] == '--debug'
-		g.set_debug(True)	
-	except:
-		g.set_debug(False)
+	debug = False
+	for a in sys.argv:
+		if a == '--debug':
+			debug = True
+	g.set_debug(debug)
     	
 	c = CoverGloobus()
 	sys.exit(c.main())  
