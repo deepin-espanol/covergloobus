@@ -2,4 +2,6 @@ src/about.py
 src/covergloobus.py
 src/covergloobus-config.py
 src/docky.py
+src/lyrics/lyrics.py
+src/tabs/tabs.py
 

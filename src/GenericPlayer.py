@@ -23,6 +23,9 @@ class GenericPlayer:
 	## <br><b>It has to be updated in the specificPlayer class </b>
 	last_song = ""
 	active = False
+	
+	def get_player_name(self):
+		return self.__name__
 
     
 	## Look if the player is running or not

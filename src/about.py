@@ -21,8 +21,9 @@ class about:
 		dialog.set_website_label("http://www.gloobus.net")
 		dialog.set_website("http://www.gloobus.net")
 
-		dialog.set_authors(["Jordi Puigdellívol Hernández <guitarboy000@gmail.com>",
-						   "Jaap Broekhuizen"])
+		dialog.set_authors(["Jordi Puigdellivol Hernandez <guitarboy000@gmail.com>",
+						   "Jaap Broekhuizen",
+						   "Cahr-gr"])
 		dialog.run()
 		dialog.destroy()
 		
