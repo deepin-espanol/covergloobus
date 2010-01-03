@@ -1,0 +1,134 @@
+# Basque translation for covergloobus
+# Copyright (c) 2010 Rosetta Contributors and Canonical Ltd 2010
+# This file is distributed under the same license as the covergloobus package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2010.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: covergloobus\n"
+"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
+"POT-Creation-Date: 2009-12-30 14:37+0100\n"
+"PO-Revision-Date: 2010-01-02 11:49+0000\n"
+"Last-Translator: Ibai Oihanguren <Unknown>\n"
+"Language-Team: Basque <eu@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Launchpad-Export-Date: 2010-01-03 04:46+0000\n"
+"X-Generator: Launchpad (build Unknown)\n"
+
+#: src/covergloobus.py:239
+msgid "About"
+msgstr "Honi buruz"
+
+#: src/covergloobus-config.py:264
+msgid "Always on top"
+msgstr "Beti gainean"
+
+#: src/covergloobus.py:236
+msgid "Blog"
+msgstr "Bloga"
+
+#: src/covergloobus-config.py:289
+msgid "Cancel"
+msgstr "Utzi"
+
+#: src/covergloobus.py:235
+msgid "Configure"
+msgstr "Konfiguratu"
+
+#: src/docky.py:63 src/docky.py:64 src/docky.py:65
+msgid "Controls"
+msgstr "Kontrolak"
+
+#: src/about.py:18
+msgid ""
+"CoverGloobus. See what you're listening to\n"
+" from another point of view"
+msgstr ""
+"CoverGloobus. Ikusi entzuten ari zarena\n"
+"beste ikuspuntu batetik"
+
+#: src/covergloobus.py:237
+msgid "Donate"
+msgstr "Dohaintza egin"
+
+#: src/covergloobus-config.py:271
+msgid "Enable Amazon Covers"
+msgstr "Aktibatu Amazon-eko azalak"
+
+#: src/covergloobus-config.py:278
+msgid "Enable Covers on Docky"
+msgstr "Aktibatu azalak Docky-n"
+
+#: src/covergloobus-config.py:240
+msgid "Lyric Engine:"
+msgstr "Hitzen motorra:"
+
+#: src/docky.py:64
+msgid "Next"
+msgstr "Hurrengoa"
+
+#: src/docky.py:63
+msgid "Play/Pause"
+msgstr "Erreproduzitu/Pausatu"
+
+#: src/covergloobus-config.py:228
+msgid "Player:"
+msgstr "Erreproduzitzailea"
+
+#: src/docky.py:65
+msgid "Previous"
+msgstr "Aurrekoa"
+
+#: src/covergloobus.py:240
+msgid "Quit"
+msgstr "Itxi"
+
+#: src/covergloobus.py:238
+msgid "Report a Bug"
+msgstr "Akatsen berri eman"
+
+#: src/covergloobus-config.py:390
+msgid "Running config in standalone mode"
+msgstr ""
+
+#: src/covergloobus-config.py:288
+msgid "Save"
+msgstr "Gorde"
+
+#: src/docky.py:68
+msgid "Settings"
+msgstr "Ezarpenak"
+
+#: src/covergloobus.py:233 src/docky.py:66
+msgid "Show Lyrics"
+msgstr "Erakutsi hitzak"
+
+#: src/covergloobus.py:234 src/docky.py:67
+msgid "Show Tabs"
+msgstr "Erakutsi fitxak"
+
+#: src/docky.py:66 src/docky.py:67
+msgid "Song"
+msgstr "Abestia"
+
+#: src/covergloobus.py:462
+msgid "Song Changed: "
+msgstr "Abesti aldaketa: "
+
+#: src/covergloobus-config.py:189
+msgid "Start Position x:"
+msgstr "Hasierako X posizioa:"
+
+#: src/covergloobus-config.py:197
+msgid "Start Position y:"
+msgstr "Hasierako Y posizioa:"
+
+#: src/covergloobus-config.py:283
+msgid "Stick to Desktop"
+msgstr "Itsatsi mahaigainera"
+
+#: src/covergloobus-config.py:205
+msgid "Theme:"
+msgstr "Gaia:"
