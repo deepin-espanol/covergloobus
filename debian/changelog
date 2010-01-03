@@ -1,3 +1,10 @@
+covergloobus (1.6-9) karmic; urgency=low
+
+  * Common funcions for covergloobus.py and covergloobus-config.py
+  * Covergloobus allways below if not allways on top selected
+
+ -- Jordi Hernandez <guitarboy000@gmail.com>  Sun, 21 Dec 2009 11:59:53 +0100
+
 covergloobus (1.6-8) karmic; urgency=low
 
   * Lyrics fixed
