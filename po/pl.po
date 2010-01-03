@@ -1,0 +1,132 @@
+# Polish translation for covergloobus
+# Copyright (c) 2010 Rosetta Contributors and Canonical Ltd 2010
+# This file is distributed under the same license as the covergloobus package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2010.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: covergloobus\n"
+"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
+"POT-Creation-Date: 2009-12-30 14:37+0100\n"
+"PO-Revision-Date: 2010-01-02 19:07+0000\n"
+"Last-Translator: manequin <Unknown>\n"
+"Language-Team: Polish <pl@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Launchpad-Export-Date: 2010-01-03 04:46+0000\n"
+"X-Generator: Launchpad (build Unknown)\n"
+
+#: src/covergloobus.py:239
+msgid "About"
+msgstr "O programie"
+
+#: src/covergloobus-config.py:264
+msgid "Always on top"
+msgstr "Zawsze na wierzchu"
+
+#: src/covergloobus.py:236
+msgid "Blog"
+msgstr "Blog"
+
+#: src/covergloobus-config.py:289
+msgid "Cancel"
+msgstr "Anuluj"
+
+#: src/covergloobus.py:235
+msgid "Configure"
+msgstr "Ustawienia"
+
+#: src/docky.py:63 src/docky.py:64 src/docky.py:65
+msgid "Controls"
+msgstr "Kontrolki"
+
+#: src/about.py:18
+msgid ""
+"CoverGloobus. See what you're listening to\n"
+" from another point of view"
+msgstr ""
+
+#: src/covergloobus.py:237
+msgid "Donate"
+msgstr "Wspomóż"
+
+#: src/covergloobus-config.py:271
+msgid "Enable Amazon Covers"
+msgstr "Okładki z serwisu Amazon"
+
+#: src/covergloobus-config.py:278
+msgid "Enable Covers on Docky"
+msgstr ""
+
+#: src/covergloobus-config.py:240
+msgid "Lyric Engine:"
+msgstr ""
+
+#: src/docky.py:64
+msgid "Next"
+msgstr "Następny"
+
+#: src/docky.py:63
+msgid "Play/Pause"
+msgstr "Odtwarzaj/Pauzuj"
+
+#: src/covergloobus-config.py:228
+msgid "Player:"
+msgstr "Odtwarzacz:"
+
+#: src/docky.py:65
+msgid "Previous"
+msgstr "Poprzedni"
+
+#: src/covergloobus.py:240
+msgid "Quit"
+msgstr "Wyjdź"
+
+#: src/covergloobus.py:238
+msgid "Report a Bug"
+msgstr "Zgłoś błąd"
+
+#: src/covergloobus-config.py:390
+msgid "Running config in standalone mode"
+msgstr ""
+
+#: src/covergloobus-config.py:288
+msgid "Save"
+msgstr "Zapisz"
+
+#: src/docky.py:68
+msgid "Settings"
+msgstr "Ustawienia"
+
+#: src/covergloobus.py:233 src/docky.py:66
+msgid "Show Lyrics"
+msgstr "Pokaż tekst utworu"
+
+#: src/covergloobus.py:234 src/docky.py:67
+msgid "Show Tabs"
+msgstr ""
+
+#: src/docky.py:66 src/docky.py:67
+msgid "Song"
+msgstr "Utwór"
+
+#: src/covergloobus.py:462
+msgid "Song Changed: "
+msgstr "Zmiena utworu: "
+
+#: src/covergloobus-config.py:189
+msgid "Start Position x:"
+msgstr "Pozycja startowa x:"
+
+#: src/covergloobus-config.py:197
+msgid "Start Position y:"
+msgstr "Pozycja startowa y:"
+
+#: src/covergloobus-config.py:283
+msgid "Stick to Desktop"
+msgstr "Przyklej do pulpitu"
+
+#: src/covergloobus-config.py:205
+msgid "Theme:"
+msgstr "Motyw:"
