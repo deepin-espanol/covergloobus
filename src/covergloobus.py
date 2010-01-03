@@ -82,6 +82,10 @@ class CoverGloobus:
 	configprcs  = None
 	dockyManager = None
 	
+	handler_play_id = None
+	handler_prev_id = None
+	handler_next_id = None
+	
 	def init_dbus(self):
 		DBUS_NAME = "org.freedesktop.DBus"
 		DBUS_OBJECT = "/org/freedesktop/DBus"
@@ -93,6 +97,8 @@ class CoverGloobus:
 		self.dbus_iface = dbus.Interface(dbus_object, DBUS_NAME)
 		
 	def init_player(self):
+		if self.player != None:
+			del self.player
 		p_name = self.config.get("Player","name")
 		if self.player == None or p_name != self.player.get_player_name():
 			exec "from "+ p_name + " import *"	#Import player
@@ -148,7 +154,6 @@ class CoverGloobus:
 			self.win.set_colormap		(self.win.get_screen().get_rgba_colormap()) #Set Alpha Screen
 			self.win.set_keep_above(int(self.config.get("StartPosition","ontop"))) #Always on top
 			
-			self.set_player_control_callbacks()
 			self.win.show_all()
 		self.win.move(int(self.config.get("StartPosition","x")),
             int(self.config.get("StartPosition","y"))) #start position 
@@ -501,16 +506,26 @@ class CoverGloobus:
 	## The redraw function will get the new information
 	##
 	def set_player_control_callbacks(self):
-
+		# diconnecting if needed:
+		if self.handler_prev_id:
+			self.UIManager.playercontrols_item.prev_button.disconnect(self.handler_prev_id)
+				
+		if self.handler_play_id:
+			self.UIManager.playercontrols_item.play_pause_button.disconnect(self.handler_play_id)
+				
+		if self.handler_next_id:
+			self.UIManager.playercontrols_item.next_button.disconnect(self.handler_next_id)
+		
+		# connecting:
 		if self.UIManager.playercontrols_item:
 			if self.UIManager.playercontrols_item.prev_button:
-				self.UIManager.playercontrols_item.prev_button.connect	('button-press-event',self.player.previous)
+				self.handler_prev_id = self.UIManager.playercontrols_item.prev_button.connect('button-press-event',self.player.previous)
 
 			if self.UIManager.playercontrols_item.play_pause_button:
-				self.UIManager.playercontrols_item.play_pause_button.connect('button-press-event',self.player.play)
+				self.handler_play_id = self.UIManager.playercontrols_item.play_pause_button.connect('button-press-event',self.player.play)
 
 			if self.UIManager.playercontrols_item.next_button:
-				self.UIManager.playercontrols_item.next_button.connect	('button-press-event',self.player.next)
+				self.handler_next_id = self.UIManager.playercontrols_item.next_button.connect('button-press-event',self.player.next)
 
 	def docky_connect(self):
 		self.dockyManager.connect()
@@ -526,6 +541,7 @@ class CoverGloobus:
 		self.player.last_song = None
 		self.init_player()
 		self.draw_window()
+		self.set_player_control_callbacks()
 		
 	# ===================================== MAIN ===================================== #
 	## Main function
@@ -538,6 +554,7 @@ class CoverGloobus:
 		self.init_dbus()
 		self.init_player()
 		self.draw_window()
+		self.set_player_control_callbacks()
 		gobject.timeout_add(2000, self.check_new_song)
 		signal.signal(signal.SIGUSR1, self.SIGUSR1_handler)
 		
