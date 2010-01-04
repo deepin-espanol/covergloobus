@@ -52,8 +52,6 @@ from about import *
 
 import common
 
-#print os.path.abspath(os.path.dirname(sys.argv[0]))
-
 ABS_PATH = os.path.abspath(os.path.dirname(sys.argv[0]))
 
 sys.path.append(ABS_PATH + "/players")

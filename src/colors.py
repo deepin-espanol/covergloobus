@@ -1,5 +1,3 @@
-import common
-
 class colors:
 	debugMode = False
 	colors = {
