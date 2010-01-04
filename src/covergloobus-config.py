@@ -77,12 +77,13 @@ class GUI:
 	entry3 = None			#Themes combo box
 	entry4 = None			#Player combo box
 	entry5 = None			#Lyric combo box
-	entry6 = None			#On top checkbox
+	check_ontop = None			#On top checkbox
 	entry8 = None			#Tabs combo box
-	entry9 = None			#Amazon checkbox
-	entry10 = None			#Docky checkbox
-	entry11 = None			#Stick to Desktop checkbox
+	check_amazon = None			#Amazon checkbox
+	check_docky = None			#Docky checkbox
+	check_stick = None			#Stick to Desktop checkbox
 	check_status_icon = None
+	check_background = None
 	image = None			#Image to show theme screenshot
 
 	def __init__(self):
@@ -93,37 +94,26 @@ class GUI:
 			config.get("Theme","path"))
 		c.debug('Current theme: ' + current_theme.path)
 
-		container1 = gtk.HBox(True,5)
-		container2 = gtk.HBox(True,5)
-		container3 = gtk.HBox(True,5)
-		container4 = gtk.HBox(True,5)
-		container5 = gtk.HBox(True,5)
-		container6 = gtk.HBox(True,5)
-		container7 = gtk.HBox(True,5) 
-		container8 = gtk.HBox(True,5) 
-		container9 = gtk.HBox(True,5)
-		imagecontainer = gtk.HBox(True,5) 
-		self.image = gtk.Image()
-
-		general_container = gtk.VBox(False,5)
-
 		#================= X START POS ================= #
+		box_pos_x = gtk.HBox(True,5)
 		label1 = gtk.Label(_("Start Position x:"))
 		self.entry1 = gtk.Entry(5)
 		self.entry1.set_text(config.get('StartPosition','x') )
 		self.entry1.set_width_chars(5)
-		container1.add(label1)
-		container1.add(self.entry1)
+		box_pos_x.add(label1)
+		box_pos_x.add(self.entry1)
 
 		#================= Y START POS ================= #
+		box_pos_y = gtk.HBox(True,5)
 		label2 = gtk.Label(_("Start Position y:"))
 		self.entry2 = gtk.Entry(5)
 		self.entry2.set_text(config.get('StartPosition','y') )
 		self.entry2.set_width_chars(5)
-		container2.add(label2)
-		container2.add(self.entry2)
+		box_pos_y.add(label2)
+		box_pos_y.add(self.entry2)
 
 		#=================== THEME ================== #
+		box_theme = gtk.HBox(True,5)
 		label3 = gtk.Label(_("Theme:"))
 		self.entry3 = gtk.combo_box_new_text()
 		for theme in self.themes:
@@ -132,14 +122,17 @@ class GUI:
 				self.entry3.set_active(self.themes.index(theme))
 				c.debug("Active: " + theme.name)
 			
-		container3.add(label3)
-		container3.add(self.entry3)
-		# theme screenshot:
+		box_theme.add(label3)
+		box_theme.add(self.entry3)
+		#=================== SCREENSHOT ================== #
+		box_image = gtk.HBox(True,5)
+		self.image = gtk.Image()
 		self.change(self)
 		self.entry3.connect('changed',self.change)	#Process changed signal
-		imagecontainer.add(self.image)
+		box_image.add(self.image)
 		
 		#=================== PLAYER ================== #
+		box_player = gtk.HBox(True,5)
 		label4 = gtk.Label(_("Player:"))
 		self.entry4 = gtk.combo_box_new_text()
 		for i in range(len(get_player_names())):
@@ -148,10 +141,11 @@ class GUI:
 				self.entry4.set_active(i)
 				c.debug("Active:" + get_player_names()[i])
 
-		container4.add(label4)
-		container4.add(self.entry4)
+		box_player.add(label4)
+		box_player.add(self.entry4)
 
 		#=================== LYRICS ================== #
+		box_lyrics = gtk.HBox(True,5)
 		label5 = gtk.Label(_("Lyric Engine:"))
 		self.entry5 = gtk.combo_box_new_text()
 		for i in range(len(get_lyrics_names())):
@@ -160,10 +154,11 @@ class GUI:
 				self.entry5.set_active(i)
 				c.debug("Active:" + get_lyrics_names()[i])
 
-		container5.add(label5)
-		container5.add(self.entry5)
+		box_lyrics.add(label5)
+		box_lyrics.add(self.entry5)
 		
 		#=================== TABS ================== #
+		box_tabs = gtk.HBox(True,5)
 		label6 = gtk.Label("Tab Engine:")
 		self.entry6 = gtk.combo_box_new_text()
 		for i in range(len(get_tabs_names())):
@@ -172,62 +167,84 @@ class GUI:
 				self.entry6.set_active(i)
 				c.debug("Active:" + get_tabs_names()[i])
 
-		container6.add(label6)
-		container6.add(self.entry6)		
+		box_tabs.add(label6)
+		box_tabs.add(self.entry6)		
 		
 		#=============== ALLWAYS ON TOP ================== #
-		self.entry7 = gtk.CheckButton(label=_("Always on top"), use_underline=False)  
-		c.debug("On Top:" + str(bool(config.get("StartPosition","ontop"))))
-		self.entry7.set_active(int(config.get("StartPosition","ontop")))
-
-		container7.add(self.entry7)		
+		self.check_ontop = gtk.CheckButton(label=_("Always on top"), use_underline=False)  
+		c.debug("On Top:" + str(config.getboolean("StartPosition","ontop")))
+		self.check_ontop.set_active(config.getboolean("StartPosition","ontop"))		
 		
 		#=============== ENABLE AMAZON ================== #
-		self.entry9 = gtk.CheckButton(label=_("Enable Amazon Covers"), use_underline=False)  
-		c.debug("Amazon Covers:" + str(bool(config.get("AmazonCovers","value"))))
-		self.entry9.set_active(int(config.get("AmazonCovers","value")))
-
-		container9.add(self.entry9)		
+		self.check_amazon = gtk.CheckButton(label=_("Enable Amazon Covers"), use_underline=False)
+		c.debug("Amazon Covers:" + str(config.getboolean("AmazonCovers","value")))
+		self.check_amazon.set_active(config.getboolean("AmazonCovers","value"))
 
 		#=============== ENABLE DOCKY ================== #
-		self.entry10 = gtk.CheckButton(label=_("Enable Covers on Docky"), use_underline=False)  
-		c.debug("Docky:" + str(bool(config.get("Docky","value"))))
-		self.entry10.set_active(int(config.get("Docky","value")))
+		self.check_docky = gtk.CheckButton(label=_("Enable Covers on Docky"), use_underline=False)
+		c.debug("Docky:" + str(config.getboolean("Docky","value")))
+		self.check_docky.set_active(config.getboolean("Docky","value"))
 		
 		#============= STICK TO DESKTOP ================ #
-		self.entry11 = gtk.CheckButton(label=_("Stick to Desktop"), use_underline=False)  
-		c.debug("Stick to desktop:" + str(bool(config.get("DesktopStick","value"))))
-		self.entry11.set_active(int(config.get("DesktopStick","value")))
+		self.check_stick = gtk.CheckButton(label=_("Stick to Desktop"), use_underline=False)
+		c.debug("Stick to desktop:" + str(config.getboolean("DesktopStick","value")))
+		self.check_stick.set_active(config.getboolean("DesktopStick","value"))
 		
 		#============= SHOW STATUS ICON ================ #
 		self.check_status_icon = gtk.CheckButton(label=_("Show Status Icon"), use_underline=False)  
 		c.debug("Show status icon:" + str(bool(config.get("StatusIcon","value"))))
 		self.check_status_icon.set_active(config.getint("StatusIcon","value"))
+		
+		#============= SHOW BACKGROUND ================= #
+		self.check_background = gtk.CheckButton(label=_("Show Background"), use_underline=False)  
+		c.debug("Show background:" + str(bool(config.get("Background","show"))))
+		self.check_background.set_active(config.getint("Background","show"))
+		
+		#============== BACKGROUND OPACITY ============== #
+		box_background_opacity = gtk.HBox(True,5)
+		label_background_opacity = gtk.Label(_("Background opacity:"))
+		adjustment = gtk.Adjustment(config.getfloat("Background","opacity"), 0.1, 1, 0.1, 0.1)
+		self.spin_background_opacity = gtk.SpinButton(adjustment, 0.1, 1)
+		box_background_opacity.add(label_background_opacity)
+		box_background_opacity.add(self.spin_background_opacity)
 
 		#=================== BUTTONS  ===================== #
+		box_buttons = gtk.HBox(True,5) 
 		ok_button = gtk.Button(_("Save"))
 		cancel_button = gtk.Button(_("Cancel"))
-
-		container8.add(cancel_button)			
-		container8.add(ok_button)				
+		box_buttons.add(cancel_button)			
+		box_buttons.add(ok_button)				
 		cancel_button.connect('clicked', gtk.main_quit)
 		ok_button.connect('clicked', self.save_conf)
 
 		#============ GENERAL CONTAINER ================== #
-		general_container.add(container1)
-		general_container.add(container2)
-		general_container.add(container3)
-		general_container.add(imagecontainer)
-		general_container.add(container4)
-		general_container.add(container5)
-		general_container.add(container6) 		
-		general_container.add(container7)
-		general_container.add(container9)	#Amazon Covers
-		general_container.add(self.entry10)	#Docky
-		general_container.add(self.entry11)	#Stick to Desktop
-		general_container.add(self.check_status_icon)
-		general_container.add(container8)
-
+		general_container = gtk.VBox(False,5)
+		
+		general_container.add(box_pos_x)
+		general_container.add(box_pos_y)
+		general_container.add(box_theme)
+		general_container.add(box_image)
+		general_container.add(box_player)
+		general_container.add(box_lyrics)
+		general_container.add(box_tabs)
+		
+		box1 = gtk.HBox(True,5)
+		box1.add(self.check_ontop)
+		box1.add(self.check_stick)
+		general_container.add(box1)
+		
+		box2 = gtk.HBox(True,5)
+		box2.add(self.check_amazon)
+		box2.add(self.check_docky)
+		general_container.add(box2)
+		
+		box3 = gtk.HBox(True,5)
+		box3.add(self.check_status_icon)
+		box3.add(self.check_background)
+		general_container.add(box3)
+		
+		general_container.add(box_background_opacity)
+		general_container.add(box_buttons)
 
 		win.add(general_container)
 		win.show_all()
@@ -242,29 +259,32 @@ class GUI:
 		c.debug("Player:" + self.entry4.get_active_text())
 		c.debug("Lyrics:" + self.entry5.get_active_text())
 		c.debug("Tabs:" + self.entry6.get_active_text())
-		c.debug("Ontop:" + str(int(self.entry7.get_active())))
-		c.debug("Amazon Covers:" + str(int(self.entry9.get_active())))
-		c.debug("Docky:" + str(int(self.entry10.get_active())))
-		c.debug("Stick to desktop:" + str(int(self.entry11.get_active())))
+		c.debug("Ontop:" + str(int(self.check_ontop.get_active())))
+		c.debug("Amazon Covers:" + str(int(self.check_amazon.get_active())))
+		c.debug("Docky:" + str(int(self.check_docky.get_active())))
+		c.debug("Stick to desktop:" + str(int(self.check_stick.get_active())))
+		c.debug("Show status icon:" + str(int(self.check_status_icon.get_active())))
+		c.debug("Show background:" + str(int(self.check_background.get_active())))
+		c.debug("Background opacity:" + str(self.spin_background_opacity.get_value()))
 		
 		config.set('StartPosition', 'x', self.entry1.get_text())
 		config.set('StartPosition', 'y', self.entry2.get_text())
-		config.set('StartPosition', 'ontop', str(int(self.entry7.get_active())))
+		config.set('StartPosition', 'ontop', str(int(self.check_ontop.get_active())))
 		config.set('Theme', 'name', self.themes[self.entry3.get_active()].name)
 		config.set('Theme', 'path', self.themes[self.entry3.get_active()].path)
 		config.set('Player', 'name', self.entry4.get_active_text())		
 		config.set('Lyrics', 'name', self.entry5.get_active_text())
 		config.set('Tabs', 'name', self.entry6.get_active_text())
-		config.set('AmazonCovers', 'value', str(int(self.entry9.get_active())))		#Amazon Covers
-		config.set('Docky', 'value', str(int(self.entry10.get_active())))			#Docky
-		config.set('DesktopStick', 'value', str(int(self.entry11.get_active())))	#Stick to Desktop
+		config.set('AmazonCovers', 'value', str(int(self.check_amazon.get_active())))		#Amazon Covers
+		config.set('Docky', 'value', str(int(self.check_docky.get_active())))			#Docky
+		config.set('DesktopStick', 'value', str(int(self.check_stick.get_active())))	#Stick to Desktop
 		config.set('StatusIcon', 'value', str(int(self.check_status_icon.get_active())))
+		config.set('Background', 'show', str(int(self.check_background.get_active())))
+		config.set('Background', 'opacity', str(self.spin_background_opacity.get_value()))
 
 		common.config_save(config)
 		
 		try:
-			#os.kill(int(pid),signal.SIGKILL);
-			#os.system("python "+ abspath + "/covergloobus.py &")
 			os.kill(int(pid),signal.SIGUSR1)
 			gtk.main_quit()
 		except:

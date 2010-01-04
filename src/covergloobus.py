@@ -198,7 +198,7 @@ class CoverGloobus:
 		self.config.set('StartPosition', 'y', str(save_pos[1]))
 		self.config.set('StartPosition', 'ontop', str(int(self.ontop)))
 	
-	# ===================================== CLICKED ===================================== #
+	# ========================= CLICKED ===================================== #
 	## 
 	## @param widget Main Application window
 	## @param event Clicked Event
@@ -236,7 +236,7 @@ class CoverGloobus:
 		if button == 3:
 			self.menu.popup(None,None,gtk.status_icon_position_menu,3,time,self.statusIcon)
 
-	# ===================================== PRESSED ===================================== #
+	# ========================= PRESSED ===================================== #
 	## 
 	## @param widget Main Application window
 	## @param event Pressed Event
@@ -264,10 +264,7 @@ class CoverGloobus:
 				self.win.set_keep_above(self.ontop)
 				self.k_ctrl=False
 
-	# ===================================== MENU ===================================== #
-	## 
-	## @param widget Main Application window
-	## @param event Pressed Event
+	# ============================= MENU ==================================== #
 	## @return None
 	##
 	## This function creates and shows the menu
@@ -376,18 +373,15 @@ class CoverGloobus:
 	## It draws a black background then, gets the new information and finally draws each item in the theme config file
 	## 
 	def expose(self, widget, event):
-		#(width, height) = widget.get_size()			#Get window size
-		cr = widget.window.cairo_create()			#Get a cairo context
-		#cr.set_source_rgba(1.0, 1.0, 1.0, 0.0)		#Make the window transparent
-		#cr.set_operator(cairo.OPERATOR_SOURCE)		#Make the window transparent
+		cr = widget.window.cairo_create()	#Get a cairo context
 		cr.set_operator(cairo.OPERATOR_CLEAR)
-		region = gtk.gdk.region_rectangle(event.area)
-		cr.region(region)
-		cr.fill()
-		#cr.paint()									#Make the window transparent
-		cr.set_operator(cairo.OPERATOR_OVER);
+		cr.paint()
+		cr.set_operator(cairo.OPERATOR_OVER)
+		
+		if self.config.getboolean('Background', 'show'):
+			(width, height) = widget.get_size() #Get window size
+			self.draw_nice_background(cr,width,height) #Draw the nice background
 
-		#draw_nice_background(cr,width,height)	 	#Draw the nice background
   
 		title=""
 		album=""
@@ -456,9 +450,10 @@ class CoverGloobus:
 		x = 0
 		y = 0
 		r = 15
-	
+		
+		alpha = self.config.getfloat('Background', 'opacity')
 		cr.set_operator(cairo.OPERATOR_OVER);
-		cr.set_source_rgba (0, 0, 0, 0.8);			# Background opacity
+		cr.set_source_rgba (0, 0, 0, alpha);			# Background opacity
 		
 		cr.move_to	( x+r,y )                     	# Move to A
 		cr.line_to	( x+w-r,y )                    	# Straight line to B

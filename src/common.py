@@ -1,11 +1,9 @@
 import os, sys, gettext, ConfigParser, glob
-from cStringIO import StringIO
+from optparse import OptionParser
 import config
 from colors import *
 
 def config_load():
-    #conf = ConfigParser.SafeConfigParser()
-    #conf.readfp(open(config.sysconfdir + '/CoverGloobus.cfg'))
     conf = config_default()
     if os.path.isfile(CONFIG_PATH):
         conf.read(CONFIG_PATH)
@@ -41,7 +39,6 @@ def config_save(conf):
 def config_default(conf=None):
     if not conf:
         conf = ConfigParser.SafeConfigParser()
-    #conf.read(config.sysconfdir + '/CoverGloobus.cfg')
     conf.add_section('StartPosition')
     conf.add_section('Theme')
     conf.add_section('Player')
@@ -51,6 +48,7 @@ def config_default(conf=None):
     conf.add_section('Docky')
     conf.add_section('DesktopStick')
     conf.add_section('StatusIcon')
+    conf.add_section('Background')
     conf.set('StartPosition', 'x', 		"20")
     conf.set('StartPosition', 'y', 		"20")
     conf.set('StartPosition', 'ontop',	"0")
@@ -63,7 +61,8 @@ def config_default(conf=None):
     conf.set('Docky', 		'value', 	'0')
     conf.set('DesktopStick','value',	'1')
     conf.set('StatusIcon'  ,'value',	'1')
-    #config_save(conf)
+    conf.set('Background'  ,'show', 	'0')
+    conf.set('Background'  ,'opacity', 	'0.5')
     
     return conf
     
@@ -95,7 +94,6 @@ gettext.bindtextdomain('covergloobus', config.prefix+'/share/locale/')
 gettext.textdomain('covergloobus')
 _ = gettext.gettext
 c = colors()
-c.set_debug(False)
 for a in sys.argv:
 	if a == '--debug':
 		c.set_debug(True)
