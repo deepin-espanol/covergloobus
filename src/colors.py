@@ -17,9 +17,6 @@ class colors:
 		"darkred"   : "\x1b[31;06m"
 	}
 	
-	def __init__(self):
-		self.debugMode = common.DEBUG
-	
 	#====================== SET DEBUG =======================#
 	def set_debug(self,debug):
 		self.debugMode = debug

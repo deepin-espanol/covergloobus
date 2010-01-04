@@ -7,7 +7,12 @@ try:
 	import mpd
 except ImportError:
 	import common, sys
-	common.c.error('python-mpd package is non installed')
+	#import gtk
+	message = common._("python-mpd is non installed.\nInstall it or run covergloobus-config to select another player.")
+	common.c.error(message)
+	#md = gtk.MessageDialog(None, gtk.DIALOG_MODAL, gtk.MESSAGE_ERROR, gtk.BUTTONS_CLOSE, message)
+	#md.run()
+	#md.destroy()
 	sys.exit(1)
 from GenericPlayer import GenericPlayer
 
