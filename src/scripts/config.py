@@ -1,4 +1,5 @@
 prefix="/usr/"
+sysconfdir="/etc"
 datadir="/usr//share"
 localedir=datadir+"/locale"
 pkgdatadir="/usr//share/covergloobus"

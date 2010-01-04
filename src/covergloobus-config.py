@@ -82,6 +82,7 @@ class GUI:
 	entry9 = None			#Amazon checkbox
 	entry10 = None			#Docky checkbox
 	entry11 = None			#Stick to Desktop checkbox
+	check_status_icon = None
 	image = None			#Image to show theme screenshot
 
 	def __init__(self):
@@ -89,7 +90,8 @@ class GUI:
 		config = common.config_load()
 		self.themes = common.get_themes()
 		current_theme = common.Theme(config.get("Theme","name"), 
-			config.get("Theme","path"))
+			config.get("Theme","path").format(prefix=abspath))
+		c.debug('Current theme: ' + current_theme.path)
 
 		container1 = gtk.HBox(True,5)
 		container2 = gtk.HBox(True,5)
@@ -126,7 +128,7 @@ class GUI:
 		self.entry3 = gtk.combo_box_new_text()
 		for theme in self.themes:
 			self.entry3.append_text(theme.name)
-			if theme.name == current_theme.name and theme.path == current_theme.path:
+			if theme.path == current_theme.path:
 				self.entry3.set_active(self.themes.index(theme))
 				c.debug("Active: " + theme.name)
 			
@@ -196,6 +198,11 @@ class GUI:
 		self.entry11 = gtk.CheckButton(label=_("Stick to Desktop"), use_underline=False)  
 		c.debug("Stick to desktop:" + str(bool(config.get("DesktopStick","value"))))
 		self.entry11.set_active(int(config.get("DesktopStick","value")))
+		
+		#============= SHOW STATUS ICON ================ #
+		self.check_status_icon = gtk.CheckButton(label=_("Show Status Icon"), use_underline=False)  
+		c.debug("Show status icon:" + str(bool(config.get("StatusIcon","value"))))
+		self.check_status_icon.set_active(config.getint("StatusIcon","value"))
 
 		#=================== BUTTONS  ===================== #
 		ok_button = gtk.Button(_("Save"))
@@ -218,6 +225,7 @@ class GUI:
 		general_container.add(container9)	#Amazon Covers
 		general_container.add(self.entry10)	#Docky
 		general_container.add(self.entry11)	#Stick to Desktop
+		general_container.add(self.check_status_icon)
 		general_container.add(container8)
 
 
@@ -250,6 +258,7 @@ class GUI:
 		config.set('AmazonCovers', 'value', str(int(self.entry9.get_active())))		#Amazon Covers
 		config.set('Docky', 'value', str(int(self.entry10.get_active())))			#Docky
 		config.set('DesktopStick', 'value', str(int(self.entry11.get_active())))	#Stick to Desktop
+		config.set('StatusIcon', 'value', str(int(self.check_status_icon.get_active())))
 
 		common.config_save(config)
 		
@@ -319,6 +328,7 @@ if(debug):
 
 win = gtk.Window()
 win.set_title('CoverGloobus Configuration')
+win.set_icon_from_file(abspath + '/images/covergloobus.png')
 win.connect('delete-event', gtk.main_quit)
 
 gui = GUI()
