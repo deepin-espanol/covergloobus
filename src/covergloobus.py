@@ -125,7 +125,7 @@ class CoverGloobus:
 			g.debug("Player loaded: " + p_name)
             
 	def draw_window(self):
-		theme = self.config.get("Theme","path").format(prefix=ABS_PATH)
+		theme = self.config.get("Theme","path")
 		g.debug("Theme: " + theme)
 		if self.win == None or self.UIManager == None or self.UIManager.theme_path != theme:
 			if self.win != None:
@@ -149,7 +149,7 @@ class CoverGloobus:
 				g.debug('Theme not found: ' + theme)
 				default_conf = common.config_default()
 				#theme = default_conf.get("Theme","path",0,{'prefix':ABS_PATH})
-				theme = default_conf.get("Theme","path").format(prefix=ABS_PATH)
+				theme = default_conf.get("Theme","path")
 				self.config.set('Theme', 'name', default_conf.get('Theme','name'))
 				self.config.set('Theme', 'path', theme)
 			self.UIManager.load_xml(theme + "/skin.xml")

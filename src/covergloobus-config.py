@@ -90,7 +90,7 @@ class GUI:
 		config = common.config_load()
 		self.themes = common.get_themes()
 		current_theme = common.Theme(config.get("Theme","name"), 
-			config.get("Theme","path").format(prefix=abspath))
+			config.get("Theme","path"))
 		c.debug('Current theme: ' + current_theme.path)
 
 		container1 = gtk.HBox(True,5)

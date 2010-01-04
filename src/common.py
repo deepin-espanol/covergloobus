@@ -4,12 +4,13 @@ import config
 from colors import *
 
 def config_load():
-    conf = ConfigParser.SafeConfigParser()
-    conf.readfp(open(config.sysconfdir + '/CoverGloobus.cfg'))
+    #conf = ConfigParser.SafeConfigParser()
+    #conf.readfp(open(config.sysconfdir + '/CoverGloobus.cfg'))
+    conf = config_default()
     if os.path.isfile(CONFIG_PATH):
         conf.read(CONFIG_PATH)
-    #else:
-    #    conf = config_default(conf)
+    else:
+        c.warning(_("Using default Configuration"))
         
     c.debug("Position to start: " 	+ conf.get('StartPosition','x') + "," 
         + conf.get ("StartPosition",'y'))
@@ -40,9 +41,7 @@ def config_save(conf):
 def config_default(conf=None):
     if not conf:
         conf = ConfigParser.SafeConfigParser()
-    c.warning(_("Using default Configuration"))
-    conf.read(config.sysconfdir + '/CoverGloobus.cfg')
-    """
+    #conf.read(config.sysconfdir + '/CoverGloobus.cfg')
     conf.add_section('StartPosition')
     conf.add_section('Theme')
     conf.add_section('Player')
@@ -64,8 +63,7 @@ def config_default(conf=None):
     conf.set('Docky', 		'value', 	'0')
     conf.set('DesktopStick','value',	'1')
     conf.set('StatusIcon'  ,'value',	'1')
-    """
-    config_save(conf)
+    #config_save(conf)
     
     return conf
     
@@ -101,36 +99,3 @@ c.set_debug(False)
 for a in sys.argv:
 	if a == '--debug':
 		c.set_debug(True)
-		
-# ================= DEFAULT CONFIG ======================== #
-default_config = StringIO("""\
-[AmazonCovers]
-value = 1
-
-[DesktopStick]
-value = 1
-
-[Docky]
-value = 0
-
-[Lyrics]
-name = lyricswikia
-
-[Player]
-name = Rhythmbox
-
-[StatusIcon]
-value = 0
-
-[StartPosition]
-y = 400
-x = 20
-ontop = 0
-
-[Tabs]
-name = ultimateguitar
-
-[Theme]
-name = BadChoice
-path = """ + ABS_PATH + """/themes/BadChoice
-""")
