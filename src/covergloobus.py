@@ -246,14 +246,7 @@ class CoverGloobus:
 				g.debug("Keypress: CONTROL")
 				self.k_ctrl=True
 			if event.keyval == 65307:
-				g.debug("Keypress: ESC")
-				save_pos = self.win.get_position()
-				self.config.set('StartPosition', 'x', str(save_pos[0]))
-				self.config.set('StartPosition', 'y', str(save_pos[1]))
-				self.config.set('StartPosition', 'ontop', str(int(self.ontop)))
-				common.config_save(self.config)
-				g.debug("Position saved")
-				gtk.main_quit()
+				self.menu_option_quit(None,None)
 			elif event.keyval == 116 or event.keyval == 84:
 				#t or T
 				g.debug("Keypress: t or T")
@@ -270,27 +263,17 @@ class CoverGloobus:
 		if self.menu:
 			self.menu.destroy()
 		self.menu 	= gtk.Menu();
-		lyrics 	= gtk.MenuItem(_("Show Lyrics"));
-		tabs 	= gtk.MenuItem(_("Show Tabs"));
-		config 	= gtk.MenuItem(_("Configure"));
-		stick 	= gtk.CheckMenuItem(_("Stick to desktop"));
-		ontop 	= gtk.CheckMenuItem(_("Always on top"));
-		blog 	= gtk.MenuItem(_("Blog"));
-		donate 	= gtk.MenuItem(_("Donate"));
-		bug 	= gtk.MenuItem(_("Report a Bug"));
-		about 	= gtk.MenuItem(_("About"));
-		quit 	= gtk.MenuItem(_("Quit"));
-
-		self.menu.append (lyrics);
-		self.menu.append (tabs);
-		self.menu.append (config);
-		self.menu.append (stick);
-		self.menu.append (ontop);
-		self.menu.append (blog);
-		self.menu.append (donate);
-		self.menu.append (bug);
-		self.menu.append (about);
-		self.menu.append (quit);
+		lyrics 	= gtk.MenuItem(_("Show Lyrics"));					self.menu.append (lyrics);
+		tabs 	= gtk.MenuItem(_("Show Tabs"));						self.menu.append (tabs);
+		config 	= gtk.MenuItem(_("Configure"));						self.menu.append (config);
+		stick 	= gtk.CheckMenuItem(_("Stick to desktop"));			self.menu.append (stick);
+		ontop 	= gtk.CheckMenuItem(_("Always on top"));			self.menu.append (ontop);
+		blog 	= gtk.MenuItem(_("Blog"));							self.menu.append (blog);
+		donate 	= gtk.MenuItem(_("Donate"));						self.menu.append (donate);
+		bug 	= gtk.MenuItem(_("Report a Bug"));					self.menu.append (bug);
+		about 	= gtk.MenuItem(_("About"));							self.menu.append (about);
+		quit 	= gtk.MenuItem(_("Quit"));							self.menu.append (quit);
+		
         
 		stick.set_active(self.config.getboolean("DesktopStick","value"))
 		ontop.set_active(self.config.getboolean("StartPosition","ontop"))
@@ -451,7 +434,7 @@ class CoverGloobus:
 		
 		alpha = self.config.getfloat('Background', 'opacity')
 		cr.set_operator(cairo.OPERATOR_OVER);
-		cr.set_source_rgba (0, 0, 0, alpha);			# Background opacity
+		cr.set_source_rgba (0, 0, 0, alpha);		# Background opacity
 		
 		cr.move_to	( x+r,y )                     	# Move to A
 		cr.line_to	( x+w-r,y )                    	# Straight line to B
@@ -549,7 +532,9 @@ class CoverGloobus:
 
 			if self.UIManager.playercontrols_item.next_button:
 				self.handler_next_id = self.UIManager.playercontrols_item.next_button.connect('button-press-event',self.player.next)
-				
+	
+	# ===================================== Disconnect Callbacks ======= #			
+	## Disconetc the player controls so we can connect the new ones if player changed
 	def disconnect_player_controls(self):
 		g.debug('Disconnecting player controls')
 		if self.handler_prev_id:
@@ -564,11 +549,15 @@ class CoverGloobus:
 			self.UIManager.playercontrols_item.next_button.disconnect(self.handler_next_id)
 			self.handler_next_id = None
 
+	# ============================== Connect with Docky =============== #
 	def docky_connect(self):
 		self.dockyManager.connect()
 		self.dockyManager.create_menu()
 		self.dockyManager.bind_signals()
-        
+    
+	# ============================ SIGUSR1_Handler =================== #
+	# When configuration changes itself and saved, sends the SIGUSR1 signal to covergloobus
+	# We handle it and init covergloobus with the new configuration    
 	def SIGUSR1_handler(self, signum, frame):
 		g.debug('SIGUSR1 catched')
 		self.init()
@@ -578,12 +567,12 @@ class CoverGloobus:
 	## It creates the window depending on the config file and then runs the main gtk bucle 
 	## It creates a timeout of 2 seconds to call <b>check_new_song</b> function
 	def main(self):        
-		self.init_dbus()
-		self.init()
-		gobject.timeout_add(2000, self.check_new_song)
-		signal.signal(signal.SIGUSR1, self.SIGUSR1_handler)
+		self.init_dbus()										#Start dbus
+		self.init()												#Init configurations
+		gobject.timeout_add(2000, self.check_new_song)			#Set for check new songs
+		signal.signal(signal.SIGUSR1, self.SIGUSR1_handler)		#Connect the SIGUSR1 signal to its handler
 		
-		gtk.main()
+		gtk.main()												
 		#try: gtk.main()
 		#except KeyboardInterrupt: print 'terminated'
 		return True
