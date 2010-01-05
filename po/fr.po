@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
-"Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
+"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-01-03 11:50+0100\n"
 "PO-Revision-Date: 2009-12-31 12:03+0000\n"
 "Last-Translator: Pierre Slamich <pierre.slamich@gmail.com>\n"
@@ -14,7 +14,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-01-01 05:04+0000\n"
+"X-Launchpad-Export-Date: 2010-01-04 04:39+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:237 src/docky.py:72
@@ -70,9 +70,8 @@ msgid "Lyric Engine:"
 msgstr "Moteur de recherche de paroles :"
 
 #: src/lyrics/lyrics.py:57
-#, fuzzy
 msgid "Lyrics"
-msgstr "Afficher les paroles"
+msgstr ""
 
 #: src/docky.py:67
 msgid "Next"
@@ -155,14 +154,12 @@ msgid "Stick to Desktop"
 msgstr "Lier au bureau"
 
 #: src/covergloobus.py:232
-#, fuzzy
 msgid "Stick to desktop"
-msgstr "Lier au bureau"
+msgstr ""
 
 #: src/tabs/tabs.py:58
-#, fuzzy
 msgid "Tabs"
-msgstr "Afficher les onglets"
+msgstr ""
 
 #: src/covergloobus.py:120
 msgid "Theme not found, setting default theme"
