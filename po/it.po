@@ -7,33 +7,37 @@ msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
-"POT-Creation-Date: 2010-01-03 11:50+0100\n"
+"POT-Creation-Date: 2010-01-05 15:49+0100\n"
 "PO-Revision-Date: 2009-12-31 00:11+0000\n"
 "Last-Translator: cahr_g <Unknown>\n"
 "Language-Team: Italian <it@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-01-01 05:04+0000\n"
+"X-Launchpad-Export-Date: 2010-01-04 04:39+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
-#: src/covergloobus.py:237 src/docky.py:72
+#: src/covergloobus.py:281 src/docky.py:72
 msgid "About"
 msgstr "Informazioni"
 
-#: src/covergloobus.py:233 src/covergloobus-config.py:177
+#: src/covergloobus.py:277 src/covergloobus-config.py:174
 msgid "Always on top"
 msgstr "Sempre in primo piano"
 
-#: src/covergloobus.py:234
+#: src/covergloobus-config.py:205
+msgid "Background opacity:"
+msgstr ""
+
+#: src/covergloobus.py:278
 msgid "Blog"
 msgstr "Blog"
 
-#: src/covergloobus-config.py:202
+#: src/covergloobus-config.py:214
 msgid "Cancel"
 msgstr "Cancella"
 
-#: src/covergloobus.py:231
+#: src/covergloobus.py:275
 msgid "Configure"
 msgstr "Configura"
 
@@ -49,15 +53,15 @@ msgstr ""
 "CoverGloobus. Vedi cosa stai ascoltando\n"
 "da un'altro punto di vista."
 
-#: src/covergloobus.py:235
+#: src/covergloobus.py:279
 msgid "Donate"
 msgstr "Fai una donazione"
 
-#: src/covergloobus-config.py:184
+#: src/covergloobus-config.py:179
 msgid "Enable Amazon Covers"
 msgstr "Scarica copertine da Amazon"
 
-#: src/covergloobus-config.py:191
+#: src/covergloobus-config.py:184
 msgid "Enable Covers on Docky"
 msgstr "Abilita Cover in Docky."
 
@@ -65,14 +69,13 @@ msgstr "Abilita Cover in Docky."
 msgid "Go to webpage"
 msgstr ""
 
-#: src/covergloobus-config.py:153
+#: src/covergloobus-config.py:149
 msgid "Lyric Engine:"
 msgstr "Motore di ricerca testi:"
 
 #: src/lyrics/lyrics.py:57
-#, fuzzy
 msgid "Lyrics"
-msgstr "Mostra Testi"
+msgstr ""
 
 #: src/docky.py:67
 msgid "Next"
@@ -94,7 +97,7 @@ msgstr ""
 msgid "Play/Pause"
 msgstr "Riproduci/Pausa"
 
-#: src/covergloobus-config.py:141
+#: src/covergloobus-config.py:136
 msgid "Player:"
 msgstr "Riproduttore musicale:"
 
@@ -102,23 +105,23 @@ msgstr "Riproduttore musicale:"
 msgid "Previous"
 msgstr "Precedente"
 
-#: src/covergloobus.py:238
+#: src/covergloobus.py:282
 msgid "Quit"
 msgstr "Chiudi"
 
-#: src/covergloobus.py:236
+#: src/covergloobus.py:280
 msgid "Report a Bug"
 msgstr "Segnala un Bug"
 
-#: src/covergloobus-config.py:304
+#: src/covergloobus-config.py:333
 msgid "Running config in standalone mode"
 msgstr "Configurazione eseguita in modalità indipendente"
 
-#: src/covergloobus-config.py:201
+#: src/covergloobus-config.py:213
 msgid "Save"
 msgstr "Salva"
 
-#: src/covergloobus-config.py:230
+#: src/covergloobus-config.py:255
 msgid "Saving new configuration"
 msgstr ""
 
@@ -126,11 +129,19 @@ msgstr ""
 msgid "Settings"
 msgstr "Impostazioni"
 
-#: src/covergloobus.py:229 src/docky.py:69
+#: src/covergloobus-config.py:199
+msgid "Show Background"
+msgstr ""
+
+#: src/covergloobus.py:273 src/docky.py:69
 msgid "Show Lyrics"
 msgstr "Mostra Testi"
 
-#: src/covergloobus.py:230 src/docky.py:70
+#: src/covergloobus-config.py:194
+msgid "Show Status Icon"
+msgstr ""
+
+#: src/covergloobus.py:274 src/docky.py:70
 msgid "Show Tabs"
 msgstr "Mostra Tablature"
 
@@ -138,36 +149,34 @@ msgstr "Mostra Tablature"
 msgid "Song"
 msgstr "Brano"
 
-#: src/covergloobus.py:481
+#: src/covergloobus.py:519
 msgid "Song Changed: "
 msgstr "Brano Cambiato: "
 
-#: src/covergloobus-config.py:109
+#: src/covergloobus-config.py:99
 msgid "Start Position x:"
 msgstr "Posizione iniziale X:"
 
-#: src/covergloobus-config.py:117
+#: src/covergloobus-config.py:108
 msgid "Start Position y:"
 msgstr "Posizione iniziale Y:"
 
-#: src/covergloobus-config.py:196
+#: src/covergloobus-config.py:189
 msgid "Stick to Desktop"
 msgstr "Fissa sulla Scrivania"
 
-#: src/covergloobus.py:232
-#, fuzzy
+#: src/covergloobus.py:276
 msgid "Stick to desktop"
-msgstr "Fissa sulla Scrivania"
+msgstr ""
 
 #: src/tabs/tabs.py:58
-#, fuzzy
 msgid "Tabs"
-msgstr "Mostra Tablature"
+msgstr ""
 
-#: src/covergloobus.py:120
+#: src/covergloobus.py:146
 msgid "Theme not found, setting default theme"
 msgstr ""
 
-#: src/covergloobus-config.py:125
+#: src/covergloobus-config.py:117
 msgid "Theme:"
 msgstr "Tema:"

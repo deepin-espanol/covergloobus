@@ -91,9 +91,10 @@ class Track:
 		self.title = title
 		self.album = album
 		self.artist = artist
-		self.rating = rating
-		if self.rating == '':
+		if rating == '':
 			self.rating = 0
+		else:
+			self.rating = int(rating)
 		self.cover = cover
 		
 	def __str__(self):
