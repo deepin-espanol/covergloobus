@@ -59,18 +59,19 @@ class docky:
 			except:
 				self.connected = False
 
-
+	# ================================= CREATE MENU ================================ #
 	def create_menu(self):
 		if self.connected:
-			self.g.debug("Docky: Create Menu")
+			self.g.debug("Docky: Create Menu" + str(self.playpause))
 			self.playpause 	= self.launcher_dbus.AddMenuItem(_("Play/Pause"),"",	_("Controls"))
 			self.next 		= self.launcher_dbus.AddMenuItem(_("Next"),"",			_("Controls"))
 			self.prev	 	= self.launcher_dbus.AddMenuItem(_("Previous"),"",		_("Controls"))
 			self.lyrics 	= self.launcher_dbus.AddMenuItem(_("Show Lyrics"),"",	_("Song"))
 			self.tabs 		= self.launcher_dbus.AddMenuItem(_("Show Tabs"),"",		_("Song"))
 			self.config 	= self.launcher_dbus.AddMenuItem(_("Settings"),"",		"")
-			self.about 		= self.launcher_dbus.AddMenuItem(_("About"),"",		"")
+			self.about 		= self.launcher_dbus.AddMenuItem(_("About"),"",			"")
 
+	# =============================== BIND SIGNALS ================================= #
 	def bind_signals(self):
 		self.g.debug("Docky: Bind Menu Signals")
 		self.launcher_dbus.connect_to_signal("MenuItemActivated",self.signal_handler,None)
