@@ -35,18 +35,18 @@ class Audacious2Player(GenericPlayer):
 		self.dbus_object = self.session_bus.get_object(self.DBUS_NAME, self.DBUS_OBJECT)
 		self.session_bus.add_signal_receiver(self.playing_changed_handler, 
 			"StatusChange", 'org.freedesktop.MediaPlayer', 
-			None, '/Player')
+			'org.mpris.audacious', '/Player')
 		self.session_bus.add_signal_receiver(self.song_changed_handler, 
 			"TrackChange", 'org.freedesktop.MediaPlayer', 
-			None, '/Player')
+			'org.mpris.audacious', '/Player')
 			
 	def disconnect(self):
 		self.session_bus.remove_signal_receiver(self.playing_changed_handler, 
 			"StatusChange", 'org.freedesktop.MediaPlayer', 
-			None, '/Player')
+			'org.mpris.audacious', '/Player')
 		self.session_bus.remove_signal_receiver(self.song_changed_handler, 
 			"TrackChange", 'org.freedesktop.MediaPlayer', 
-			None, '/Player')
+			'org.mpris.audacious', '/Player')
 
 	def get_title(self):					#Get Title
 		try: 
@@ -82,7 +82,6 @@ class Audacious2Player(GenericPlayer):
 			for base in ('folder', 'cover', 'front', 'Folder', 'Cover', 'Front'):
 				filename = os.path.join(dirname, '%s.jpg' % base)
 				if os.path.exists(filename):
-					print filename
 					return filename
 			return ''
 		except:
@@ -104,6 +103,20 @@ class Audacious2Player(GenericPlayer):
 	def next(self, widget, event):
 		self.dbus_object.Next()
 		
+	def get_track(self, data=None):
+		if not data:
+			data = self.dbus_object.GetMetadata()
+		
+		tr = Track(
+			title=data['title'],
+			album=data['album'],
+			artist=data['artist'],
+			rating=0,
+			cover=self.get_cover_path(data['location'])
+		)
+		tr.cover = urllib.unquote(tr.cover.encode('utf-8'))
+		return tr
+		
 		# ============ HANDLERS ==================== #
 	def playing_changed_handler(self, message):
 		state = int(message[0])
@@ -115,11 +128,5 @@ class Audacious2Player(GenericPlayer):
 			self.state_handler(state='stopped')
         	
 	def song_changed_handler(self, message):
-		tr = Track(
-			title=message['title'],
-			album=message['album'],
-			artist=message['artist'],
-			rating=0,
-			cover=self.get_cover_path(message['location'])
-		)
+		tr = self.get_track(message)
 		self.state_handler(track=tr)

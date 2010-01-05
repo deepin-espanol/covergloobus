@@ -96,8 +96,8 @@ class CoverGloobus:
 		self.config = common.config_load()
 		self.k_ctrl = False
 		self.ontop = self.config.getboolean("StartPosition","ontop")
-		#self.player.last_song = None
 		self.init_player()
+		self.player.last_song = None
 		self.draw_window()
 		self.init_docky()
 		self.win.set_keep_above(self.ontop)
@@ -105,6 +105,7 @@ class CoverGloobus:
 		self.create_menu()
 		self.show_status_icon()
 		self.check_song()
+		self.expose(self.win)
 	
 	# ============================== INIT DBUS ============================== #	
 	def init_dbus(self):
@@ -147,8 +148,8 @@ class CoverGloobus:
 				g.debug("Removing old window")
 				self.win.disconnect(self.win.gloobus_expose_id)
 				self.win.destroy()
-			if self.UIManager != None:
-				del self.UIManager
+			#if self.UIManager != None:
+				#del self.UIManager
 			g.debug("Drawing window")
 			self.win = gtk.Window() 
 			#self.win.set_type_hint(gtk.gdk.WINDOW_TYPE_HINT_DOCK)
@@ -370,7 +371,7 @@ class CoverGloobus:
 	## This function draws the theme
 	## It draws a black background then, gets the new information and finally draws each item in the theme config file
 	## 
-	def expose(self,widget, event):
+	def expose(self,widget, event=None):
 		cr = widget.window.cairo_create()	#Get a cairo context
 		cr.set_operator(cairo.OPERATOR_CLEAR)
 		cr.paint()
@@ -549,15 +550,17 @@ class CoverGloobus:
 				self.player.active = True
 				self.player.connect()
 			
-			title = self.player.get_title()
-			if self.track.title != title:
-				self.track.title = title
-				self.track.cover =  self.player.get_cover_path()
-				self.track.artist = self.player.get_artist()
-				self.track.album =  self.player.get_album()
-				self.track.rating = self.player.get_rating()
-				if self.track.rating == '':
-					self.track.rating = 0
+			track = self.player.get_track()
+			#title = self.player.get_title()
+			if self.track.title != track.title:
+				self.track = track
+				#self.track.title = title
+				#self.track.cover =  self.player.get_cover_path()
+				##self.track.artist = self.player.get_artist()
+				#self.track.album =  self.player.get_album()
+				#self.track.rating = self.player.get_rating()
+				#if self.track.rating == '':
+				#	self.track.rating = 0
 		else:
 			g.debug("Player not started")
 

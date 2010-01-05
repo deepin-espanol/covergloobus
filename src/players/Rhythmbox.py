@@ -11,7 +11,7 @@ import gobject
 
 class RhythmboxPlayer(GenericPlayer):
     __name__ = 'Rhythmbox'
-    __version__ = '0.0'
+    __version__ = '0.1'
     __author__ = 'BadChoice <guitarboy000@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = 'API to the Rythmbox Music Player'
 	
@@ -110,6 +110,24 @@ class RhythmboxPlayer(GenericPlayer):
             return val
         except:
             return None
+            
+    def get_track(self, data=None):
+        if not data:
+            data = self.playerAPI.getPlayingUri()
+        message = self.shellAPI.getSongProperties(data)
+        self.tr = Track(
+            title=message['title'],
+            album=message['album'],
+            artist=message['artist'],
+            rating=message['rating'],
+            cover=None)
+        try:
+            self.tr.cover = message['rb:coverArt-uri']
+        except:
+            pass
+        self.tr.cover = self.get_cover_path(self.tr.cover)
+        
+        return self.tr
             
 	# ============ HANDLERS ==================== #
     def playing_changed_handler(self, message):

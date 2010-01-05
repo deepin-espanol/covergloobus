@@ -31,6 +31,9 @@ class GenericPlayer:
 		
 	def disconnect(self):
 		pass
+		
+	def get_track(self, data=None):
+		pass
 	
 	def get_player_name(self):
 		return self.__name__

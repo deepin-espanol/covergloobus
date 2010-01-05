@@ -1,0 +1,112 @@
+#!/usr/bin/env python
+
+#Amarok2
+
+import os
+import dbus
+import urllib
+from GenericPlayer import GenericPlayer
+from common import Track
+
+class Amarok2Player(GenericPlayer):
+	__name__ = 'Amarok2'
+	__version__ = '0.1'
+	__author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
+	__desc__ = 'API to Amarok2'
+	
+	ns = "org.kde.amarok"
+	DBUS_NAME   = 'org.kde.amarok'
+	DBUS_OBJECT = '/Player'
+	
+	dbus_object = None;
+
+	def is_active(self, dbus_iface):		#Is the player open?
+		if self.ns in dbus_iface.ListNames():
+			return True
+		else:
+			return False
+
+	def connect(self):						#Connect with dbus
+		self.session_bus = dbus.SessionBus()
+		self.dbus_object = self.session_bus.get_object(self.DBUS_NAME, self.DBUS_OBJECT)
+		self.session_bus.add_signal_receiver(self.playing_changed_handler, 
+			"StatusChange", 'org.freedesktop.MediaPlayer', 
+			'org.mpris.amarok', '/Player')
+		self.session_bus.add_signal_receiver(self.song_changed_handler, 
+			"TrackChange", 'org.freedesktop.MediaPlayer', 
+			'org.mpris.amarok', '/Player')
+			
+	def disconnect(self):
+		self.session_bus.remove_signal_receiver(self.playing_changed_handler, 
+			"StatusChange", 'org.freedesktop.MediaPlayer', 
+			'org.mpris.amarok', '/Player')
+		self.session_bus.remove_signal_receiver(self.song_changed_handler, 
+			"TrackChange", 'org.freedesktop.MediaPlayer', 
+			'org.mpris.amarok', '/Player')
+	
+	def get_title(self):					#Get Title
+		try: 
+			return self.dbus_object.GetMetadata()['title']
+		except:
+			""
+
+	def get_album(self):					#Get Album
+		try: 
+			return self.dbus_object.GetMetadata()['album']
+		except:
+			""
+		
+	def get_artist(self):					#Get Artist
+		try: 
+			return self.dbus_object.GetMetadata()['artist']
+		except:
+			""
+
+	def get_rating(self):					#Get Rating
+		try: 
+			return self.dbus_object.GetMetadata()['rating']
+		except:
+			""
+		
+	def is_playing(self):
+		if self.now_playing() == "":
+			return False
+		else:
+			return True
+
+	def previous(self, widget, event):
+		self.dbus_object.Prev()
+
+	def play(self, widget, event):
+		self.dbus_object.Pause()
+
+	def next(self, widget, event):
+		self.dbus_object.Next()
+		
+	def get_track(self, data=None):
+		if not data:
+			data = self.dbus_object.GetMetadata()
+		
+		tr = Track(
+			title=data['title'],
+			album=data['album'],
+			artist=data['artist'],
+			rating=data['rating'],
+			cover=data['arturl'][7:]
+		)
+		tr.cover = urllib.unquote(tr.cover.encode('utf-8'))
+		return tr
+
+		# ============ HANDLERS ==================== #
+	def playing_changed_handler(self, message):
+		state = int(message[0])
+		if state == 0:
+			self.state_handler(state='playing')
+		elif state == 1:
+			self.state_handler(state='paused')
+		elif state == 2:
+			self.state_handler(state='stopped')
+        	
+	def song_changed_handler(self, message):
+		tr = self.get_track(message)
+		self.state_handler(track=tr)
