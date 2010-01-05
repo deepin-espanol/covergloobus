@@ -74,20 +74,21 @@ if gtk.pygtk_version < (2,10,0):
 #=====================================================================================#
 class CoverGloobus:
 
-	win 		= None
-	config 		= None
-	UIManager 	= None
-	dbus_iface 	= None
-	player 		= None
-	configprcs  = None
-	dockyManager = None
-	statusIcon = None
-	menu = None
+	win 			= None
+	config 			= None
+	UIManager 		= None
+	dbus_iface 		= None
+	player 			= None
+	configprcs  	= None
+	dockyManager 	= None
+	statusIcon 		= None
+	menu 			= None
 	
 	handler_play_id = None
 	handler_prev_id = None
 	handler_next_id = None
 	
+	# ================================= INIT  ================================== #	
 	def init(self):
 		self.disconnect_player_controls()
 		self.config = common.config_load()
@@ -96,11 +97,13 @@ class CoverGloobus:
 		#self.player.last_song = None
 		self.init_player()
 		self.draw_window()
+		self.init_docky()
 		self.win.set_keep_above(self.ontop)
 		self.set_player_control_callbacks()
 		self.create_menu()
 		self.show_status_icon()
 	
+	# ============================== INIT DBUS ================================== #	
 	def init_dbus(self):
 		g.debug("Initializing dbus")
 		DBUS_NAME = "org.freedesktop.DBus"
@@ -111,7 +114,8 @@ class CoverGloobus:
 		session_bus = dbus.SessionBus()
 		dbus_object = session_bus.get_object(DBUS_NAME, DBUS_OBJECT)
 		self.dbus_iface = dbus.Interface(dbus_object, DBUS_NAME)
-		
+	
+	# ============================== INIT PLAYER ================================== #	
 	def init_player(self):
 		if self.player != None:
 			g.debug("Removing old player")
@@ -121,7 +125,16 @@ class CoverGloobus:
 			exec "from "+ p_name + " import *"	#Import player
 			exec "self.player = " + p_name + "Player()"	#Create the player 
 			g.debug("Player loaded: " + p_name)
-            
+    
+	# ============================== INIT DOCKY =================================== #
+	def init_docky(self):
+		# If docky, show in taskbar
+		if self.config.get("Docky","value") == "1":
+			self.dockyManager 		= docky(self, g)
+			gobject.timeout_add 	(4000, self.docky_connect)
+			self.win.set_property	("skip-taskbar-hint", False)
+
+	# ============================== DRAW WINDOW ================================== #        
 	def draw_window(self):
 		theme = self.config.get("Theme","path")
 		g.debug("Theme: " + theme)
@@ -159,11 +172,6 @@ class CoverGloobus:
 			self.win.set_default_size(self.UIManager.get_width(), 
 				self.UIManager.get_height()) #Window Size
 
-			# If docky, show in taskbar
-			if self.config.get("Docky","value") == "1":
-				self.dockyManager 		= docky(self, g)
-				gobject.timeout_add 	(4000, self.docky_connect)
-				self.win.set_property	("skip-taskbar-hint", False)
 
 			#self.win.connect			('delete-event', gtk.main_quit)
 			self.win.set_app_paintable	(True)
@@ -180,6 +188,8 @@ class CoverGloobus:
 		self.win.move(int(self.config.get("StartPosition","x")),
             self.config.getint("StartPosition","y"))
 	
+	# ====================== SHOW STATUS ICON ===================== #
+	# Show icon in notification area
 	def show_status_icon(self):
 		show = self.config.getboolean("StatusIcon","value")
 		g.debug('Showing status icon: ' + str(show))
@@ -190,6 +200,8 @@ class CoverGloobus:
 		elif self.statusIcon != None:
 			self.statusIcon.set_visible(show)
 	
+	# =========================== UPDATE CONFIG ================== #
+	# It saves the configuration of the positions
 	def update_config(self):
 		save_pos = self.win.get_position()
 		self.config.set('StartPosition', 'x', str(save_pos[0]))
@@ -228,7 +240,8 @@ class CoverGloobus:
 			
 		    if not self.ontop:
 		    	self.win.set_keep_below(True)
-				
+	
+	#======================== STATUS ICON MENU ============================== #			
 	def status_icon_menu(self, icon, button, time):
 		g.debug("Status icon right-clicked")
 		if button == 3:
