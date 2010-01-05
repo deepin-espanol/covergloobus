@@ -24,6 +24,14 @@ class GenericPlayer:
 	last_song = ""
 	active = False
 	
+	state_handler = None
+	
+	def set_handler(self, handler):
+		self.state_handler = handler
+		
+	def disconnect(self):
+		pass
+	
 	def get_player_name(self):
 		return self.__name__
 

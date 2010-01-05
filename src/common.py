@@ -85,7 +85,15 @@ def get_themes():
 				if os.path.exists(infile + "/skin.xml"):
 					themes.append(Theme(infile[len(path):], infile))
 	return sorted(themes)
-    
+	
+class Track:
+	def __init__(self, title=None, album=None,artist=None,rating=None,cover=None):
+		self.title = title
+		self.album = album
+		self.artist = artist
+		self.rating = rating
+		self.cover = cover
+   
 # ============================================================== #
 ABS_PATH = os.path.abspath(os.path.dirname(sys.argv[0]))
 HOME_PATH = os.path.expanduser("~")

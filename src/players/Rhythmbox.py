@@ -6,6 +6,7 @@ import os
 import dbus
 import urllib
 from GenericPlayer import GenericPlayer
+from common import Track
 
 class RhythmboxPlayer(GenericPlayer):
     __name__ = 'Rhythmbox'
@@ -19,18 +20,35 @@ class RhythmboxPlayer(GenericPlayer):
 	
     playerAPI = None
     shellAPI  = None
-
+    
+    
 
     def is_active(self, dbus_iface):		#Is the player open?
         if self.ns in dbus_iface.ListNames(): return True
         else: return False
 
-    def connect(self):						#Connect with dbus
+    def connect(self):
         self.session_bus = dbus.SessionBus()
         proxy_obj1 = self.session_bus.get_object(self.ns, '/org/gnome/Rhythmbox/Player')
         proxy_obj2 = self.session_bus.get_object(self.ns, '/org/gnome/Rhythmbox/Shell')
         self.playerAPI = dbus.Interface(proxy_obj1, self.ns+".Player")
         self.shellAPI = dbus.Interface(proxy_obj2, self.ns+".Shell")
+        self.session_bus.add_signal_receiver(self.playing_changed_handler, 
+        	"playingChanged", 'org.gnome.Rhythmbox.Player', 
+        	'org.gnome.Rhythmbox', '/org/gnome/Rhythmbox/Player')
+        	
+        self.session_bus.add_signal_receiver(self.song_changed_handler, 
+        	"playingUriChanged", 'org.gnome.Rhythmbox.Player', 
+        	'org.gnome.Rhythmbox', '/org/gnome/Rhythmbox/Player')
+        	
+    def disconnect(self):
+		self.session_bus.remove_signal_receiver(self.playing_changed_handler, 
+        	"playingChanged", 'org.gnome.Rhythmbox.Player', 
+        	'org.gnome.Rhythmbox', '/org/gnome/Rhythmbox/Player')
+        	
+		self.session_bus.remove_signal_receiver(self.song_changed_handler, 
+        	"playingUriChanged", 'org.gnome.Rhythmbox.Player', 
+        	'org.gnome.Rhythmbox', '/org/gnome/Rhythmbox/Player')
 	
     def get_title(self):					#Get Title
         try:
@@ -98,3 +116,13 @@ class RhythmboxPlayer(GenericPlayer):
             return val
         except:
             return None
+            
+	# ============ HANDLERS ==================== #
+    def playing_changed_handler(self, message):
+        if message:
+        	self.state_handler(state='playing')
+        else:
+        	self.state_handler(state='pause')
+        	
+    def song_changed_handler(self, message):
+		self.state_handler(track=True)

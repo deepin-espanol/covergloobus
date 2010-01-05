@@ -88,6 +88,8 @@ class CoverGloobus:
 	handler_prev_id = None
 	handler_next_id = None
 	
+	track = None
+	
 	def init(self):
 		self.disconnect_player_controls()
 		self.config = common.config_load()
@@ -113,13 +115,14 @@ class CoverGloobus:
 		self.dbus_iface = dbus.Interface(dbus_object, DBUS_NAME)
 		
 	def init_player(self):
-		if self.player != None:
-			g.debug("Removing old player")
-			del self.player
 		p_name = self.config.get("Player","name")
 		if self.player == None or p_name != self.player.get_player_name():
+			if self.player != None:
+				g.debug("Removing old player")
+				self.player.disconnect()
 			exec "from "+ p_name + " import *"	#Import player
 			exec "self.player = " + p_name + "Player()"	#Create the player 
+			self.player.set_handler(self.state_handler)
 			g.debug("Player loaded: " + p_name)
             
 	def draw_window(self):
@@ -529,8 +532,7 @@ class CoverGloobus:
 			self.reset_info()
 			self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),self.UIManager.get_height()),False)
 			
-		
-		return True
+		return False
 
 	
 	# ===================================== Set Callbacks ======= #
@@ -580,13 +582,26 @@ class CoverGloobus:
 	def main(self):        
 		self.init_dbus()
 		self.init()
-		gobject.timeout_add(2000, self.check_new_song)
+		#gobject.timeout_add(2000, self.check_new_song)
+		self.check_new_song()
 		signal.signal(signal.SIGUSR1, self.SIGUSR1_handler)
 		
 		gtk.main()
 		#try: gtk.main()
 		#except KeyboardInterrupt: print 'terminated'
-		return True
+		
+	# +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++#
+	
+	def state_handler(self, state=None, track=None, time=None):
+		if state:
+			self.player_state = state
+			#todo: something else :D
+				
+		if track:
+			gobject.timeout_add(200, self.check_new_song) # damn d-bus is too lazy, dont ask it to work too often
+		
+	def player_handler(self, action):
+		pass
 
 if __name__ == '__main__':
 

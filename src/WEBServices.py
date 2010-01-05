@@ -8,8 +8,12 @@ def amazon_download_cover(artist, album, g):
 	
 	if artist == None:
 		g.warning("No Artist")
+	else:
+		artist = urllib.quote(artist.encode('utf-8'))
 	if album == None:
 		g.warning("No Album")
+	else:
+		album = urllib.quote(album.encode('utf-8'))
 
 	#g.debug("Downloading Cover for " + artist + " - " + album)
 	# check connection
