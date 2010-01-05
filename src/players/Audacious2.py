@@ -8,12 +8,14 @@ There is no guarantee it will or won't work with Audacious < 2
 
 import os
 import dbus
+import urllib
 from GenericPlayer import GenericPlayer
+from common import Track
 
 class Audacious2Player(GenericPlayer):
 	__name__ = 'Audacious2'
-	__version__ = '0.0'
-	__author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>'
+	__version__ = '0.1'
+	__author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
 	__desc__ = 'API to the Audacious Media Player'
 	
 	ns = "org.mpris.audacious"
@@ -31,6 +33,12 @@ class Audacious2Player(GenericPlayer):
 	def connect(self):						#Connect with dbus
 		self.session_bus = dbus.SessionBus()
 		self.dbus_object = self.session_bus.get_object(self.DBUS_NAME, self.DBUS_OBJECT)
+		self.session_bus.add_signal_receiver(self.playing_changed_handler, 
+			"StatusChange", 'org.freedesktop.MediaPlayer', 
+			None, '/Player')
+		self.session_bus.add_signal_receiver(self.song_changed_handler, 
+			"TrackChange", 'org.freedesktop.MediaPlayer', 
+			None, '/Player')
 
 	def get_title(self):					#Get Title
 		try: 
@@ -55,7 +63,24 @@ class Audacious2Player(GenericPlayer):
 			return self.dbus_object.GetMetadata()['rating']
 		except:
 			""
+	
+	def get_cover_path(self, filename=False):
+		try:
+			if not filename:
+				filename = self.dbus_object.GetMetadata()['location']
+				filename = filename[7:]
+				filename = urllib.unquote(filename.encode('utf-8'))
+			dirname = os.path.dirname(filename)
+			for base in ('folder', 'cover', 'front', 'Folder', 'Cover', 'Front'):
+				filename = os.path.join(dirname, '%s.jpg' % base)
+				if os.path.exists(filename):
+					print filename
+					return filename
+			return ''
+		except:
+			return ''
 		
+
 	def is_playing(self):
 		if self.now_playing() == "":
 			return False
@@ -70,3 +95,23 @@ class Audacious2Player(GenericPlayer):
 
 	def next(self, widget, event):
 		self.dbus_object.Next()
+		
+		# ============ HANDLERS ==================== #
+	def playing_changed_handler(self, message):
+		state = int(message[0])
+		if state == 0:
+			self.state_handler(state='playing')
+		elif state == 1:
+			self.state_handler(state='paused')
+		elif state == 2:
+			self.state_handler(state='stopped')
+        	
+	def song_changed_handler(self, message):
+		tr = Track(
+			title=message['title'],
+			album=message['album'],
+			artist=message['artist'],
+			rating=0,
+			cover=self.get_cover_path(message['location'])
+		)
+		self.state_handler(track=tr)

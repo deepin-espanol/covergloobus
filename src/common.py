@@ -93,6 +93,9 @@ class Track:
 		self.artist = artist
 		self.rating = rating
 		self.cover = cover
+		
+	def __str__(self):
+		return self.artist + ' - ' + self.title
    
 # ============================================================== #
 ABS_PATH = os.path.abspath(os.path.dirname(sys.argv[0]))

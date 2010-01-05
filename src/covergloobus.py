@@ -102,6 +102,7 @@ class CoverGloobus:
 		self.set_player_control_callbacks()
 		self.create_menu()
 		self.show_status_icon()
+		self.check_new_song()
 	
 	def init_dbus(self):
 		g.debug("Initializing dbus")
@@ -583,7 +584,6 @@ class CoverGloobus:
 		self.init_dbus()
 		self.init()
 		#gobject.timeout_add(2000, self.check_new_song)
-		self.check_new_song()
 		signal.signal(signal.SIGUSR1, self.SIGUSR1_handler)
 		
 		gtk.main()
@@ -594,11 +594,14 @@ class CoverGloobus:
 	
 	def state_handler(self, state=None, track=None, time=None):
 		if state:
+			print state
 			self.player_state = state
 			#todo: something else :D
 				
 		if track:
 			gobject.timeout_add(200, self.check_new_song) # damn d-bus is too lazy, dont ask it to work too often
+			if track != True:
+				print track
 		
 	def player_handler(self, action):
 		pass
