@@ -21,7 +21,7 @@ class QuodLibetPlayer(GenericPlayer):
         return len(self.systemOutput('pgrep quodli')) > 0
 
     def connect(self):
-        self.timeout_id = gobject.timeout_add(1800, self.check_new_song)
+        self.timeout_id = gobject.timeout_add(2000, self.check_new_song)
         
     def disconnect(self):
         if self.timeout_id:

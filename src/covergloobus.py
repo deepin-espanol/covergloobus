@@ -88,7 +88,7 @@ class CoverGloobus:
 	handler_prev_id = None
 	handler_next_id = None
 	
-	track = None
+	track = common.Track()
 	
 	def init(self):
 		self.disconnect_player_controls()
@@ -102,7 +102,8 @@ class CoverGloobus:
 		self.set_player_control_callbacks()
 		self.create_menu()
 		self.show_status_icon()
-		self.check_new_song()
+		#self.check_new_song()
+		self.check_song()
 	
 	def init_dbus(self):
 		g.debug("Initializing dbus")
@@ -374,7 +375,37 @@ class CoverGloobus:
 	## This function draws the theme
 	## It draws a black background then, gets the new information and finally draws each item in the theme config file
 	## 
-	def expose(self, widget, event):
+	def expose(self,widget, event):
+		cr = widget.window.cairo_create()	#Get a cairo context
+		cr.set_operator(cairo.OPERATOR_CLEAR)
+		cr.paint()
+		cr.set_operator(cairo.OPERATOR_OVER)
+		
+		if self.config.getboolean('Background', 'show'):
+			(width, height) = widget.get_size() #Get window size
+			self.draw_nice_background(cr,width,height) #Draw the nice background
+			
+		if self.UIManager.titlename_item:
+			self.UIManager.titlename_item.set_text(self.track.title)
+
+		if self.UIManager.albumname_item:
+			self.UIManager.albumname_item.set_text(self.track.album)
+		
+		if self.UIManager.artistname_item:
+			self.UIManager.artistname_item.set_text(self.track.artist)
+
+		if self.UIManager.rating_item:
+			self.UIManager.rating_item.set_rating(self.track.rating)
+			
+		for i in self.UIManager.items[:]:	#Draw each interface item
+		    i.draw(cr)
+		    
+		if self.dockyManager:
+			self.dockyManager.set_title(self.track.artist, self.track.title)
+	
+		return False
+			
+	def old_expose(self, widget, event):
 		cr = widget.window.cairo_create()	#Get a cairo context
 		cr.set_operator(cairo.OPERATOR_CLEAR)
 		cr.paint()
@@ -534,6 +565,60 @@ class CoverGloobus:
 			self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),self.UIManager.get_height()),False)
 			
 		return False
+		
+	def change_song(self):
+		if self.track.title != self.player.last_song:
+			self.player.last_song = self.track.title
+			if self.dockyManager:
+				self.dockyManager.set_waiting()
+			g.debug("COVER PATH:"+ self.track.cover)
+			if self.track.cover == "" or not os.path.exists(self.track.cover):
+				g.debug("No cover given")
+				if self.config.getboolean("AmazonCovers", "value"):
+					g.debug("Try to download cover")
+					self.track.cover = WEBServices.amazon_download_cover(self.trac.artist, self.track.album, g)
+				else:
+					g.debug("No download (in config)")
+					self.track.cover = ""
+			if self.UIManager.albumcover_item:					
+				self.UIManager.albumcover_item.set_image(self.track.cover)
+			if self.dockyManager:
+				self.dockyManager.connect() #If its still not connected :D
+				self.dockyManager.set_cover(self.track.cover)
+				self.dockyManager.unset_waiting()
+			self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),self.UIManager.get_height()),False)
+			g.info(_("Song Changed") + ': ' + self.track.title)
+			
+	def check_song(self):
+		if self.player.is_active(self.dbus_iface):
+			if not self.player.active: 
+				g.info("Player Active")
+				self.player.active = True
+				self.player.connect()
+			
+			title = self.player.get_title()
+			if self.track.title != title:
+				self.track.title = title
+				self.track.cover =  self.player.get_cover_path()
+				self.track.artist = self.player.get_artist()
+				self.track.album =  self.player.get_album()
+				self.track.rating = self.player.get_rating()
+				if self.track.rating == '':
+					self.track.rating = 0
+		else:
+			g.debug("Player not started")
+
+		if not self.player.is_active(self.dbus_iface) and self.player.active:
+			g.warning("Player Stopped")
+			self.player.active = False
+			self.player.last_song = ""
+			self.track = common.Track()
+			self.reset_info()
+			self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),self.UIManager.get_height()),False)
+		
+		self.change_song()
+		
+		return False
 
 	
 	# ===================================== Set Callbacks ======= #
@@ -599,9 +684,11 @@ class CoverGloobus:
 			#todo: something else :D
 				
 		if track:
-			gobject.timeout_add(200, self.check_new_song) # damn d-bus is too lazy, dont ask it to work too often
-			if track != True:
+			if debug:
+				g.debug('Got new track:')
 				print track
+			self.track = track
+			self.change_song()
 		
 	def player_handler(self, action):
 		pass

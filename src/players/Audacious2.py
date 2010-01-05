@@ -39,6 +39,14 @@ class Audacious2Player(GenericPlayer):
 		self.session_bus.add_signal_receiver(self.song_changed_handler, 
 			"TrackChange", 'org.freedesktop.MediaPlayer', 
 			None, '/Player')
+			
+	def disconnect(self):
+		self.session_bus.remove_signal_receiver(self.playing_changed_handler, 
+			"StatusChange", 'org.freedesktop.MediaPlayer', 
+			None, '/Player')
+		self.session_bus.remove_signal_receiver(self.song_changed_handler, 
+			"TrackChange", 'org.freedesktop.MediaPlayer', 
+			None, '/Player')
 
 	def get_title(self):					#Get Title
 		try: 
@@ -68,8 +76,8 @@ class Audacious2Player(GenericPlayer):
 		try:
 			if not filename:
 				filename = self.dbus_object.GetMetadata()['location']
-				filename = filename[7:]
-				filename = urllib.unquote(filename.encode('utf-8'))
+			filename = filename[7:]
+			filename = urllib.unquote(filename.encode('utf-8'))
 			dirname = os.path.dirname(filename)
 			for base in ('folder', 'cover', 'front', 'Folder', 'Cover', 'Front'):
 				filename = os.path.join(dirname, '%s.jpg' % base)

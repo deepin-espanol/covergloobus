@@ -7,11 +7,12 @@ import dbus
 import urllib
 from GenericPlayer import GenericPlayer
 from common import Track
+import gobject
 
 class RhythmboxPlayer(GenericPlayer):
     __name__ = 'Rhythmbox'
     __version__ = '0.0'
-    __author__ = 'BadChoice <guitarboy000@gmail.com>'
+    __author__ = 'BadChoice <guitarboy000@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = 'API to the Rythmbox Music Player'
 	
     ns = "org.gnome.Rhythmbox"
@@ -74,19 +75,13 @@ class RhythmboxPlayer(GenericPlayer):
         except:
             return ""
 
-    def get_cover_path(self):				#Get Cover Path
+    def get_cover_path(self, path=None):				#Get Cover Path
         try:
-            tmp = str(self.getProperty('rb:coverArt-uri'))
-            if tmp[:7] == "file://":
-                path = tmp[7:]
-                #print tmp[7:]
-            else:
-                path = tmp[7:]
-                #print tmp
-	        
+            if path == None:
+                path = str(self.getProperty('rb:coverArt-uri'))
+            path = path[7:]
             path = path.encode('utf-8')
-            path = urllib.unquote(path).decode('utf-8')
-            #print path
+            path = urllib.unquote(path)
             return path
         except:
             return ""
@@ -111,7 +106,6 @@ class RhythmboxPlayer(GenericPlayer):
 	#PRIVATE METHODS
     def getProperty(self, name):
         try:
-            #print self.playerAPI.getPlayingUri()
             val = self.shellAPI.getSongProperties(self.playerAPI.getPlayingUri())[name]
             return val
         except:
@@ -125,4 +119,16 @@ class RhythmboxPlayer(GenericPlayer):
         	self.state_handler(state='pause')
         	
     def song_changed_handler(self, message):
-		self.state_handler(track=True)
+        message = self.shellAPI.getSongProperties(message)
+        self.tr = Track(
+            title=message['title'],
+            album=message['album'],
+            artist=message['artist'],
+            rating=message['rating'],
+            cover='')
+        gobject.timeout_add(100, self.send_song) #yeah, rhythmbox is tooooo slow to find cover instantly
+        
+    def send_song(self):
+		self.tr.cover = self.get_cover_path()
+		self.state_handler(track=self.tr)
+		return False
