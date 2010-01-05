@@ -4,6 +4,7 @@
 do_subst = sed \
 	-e s![@]PYTHON[@]![@]PYTHON[@]! 	\
 	-e s![@]prefix[@]!$(prefix)!g		\
+	-e s![@]sysconfdir[@]!$(sysconfdir)!g		\
 	-e s![@]datadir[@]!$(datadir)!g		\
 	-e s![@]pkgdatadir[@]!$(pkgdatadir)!g	\
 	-e s![@]libexecdir[@]!$(libexecdir)!g	\

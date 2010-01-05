@@ -52,17 +52,17 @@ from about import *
 
 import common
 
-#print os.path.abspath(os.path.dirname(sys.argv[0]))
+ABS_PATH = os.path.abspath(os.path.dirname(sys.argv[0]))
 
-sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])) + "/players")
+sys.path.append(ABS_PATH + "/players")
 from GenericPlayer import *
 
 
-sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])) + "/lyrics")
+sys.path.append(ABS_PATH + "/lyrics")
 from lyrics import *
 
 
-sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])) + "/tabs")
+sys.path.append(ABS_PATH + "/tabs")
 from tabs import *
 
 if gtk.pygtk_version < (2,10,0):
@@ -81,8 +81,28 @@ class CoverGloobus:
 	player 		= None
 	configprcs  = None
 	dockyManager = None
+	statusIcon = None
+	menu = None
+	
+	handler_play_id = None
+	handler_prev_id = None
+	handler_next_id = None
+	
+	def init(self):
+		self.disconnect_player_controls()
+		self.config = common.config_load()
+		self.k_ctrl = False
+		self.ontop = self.config.getboolean("StartPosition","ontop")
+		#self.player.last_song = None
+		self.init_player()
+		self.draw_window()
+		self.win.set_keep_above(self.ontop)
+		self.set_player_control_callbacks()
+		self.create_menu()
+		self.show_status_icon()
 	
 	def init_dbus(self):
+		g.debug("Initializing dbus")
 		DBUS_NAME = "org.freedesktop.DBus"
 		DBUS_OBJECT = "/org/freedesktop/DBus"
 
@@ -93,6 +113,9 @@ class CoverGloobus:
 		self.dbus_iface = dbus.Interface(dbus_object, DBUS_NAME)
 		
 	def init_player(self):
+		if self.player != None:
+			g.debug("Removing old player")
+			del self.player
 		p_name = self.config.get("Player","name")
 		if self.player == None or p_name != self.player.get_player_name():
 			exec "from "+ p_name + " import *"	#Import player
@@ -101,8 +124,11 @@ class CoverGloobus:
             
 	def draw_window(self):
 		theme = self.config.get("Theme","path")
+		g.debug("Theme: " + theme)
 		if self.win == None or self.UIManager == None or self.UIManager.theme_path != theme:
 			if self.win != None:
+				g.debug("Removing old window")
+				self.win.disconnect(self.win.gloobus_expose_id)
 				self.win.destroy()
 			if self.UIManager != None:
 				del self.UIManager
@@ -118,10 +144,12 @@ class CoverGloobus:
 			self.UIManager = UI(self.win,g)
 			if not os.path.exists(theme + "/skin.xml"):
 				g.warning(_('Theme not found, setting default theme'))
+				g.debug('Theme not found: ' + theme)
 				default_conf = common.config_default()
+				#theme = default_conf.get("Theme","path",0,{'prefix':ABS_PATH})
 				theme = default_conf.get("Theme","path")
 				self.config.set('Theme', 'name', default_conf.get('Theme','name'))
-				self.config.set('Theme', 'path', default_conf.get('Theme','path'))
+				self.config.set('Theme', 'path', theme)
 			self.UIManager.load_xml(theme + "/skin.xml")
 			g.debug("Theme name: "+ self.config.get("Theme","name"))
 			g.debug("Theme path: "+ self.config.get("Theme","path"))
@@ -139,19 +167,28 @@ class CoverGloobus:
 
 			#self.win.connect			('delete-event', gtk.main_quit)
 			self.win.set_app_paintable	(True)
-			self.win.connect			('expose-event', self.expose)
+			self.win.gloobus_expose_id = self.win.connect			('expose-event', self.expose)
 			self.win.add_events			( gdk.BUTTON_PRESS_MASK )
 			self.win.connect			('button-press-event', self.clicked)
 			self.win.add_events			( gdk.KEY_PRESS_MASK )
 			self.win.connect			('key-press-event', self.keypressed)
 			
 			self.win.set_colormap		(self.win.get_screen().get_rgba_colormap()) #Set Alpha Screen
-			self.win.set_keep_above(int(self.config.get("StartPosition","ontop"))) #Always on top
+			#self.win.set_keep_above(int(self.config.get("StartPosition","ontop"))) #Always on top
 			
-			self.set_player_control_callbacks()
 			self.win.show_all()
 		self.win.move(int(self.config.get("StartPosition","x")),
-            int(self.config.get("StartPosition","y"))) #start position 
+            self.config.getint("StartPosition","y"))
+	
+	def show_status_icon(self):
+		show = self.config.getboolean("StatusIcon","value")
+		g.debug('Showing status icon: ' + str(show))
+		if self.statusIcon == None and show:
+			self.statusIcon = gtk.status_icon_new_from_file(ABS_PATH + '/images/covergloobus.png')
+			self.statusIcon.set_tooltip("CoverGloobus")
+			self.statusIcon.connect('popup-menu', self.status_icon_menu)
+		elif self.statusIcon != None:
+			self.statusIcon.set_visible(show)
 	
 	def update_config(self):
 		save_pos = self.win.get_position()
@@ -159,7 +196,7 @@ class CoverGloobus:
 		self.config.set('StartPosition', 'y', str(save_pos[1]))
 		self.config.set('StartPosition', 'ontop', str(int(self.ontop)))
 	
-	# ===================================== CLICKED ===================================== #
+	# ========================= CLICKED ===================================== #
 	## 
 	## @param widget Main Application window
 	## @param event Clicked Event
@@ -174,8 +211,8 @@ class CoverGloobus:
 				l.show_lyrics(self.player.get_artist(), self.player.get_title());
 
 			elif event.button == 1:
-				stick = int(self.config.get("DesktopStick", "value"))
-				if stick == 0:
+				stick = self.config.getboolean("DesktopStick", "value")
+				if not stick:
 					g.debug("Moving")
 					self.win.begin_move_drag(event.button, int(event.x_root), 
                         int(event.y_root), event.time)
@@ -184,12 +221,20 @@ class CoverGloobus:
 
 			elif event.button == 3:
 					g.debug("Right Button Pressed, Launch menu")
-					self.menu(event)
+					self.menu.popup(None,None,None,3,event.get_time(),0)
 					
 		    except UnicodeError: 
 				print "Unicode title"
+			
+		    if not self.ontop:
+		    	self.win.set_keep_below(True)
+				
+	def status_icon_menu(self, icon, button, time):
+		g.debug("Status icon right-clicked")
+		if button == 3:
+			self.menu.popup(None,None,gtk.status_icon_position_menu,3,time,self.statusIcon)
 
-	# ===================================== PRESSED ===================================== #
+	# ========================= PRESSED ===================================== #
 	## 
 	## @param widget Main Application window
 	## @param event Pressed Event
@@ -217,15 +262,14 @@ class CoverGloobus:
 				self.win.set_keep_above(self.ontop)
 				self.k_ctrl=False
 
-	# ===================================== MENU ===================================== #
-	## 
-	## @param widget Main Application window
-	## @param event Pressed Event
+	# ============================= MENU ==================================== #
 	## @return None
 	##
 	## This function creates and shows the menu
-	def menu(self,event):
-		menu 	= gtk.Menu();
+	def create_menu(self):
+		if self.menu:
+			self.menu.destroy()
+		self.menu 	= gtk.Menu();
 		lyrics 	= gtk.MenuItem(_("Show Lyrics"));
 		tabs 	= gtk.MenuItem(_("Show Tabs"));
 		config 	= gtk.MenuItem(_("Configure"));
@@ -237,19 +281,19 @@ class CoverGloobus:
 		about 	= gtk.MenuItem(_("About"));
 		quit 	= gtk.MenuItem(_("Quit"));
 
-		menu.append (lyrics);
-		menu.append (tabs);
-		menu.append (config);
-		menu.append (stick);
-		menu.append (ontop);
-		menu.append (blog);
-		menu.append (donate);
-		menu.append (bug);
-		menu.append (about);
-		menu.append (quit);
+		self.menu.append (lyrics);
+		self.menu.append (tabs);
+		self.menu.append (config);
+		self.menu.append (stick);
+		self.menu.append (ontop);
+		self.menu.append (blog);
+		self.menu.append (donate);
+		self.menu.append (bug);
+		self.menu.append (about);
+		self.menu.append (quit);
         
-		stick.set_active(int(self.config.get("DesktopStick","value")))
-		ontop.set_active(int(self.config.get("StartPosition","ontop")))
+		stick.set_active(self.config.getboolean("DesktopStick","value"))
+		ontop.set_active(self.config.getboolean("StartPosition","ontop"))
         
 		lyrics.connect 	('button-press-event', self.menu_option_lyrics);
 		tabs.connect 	('button-press-event', self.menu_option_tabs);
@@ -262,8 +306,7 @@ class CoverGloobus:
 		about.connect	('button-press-event', self.menu_option_about);
 		quit.connect	('button-press-event', self.menu_option_quit);
 
-		menu.show_all();
-		menu.popup(None,None,None,3,event.get_time(),0);
+		self.menu.show_all()
 
 	# ===================================== MENU OPTION===================================== #
 	##
@@ -292,12 +335,11 @@ class CoverGloobus:
 			self.config.set('DesktopStick', 'value', '0')
 			
 	def menu_option_ontop(self,widget):
-		if widget.active:
-			self.ontop = True
-		else:
-			self.ontop = False
+		self.ontop = bool(widget.active)
 		self.config.set('StartPosition', 'ontop', str(int(self.ontop)))
 		self.win.set_keep_above(self.ontop)
+		if not self.ontop:
+			self.win.set_keep_below(True)
 
 	def menu_option_blog(self,widget,event):
 		os.system("gnome-open http://gloobus.wordpress.com/");
@@ -329,20 +371,15 @@ class CoverGloobus:
 	## It draws a black background then, gets the new information and finally draws each item in the theme config file
 	## 
 	def expose(self, widget, event):
-		#global supports_alpha
-
-		#(width, height) = widget.get_size()			#Get window size
-		cr = widget.window.cairo_create()			#Get a cairo context
-		#cr.set_source_rgba(1.0, 1.0, 1.0, 0.0)		#Make the window transparent
-		#cr.set_operator(cairo.OPERATOR_SOURCE)		#Make the window transparent
+		cr = widget.window.cairo_create()	#Get a cairo context
 		cr.set_operator(cairo.OPERATOR_CLEAR)
-		region = gtk.gdk.region_rectangle(event.area)
-		cr.region(region)
-		cr.fill()
-		#cr.paint()									#Make the window transparent
-		cr.set_operator(cairo.OPERATOR_OVER);
+		cr.paint()
+		cr.set_operator(cairo.OPERATOR_OVER)
+		
+		if self.config.getboolean('Background', 'show'):
+			(width, height) = widget.get_size() #Get window size
+			self.draw_nice_background(cr,width,height) #Draw the nice background
 
-		#draw_nice_background(cr,width,height)	 	#Draw the nice background
   
 		title=""
 		album=""
@@ -411,9 +448,10 @@ class CoverGloobus:
 		x = 0
 		y = 0
 		r = 15
-	
+		
+		alpha = self.config.getfloat('Background', 'opacity')
 		cr.set_operator(cairo.OPERATOR_OVER);
-		cr.set_source_rgba (0, 0, 0, 0.8);			# Background opacity
+		cr.set_source_rgba (0, 0, 0, alpha);			# Background opacity
 		
 		cr.move_to	( x+r,y )                     	# Move to A
 		cr.line_to	( x+w-r,y )                    	# Straight line to B
@@ -501,16 +539,30 @@ class CoverGloobus:
 	## The redraw function will get the new information
 	##
 	def set_player_control_callbacks(self):
-
+		g.debug('Connecting player controls')
 		if self.UIManager.playercontrols_item:
 			if self.UIManager.playercontrols_item.prev_button:
-				self.UIManager.playercontrols_item.prev_button.connect	('button-press-event',self.player.previous)
+				self.handler_prev_id = self.UIManager.playercontrols_item.prev_button.connect('button-press-event',self.player.previous)
 
 			if self.UIManager.playercontrols_item.play_pause_button:
-				self.UIManager.playercontrols_item.play_pause_button.connect('button-press-event',self.player.play)
+				self.handler_play_id = self.UIManager.playercontrols_item.play_pause_button.connect('button-press-event',self.player.play)
 
 			if self.UIManager.playercontrols_item.next_button:
-				self.UIManager.playercontrols_item.next_button.connect	('button-press-event',self.player.next)
+				self.handler_next_id = self.UIManager.playercontrols_item.next_button.connect('button-press-event',self.player.next)
+				
+	def disconnect_player_controls(self):
+		g.debug('Disconnecting player controls')
+		if self.handler_prev_id:
+			self.UIManager.playercontrols_item.prev_button.disconnect(self.handler_prev_id)
+			self.handler_prev_id = None
+				
+		if self.handler_play_id:
+			self.UIManager.playercontrols_item.play_pause_button.disconnect(self.handler_play_id)
+			self.handler_play_id = None
+				
+		if self.handler_next_id:
+			self.UIManager.playercontrols_item.next_button.disconnect(self.handler_next_id)
+			self.handler_next_id = None
 
 	def docky_connect(self):
 		self.dockyManager.connect()
@@ -519,35 +571,26 @@ class CoverGloobus:
         
 	def SIGUSR1_handler(self, signum, frame):
 		g.debug('SIGUSR1 catched')
-		self.config = common.config_load()
-		self.k_ctrl = False
-		self.ontop = int(self.config.get("StartPosition","ontop"))
-		self.win.set_keep_above(self.ontop)
-		self.player.last_song = None
-		self.init_player()
-		self.draw_window()
+		self.init()
 		
 	# ===================================== MAIN ===================================== #
 	## Main function
 	## It creates the window depending on the config file and then runs the main gtk bucle 
 	## It creates a timeout of 2 seconds to call <b>check_new_song</b> function
-	def main(self):
-		self.config = common.config_load()
-		self.k_ctrl = False
-		self.ontop = int(self.config.get("StartPosition","ontop"))        
+	def main(self):        
 		self.init_dbus()
-		self.init_player()
-		self.draw_window()
+		self.init()
 		gobject.timeout_add(2000, self.check_new_song)
 		signal.signal(signal.SIGUSR1, self.SIGUSR1_handler)
 		
 		gtk.main()
+		#try: gtk.main()
+		#except KeyboardInterrupt: print 'terminated'
 		return True
 
 if __name__ == '__main__':
 
 	#TRANSLATIONS
-	print config.prefix+'/share/locale/' 
 	gettext.bindtextdomain('covergloobus', config.prefix+'/share/locale/')			##TODO GET IT FROM CONFIG
 	gettext.textdomain('covergloobus')
 	_ = gettext.gettext
@@ -558,6 +601,9 @@ if __name__ == '__main__':
 		if a == '--debug':
 			debug = True
 	g.set_debug(debug)
+	
+	g.debug(config.prefix+'/share/locale/')
+	g.debug(config.sysconfdir)
     	
 	c = CoverGloobus()
 	sys.exit(c.main())  

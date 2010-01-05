@@ -1,13 +1,14 @@
 import os, sys, gettext, ConfigParser, glob
+from optparse import OptionParser
 import config
 from colors import *
 
 def config_load():
-    conf = ConfigParser.SafeConfigParser()
+    conf = config_default()
     if os.path.isfile(CONFIG_PATH):
         conf.read(CONFIG_PATH)
     else:
-        conf = config_default(conf)
+        c.warning(_("Using default Configuration"))
         
     c.debug("Position to start: " 	+ conf.get('StartPosition','x') + "," 
         + conf.get ("StartPosition",'y'))
@@ -19,6 +20,7 @@ def config_load():
     c.debug("Amazon Covers:" 		+ conf.get("AmazonCovers","value"))
     c.debug("Docky:" 				+ conf.get("Docky","value"))
     c.debug("Stick to desktop:"		+ conf.get("DesktopStick","value"))
+    c.debug("Show status icon:"		+ conf.get("StatusIcon","value"))
     
     return conf
 
@@ -37,8 +39,6 @@ def config_save(conf):
 def config_default(conf=None):
     if not conf:
         conf = ConfigParser.SafeConfigParser()
-    c.warning(_("Using default Configuration"))
-    
     conf.add_section('StartPosition')
     conf.add_section('Theme')
     conf.add_section('Player')
@@ -47,6 +47,8 @@ def config_default(conf=None):
     conf.add_section('AmazonCovers')
     conf.add_section('Docky')
     conf.add_section('DesktopStick')
+    conf.add_section('StatusIcon')
+    conf.add_section('Background')
     conf.set('StartPosition', 'x', 		"20")
     conf.set('StartPosition', 'y', 		"20")
     conf.set('StartPosition', 'ontop',	"0")
@@ -58,8 +60,9 @@ def config_default(conf=None):
     conf.set('AmazonCovers','value', 	'1')
     conf.set('Docky', 		'value', 	'0')
     conf.set('DesktopStick','value',	'1')
-    
-    config_save(conf)
+    conf.set('StatusIcon'  ,'value',	'1')
+    conf.set('Background'  ,'show', 	'0')
+    conf.set('Background'  ,'opacity', 	'0.5')
     
     return conf
     
@@ -76,19 +79,6 @@ class Theme:
 		
 def get_themes():
 	themes = []
-	"""
-	path = ABS_PATH +'/themes/'
-	for infile in glob.glob( os.path.join(path, '*') ):
-		if os.path.exists(infile + "/skin.xml"):
-			#print "current file is: " + infile
-			#themes.append(infile[len(abspath)+8:])
-			themes.append(Theme(infile[len(path):], infile))
-	path = HOME_PATH + '/.CoverGloobus/themes/'
-	if os.path.exists(path)	:
-		for infile in glob.glob( os.path.join(path, '*') ):
-			if os.path.exists(infile + "/skin.xml"):
-				themes.append(Theme(infile[len(path):], infile))
-	"""
 	for path in (ABS_PATH+'/themes/' , HOME_PATH+'/.CoverGloobus/themes/'):
 		if os.path.exists(path)	:
 			for infile in glob.glob( os.path.join(path, '*') ):
@@ -104,7 +94,6 @@ gettext.bindtextdomain('covergloobus', config.prefix+'/share/locale/')
 gettext.textdomain('covergloobus')
 _ = gettext.gettext
 c = colors()
-c.set_debug(False)
 for a in sys.argv:
 	if a == '--debug':
 		c.set_debug(True)

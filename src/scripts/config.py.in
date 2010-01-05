@@ -1,4 +1,5 @@
 prefix="@prefix@"
+sysconfdir="@sysconfdir@"
 datadir="@datadir@"
 localedir=datadir+"/locale"
 pkgdatadir="@pkgdatadir@"

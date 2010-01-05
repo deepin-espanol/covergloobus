@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 class colors:
 	debugMode = False
 	colors = {
