@@ -87,7 +87,7 @@ def get_themes():
 	return sorted(themes)
 	
 class Track:
-	def __init__(self, title='', album='',artist='',rating=0,cover=''):
+	def __init__(self, title='', album='',artist='',rating=0,cover='', genre=''):
 		self.title = title
 		self.album = album
 		self.artist = artist
@@ -96,9 +96,10 @@ class Track:
 		else:
 			self.rating = int(rating)
 		self.cover = cover
+		self.genre = genre
 		
 	def __str__(self):
-		return self.artist + ' - ' + self.title + ' - ' + self.album + ' - ' + str(self.rating) + ' - ' + self.cover
+		return self.artist + ', ' + self.title + ', ' + self.album + ', ' + str(self.rating) + ', ' + self.cover + ', ' + self.genre
    
 # ============================================================== #
 ABS_PATH = os.path.abspath(os.path.dirname(sys.argv[0]))

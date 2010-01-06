@@ -1,4 +1,16 @@
-#!/usr/bin/env python
+#This program is free software; you can redistribute it and/or
+#modify it under the terms of the GNU General Public License
+#as published by the Free Software Foundation; either version 2
+#of the License, or (at your option) any later version.
+#
+#This program is distributed in the hope that it will be useful,
+#but WITHOUT ANY WARRANTY; without even the implied warranty of
+#MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#GNU General Public License for more details.
+#
+#You should have received a copy of the GNU General Public License
+#along with this program; if not, write to the Free Software
+#Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 '''
 Audacious2
@@ -76,16 +88,12 @@ class Audacious2Player(GenericPlayer):
 		try:
 			if not filename:
 				filename = self.dbus_object.GetMetadata()['location']
-			filename = filename[7:]
-			filename = urllib.unquote(filename.encode('utf-8'))
-			dirname = os.path.dirname(filename)
-			for base in ('folder', 'cover', 'front', 'Folder', 'Cover', 'Front'):
-				filename = os.path.join(dirname, '%s.jpg' % base)
-				if os.path.exists(filename):
-					return filename
-			return ''
+			filename = self.search_cover(filename)
+			if filename:
+				return filename
 		except:
-			return ''
+			pass
+		return ''
 		
 
 	def is_playing(self):
@@ -107,15 +115,15 @@ class Audacious2Player(GenericPlayer):
 		if not data:
 			data = self.dbus_object.GetMetadata()
 		
-		tr = Track(
+		track = Track(
 			title=data['title'],
 			album=data['album'],
 			artist=data['artist'],
 			rating=0,
 			cover=self.get_cover_path(data['location'])
 		)
-		tr.cover = urllib.unquote(tr.cover.encode('utf-8'))
-		return tr
+		track.cover = urllib.unquote(track.cover.encode('utf-8'))
+		return track
 		
 		# ============ HANDLERS ==================== #
 	def playing_changed_handler(self, message):
@@ -128,5 +136,5 @@ class Audacious2Player(GenericPlayer):
 			self.state_handler(state='stopped')
         	
 	def song_changed_handler(self, message):
-		tr = self.get_track(message)
-		self.state_handler(track=tr)
+		track = self.get_track(message)
+		self.state_handler(track=track)

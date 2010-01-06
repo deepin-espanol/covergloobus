@@ -114,7 +114,7 @@ class CoverGloobus:
 		DBUS_OBJECT = "/org/freedesktop/DBus"
 
 		dbus.set_default_main_loop(DBusGMainLoop(set_as_default=True))		#SET Global dbus main loop
-		session_bus = None
+		#session_bus = None
 		session_bus = dbus.SessionBus()
 		dbus_object = session_bus.get_object(DBUS_NAME, DBUS_OBJECT)
 		self.dbus_iface = dbus.Interface(dbus_object, DBUS_NAME)
@@ -125,9 +125,9 @@ class CoverGloobus:
 		if self.player == None or p_name != self.player.get_player_name():
 			if self.player != None:
 				g.debug("Removing old player")
-				self.player.disconnect()
+				self.player.close()
 			exec "from "+ p_name + " import *"	#Import player
-			exec "self.player = " + p_name + "Player()"	#Create the player 
+			exec "self.player = " + p_name + "Player(self.dbus_iface)"	#Create the player 
 			self.player.set_handler(self.state_handler)
 			g.debug("Player loaded: " + p_name)
     
@@ -544,27 +544,19 @@ class CoverGloobus:
 			g.info(_("Song Changed") + ': ' + self.track.title)
 			
 	def check_song(self):
-		if self.player.is_active(self.dbus_iface):
+		active = self.player.is_active()
+		if active:
 			if not self.player.active: 
 				g.info("Player Active")
-				self.player.active = True
-				self.player.connect()
+				self.player.active = self.player.connect()
 			
 			track = self.player.get_track()
-			#title = self.player.get_title()
 			if self.track.title != track.title:
 				self.track = track
-				#self.track.title = title
-				#self.track.cover =  self.player.get_cover_path()
-				##self.track.artist = self.player.get_artist()
-				#self.track.album =  self.player.get_album()
-				#self.track.rating = self.player.get_rating()
-				#if self.track.rating == '':
-				#	self.track.rating = 0
 		else:
 			g.debug("Player not started")
 
-		if not self.player.is_active(self.dbus_iface) and self.player.active:
+		if not active and self.player.active:
 			g.warning("Player Stopped")
 			self.player.active = False
 			self.player.last_song = ""
@@ -574,7 +566,7 @@ class CoverGloobus:
 		
 		self.change_song()
 		
-		return False
+		return (not active)
 
 	
 	# ===================================== Set Callbacks ======= #
@@ -641,6 +633,7 @@ class CoverGloobus:
 	# +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++#
 	
 	def state_handler(self, state=None, track=None, time=None):
+		#states: started, closed, playing, paused, stopped
 		if state:
 			print state
 			self.player_state = state

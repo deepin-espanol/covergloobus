@@ -1,6 +1,16 @@
-#!/usr/bin/env python
-
-#Amarok2
+#This program is free software; you can redistribute it and/or
+#modify it under the terms of the GNU General Public License
+#as published by the Free Software Foundation; either version 2
+#of the License, or (at your option) any later version.
+#
+#This program is distributed in the hope that it will be useful,
+#but WITHOUT ANY WARRANTY; without even the implied warranty of
+#MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#GNU General Public License for more details.
+#
+#You should have received a copy of the GNU General Public License
+#along with this program; if not, write to the Free Software
+#Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 import os
 import dbus
@@ -35,6 +45,7 @@ class Amarok2Player(GenericPlayer):
 		self.session_bus.add_signal_receiver(self.song_changed_handler, 
 			"TrackChange", 'org.freedesktop.MediaPlayer', 
 			'org.mpris.amarok', '/Player')
+		return True
 			
 	def disconnect(self):
 		self.session_bus.remove_signal_receiver(self.playing_changed_handler, 
@@ -87,15 +98,15 @@ class Amarok2Player(GenericPlayer):
 		if not data:
 			data = self.dbus_object.GetMetadata()
 		
-		tr = Track(
+		track = Track(
 			title=data['title'],
 			album=data['album'],
 			artist=data['artist'],
 			rating=data['rating'],
 			cover=data['arturl'][7:]
 		)
-		tr.cover = urllib.unquote(tr.cover.encode('utf-8'))
-		return tr
+		track.cover = urllib.unquote(track.cover.encode('utf-8'))
+		return track
 
 		# ============ HANDLERS ==================== #
 	def playing_changed_handler(self, message):
@@ -108,5 +119,5 @@ class Amarok2Player(GenericPlayer):
 			self.state_handler(state='stopped')
         	
 	def song_changed_handler(self, message):
-		tr = self.get_track(message)
-		self.state_handler(track=tr)
+		track = self.get_track(message)
+		self.state_handler(track=track)
