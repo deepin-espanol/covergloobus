@@ -644,7 +644,8 @@ class CoverGloobus:
 					self.player.active = False
 			elif state == 'playing':
 				print 'PLAYING'
-				pass
+				if self.track.title == '':
+					self.check_song()
 			elif state == 'paused':
 				print 'PAUSED'
 				pass

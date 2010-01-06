@@ -48,10 +48,10 @@ class Audacious2Player(GenericPlayer):
 		if not self.connected:
 			self.session_bus.add_signal_receiver(self.playing_changed_handler, 
 				"StatusChange", 'org.freedesktop.MediaPlayer', 
-				'org.mpris.audacious', '/Player')
+				self.DBUS_NAME, self.DBUS_OBJECT)
 			self.session_bus.add_signal_receiver(self.song_changed_handler, 
 				"TrackChange", 'org.freedesktop.MediaPlayer', 
-				'org.mpris.audacious', '/Player')
+				self.DBUS_NAME, self.DBUS_OBJECT)
 			self.connected = True
 		return True
 			
@@ -59,10 +59,10 @@ class Audacious2Player(GenericPlayer):
 		if self.connected:
 			self.session_bus.remove_signal_receiver(self.playing_changed_handler, 
 				"StatusChange", 'org.freedesktop.MediaPlayer', 
-				'org.mpris.audacious', '/Player')
+				self.DBUS_NAME, self.DBUS_OBJECT)
 			self.session_bus.remove_signal_receiver(self.song_changed_handler, 
 				"TrackChange", 'org.freedesktop.MediaPlayer', 
-				'org.mpris.audacious', '/Player')
+				self.DBUS_NAME, self.DBUS_OBJECT)
 			self.connected = False
 
 	def get_title(self):					#Get Title
@@ -93,13 +93,9 @@ class Audacious2Player(GenericPlayer):
 		try:
 			if not filename:
 				filename = self.dbus_object.GetMetadata()['location']
-			filename = self.search_cover(filename)
-			if filename:
-				return filename
+			return self.search_cover(filename)
 		except:
-			pass
-		return ''
-		
+			return ''
 
 	def is_playing(self):
 		if self.now_playing() == "":
@@ -125,9 +121,8 @@ class Audacious2Player(GenericPlayer):
 			album=data['album'],
 			artist=data['artist'],
 			rating=0,
-			cover=self.get_cover_path(data['location'])
+			cover=self.get_cover_path(data['location'], data)
 		)
-		track.cover = urllib.unquote(track.cover.encode('utf-8'))
 		return track
 		
 		# ============ HANDLERS ==================== #
