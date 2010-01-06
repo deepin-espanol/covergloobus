@@ -30,7 +30,7 @@ class BansheePlayer(GenericPlayer):
     dbus_object = None;
 
     def is_active(self, dbus_iface=None):        #Is the player open?
-        if self.ns in self.dbus.ListNames():
+        if self.DBUS_NAME in self.dbus.ListNames():
             return True
         else:
             return False
@@ -50,6 +50,7 @@ class BansheePlayer(GenericPlayer):
                 'org.bansheeproject.Banshee', 
                 '/org/bansheeproject/Banshee/PlayerEngine')
             self.connected = True
+        return True
             
     def disconnect(self):
         if self.connected:
@@ -64,24 +65,29 @@ class BansheePlayer(GenericPlayer):
                 '/org/bansheeproject/Banshee/PlayerEngine')
             self.connected = False
     
+    def get_title(self):
+        try:
+            return self.dbus_object.GetCurrentTrack()['name']
+        except:
+            return ""
     
-    def get_title(self):                    #Get Title
-    try:            return self.dbus_object.GetCurrentTrack()['name']
-    except:    return ""
-    
-    def get_album(self):                    #Get Album
-        #ct = self.dbus_object.GetCurrentTrack()
-        #print ct
-    try:            return self.dbus_object.GetCurrentTrack()['album']
-    except:    return ""
+    def get_album(self):
+        try:
+            return self.dbus_object.GetCurrentTrack()['album']
+        except:
+            return ""
         
-    def get_artist(self):                    #Get Artist
-        try:        return self.dbus_object.GetCurrentTrack()['artist']
-    except:    return ""
+    def get_artist(self):
+        try:
+            return self.dbus_object.GetCurrentTrack()['artist']
+        except:
+            return ""
         
-    def get_rating(self):                    #Get Rating
-        try:        return self.dbus_object.GetCurrentTrack()['rating']
-        except:     return 0
+    def get_rating(self):
+        try:
+            return self.dbus_object.GetCurrentTrack()['rating']
+        except:
+            return 0
 
     def get_cover_path(self, filename=False):
         try:
@@ -89,10 +95,10 @@ class BansheePlayer(GenericPlayer):
                 filename = self.dbus_object.GetCurrentUri()
             filename = self.search_cover(filename)
             if filename:
-				return filename
-			else:
-				path = "~/.cache/album-art/" + self.dbus_object.GetCurrentTrack()['artwork-id']+".jpg"
-            	return os.path.expanduser(path)
+                return filename
+            else:
+                path = "~/.cache/album-art/" + self.dbus_object.GetCurrentTrack()['artwork-id']+".jpg"
+                return os.path.expanduser(path)
         except:
             return ''
         

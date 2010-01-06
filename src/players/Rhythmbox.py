@@ -52,6 +52,7 @@ class RhythmboxPlayer(GenericPlayer):
                 "playingUriChanged", 'org.gnome.Rhythmbox.Player', 
                 'org.gnome.Rhythmbox', '/org/gnome/Rhythmbox/Player')
             self.connected = True
+        return True
             
     def disconnect(self):
         if self.connected:
@@ -87,21 +88,22 @@ class RhythmboxPlayer(GenericPlayer):
         except:
             return ""
 
-    def get_cover_path(self, path=None):                #Get Cover Path
-        try:
-            if path == None:
-                path = str(self.getProperty('rb:coverArt-uri'))
-            path = path[7:]
-            path = path.encode('utf-8')
-            path = urllib.unquote(path)
-            return path
-        except:
-            return ""
-    
+    def get_cover_path(self, path=None, data=None):
+        if not path:
+            path = self.playerAPI.getPlayingUri()
+        cover = ''
+        if path:
+            cover = self.search_cover(path,data)
+        if cover:
+            return cover
+        elif data:
+            filename = os.path.expanduser('~/.cache/rhythmbox/covers/{0} - {1}.jpg'.format(data['artist'],data['album']))
+            if os.path.exists(filename):
+                return filename
+        return '' 
 
     def is_playing(self):                    # Returns Boolean
         return False
-
 
     def previous(self ,widget, event):
         print "Prev"
@@ -125,20 +127,24 @@ class RhythmboxPlayer(GenericPlayer):
             
     def get_track(self, data=None):
         if not data:
-            data = self.playerAPI.getPlayingUri()
-        data = self.shellAPI.getSongProperties(data)
+            try:
+                path = self.playerAPI.getPlayingUri()
+                data = self.shellAPI.getSongProperties(path)
+            except dbus.DBusException:
+                if self.is_active():
+                    self.connect()
+                    path = self.playerAPI.getPlayingUri()
+                    data = self.shellAPI.getSongProperties(path)
+                else:
+                    self.state_handler(state='closed')
+                    return
         track = Track(
             title  = data['title'],
             album  = data['album'],
             artist = data['artist'],
             rating = data['rating'],
-            genre  = data['genre'])
-        try:
-            track.cover = data['rb:coverArt-uri']
-        except:
-            pass
-        track.cover = self.get_cover_path(tr.cover)
-        
+            genre  = data['genre'],
+            cover  = self.get_cover_path(path,data))
         return track
             
     # ============ HANDLERS ==================== #
@@ -146,7 +152,7 @@ class RhythmboxPlayer(GenericPlayer):
         if message:
             self.state_handler(state='playing')
         else:
-            self.state_handler(state='pause')
+            self.state_handler(state='paused')
             
     def song_changed_handler(self, message):
         try:
@@ -156,22 +162,13 @@ class RhythmboxPlayer(GenericPlayer):
                 self.connect()
                 data = self.shellAPI.getSongProperties(message)
             else:
-                self.state_handler(state='quit')
+                self.state_handler(state='closed')
                 return
         self.track = Track(
             title  = data['title'],
             album  = data['album'],
             artist = data['artist'],
             rating = data['rating'],
-            genre  = data['genre'])
-        try:
-            self.track.cover = self.get_cover_path(data['rb:coverArt-uri'])
-            self.state_handler(track=self.track)
-        except:
-            gobject.timeout_add(200, self.send_song) #yeah, rhythmbox is tooooo slow to find cover instantly
-        
-    def send_song(self):
-        self.track.cover = self.get_cover_path()
+            genre  = data['genre'],
+            cover  = self.get_cover_path(data=data))
         self.state_handler(track=self.track)
-        return False
-    

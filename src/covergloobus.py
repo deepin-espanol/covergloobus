@@ -126,6 +126,7 @@ class CoverGloobus:
 			if self.player != None:
 				g.debug("Removing old player")
 				self.player.close()
+			g.debug("Loading player")
 			exec "from "+ p_name + " import *"	#Import player
 			exec "self.player = " + p_name + "Player(self.dbus_iface)"	#Create the player 
 			self.player.set_handler(self.state_handler)
@@ -526,7 +527,7 @@ class CoverGloobus:
 			if self.dockyManager:
 				self.dockyManager.set_waiting()
 			g.debug("COVER PATH:"+ self.track.cover)
-			if self.track.cover == "" or not os.path.exists(self.track.cover):
+			if (self.track.cover == "" and self.player.active) or not os.path.exists(self.track.cover):
 				g.debug("No cover given")
 				if self.config.getboolean("AmazonCovers", "value"):
 					g.debug("Try to download cover")
@@ -553,20 +554,17 @@ class CoverGloobus:
 			track = self.player.get_track()
 			if self.track.title != track.title:
 				self.track = track
+			self.change_song()
 		else:
-			g.debug("Player not started")
-
-		if not active and self.player.active:
-			g.warning("Player Stopped")
+			g.debug("Player not active")
 			self.player.active = False
-			self.player.last_song = ""
+			#self.player.last_song = ""
 			self.track = common.Track()
 			self.reset_info()
 			self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),self.UIManager.get_height()),False)
 		
-		self.change_song()
-		
-		return (not active)
+		#return (not active)
+		return False
 
 	
 	# ===================================== Set Callbacks ======= #
@@ -635,9 +633,26 @@ class CoverGloobus:
 	def state_handler(self, state=None, track=None, time=None):
 		#states: started, closed, playing, paused, stopped
 		if state:
-			print state
 			self.player_state = state
-			#todo: something else :D
+			if state == 'started':
+				print 'STARTED'
+				self.player.active = self.player.connect()
+			elif state == 'closed':
+				print 'CLOSED'
+				if self.player.active:
+					gobject.timeout_add(200, self.check_song)
+					self.player.active = False
+			elif state == 'playing':
+				print 'PLAYING'
+				pass
+			elif state == 'paused':
+				print 'PAUSED'
+				pass
+			elif state == 'stopped':
+				print 'STOPPED'
+				pass
+			else:
+				print state
 				
 		if track:
 			if debug:

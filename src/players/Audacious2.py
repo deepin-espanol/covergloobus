@@ -30,35 +30,40 @@ class Audacious2Player(GenericPlayer):
 	__author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
 	__desc__ = 'API to the Audacious Media Player'
 	
-	ns = "org.mpris.audacious"
 	DBUS_NAME   = 'org.mpris.audacious'
 	DBUS_OBJECT = '/Player'
 	
 	dbus_object = None;
 
-	def is_active(self, dbus_iface):		#Is the player open?
-		if self.ns in dbus_iface.ListNames():
+	def is_active(self):
+		if self.DBUS_NAME in self.dbus.ListNames():
 			return True
 		else:
 			return False
 
-	def connect(self):						#Connect with dbus
+	def connect(self):
 		self.session_bus = dbus.SessionBus()
-		self.dbus_object = self.session_bus.get_object(self.DBUS_NAME, self.DBUS_OBJECT)
-		self.session_bus.add_signal_receiver(self.playing_changed_handler, 
-			"StatusChange", 'org.freedesktop.MediaPlayer', 
-			'org.mpris.audacious', '/Player')
-		self.session_bus.add_signal_receiver(self.song_changed_handler, 
-			"TrackChange", 'org.freedesktop.MediaPlayer', 
-			'org.mpris.audacious', '/Player')
+		self.dbus_object = self.session_bus.get_object(self.DBUS_NAME, 
+			self.DBUS_OBJECT)
+		if not self.connected:
+			self.session_bus.add_signal_receiver(self.playing_changed_handler, 
+				"StatusChange", 'org.freedesktop.MediaPlayer', 
+				'org.mpris.audacious', '/Player')
+			self.session_bus.add_signal_receiver(self.song_changed_handler, 
+				"TrackChange", 'org.freedesktop.MediaPlayer', 
+				'org.mpris.audacious', '/Player')
+			self.connected = True
+		return True
 			
 	def disconnect(self):
-		self.session_bus.remove_signal_receiver(self.playing_changed_handler, 
-			"StatusChange", 'org.freedesktop.MediaPlayer', 
-			'org.mpris.audacious', '/Player')
-		self.session_bus.remove_signal_receiver(self.song_changed_handler, 
-			"TrackChange", 'org.freedesktop.MediaPlayer', 
-			'org.mpris.audacious', '/Player')
+		if self.connected:
+			self.session_bus.remove_signal_receiver(self.playing_changed_handler, 
+				"StatusChange", 'org.freedesktop.MediaPlayer', 
+				'org.mpris.audacious', '/Player')
+			self.session_bus.remove_signal_receiver(self.song_changed_handler, 
+				"TrackChange", 'org.freedesktop.MediaPlayer', 
+				'org.mpris.audacious', '/Player')
+			self.connected = False
 
 	def get_title(self):					#Get Title
 		try: 
