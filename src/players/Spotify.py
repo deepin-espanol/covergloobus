@@ -8,17 +8,19 @@
 import os, time, sys, datetime, string
 import urllib2
 import re
+import gobject
 import WEBServices
 from xml.dom import minidom 
 from GenericPlayer import GenericPlayer
+from common import Track
 
 
 try:
-	from Xlib import X, display, error, Xatom
-	import Xlib.protocol.event
+    from Xlib import X, display, error, Xatom
+    import Xlib.protocol.event
 except:
-	print "You need the xlib-library. If you are using Ubuntu, try running\n\"sudo apt-get install python-xlib\""
-	sys.exit(1)
+    print "You need the xlib-library. If you are using Ubuntu, try running\n\"sudo apt-get install python-xlib\""
+    sys.exit(1)
 
 CURRENT_DIR = os.path.abspath(os.curdir).replace(';','')+"/"
 
@@ -29,9 +31,10 @@ class SpotifyPlayer(GenericPlayer):
     __version__ = '0.0'
     __author__ = 'BadChoice <guitarboy000@gmail.com>'
     __desc__ = 'API to the Spotify Music Player'
+    
+    timeout_id = None
 
-
-    def __init__(self):
+    def __init__(self, d=None):
         self._dsp = display.Display()
         self._screen  = self._dsp.screen()
         self._root    = self._screen.root
@@ -126,22 +129,22 @@ class SpotifyPlayer(GenericPlayer):
             return "No Song"
         
         data = self._spotify_title[10:].split(' \xe2\x80\x93 ')
-		#print self._spotify_title
-		#data = self._spotify_title[10:].split('\x93 ')
+        #print self._spotify_title
+        #data = self._spotify_title[10:].split('\x93 ')
         
         if len(data) == 2:
-	    #print "A: " + data[0]
-	    #print "T: " + data[1]
+        #print "A: " + data[0]
+        #print "T: " + data[1]
             return {'artist': data[0], 'title': data[1]}
         else:
             #Unexpected format
             return {'title': self._spotify_title[10:]}
 
-    def get_album(self):					#Get Album
+    def get_album(self):                    #Get Album
         try:
             if self.song != self.get_song()["title"]:
                 self.song = self.get_song()["title"]
-                self.album = WEBServices.wikiLyrics_get_album(self.get_song()["artist"] ,self.get_song()["title"])	
+                self.album = WEBServices.wikiLyrics_get_album(self.get_song()["artist"] ,self.get_song()["title"])    
                 return self.album
             else:
                 return self.album
@@ -157,15 +160,34 @@ class SpotifyPlayer(GenericPlayer):
     def get_artist(self):
         try:
             return self.get_song()["artist"]
-			#return "TEST"
+            #return "TEST"
         except:
             return ""
 
-    def is_active(self, dbus_iface):		#Is the player open?
-		self._update()
-		if self._spotify_title:
-			return True
-		else:
-			return False
+    def is_active(self):        #Is the player open?
+        self._update()
+        if self._spotify_title:
+            return True
+        else:
+            return False
+            
+    def connect(self):
+        self.timeout_id = gobject.timeout_add(2000, self.check_new_song)
+        return True
+    
+    def disconnect(self):
+        if self.timeout_id:
+            gobject.source_remove(self.timeout_id)
+    
+    def check_new_song(self):
+        self.state_handler(track=True)
+        return True
+        
+    def get_track(self):
+        track = Track(
+            title  = self.get_title(),
+            album  = self.get_album(),
+            artist = self.get_artist())
+        return track
 
 

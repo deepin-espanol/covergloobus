@@ -40,6 +40,7 @@ class ListenPlayer(GenericPlayer):
         self.session_bus = dbus.SessionBus()
         self.dbus_object = self.session_bus.get_object(self.DBUS_NAME, self.DBUS_OBJECT)
         self.timeout_id = gobject.timeout_add(2000, self.check_new_song)
+        return True
         
     def disconnect(self):
         if self.timeout_id:
