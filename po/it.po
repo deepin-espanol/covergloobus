@@ -8,13 +8,13 @@ msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-01-05 15:49+0100\n"
-"PO-Revision-Date: 2009-12-31 00:11+0000\n"
+"PO-Revision-Date: 2010-01-07 02:34+0000\n"
 "Last-Translator: Alexandr Grigorcea <Unknown>\n"
 "Language-Team: Italian <it@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-01-06 04:37+0000\n"
+"X-Launchpad-Export-Date: 2010-01-07 04:50+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:281 src/docky.py:72
@@ -27,7 +27,7 @@ msgstr "Sempre in primo piano"
 
 #: src/covergloobus-config.py:205
 msgid "Background opacity:"
-msgstr ""
+msgstr "Trasparenza sfondo"
 
 #: src/covergloobus.py:278
 msgid "Blog"
@@ -67,7 +67,7 @@ msgstr "Abilita Cover in Docky."
 
 #: src/lyrics/lyrics.py:179 src/tabs/tabs.py:173
 msgid "Go to webpage"
-msgstr ""
+msgstr "Vai alla pagina web"
 
 #: src/covergloobus-config.py:149
 msgid "Lyric Engine:"
@@ -75,7 +75,7 @@ msgstr "Motore di ricerca testi:"
 
 #: src/lyrics/lyrics.py:57
 msgid "Lyrics"
-msgstr ""
+msgstr "Testi"
 
 #: src/docky.py:67
 msgid "Next"
@@ -83,7 +83,7 @@ msgstr "Successivo"
 
 #: src/lyrics/lyrics.py:49
 msgid "No lyrics found"
-msgstr ""
+msgstr "Non è stato trovato alcun testo"
 
 #: src/lyrics/lyrics.py:52 src/tabs/tabs.py:53
 msgid "No song playing"
@@ -91,7 +91,7 @@ msgstr ""
 
 #: src/tabs/tabs.py:50
 msgid "No tabs found"
-msgstr ""
+msgstr "Tablatura non trovata"
 
 #: src/docky.py:66
 msgid "Play/Pause"
@@ -123,7 +123,7 @@ msgstr "Salva"
 
 #: src/covergloobus-config.py:255
 msgid "Saving new configuration"
-msgstr ""
+msgstr "Nuova configurazione salvata"
 
 #: src/docky.py:71
 msgid "Settings"
@@ -131,7 +131,7 @@ msgstr "Impostazioni"
 
 #: src/covergloobus-config.py:199
 msgid "Show Background"
-msgstr ""
+msgstr "Mostra sfondo"
 
 #: src/covergloobus.py:273 src/docky.py:69
 msgid "Show Lyrics"
@@ -139,7 +139,7 @@ msgstr "Mostra Testi"
 
 #: src/covergloobus-config.py:194
 msgid "Show Status Icon"
-msgstr ""
+msgstr "Mostra icona di stato"
 
 #: src/covergloobus.py:274 src/docky.py:70
 msgid "Show Tabs"
@@ -167,11 +167,11 @@ msgstr "Fissa sulla Scrivania"
 
 #: src/covergloobus.py:276
 msgid "Stick to desktop"
-msgstr ""
+msgstr "Incolla al desktop"
 
 #: src/tabs/tabs.py:58
 msgid "Tabs"
-msgstr ""
+msgstr "Tablature"
 
 #: src/covergloobus.py:146
 msgid "Theme not found, setting default theme"
