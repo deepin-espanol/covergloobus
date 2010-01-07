@@ -656,11 +656,11 @@ class CoverGloobus:
 				print state
 				
 		if track:
-			if debug:
-				g.debug('Got new track:')
-				print track
-			self.track = track
-			self.change_song()
+			if track != True:
+				self.track = track
+				self.change_song()
+			else:
+				self.check_song()
 		
 	def player_handler(self, action):
 		pass
