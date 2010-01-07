@@ -33,7 +33,7 @@ class Audacious2Player(GenericPlayer):
 	DBUS_NAME   = 'org.mpris.audacious'
 	DBUS_OBJECT = '/Player'
 	
-	dbus_object = None;
+	dbus_object = None
 
 	def is_active(self):
 		if self.DBUS_NAME in self.dbus.ListNames():
@@ -75,19 +75,19 @@ class Audacious2Player(GenericPlayer):
 		try: 
 			return self.dbus_object.GetMetadata()['album']
 		except:
-			""
+			return ""
 		
 	def get_artist(self):					#Get Artist
 		try: 
 			return self.dbus_object.GetMetadata()['artist']
 		except:
-			""
+			return ""
 
 	def get_rating(self):					#Get Rating
 		try: 
 			return self.dbus_object.GetMetadata()['rating']
 		except:
-			""
+			return 0
 	
 	def get_cover_path(self, filename=False):
 		try:

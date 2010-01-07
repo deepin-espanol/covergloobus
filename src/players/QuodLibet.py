@@ -4,9 +4,10 @@
 
 import os
 import os.path
+import dbus
 import subprocess
-import gobject
 from GenericPlayer import GenericPlayer
+from common import Track
 
 class QuodLibetPlayer(GenericPlayer):
     __name__ = 'QuodLibet'
@@ -14,22 +15,45 @@ class QuodLibetPlayer(GenericPlayer):
     __author__ = 'Daniel Ribeiro <danielrmt@gmail.com>'
     __desc__ = 'API to the QuodLibet Music Player'
     
-    timeout_id = None
+    DBUS_NAME   = 'net.sacredchao.QuodLibet'
+    DBUS_OBJECT = '/net/sacredchao/QuodLibet'
+    
+    dbus_object = None
 
-    def is_active(self, dbus_iface):
-        '''Is the player open?'''
-        return len(self.systemOutput('pgrep quodli')) > 0
+    def is_active(self):
+        if self.DBUS_NAME in self.dbus.ListNames():
+            return True
+        else:
+            return False
 
     def connect(self):
-        self.timeout_id = gobject.timeout_add(2000, self.check_new_song)
-        
-    def disconnect(self):
-        if self.timeout_id:
-			gobject.source_remove(self.timeout_id)
-			
-    def check_new_song(self):
-        self.state_handler(track=True)
+        self.dbus_object = dbus.SessionBus().get_object(self.DBUS_NAME, 
+            self.DBUS_OBJECT)
+        if not self.connected:
+            dbus.SessionBus().add_signal_receiver(self.playing_handler, 
+                "Unpaused", self.DBUS_NAME, 
+                self.DBUS_NAME, self.DBUS_OBJECT)
+            dbus.SessionBus().add_signal_receiver(self.paused_handler, 
+                "Paused", self.DBUS_NAME, 
+                self.DBUS_NAME, self.DBUS_OBJECT)
+            dbus.SessionBus().add_signal_receiver(self.song_changed_handler, 
+                "SongStarted", self.DBUS_NAME, 
+                self.DBUS_NAME, self.DBUS_OBJECT)
+            self.connected = True
         return True
+            
+    def disconnect(self):
+        if self.connected:
+            dbus.SessionBus().remove_signal_receiver(self.playing_handler, 
+                "Unpaused", self.DBUS_NAME, 
+                self.DBUS_NAME, self.DBUS_OBJECT)
+            dbus.SessionBus().remove_signal_receiver(self.paused_handler, 
+                "Paused", self.DBUS_NAME, 
+                self.DBUS_NAME, self.DBUS_OBJECT)
+            dbus.SessionBus().remove_signal_receiver(self.song_changed_handler, 
+                "SongStarted", self.DBUS_NAME, 
+                self.DBUS_NAME, self.DBUS_OBJECT)
+            self.connected = False
 
     def get_title(self):
         '''Get title'''
@@ -64,21 +88,16 @@ class QuodLibetPlayer(GenericPlayer):
         try:
             # QuodLibet uses a picture in the file directory as the cover
             filename = self.getProperty('~filename')
-            dirname = os.path.dirname(filename)
-            for base in ('folder', 'cover', 'front', 'Folder', 'Cover', 'Front'):
-                filename = os.path.join(dirname, '%s.jpg' % base)
-                if os.path.exists(filename):
-                    return filename
-                filename = os.path.join(dirname, '.%s.jpg' % base)
-                if os.path.exists(filename):
-                    return filename
+            filename = self.search_cover(filename, None, False)
+            if filename:
+                return filename
             # But it also keeps a small resized in this path
             filename = os.path.expanduser('~/.quodlibet/cover.png')
             if os.path.exists(filename):
                 return filename
-            return ''
         except:
-            return ""
+            pass
+        return ''
 
 
     def is_playing(self):
@@ -106,11 +125,36 @@ class QuodLibetPlayer(GenericPlayer):
         try:
             return self.systemOutput('quodlibet --print-playing "<%s>"' % name)
         except:
-            return None
+            return ''
     
     def systemOutput(self, command):
         '''Get output from subprocess'''
         process = subprocess.Popen(command, stdout=subprocess.PIPE, shell=True)
         os.waitpid(process.pid, 0)
         return process.stdout.read().strip()
+        
+    def get_track(self, data=None):
+        if not data:
+            data = self.dbus_object.CurrentSong()
+        
+        track = Track(
+            title = data['title'],
+            album = data['album'],
+            artist= data['artist'],
+            rating= round(float(data['~#rating'])),
+            genre = data['genre'],
+            date  = data['date'],
+            cover = self.get_cover_path()
+        )
+        return track
+        
+    # ================= HANDLERS ==================== #
+    def playing_handler(self):
+        self.state_handler(state='playing')
+    def paused_handler(self):
+        self.state_handler(state='paused')
+            
+    def song_changed_handler(self, message):
+        track = self.get_track(message)
+        self.state_handler(track=track)
 
