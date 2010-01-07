@@ -12,7 +12,7 @@ from common import Track
 class QuodLibetPlayer(GenericPlayer):
     __name__ = 'QuodLibet'
     __version__ = '0.1'
-    __author__ = 'Daniel Ribeiro <danielrmt@gmail.com>'
+    __author__ = 'Daniel Ribeiro <danielrmt@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = 'API to the QuodLibet Music Player'
     
     DBUS_NAME   = 'net.sacredchao.QuodLibet'

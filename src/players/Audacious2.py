@@ -65,35 +65,35 @@ class Audacious2Player(GenericPlayer):
 				self.DBUS_NAME, self.DBUS_OBJECT)
 			self.connected = False
 
-	def get_title(self):					#Get Title
+	def get_title(self):
 		try: 
 			return self.dbus_object.GetMetadata()['title']
 		except:
 			return ""
 
-	def get_album(self):					#Get Album
+	def get_album(self):
 		try: 
 			return self.dbus_object.GetMetadata()['album']
 		except:
 			return ""
 		
-	def get_artist(self):					#Get Artist
+	def get_artist(self):
 		try: 
 			return self.dbus_object.GetMetadata()['artist']
 		except:
 			return ""
 
-	def get_rating(self):					#Get Rating
+	def get_rating(self):
 		try: 
 			return self.dbus_object.GetMetadata()['rating']
 		except:
 			return 0
 	
-	def get_cover_path(self, filename=False):
+	def get_cover_path(self, filename=None, data=None):
 		try:
 			if not filename:
 				filename = self.dbus_object.GetMetadata()['location']
-			return self.search_cover(filename)
+			return self.search_cover(filename,data)
 		except:
 			return ''
 

@@ -87,7 +87,8 @@ def get_themes():
 	return sorted(themes)
 	
 class Track:
-	def __init__(self, title='', album='',artist='',rating=0,cover='', genre='', date=0):
+	def __init__(self, title='', album='',artist='',rating=0,cover='', 
+		genre='', date=0,tracknumber=0):
 		self.title = title
 		self.album = album
 		self.artist = artist
@@ -98,6 +99,7 @@ class Track:
 		self.cover = cover
 		self.genre = genre
 		self.date = int(date)
+		self.tracknumber = tracknumber
 		
 	def __str__(self):
 		return self.artist + ', ' + self.title + ', ' + self.album + ', ' + str(self.rating) + ', ' + self.cover + ', ' + self.genre

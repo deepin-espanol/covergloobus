@@ -1,59 +1,96 @@
-#!/usr/bin/env python
-
-# Songbird
-# You need the MPRIS plugin by Logan Smyth (http://logansmyth.com/mpris-songbird-extension)
-# Install this plugin via this website: http://addons.songbirdnest.com/addon/1626
+#This program is free software; you can redistribute it and/or
+#modify it under the terms of the GNU General Public License
+#as published by the Free Software Foundation; either version 2
+#of the License, or (at your option) any later version.
+#
+#This program is distributed in the hope that it will be useful,
+#but WITHOUT ANY WARRANTY; without even the implied warranty of
+#MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#GNU General Public License for more details.
+#
+#You should have received a copy of the GNU General Public License
+#along with this program; if not, write to the Free Software
+#Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 import os
 import dbus
+import urllib
 from GenericPlayer import GenericPlayer
+from common import Track
 
 class SongbirdPlayer(GenericPlayer):
 	__name__ = 'Songbird'
-	__version__ = '0.0'
-	__author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>'
+	__version__ = '0.1'
+	__author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
 	__desc__ = 'API to Songbird'
 	
-	ns = "org.mpris.songbird"
 	DBUS_NAME   = 'org.mpris.songbird'
 	DBUS_OBJECT = '/Player'
 	
 	dbus_object = None;
 
-	def is_active(self, dbus_iface):		#Is the player open?
-		if self.ns in dbus_iface.ListNames():
+	def is_active(self):
+		if self.DBUS_NAME in self.dbus.ListNames():
 			return True
 		else:
 			return False
 
-	def connect(self):						#Connect with dbus
+	def connect(self):
 		self.session_bus = dbus.SessionBus()
-		self.dbus_object = self.session_bus.get_object(self.DBUS_NAME, self.DBUS_OBJECT)
+		self.dbus_object = self.session_bus.get_object(self.DBUS_NAME, 
+			self.DBUS_OBJECT)
+		if not self.connected:
+			self.session_bus.add_signal_receiver(self.playing_changed_handler, 
+				"StatusChange", 'org.freedesktop.MediaPlayer', 
+				self.DBUS_NAME, self.DBUS_OBJECT)
+			self.session_bus.add_signal_receiver(self.song_changed_handler, 
+				"TrackChange", 'org.freedesktop.MediaPlayer', 
+				self.DBUS_NAME, self.DBUS_OBJECT)
+			self.connected = True
+		return True
+			
+	def disconnect(self):
+		if self.connected:
+			self.session_bus.remove_signal_receiver(self.playing_changed_handler, 
+				"StatusChange", 'org.freedesktop.MediaPlayer', 
+				self.DBUS_NAME, self.DBUS_OBJECT)
+			self.session_bus.remove_signal_receiver(self.song_changed_handler, 
+				"TrackChange", 'org.freedesktop.MediaPlayer', 
+				self.DBUS_NAME, self.DBUS_OBJECT)
+			self.connected = False
 
-	def get_title(self):					#Get Title
+	def get_title(self):
 		try: 
 			return self.dbus_object.GetMetadata()['title']
 		except:
 			return ""
 
-	def get_album(self):					#Get Album
+	def get_album(self):
 		try: 
 			return self.dbus_object.GetMetadata()['album']
 		except:
-			""
+			return ""
 		
-	def get_artist(self):					#Get Artist
+	def get_artist(self):
 		try: 
 			return self.dbus_object.GetMetadata()['artist']
 		except:
-			""
+			return ""
 
-	def get_rating(self):					#Get Rating
+	def get_rating(self):
 		try: 
 			return self.dbus_object.GetMetadata()['rating']
 		except:
-			""
-		
+			return 0
+	
+	def get_cover_path(self, filename=None, data=None):
+		try:
+			if not filename:
+				filename = self.dbus_object.GetMetadata()['location']
+			return self.search_cover(filename,data)
+		except:
+			return ''
+
 	def is_playing(self):
 		if self.now_playing() == "":
 			return False
@@ -68,4 +105,33 @@ class SongbirdPlayer(GenericPlayer):
 
 	def next(self, widget, event):
 		self.dbus_object.Next()
-        
+		
+	def get_track(self, data=None):
+		if not data:
+			data = self.dbus_object.GetMetadata()
+		
+		track = Track(
+			title =data['title'],
+			album =data['album'],
+			artist=data['artist'],
+			rating=0,
+			genre = data['genre'],
+			date  = data['year'],
+			tracknumber = data['tracknumber'],
+			cover =self.get_cover_path(data['location'], data)
+		)
+		return track
+		
+		# ============ HANDLERS ==================== #
+	def playing_changed_handler(self, message):
+		state = int(message[0])
+		if state == 0:
+			self.state_handler(state='playing')
+		elif state == 1:
+			self.state_handler(state='paused')
+		elif state == 2:
+			self.state_handler(state='stopped')
+        	
+	def song_changed_handler(self, message):
+		track = self.get_track(message)
+		self.state_handler(track=track)
