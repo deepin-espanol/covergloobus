@@ -1,5 +1,4 @@
 import os, sys, gettext, ConfigParser, glob
-from optparse import OptionParser
 import config
 from colors import *
 
@@ -49,20 +48,24 @@ def config_default(conf=None):
     conf.add_section('DesktopStick')
     conf.add_section('StatusIcon')
     conf.add_section('Background')
-    conf.set('StartPosition', 'x',         "20")
-    conf.set('StartPosition', 'y',         "20")
-    conf.set('StartPosition', 'ontop',    "0")
-    conf.set('Theme',        'name',      'BadChoice')
-    conf.set('Theme',       'path',     ABS_PATH + '/themes/BadChoice')
-    conf.set('Player',         'name',        'Rhythmbox')        
-    conf.set('Lyrics',         'name',     'lyricswikia')
-    conf.set('Tabs',         'name',     'ultimateguitar')
-    conf.set('AmazonCovers','value',     '1')
-    conf.set('Docky',         'value',     '0')
-    conf.set('DesktopStick','value',    '1')
-    conf.set('StatusIcon'  ,'value',    '1')
-    conf.set('Background'  ,'show',     '0')
-    conf.set('Background'  ,'opacity',     '0.5')
+    #conf.add_section('MPD')
+    conf.set('StartPosition','x'       ,'20')
+    conf.set('StartPosition','y'       ,'20')
+    conf.set('StartPosition','ontop'   ,'0')
+    conf.set('Theme'        ,'name'    ,'BadChoice')
+    conf.set('Theme'        ,'path'    ,ABS_PATH + '/themes/BadChoice')
+    conf.set('Player'       ,'name'    ,'Rhythmbox')        
+    conf.set('Lyrics'       ,'name'    ,'lyricswikia')
+    conf.set('Tabs'         ,'name'    ,'ultimateguitar')
+    conf.set('AmazonCovers' ,'value'   ,'1')
+    conf.set('Docky'        ,'value'   ,'0')
+    conf.set('DesktopStick' ,'value'   ,'1')
+    conf.set('StatusIcon'   ,'value'   ,'1')
+    conf.set('Background'   ,'show'    ,'0')
+    conf.set('Background'   ,'opacity' ,'0.5')
+    #conf.set('MPD'          ,'host'    ,'localhost')
+    #conf.set('MPD'          ,'port'    ,'6600')
+    #conf.set('MPD'          ,'password','')
     
     return conf
     
