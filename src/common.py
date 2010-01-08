@@ -101,7 +101,10 @@ class Track:
             self.rating = int(rating)
         self.cover = cover
         self.genre = genre
-        self.year = int(year)
+        if year == '':
+            self.year = 0
+        else:
+            self.year = int(year)
         self.tracknumber = tracknumber
         
     def __str__(self):

@@ -180,6 +180,9 @@ class Exaile3Player(GenericPlayer):
                 'year'  : self.dbus_object.GetTrackAttr('year'),
                 'location'    : self.dbus_object.GetTrackAttr('location')
             }
+        else:
+            #data['rating'] = int((float(data['rating']) * 5) / 100)
+            data['rating'] = self.get_rating()
         
         track = Track(
             title  = data['title'],
@@ -187,6 +190,7 @@ class Exaile3Player(GenericPlayer):
             artist = data['artist'],
             genre  = data['genre'],
             year   = data['year'],
+            rating = data['rating']
             tracknumber = data['tracknumber'],
             cover  = self.get_cover_path(data)
         )

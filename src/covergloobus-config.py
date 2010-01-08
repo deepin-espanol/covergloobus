@@ -171,7 +171,7 @@ class GUI:
 		box_tabs.add(self.entry6)		
 		
 		#=============== ALLWAYS ON TOP ================== #
-		self.check_ontop = gtk.CheckButton(label=_("Always on top"), use_underline=False)  
+		self.check_ontop = gtk.CheckButton(label=_("Always on top"), use_underline=False)
 		c.debug("On Top:" + str(config.getboolean("StartPosition","ontop")))
 		self.check_ontop.set_active(config.getboolean("StartPosition","ontop"))		
 		
@@ -191,12 +191,12 @@ class GUI:
 		self.check_stick.set_active(config.getboolean("DesktopStick","value"))
 		
 		#============= SHOW STATUS ICON ================ #
-		self.check_status_icon = gtk.CheckButton(label=_("Show Status Icon"), use_underline=False)  
+		self.check_status_icon = gtk.CheckButton(label=_("Show Status Icon"), use_underline=False)
 		c.debug("Show status icon:" + str(bool(config.get("StatusIcon","value"))))
 		self.check_status_icon.set_active(config.getint("StatusIcon","value"))
 		
 		#============= SHOW BACKGROUND ================= #
-		self.check_background = gtk.CheckButton(label=_("Show Background"), use_underline=False)  
+		self.check_background = gtk.CheckButton(label=_("Show Background"), use_underline=False)
 		c.debug("Show background:" + str(bool(config.get("Background","show"))))
 		self.check_background.set_active(config.getint("Background","show"))
 		

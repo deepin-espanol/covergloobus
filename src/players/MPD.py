@@ -59,9 +59,8 @@ class MPDPlayer(GenericPlayer):
             return self.is_active()
 
     def _connect(self):
-        self.client.connect(self.host, self.port)
         try:
-            #self.client.connect(self.host, self.port)
+            self.client.connect(self.host, self.port)
             if self.password:
                 print 'password?'
                 self.client.password(self.password)
