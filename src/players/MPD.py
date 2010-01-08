@@ -3,10 +3,11 @@
 # Music Player Deamon
 
 import os
+import common
 try:
     import mpd
 except ImportError:
-    import common, sys
+    import sys
     message = common._("python-mpd is non installed.\nInstall it or run covergloobus-config to select another player.")
     common.c.error(message)
     sys.exit(1)
@@ -42,13 +43,17 @@ class MPDPlayer(GenericPlayer):
             artist = self.get_artist())
         return track
         
-    def is_active(self, dbus_iface):
+    def is_active(self):
         # Connect to player
         try:
             status = self.client.status()
             return True
         except:
-            self.client.connect("localhost", 6601)
+            try:
+                self.client.connect("localhost", 6601)
+            except:
+                common.c.error('Unable to connect to MPD daemon')
+                return False
 
         # Check status
         try:
