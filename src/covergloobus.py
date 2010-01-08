@@ -149,9 +149,19 @@ class CoverGloobus:
 	def init_docky(self):
 		# If docky, show in taskbar
 		if self.config.get("Docky","value") == "1":
-			self.dockyManager 		= docky(self, g)
-			gobject.timeout_add 	(4000, self.docky_connect)
-			self.win.set_property	("skip-taskbar-hint", False)
+			if not self.dockyManager:
+				self.dockyManager 		= docky(self, g)
+				gobject.timeout_add 	(4000, self.docky_connect)
+				self.win.set_property	("skip-taskbar-hint", False)
+		else:
+			self.win.set_property	("skip-taskbar-hint", True)
+			self.dockyManager = None
+
+	# ============================== Connect with Docky ==================== #
+	def docky_connect(self):
+		self.dockyManager.connect()
+		self.dockyManager.create_menu()
+		self.dockyManager.bind_signals()
 
 	# ============================== DRAW WINDOW =========================== #        
 	def draw_window(self):
@@ -554,12 +564,6 @@ class CoverGloobus:
 		if self.handler_next_id:
 			self.UIManager.playercontrols_item.next_button.disconnect(self.handler_next_id)
 			self.handler_next_id = None
-
-	# ========================== Connect with Docky ======================== #
-	def docky_connect(self):
-		self.dockyManager.connect()
-		self.dockyManager.create_menu()
-		self.dockyManager.bind_signals()
     
 	# ============================ SIGUSR1_Handler ========================= #
 	# When configuration changes itself and saved, sends the SIGUSR1 signal to covergloobus
