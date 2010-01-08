@@ -648,10 +648,8 @@ class CoverGloobus:
 					self.check_song()
 			elif state == 'paused':
 				print 'PAUSED'
-				pass
 			elif state == 'stopped':
 				print 'STOPPED'
-				pass
 			else:
 				print state
 				

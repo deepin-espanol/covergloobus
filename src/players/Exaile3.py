@@ -1,3 +1,5 @@
+# Copyright (C) 2009-2010 Gloobus Developers
+#
 #This program is free software; you can redistribute it and/or
 #modify it under the terms of the GNU General Public License
 #as published by the Free Software Foundation; either version 2
@@ -19,6 +21,9 @@ from GenericPlayer import GenericPlayer
 from common import Track
 
 class Exaile3Player(GenericPlayer):
+    """
+        Exaile 0.3.x player plugin
+    """
     __name__ = 'Exaile3'
     __version__ = '0.1'
     __author__ = 'Rune Svendsen <runesvend@gmail.com>, Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
@@ -29,13 +34,21 @@ class Exaile3Player(GenericPlayer):
     
     dbus_object = None;
 
-    def is_active(self,):
+    def is_active(self):
+        """
+            Initializes class, begins dbus listening if DBUS_NAME is provided
+            @param d: dbus.Interface
+        """
         if self.DBUS_NAME in self.dbus.ListNames():
             return True
         else:
             return False
 
     def connect(self):
+        """
+            Connects player
+            @return: boolean, True if successful, False if not
+        """
         self.session_bus = dbus.SessionBus()
         self.dbus_object = self.session_bus.get_object(self.DBUS_NAME, 
             self.DBUS_OBJECT)
@@ -50,6 +63,9 @@ class Exaile3Player(GenericPlayer):
         return True
             
     def disconnect(self):
+        """
+            Disconnects player
+        """
         if self.connected:
             self.session_bus.remove_signal_receiver(self.playing_changed_handler, 
                 "StatusChange", 'org.freedesktop.MediaPlayer', 
@@ -60,93 +76,130 @@ class Exaile3Player(GenericPlayer):
             self.connected = False
 
     def get_title(self):
+        """
+            @return: string, title of current playing song
+        """
         try:
             return self.dbus_object.GetTrackAttr('title')
         except:
             return ""
 
     def get_album(self):
+        """
+            @return: string, album name of current playing song
+        """
         try:
             return self.dbus_object.GetTrackAttr('album')
         except:
             return ""
         
     def get_artist(self):
+        """
+            @return: string, artist name of current playing song
+        """
         try:
             return self.dbus_object.GetTrackAttr('artist')
         except:
             return ""
 
     def get_rating(self):
-    #GetTrackAttr('__rating')) returns a string describing the rating in percent.
-    #    This string includes a decimal point and a zero following the decimal point,
-    #    so 3 out of 5 starts returns "60.0"
-    #this code works assuming that the rating that get_rating should return is "number of stars out of 5"
+        """
+            @return: integer, [0-5] value, representing rating of current
+                playing song
+        """
+        #GetTrackAttr('__rating')) returns a string describing the rating in percent.
+        #    This string includes a decimal point and a zero following the decimal point,
+        #    so 3 out of 5 starts returns "60.0"
+        #this code works assuming that the rating that get_rating should return is "number of stars out of 5"
         try:
             return int((float(self.dbus_object.GetTrackAttr('__rating')) * 5) / 100)
         except:
             return 0
         
-    def get_cover_path(self, filename=None, data=None):
-        if not filename:
-		    filename = self.dbus_object.GetTrackAttr('location')
-		    print filename
-        path = self.search_cover(filename,data)
-        if path:
-            return path
-        
+    def get_cover_path(self, data=None):
+        """
+            @param data: dictionary, contains info about current playing song.
+                optional
+            @return: string, path to the album art image of current playing
+                songm, (not URI)
+        """
         try:
-            path = str(self.dbus_object.GetCoverData())
-            if len(path) == 0:
-                return ""
-            path = urllib.unquote(path.encode('utf-8'))
-            if path[:7] == "file://":
-                return path[7:]
-            else:
+            if data:
+                cover = self.search_cover(data['location'],data)
+                if cover:
+                    return cover
+            cover = str(self.dbus_object.GetCoverData())
+            if cover:
+                cover = urllib.unquote(cover.encode('utf-8'))
+                if cover[:7] == "file://":
+                    cover = cover[7:]
                 return path
         except:
             return ''
         
     def is_playing(self):
+        """
+            @return: boolean, True if player is playing, False if not
+        """
         return self.dbus_object.IsPlaying()
 
     def previous(self, widget, event):
-        print "previous"
+        """
+            Changes song to previous
+        """
         self.dbus_object.Prev()
 
     def play(self, widget, event):
-        print "play or pause"
+        """
+            Plays or pauses the player
+        """
         self.dbus_object.PlayPause()
 
     def next(self, widget, event):
-        print "next"
+        """
+            Changes song to next
+        """
         self.dbus_object.Next()
         
     def get_track(self, data=None):
-        track = None
-        if data:
-            track = Track(
-                title=data['title'],
-                album=data['album'],
-                artist=data['artist'],
-                rating=self.get_rating(),
-                cover=self.get_cover_path(data['location'],data)
-            )
-        else:
-            artist = self.get_artist()
-            album = self.get_album()
-            location = self.dbus_object.GetTrackAttr('location')
-            track = Track(
-                title=self.get_title(),
-                album=album,
-                artist=artist,
-                rating=self.get_rating(),
-                cover=self.get_cover_path(location, {'artist':artist, 'album':album})
-            )
+        """
+            Prepares a Track object with current playing song data
+            
+            @param data: dictionary, contains info about current playing song.
+                optional
+            @return: Track, object with current playing song data
+        """
+        if not data:
+            data = {
+                'title' : self.get_title(),
+                'album' : self.get_album(),
+                'artist': self.get_artist(),
+                'rating': self.get_rating(),
+                'genre' : self.dbus_object.GetTrackAttr('genre'),
+                'tracknumber' : self.dbus_object.GetTrackAttr('tracknumber'),
+                'year'  : self.dbus_object.GetTrackAttr('year'),
+                'location'    : self.dbus_object.GetTrackAttr('location')
+            }
+        
+        track = Track(
+            title  = data['title'],
+            album  = data['album'],
+            artist = data['artist'],
+            genre  = data['genre'],
+            year   = data['year'],
+            tracknumber = data['tracknumber'],
+            cover  = self.get_cover_path(data)
+        )
         return track
         
-        # ============ HANDLERS ==================== #
+# ================================= HANDLERS ================================= #
+
     def playing_changed_handler(self, message):
+        """
+            Handles StatusChanged dbus signal, calls state_handler()
+            
+            @param message: list
+        """
         state = int(message[0])
         if state == 0:
             self.state_handler(state='playing')
@@ -156,6 +209,11 @@ class Exaile3Player(GenericPlayer):
             self.state_handler(state='stopped')
             
     def song_changed_handler(self, message):
+        """
+            Handles TrackChanged dbus signal, calls state_handler()
+            
+            @param message: dictionary with current playing song stats
+        """
         track = self.get_track(message)
         self.state_handler(track=track)
 

@@ -10,17 +10,17 @@ def config_load():
     else:
         c.warning(_("Using default Configuration"))
         
-    c.debug("Position to start: " 	+ conf.get('StartPosition','x') + "," 
+    c.debug("Position to start: "     + conf.get('StartPosition','x') + "," 
         + conf.get ("StartPosition",'y'))
-    c.debug("Theme Name:" 			+ conf.get("Theme","name"))
-    c.debug("Player Name:" 			+ conf.get("Player","name"))
-    c.debug("Lyrics Name:" 			+ conf.get("Lyrics","name"))
-    c.debug("Tabs Name:" 			+ conf.get("Tabs","name"))
-    c.debug("On top?:" 				+ conf.get("StartPosition","ontop"))
-    c.debug("Amazon Covers:" 		+ conf.get("AmazonCovers","value"))
-    c.debug("Docky:" 				+ conf.get("Docky","value"))
-    c.debug("Stick to desktop:"		+ conf.get("DesktopStick","value"))
-    c.debug("Show status icon:"		+ conf.get("StatusIcon","value"))
+    c.debug("Theme Name:"             + conf.get("Theme","name"))
+    c.debug("Player Name:"             + conf.get("Player","name"))
+    c.debug("Lyrics Name:"             + conf.get("Lyrics","name"))
+    c.debug("Tabs Name:"             + conf.get("Tabs","name"))
+    c.debug("On top?:"                 + conf.get("StartPosition","ontop"))
+    c.debug("Amazon Covers:"         + conf.get("AmazonCovers","value"))
+    c.debug("Docky:"                 + conf.get("Docky","value"))
+    c.debug("Stick to desktop:"        + conf.get("DesktopStick","value"))
+    c.debug("Show status icon:"        + conf.get("StatusIcon","value"))
     
     return conf
 
@@ -49,60 +49,60 @@ def config_default(conf=None):
     conf.add_section('DesktopStick')
     conf.add_section('StatusIcon')
     conf.add_section('Background')
-    conf.set('StartPosition', 'x', 		"20")
-    conf.set('StartPosition', 'y', 		"20")
-    conf.set('StartPosition', 'ontop',	"0")
-    conf.set('Theme',		'name',  	'BadChoice')
+    conf.set('StartPosition', 'x',         "20")
+    conf.set('StartPosition', 'y',         "20")
+    conf.set('StartPosition', 'ontop',    "0")
+    conf.set('Theme',        'name',      'BadChoice')
     conf.set('Theme',       'path',     ABS_PATH + '/themes/BadChoice')
-    conf.set('Player', 		'name',		'Rhythmbox')		
-    conf.set('Lyrics', 		'name', 	'lyricswikia')
-    conf.set('Tabs', 		'name', 	'ultimateguitar')
-    conf.set('AmazonCovers','value', 	'1')
-    conf.set('Docky', 		'value', 	'0')
-    conf.set('DesktopStick','value',	'1')
-    conf.set('StatusIcon'  ,'value',	'1')
-    conf.set('Background'  ,'show', 	'0')
-    conf.set('Background'  ,'opacity', 	'0.5')
+    conf.set('Player',         'name',        'Rhythmbox')        
+    conf.set('Lyrics',         'name',     'lyricswikia')
+    conf.set('Tabs',         'name',     'ultimateguitar')
+    conf.set('AmazonCovers','value',     '1')
+    conf.set('Docky',         'value',     '0')
+    conf.set('DesktopStick','value',    '1')
+    conf.set('StatusIcon'  ,'value',    '1')
+    conf.set('Background'  ,'show',     '0')
+    conf.set('Background'  ,'opacity',     '0.5')
     
     return conf
     
 class Theme:
-	def __init__(self, name, path):
-		self.name = name
-		self.path = path
-		
-	def __str__(self):
-		return self.name
-		
-	def __cmp__(self, other):
-		return cmp(self.name, other.name)
-		
+    def __init__(self, name, path):
+        self.name = name
+        self.path = path
+        
+    def __str__(self):
+        return self.name
+        
+    def __cmp__(self, other):
+        return cmp(self.name, other.name)
+        
 def get_themes():
-	themes = []
-	for path in (ABS_PATH+'/themes/' , HOME_PATH+'/.CoverGloobus/themes/'):
-		if os.path.exists(path)	:
-			for infile in glob.glob( os.path.join(path, '*') ):
-				if os.path.exists(infile + "/skin.xml"):
-					themes.append(Theme(infile[len(path):], infile))
-	return sorted(themes)
-	
+    themes = []
+    for path in (ABS_PATH+'/themes/' , HOME_PATH+'/.CoverGloobus/themes/'):
+        if os.path.exists(path)    :
+            for infile in glob.glob( os.path.join(path, '*') ):
+                if os.path.exists(infile + "/skin.xml"):
+                    themes.append(Theme(infile[len(path):], infile))
+    return sorted(themes)
+    
 class Track:
-	def __init__(self, title='', album='',artist='',rating=0,cover='', 
-		genre='', date=0,tracknumber=0):
-		self.title = title
-		self.album = album
-		self.artist = artist
-		if rating == '':
-			self.rating = 0
-		else:
-			self.rating = int(rating)
-		self.cover = cover
-		self.genre = genre
-		self.date = int(date)
-		self.tracknumber = tracknumber
-		
-	def __str__(self):
-		return self.artist + ', ' + self.title + ', ' + self.album + ', ' + str(self.rating) + ', ' + self.cover + ', ' + self.genre
+    def __init__(self, title='', album='',artist='',rating=0,cover='', 
+        genre='', year=0, tracknumber=0):
+        self.title = title
+        self.album = album
+        self.artist = artist
+        if rating == '':
+            self.rating = 0
+        else:
+            self.rating = int(rating)
+        self.cover = cover
+        self.genre = genre
+        self.year = int(year)
+        self.tracknumber = tracknumber
+        
+    def __str__(self):
+        return self.artist + ', ' + self.title + ', ' + self.album + ', ' + str(self.rating) + ', ' + self.cover + ', ' + self.genre
    
 # ============================================================== #
 ABS_PATH = os.path.abspath(os.path.dirname(sys.argv[0]))
@@ -113,5 +113,5 @@ gettext.textdomain('covergloobus')
 _ = gettext.gettext
 c = colors()
 for a in sys.argv:
-	if a == '--debug':
-		c.set_debug(True)
+    if a == '--debug':
+        c.set_debug(True)

@@ -1,36 +1,56 @@
-#!/usr/bin/env python
+# Copyright (C) 2009-2010 Gloobus Developers
+#
+#This program is free software; you can redistribute it and/or
+#modify it under the terms of the GNU General Public License
+#as published by the Free Software Foundation; either version 2
+#of the License, or (at your option) any later version.
+#
+#This program is distributed in the hope that it will be useful,
+#but WITHOUT ANY WARRANTY; without even the implied warranty of
+#MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#GNU General Public License for more details.
+#
+#You should have received a copy of the GNU General Public License
+#along with this program; if not, write to the Free Software
+#Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 import dbus, gtk, os, urllib
 from gtk import gdk
 
-# A Generic API to a Music Player. 
-# All Players must extend this class
-
 class GenericPlayer:
     """
     This class has the basic functions for the player,
-    There are some of them that must be implemented for each SpecificPlayer, Please, take a look at BansheePlayer.py for
-    an example
+    There are some of them that must be implemented for each SpecificPlayer,
+    Please, take a look at BansheePlayer.py for an example.
+    All Players must extend this class.
     """
     __name__         = 'GenericPlayer'
-    __version__     = '0.0'
-    __author__         = 'BadChoice (guitarboy000@gmail.com)'
+    __version__     = '0.1'
+    __author__         = 'BadChoice (guitarboy000@gmail.com), Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__         = 'A Generic API to a Music Player. All Players must extend this'
     
-    ## Variable used to hold the dbus session, this variable cand be used by the specific players
-    session_bus = False
     ## This variable will be used to store the name of the playing song 
     ## <br><b>It has to be updated in the specificPlayer class </b>
     last_song = ""
+    
     active = False
     connected = False
     
+    # State handler callback, called when player is started, closed,
+    # playing, paused or stopped.
     state_handler = None
+    
+    # main D-Bus interface object
     dbus = None
     
     DBUS_NAME = None
+    DBUS_OBJECT = None
     
     def __init__(self, d=None):
+        """
+            Initializes class, begins dbus listening if DBUS_NAME is provided
+            @param d: dbus.Interface
+        """
         if d:
             self.dbus = d
         if self.DBUS_NAME:
@@ -39,6 +59,10 @@ class GenericPlayer:
                 None, '/org/freedesktop/DBus')
                 
     def _dbus_handler(self, name, a=None, b=None):
+        """
+            Callback recieves dbus signal NameOwnerChanged, controls senders
+            name and if required calls state_handler with opropriate state.
+        """
         if name == self.DBUS_NAME and self.state_handler:
             if self.is_active():
                 self.state_handler(state='started')
@@ -46,6 +70,10 @@ class GenericPlayer:
                 self.state_handler(state='closed')
     
     def close(self):
+        """
+            Disconnects player and stops listening dbus for NameOwnerChanged
+            signal.
+        """
         self.disconnect()
         if self.DBUS_NAME:
             dbus.SessionBus().remove_signal_receiver(self._dbus_handler, 
@@ -53,9 +81,22 @@ class GenericPlayer:
                 None, '/org/freedesktop/DBus')
     
     def set_handler(self, handler):
+        """
+            Sets state_handler callback, called by CoverGloobus class when
+            new player is loaded.
+        """
         self.state_handler = handler
         
     def search_cover(self, filename=False, data=False,unquote=True):
+        """
+            Generic cover searcher
+            
+            @param filename: string, path of current playing song.
+            @param data: dictionary, info about current playing song, 
+                should contain 'artist' and 'album' keys.
+            @param unquote: boolean, True if filename is in percent_encoded
+                format.
+        """
         if filename:
             if filename[:7] == 'file://':
                 filename = filename[7:]
@@ -75,58 +116,95 @@ class GenericPlayer:
         return ''
         
     def get_player_name(self):
+        """
+            Return players name
+        """
         return self.__name__
-        
-    # =========================== ABSTRACT PART ============================= #
+    
+# ============================== ABSTRACT PART =============================== #
     
     def get_track(self, data=None):
+        """
+            Prepares a Track object with current playing song data
+            
+            @param data: dictionary, contains info about current playing song.
+                optional
+            @return: Track, object with current playing song data
+        """
         pass
     
-    ## Look if the player is running or not
-    ## \return True if active or False if not
-    def is_active(self, dbus_iface=None):        #Is the player open?
+    def is_active(self):
+        """
+            @return: boolean, True if player is running, False if not
+        """
         pass
-
-    ## Connect with the player DBUS 
-    def connect(self):                            #Connect with dbus
+    
+    def connect(self):
+        """
+            Connects player
+            @return: boolean, True if successful, False if not
+        """
         pass
         
     def disconnect(self):
+        """
+            Disconnects player
+        """
         pass
     
-    ## \return Name of the song string
-    def get_title(self):                            #Get Title
+    def get_title(self):
+        """
+            @return: string, title of current playing song
+        """
         pass
-        
-    ## \return Album of the song string
+    
     def get_album(self):
-        pass
-
-    ## \return Artist of the song string
-    def get_artist(self):                        #Get Artist
+        """
+            @return: string, album name of current playing song
+        """
         pass
     
-    ## Returns a 0-5 integer representing the rating
-    def get_rating(self):                        #Get Rating
+    def get_artist(self):
+        """
+            @return: string, artist name of current playing song
+        """
+        pass
+    
+    def get_rating(self):
+        """
+            @return: integer, [0-5] value, representing rating of current
+                playing song
+        """
+        return ''
+
+    def get_cover_path(self):
+        """
+            @return: string, path to the album art image of current playing
+                songm, (not URI)
+        """
+        return ''
+
+    def is_playing(self):
+        """
+            @return: boolean, True if player is playing, False if not
+        """
         pass
 
-    ## \return the path of the album art as string (not URI)
-    def get_cover_path(self):                    #Get Cover Path
-        return ""
-
-    ## \return true if the player is running
-    def is_playing(self):                        # Returns Boolean
-        pass
-
-    ## \changes song to previous    
     def previous(self ,widget, event):
+        """
+            Changes song to previous
+        """
         pass
 
-    ## \Plays or pauses the song    
     def play(self ,widget, event):
+        """
+            Plays or pauses the player
+        """
         pass  
 
-    ## \Changes the song to next
     def next(self ,widget, event):
+        """
+            Changes song to next
+        """
         pass
     
