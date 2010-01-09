@@ -48,7 +48,8 @@ def config_default(conf=None):
     conf.add_section('DesktopStick')
     conf.add_section('StatusIcon')
     conf.add_section('Background')
-    #conf.add_section('MPD')
+    conf.add_section('MPD')
+    
     conf.set('StartPosition','x'       ,'20')
     conf.set('StartPosition','y'       ,'20')
     conf.set('StartPosition','ontop'   ,'0')
@@ -63,9 +64,10 @@ def config_default(conf=None):
     conf.set('StatusIcon'   ,'value'   ,'1')
     conf.set('Background'   ,'show'    ,'0')
     conf.set('Background'   ,'opacity' ,'0.5')
-    #conf.set('MPD'          ,'host'    ,'localhost')
-    #conf.set('MPD'          ,'port'    ,'6600')
-    #conf.set('MPD'          ,'password','')
+    conf.set('MPD'          ,'host'    ,'localhost')
+    conf.set('MPD'          ,'port'    ,'6600')
+    conf.set('MPD'          ,'password','')
+    conf.set('MPD'          ,'path'    ,HOME_PATH + '/Music')
     
     return conf
     
@@ -78,7 +80,7 @@ class Theme:
         return self.name
         
     def __cmp__(self, other):
-        return cmp(self.name, other.name)
+        return cmp(self.name.lower(), other.name.lower())
         
 def get_themes():
     themes = []
@@ -88,6 +90,30 @@ def get_themes():
                 if os.path.exists(infile + "/skin.xml"):
                     themes.append(Theme(infile[len(path):], infile))
     return sorted(themes)
+
+def get_players():
+    path = ABS_PATH +'/players/'
+    players = []
+
+    for infile in glob.glob( os.path.join(path, '*.py') ):
+        players.append(infile[len(path):-3])
+    return sorted(players)
+
+def get_lyric_engines():
+    path = ABS_PATH + '/lyrics/'
+    lyrics = []
+    for infile in glob.glob( os.path.join(path, '*.py') ):
+        if infile[len(path):]!="lyrics.py":
+            lyrics.append(infile[len(path):-3])
+    return sorted(lyrics)
+
+def get_tab_engines():
+    path = ABS_PATH + '/tabs/'
+    tabs = []
+    for infile in glob.glob( os.path.join(path, '*.py') ):
+        if infile[len(path):]!="tabs.py":
+            tabs.append(infile[len(path):-3])
+    return sorted(tabs)
     
 class Track:
     def __init__(self, title='', album='',artist='',rating=0,cover='', 

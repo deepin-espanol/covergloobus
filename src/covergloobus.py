@@ -143,6 +143,7 @@ class CoverGloobus:
 			exec "from "+ p_name + " import *"	#Import player
 			exec "self.player = " + p_name + "Player(self.dbus_iface)"	#Create the player 
 			self.player.set_handler(self.state_handler)
+			self.player.set_config(self.config)
 			g.debug("Player loaded: " + p_name)
     
 	# ============================== INIT DOCKY ============================ #

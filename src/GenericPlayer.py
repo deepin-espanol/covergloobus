@@ -39,6 +39,8 @@ class GenericPlayer:
     # State handler callback, called when player is started, closed,
     # playing, paused or stopped.
     state_handler = None
+
+    config = None
     
     # main D-Bus interface object
     dbus = None
@@ -86,6 +88,12 @@ class GenericPlayer:
             new player is loaded.
         """
         self.state_handler = handler
+
+    def set_config(self, config):
+        """
+            Sets pointer to current CoverGloobus configuration
+        """
+        self.config = config
         
     def search_cover(self, filename=False, data=False,unquote=True):
         """

@@ -34,36 +34,19 @@ class MPDPlayer(GenericPlayer):
         self.connect()
 
     def connect(self):
-        if not self.prepared:
-            self.config = ConfigParser.SafeConfigParser()
-            self.config.add_section('MPD')
-            self.config.set('MPD', 'host', 'localhost')
-            self.config.set('MPD', 'port', '6600')
-            self.config.set('MPD', 'password', '')
-            #self.config.set('MPD', 'path', common.HOME_PATH + '/Music')
-            self.config.set('MPD', 'path', '/store/music/lossless')
-            if os.path.isfile(self.CONFIG_PATH):
-                self.config.read(self.CONFIG_PATH)
-
-            self.host = self.config.get('MPD', 'host')
-            self.port = self.config.getint('MPD', 'port')
-            self.password = self.config.get('MPD', 'password')
-            self.path = self.config.get('MPD', 'path')
-            if self.path[-1:] != '/':
-                self.path = self.path + '/'
-            
+        if not self.timeout_id:
             self.timeout_id = gobject.timeout_add(2000, self.check_new_song)
-            self.prepared = True
             return self._connect()
         else:
             return self.is_active()
 
     def _connect(self):
         try:
-            self.client.connect(self.host, self.port)
-            if self.password:
-                print 'password?'
-                self.client.password(self.password)
+            self.client.connect(self.config.get('MPD', 'host'),
+                self.config.getint('MPD', 'port'))
+            if self.config.get('MPD', 'password') != '':
+                print 'password'
+                self.client.password(self.config.get('MPD', 'password'))
             self.connected = True
             print 'connected'
             return True
@@ -87,8 +70,12 @@ class MPDPlayer(GenericPlayer):
         return True
         
     def get_track(self):
+        path = self.config.get('MPD', 'path')
+        if path[-1:] != '/':
+            path = path + '/'
+        
         data = self.client.currentsong()
-        data['file'] = self.path + data['file']
+        data['file'] = path + data['file']
         track = Track(
             title  = data['title'],
             album  = data['album'],
