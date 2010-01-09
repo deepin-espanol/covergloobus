@@ -52,17 +52,15 @@ from about import *
 
 import common
 
-ABS_PATH = os.path.abspath(os.path.dirname(sys.argv[0]))
-
-sys.path.append(ABS_PATH + "/players")
+sys.path.append(common.ABS_PATH + "/players")
 from GenericPlayer import *
 
 
-sys.path.append(ABS_PATH + "/lyrics")
+sys.path.append(common.ABS_PATH + "/lyrics")
 from lyrics import *
 
 
-sys.path.append(ABS_PATH + "/tabs")
+sys.path.append(common.ABS_PATH + "/tabs")
 from tabs import *
 
 if gtk.pygtk_version < (2,10,0):
@@ -99,7 +97,7 @@ class CoverGloobus:
 		self.init() #Init configurations
 		signal.signal(signal.SIGUSR1, self.SIGUSR1_handler)
 		
-		return gtk.main()												
+		return gtk.main()
 		#try: gtk.main()
 		#except KeyboardInterrupt: print 'terminated'
 		#return True
@@ -112,6 +110,7 @@ class CoverGloobus:
 		self.ontop = self.config.getboolean("StartPosition","ontop")
 		self.init_player()
 		self.player.last_song = None
+		self.track = common.Track()
 		self.draw_window()
 		self.init_docky()
 		self.win.set_keep_above(self.ontop)
@@ -119,7 +118,7 @@ class CoverGloobus:
 		self.create_menu()
 		self.show_status_icon()
 		self.check_song()
-		self.expose(self.win)
+		self.win.queue_draw()
 	
 	# ============================== INIT DBUS ============================= #	
 	def init_dbus(self):
@@ -145,6 +144,8 @@ class CoverGloobus:
 			self.player.set_handler(self.state_handler)
 			self.player.set_config(self.config)
 			g.debug("Player loaded: " + p_name)
+			if self.player.is_active():
+				self.player.active = self.player.connect()
     
 	# ============================== INIT DOCKY ============================ #
 	def init_docky(self):
@@ -193,6 +194,8 @@ class CoverGloobus:
 			self.UIManager.load_xml(theme + "/skin.xml")
 			g.debug("Theme name: "+ self.config.get("Theme","name"))
 			g.debug("Theme path: "+ self.config.get("Theme","path"))
+			if self.UIManager.playercontrols_item and self.player.is_playing():
+				self.UIManager.playercontrols_item.change_state('playing')
 			
 			self.win.set_title('CoverGloobus')
 			self.win.set_position(gtk.WIN_POS_CENTER)
@@ -221,7 +224,7 @@ class CoverGloobus:
 		show = self.config.getboolean("StatusIcon","value")
 		g.debug('Showing status icon: ' + str(show))
 		if self.statusIcon == None and show:
-			self.statusIcon = gtk.status_icon_new_from_file(ABS_PATH + '/images/covergloobus.png')
+			self.statusIcon = gtk.status_icon_new_from_file(common.ICON_PATH)
 			self.statusIcon.set_tooltip("CoverGloobus")
 			self.statusIcon.connect('popup-menu', self.status_icon_menu)
 		elif self.statusIcon != None:
@@ -589,8 +592,12 @@ class CoverGloobus:
 				print 'PLAYING'
 				if self.track.title == '':
 					self.check_song()
+				if self.UIManager.playercontrols_item:
+					self.UIManager.playercontrols_item.change_state(state)
 			elif state == 'paused':
 				print 'PAUSED'
+				if self.UIManager.playercontrols_item:
+					self.UIManager.playercontrols_item.change_state(state)
 			elif state == 'stopped':
 				print 'STOPPED'
 			else:

@@ -190,4 +190,7 @@ class SpotifyPlayer(GenericPlayer):
             artist = self.get_artist())
         return track
 
+    def is_playing(self):
+        return False
+
 

@@ -103,10 +103,14 @@ class UI:
 						for controlitem in domitem.childNodes:
 							if controlitem.nodeType == 1: 
 								src = controlitem.getAttribute("src")
+								src = self.theme_path + "/" + src
 								x  	= controlitem.getAttribute("x")
 								y  	= controlitem.getAttribute("y")
+								pause = controlitem.getAttribute("pause")
+								if pause:
+									pause = self.theme_path + "/" + pause
 								ctype = controlitem.nodeName
-								item.add(ctype,self.theme_path + "/" + src,x,y)
+								item.add(ctype,src,x,y,pause)
 						self.playercontrols_item = item
 					if item: self.items.append(item)
 				
@@ -389,8 +393,13 @@ class PlayerControls(GenericItem):
 	next_button 		= False
 	
 	display = True
+
+	image_play = None
+	src_play = ''
+	src_pause = ''
+	state = None
         
-	def __init__(self, spacing, display,x ,y , gtkwin , w=0, h=0, ):
+	def __init__(self, spacing, display,x ,y , gtkwin , w=0, h=0,):
 		GenericItem.__init__(self, "text", x, y, w, h, display)
 		self.box 	= gtk.HBox(spacing=spacing)
 		self.fixed 	= gtk.Fixed()
@@ -400,7 +409,7 @@ class PlayerControls(GenericItem):
 		
 		if display: self.display = display       
 		
-	def add(self, image_type, src, x, y):
+	def add(self, image_type, src, x, y, pause=''):
 		image = gtk.Image()
 		image.set_from_file(src)
 		
@@ -414,6 +423,18 @@ class PlayerControls(GenericItem):
 		elif image_type == "play":
 			self.play_pause_button = ebox
 			self.fixed.put(self.play_pause_button, int(x),int(y))
+			self.src_play = src
+			self.src_pause = pause
+			self.image_play = image
 		elif image_type == "next":
 			self.next_button = ebox
-			self.fixed.put(self.next_button, int(x),int(y))	
+			self.fixed.put(self.next_button, int(x),int(y))
+
+	def change_state(self, state):
+		if self.src_pause and state != self.state:
+			if state == 'playing':
+				self.image_play.set_from_file(self.src_pause)
+				self.state = state
+			elif state == 'paused':
+				self.image_play.set_from_file(self.src_play)
+				self.state = state

@@ -145,7 +145,9 @@ class BansheePlayer(GenericPlayer):
         """
             @return: boolean, True if player is playing, False if not
         """
-        if self.dbus_object.GetCurrentTrack()["CurrentStatus"] == "Playing":
+        state = self.dbus_object.GetCurrentState()
+        print state
+        if state == "playing":
             return True
         else:
             return False
@@ -208,7 +210,7 @@ class BansheePlayer(GenericPlayer):
             
             @param message: string
         """
-        self.state_handler(state=str(a))
+        self.state_handler(state=str(message))
             
     def song_changed_handler(self, message,b=None,c=None):
         """

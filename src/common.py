@@ -140,6 +140,7 @@ class Track:
 ABS_PATH = os.path.abspath(os.path.dirname(sys.argv[0]))
 HOME_PATH = os.path.expanduser("~")
 CONFIG_PATH = HOME_PATH + '/.config/CoverGloobus/CoverGloobus.cfg'
+ICON_PATH = ABS_PATH + '/images/covergloobus.png'
 gettext.bindtextdomain('covergloobus', config.prefix+'/share/locale/')
 gettext.textdomain('covergloobus')
 _ = gettext.gettext

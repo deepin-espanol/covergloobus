@@ -131,10 +131,11 @@ class SongbirdPlayer(GenericPlayer):
         """
             @return: boolean, True if player is playing, False if not
         """
-        if self.dbus_object.now_playing() == "":
-            return False
-        else:
+        data = self.dbus_object.GetStatus()
+        if data[0] == 0:
             return True
+        else:
+            return False
 
     def previous(self, widget, event):
         """

@@ -25,9 +25,7 @@ class MPDPlayer(GenericPlayer):
     client = mpd.MPDClient()
     timeout_id = None
 
-    CONFIG_PATH = common.HOME_PATH + '/.config/CoverGloobus/MPD.cfg'
-    config = None
-    prepared = False
+    last_track = Track()
 
     def __init__(self, d=None):
         GenericPlayer.__init__(self,d)
@@ -70,13 +68,14 @@ class MPDPlayer(GenericPlayer):
         return True
         
     def get_track(self):
+        data = self.client.currentsong()
+        if self.last_track.title == data['title']
+            return self.last_track
         path = self.config.get('MPD', 'path')
         if path[-1:] != '/':
             path = path + '/'
-        
-        data = self.client.currentsong()
         data['file'] = path + data['file']
-        track = Track(
+        self.last_track = Track(
             title  = data['title'],
             album  = data['album'],
             artist = data['artist'],
@@ -84,7 +83,7 @@ class MPDPlayer(GenericPlayer):
             year   = data['date'],
             tracknumber = data['track'],
             cover = self.search_cover(data['file'],data))
-        return track
+        return self.last_track
         
     def is_active(self):
         try:

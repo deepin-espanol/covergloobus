@@ -46,6 +46,9 @@ class CoverGloobusConfig(gtk.Window):
         self.current_theme = common.Theme(self.config.get("Theme","name"), 
             self.config.get("Theme","path"))
         c.debug('Current theme: ' + self.current_theme.path)
+
+        self.set_title(_('CoverGloobus Configuration'))
+        self.set_icon_from_file(common.ICON_PATH)
         
         self.connect('destroy', gtk.main_quit)
         self.connect('delete_event', gtk.main_quit)
