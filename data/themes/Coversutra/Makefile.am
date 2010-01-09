@@ -8,6 +8,7 @@ thistheme_DATA = \
 	next.png \
 	nocover.png \
 	nostar.png \
+	pause.png \
 	play.png \
 	prev.png \
 	screenshot.png \

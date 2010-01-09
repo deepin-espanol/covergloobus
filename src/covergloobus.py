@@ -52,26 +52,24 @@ from about import *
 
 import common
 
-ABS_PATH = os.path.abspath(os.path.dirname(sys.argv[0]))
-
-sys.path.append(ABS_PATH + "/players")
+sys.path.append(common.ABS_PATH + "/players")
 from GenericPlayer import *
 
 
-sys.path.append(ABS_PATH + "/lyrics")
+sys.path.append(common.ABS_PATH + "/lyrics")
 from lyrics import *
 
 
-sys.path.append(ABS_PATH + "/tabs")
+sys.path.append(common.ABS_PATH + "/tabs")
 from tabs import *
 
 if gtk.pygtk_version < (2,10,0):
     g.error("PyGtk 2.10.0 or later required")
     raise SystemExit
 
-#=====================================================================================#
-#=								 COVER GLOOBUS MAIN CLASS							==#
-#=====================================================================================#
+#=============================================================================#
+#=						 COVER GLOOBUS MAIN CLASS							==#
+#=============================================================================#
 class CoverGloobus:
 
 	win 			= None
@@ -88,45 +86,68 @@ class CoverGloobus:
 	handler_prev_id = None
 	handler_next_id = None
 	
-	# ================================= INIT  ================================== #	
+	track = common.Track()
+
+	# ================================ MAIN ================================ #
+	## Main function
+	## Runs initialization methods, sets SIGUSR1 handler and
+	## then runs the main gtk bucle.
+	def main(self):        
+		self.init_dbus() # Start dbus
+		self.init() #Init configurations
+		signal.signal(signal.SIGUSR1, self.SIGUSR1_handler)
+		
+		return gtk.main()
+		#try: gtk.main()
+		#except KeyboardInterrupt: print 'terminated'
+		#return True
+	
+	# =============================== INIT  ================================ #	
 	def init(self):
 		self.disconnect_player_controls()
 		self.config = common.config_load()
 		self.k_ctrl = False
 		self.ontop = self.config.getboolean("StartPosition","ontop")
-		#self.player.last_song = None
 		self.init_player()
+		self.player.last_song = None
+		self.track = common.Track()
 		self.draw_window()
 		self.init_docky()
 		self.win.set_keep_above(self.ontop)
 		self.set_player_control_callbacks()
 		self.create_menu()
 		self.show_status_icon()
+		self.check_song()
+		self.win.queue_draw()
 	
-	# ============================== INIT DBUS ================================== #	
+	# ============================== INIT DBUS ============================= #	
 	def init_dbus(self):
 		g.debug("Initializing dbus")
 		DBUS_NAME = "org.freedesktop.DBus"
 		DBUS_OBJECT = "/org/freedesktop/DBus"
 
-		dbus.set_default_main_loop(DBusGMainLoop(set_as_default=True))		#SET Global dbus main loop
-		session_bus = None
+		dbus.set_default_main_loop(DBusGMainLoop(set_as_default=True)) #SET Global dbus main loop
 		session_bus = dbus.SessionBus()
 		dbus_object = session_bus.get_object(DBUS_NAME, DBUS_OBJECT)
 		self.dbus_iface = dbus.Interface(dbus_object, DBUS_NAME)
 	
-	# ============================== INIT PLAYER ================================== #	
+	# ============================== INIT PLAYER =========================== #	
 	def init_player(self):
-		if self.player != None:
-			g.debug("Removing old player")
-			del self.player
 		p_name = self.config.get("Player","name")
 		if self.player == None or p_name != self.player.get_player_name():
+			if self.player != None:
+				g.debug("Removing old player")
+				self.player.close()
+			g.debug("Loading player")
 			exec "from "+ p_name + " import *"	#Import player
-			exec "self.player = " + p_name + "Player()"	#Create the player 
+			exec "self.player = " + p_name + "Player(self.dbus_iface)"	#Create the player 
+			self.player.set_handler(self.state_handler)
+			self.player.set_config(self.config)
 			g.debug("Player loaded: " + p_name)
+			if self.player.is_active():
+				self.player.active = self.player.connect()
     
-	# ============================== INIT DOCKY =================================== #
+	# ============================== INIT DOCKY ============================ #
 	def init_docky(self):
 		# If docky, show in taskbar
 		if self.config.get("Docky","value") == "1":
@@ -138,13 +159,13 @@ class CoverGloobus:
 			self.win.set_property	("skip-taskbar-hint", True)
 			self.dockyManager = None
 
-	# ============================== Connect with Docky =============== #
+	# ============================== Connect with Docky ==================== #
 	def docky_connect(self):
 		self.dockyManager.connect()
 		self.dockyManager.create_menu()
 		self.dockyManager.bind_signals()
 
-	# ============================== DRAW WINDOW ================================== #        
+	# ============================== DRAW WINDOW =========================== #        
 	def draw_window(self):
 		theme = self.config.get("Theme","path")
 		g.debug("Theme: " + theme)
@@ -153,8 +174,6 @@ class CoverGloobus:
 				g.debug("Removing old window")
 				self.win.disconnect(self.win.gloobus_expose_id)
 				self.win.destroy()
-			if self.UIManager != None:
-				del self.UIManager
 			g.debug("Drawing window")
 			self.win = gtk.Window() 
 			#self.win.set_type_hint(gtk.gdk.WINDOW_TYPE_HINT_DOCK)
@@ -169,13 +188,14 @@ class CoverGloobus:
 				g.warning(_('Theme not found, setting default theme'))
 				g.debug('Theme not found: ' + theme)
 				default_conf = common.config_default()
-				#theme = default_conf.get("Theme","path",0,{'prefix':ABS_PATH})
 				theme = default_conf.get("Theme","path")
 				self.config.set('Theme', 'name', default_conf.get('Theme','name'))
 				self.config.set('Theme', 'path', theme)
 			self.UIManager.load_xml(theme + "/skin.xml")
 			g.debug("Theme name: "+ self.config.get("Theme","name"))
 			g.debug("Theme path: "+ self.config.get("Theme","path"))
+			if self.UIManager.playercontrols_item and self.player.is_playing():
+				self.UIManager.playercontrols_item.change_state('playing')
 			
 			self.win.set_title('CoverGloobus')
 			self.win.set_position(gtk.WIN_POS_CENTER)
@@ -191,26 +211,26 @@ class CoverGloobus:
 			self.win.add_events			( gdk.KEY_PRESS_MASK )
 			self.win.connect			('key-press-event', self.keypressed)
 			
-			self.win.set_colormap		(self.win.get_screen().get_rgba_colormap()) #Set Alpha Screen
+			self.win.set_colormap	(self.win.get_screen().get_rgba_colormap()) #Set Alpha Screen
 			#self.win.set_keep_above(int(self.config.get("StartPosition","ontop"))) #Always on top
 			
 			self.win.show_all()
 		self.win.move(int(self.config.get("StartPosition","x")),
             self.config.getint("StartPosition","y"))
 	
-	# ====================== SHOW STATUS ICON ===================== #
+	# ========================= SHOW STATUS ICON =========================== #
 	# Show icon in notification area
 	def show_status_icon(self):
 		show = self.config.getboolean("StatusIcon","value")
 		g.debug('Showing status icon: ' + str(show))
 		if self.statusIcon == None and show:
-			self.statusIcon = gtk.status_icon_new_from_file(ABS_PATH + '/images/covergloobus.png')
+			self.statusIcon = gtk.status_icon_new_from_file(common.ICON_PATH)
 			self.statusIcon.set_tooltip("CoverGloobus")
 			self.statusIcon.connect('popup-menu', self.status_icon_menu)
 		elif self.statusIcon != None:
 			self.statusIcon.set_visible(show)
 	
-	# =========================== UPDATE CONFIG ================== #
+	# ============================ UPDATE CONFIG =========================== #
 	# It saves the configuration of the positions
 	def update_config(self):
 		save_pos = self.win.get_position()
@@ -218,7 +238,7 @@ class CoverGloobus:
 		self.config.set('StartPosition', 'y', str(save_pos[1]))
 		self.config.set('StartPosition', 'ontop', str(int(self.ontop)))
 	
-	# ========================= CLICKED ===================================== #
+	# ========================= CLICKED ==================================== #
 	## 
 	## @param widget Main Application window
 	## @param event Clicked Event
@@ -230,7 +250,7 @@ class CoverGloobus:
 		    try:
 			if event.button == 2:
 				l = Lyrics(self.config,g)
-				l.show_lyrics(self.player.get_artist(), self.player.get_title());
+				l.show_lyrics(self.player.get_artist(), self.player.get_title())
 
 			elif event.button == 1:
 				stick = self.config.getboolean("DesktopStick", "value")
@@ -251,13 +271,14 @@ class CoverGloobus:
 		    if not self.ontop:
 		    	self.win.set_keep_below(True)
 	
-	#======================== STATUS ICON MENU ============================== #			
+	#======================== STATUS ICON MENU ============================= #			
 	def status_icon_menu(self, icon, button, time):
 		g.debug("Status icon right-clicked")
 		if button == 3:
-			self.menu.popup(None,None,gtk.status_icon_position_menu,3,time,self.statusIcon)
+			self.menu.popup(None,None,gtk.status_icon_position_menu,3,time,
+				self.statusIcon)
 
-	# ========================= PRESSED ===================================== #
+	# ========================= PRESSED ==================================== #
 	## 
 	## @param widget Main Application window
 	## @param event Pressed Event
@@ -278,7 +299,7 @@ class CoverGloobus:
 				self.win.set_keep_above(self.ontop)
 				self.k_ctrl=False
 
-	# ============================= MENU ==================================== #
+	# ============================= MENU =================================== #
 	## @return None
 	##
 	## This function creates and shows the menu
@@ -286,16 +307,26 @@ class CoverGloobus:
 		if self.menu:
 			self.menu.destroy()
 		self.menu 	= gtk.Menu();
-		lyrics 	= gtk.MenuItem(_("Show Lyrics"));					self.menu.append (lyrics);
-		tabs 	= gtk.MenuItem(_("Show Tabs"));						self.menu.append (tabs);
-		config 	= gtk.MenuItem(_("Configure"));						self.menu.append (config);
-		stick 	= gtk.CheckMenuItem(_("Stick to desktop"));			self.menu.append (stick);
-		ontop 	= gtk.CheckMenuItem(_("Always on top"));			self.menu.append (ontop);
-		blog 	= gtk.MenuItem(_("Blog"));							self.menu.append (blog);
-		donate 	= gtk.MenuItem(_("Donate"));						self.menu.append (donate);
-		bug 	= gtk.MenuItem(_("Report a Bug"));					self.menu.append (bug);
-		about 	= gtk.MenuItem(_("About"));							self.menu.append (about);
-		quit 	= gtk.MenuItem(_("Quit"));							self.menu.append (quit);
+		lyrics 	= gtk.MenuItem(_("Show Lyrics"))
+		self.menu.append (lyrics);
+		tabs 	= gtk.MenuItem(_("Show Tabs"))
+		self.menu.append (tabs);
+		config 	= gtk.MenuItem(_("Configure"))
+		self.menu.append (config);
+		stick 	= gtk.CheckMenuItem(_("Stick to desktop"))
+		self.menu.append (stick);
+		ontop 	= gtk.CheckMenuItem(_("Always on top"))
+		self.menu.append (ontop);
+		blog 	= gtk.MenuItem(_("Blog"))
+		self.menu.append (blog);
+		donate 	= gtk.MenuItem(_("Donate"))
+		self.menu.append (donate);
+		bug 	= gtk.MenuItem(_("Report a Bug"))
+		self.menu.append (bug);
+		about 	= gtk.MenuItem(_("About"))
+		self.menu.append (about);
+		quit 	= gtk.MenuItem(_("Quit"))
+		self.menu.append (quit);
 		
         
 		stick.set_active(self.config.getboolean("DesktopStick","value"))
@@ -314,7 +345,7 @@ class CoverGloobus:
 
 		self.menu.show_all()
 
-	# ===================================== MENU OPTION===================================== #
+	# ========================== MENU OPTION================================ #
 	##
 	def menu_option_lyrics(self,widget,event):
 		l = Lyrics(self.config,g)
@@ -367,7 +398,7 @@ class CoverGloobus:
 		gtk.main_quit()
 	
 
-	# ===================================== EXPOSE ===================================== #
+	# ================================ EXPOSE ============================== #
 	## 
 	## @param widget Main Application window
 	## @param event Expose Event
@@ -376,7 +407,7 @@ class CoverGloobus:
 	## This function draws the theme
 	## It draws a black background then, gets the new information and finally draws each item in the theme config file
 	## 
-	def expose(self, widget, event):
+	def expose(self,widget, event=None):
 		cr = widget.window.cairo_create()	#Get a cairo context
 		cr.set_operator(cairo.OPERATOR_CLEAR)
 		cr.paint()
@@ -385,37 +416,24 @@ class CoverGloobus:
 		if self.config.getboolean('Background', 'show'):
 			(width, height) = widget.get_size() #Get window size
 			self.draw_nice_background(cr,width,height) #Draw the nice background
+			
+		if self.UIManager.titlename_item:
+			self.UIManager.titlename_item.set_text(self.track.title)
 
-  
-		title=""
-		album=""
-		artist=""
-		rating=0
-	
-		if self.UIManager.titlename_item and self.player.get_title():
-			title = self.player.get_title()
-			self.UIManager.titlename_item.set_text(title)
-
-		if self.UIManager.albumname_item and self.player.get_album():
-			album = self.player.get_album()
-			self.UIManager.albumname_item.set_text(album)
+		if self.UIManager.albumname_item:
+			self.UIManager.albumname_item.set_text(self.track.album)
 		
-		if self.UIManager.artistname_item and self.player.get_artist():
-			artist = self.player.get_artist()
-			self.UIManager.artistname_item.set_text(artist)
+		if self.UIManager.artistname_item:
+			self.UIManager.artistname_item.set_text(self.track.artist)
 
-		if self.UIManager.rating_item and self.player.get_rating():					#Theme has rating and audio gives it
-			rating = self.player.get_rating()
-			self.UIManager.rating_item.set_rating(rating)
-		elif self.UIManager.rating_item:
-			self.UIManager.rating_item.set_rating(rating)
+		if self.UIManager.rating_item:
+			self.UIManager.rating_item.set_rating(self.track.rating)
 			
 		for i in self.UIManager.items[:]:	#Draw each interface item
 		    i.draw(cr)
-	
-		#update Docky
+		    
 		if self.dockyManager:
-			self.dockyManager.set_title(artist,title)
+			self.dockyManager.set_title(self.track.artist, self.track.title)
 	
 		return False
 
@@ -468,82 +486,61 @@ class CoverGloobus:
 		cr.curve_to	( x+r,y+h,x,y+h,x,y+h-r )   	# Curve to G
 		cr.line_to	( x,y+r )                      	# Line to H
 		cr.curve_to	( x,y+r,x,y,x+r,y)      		# Curve to G
-		cr.fill		( )    
-
+		cr.fill		( )
 		
-	# ===================================== IF THE SONG CHANGED, UPDATE SCREEN ======= #
-	## @param win The Gtk window widget so the redraw can be launched
-	## @return Allways true, since is a gtk timeout, if a false is returned the timeout function is not called anymore
-	##
-	## This function is called every <b>2 seconds</b>, firsts checks if player is active,
-	## Then checks the status and if it is playing then will it will launch a screen redraw
-	## The redraw function will get the new information
-	##
-	def check_new_song(self):
+	def change_song(self):
+		if self.track.title != self.player.last_song:
+			self.player.last_song = self.track.title
+			if self.dockyManager:
+				self.dockyManager.set_waiting()
+			g.debug("COVER PATH:"+ self.track.cover)
+			if (self.track.cover == "" and self.player.active) or not os.path.exists(self.track.cover):
+				g.debug("No cover given")
+				if self.config.getboolean("AmazonCovers", "value"):
+					g.debug("Try to download cover")
+					self.track.cover = WEBServices.amazon_download_cover(self.trac.artist,
+						self.track.album, g)
+				else:
+					g.debug("No download (in config)")
+					self.track.cover = ""
+			if self.UIManager.albumcover_item:					
+				self.UIManager.albumcover_item.set_image(self.track.cover)
+			if self.dockyManager:
+				self.dockyManager.connect() #If its still not connected :D
+				self.dockyManager.set_cover(self.track.cover)
+				self.dockyManager.unset_waiting()
+			self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),
+				self.UIManager.get_height()),False)
+			g.info(_("Song Changed") + ': ' + self.track.title)
 			
-		if self.player.is_active(self.dbus_iface):
+	def check_song(self):
+		"""
+			Checks if player is active or not
+			if active load current song, controlls if it is different...
+		"""
+		active = self.player.is_active()
+		if active:
 			if not self.player.active: 
 				g.info("Player Active")
-				self.player.active = True
-				self.player.connect()
+				self.player.active = self.player.connect()
 			
-			if self.player.get_title() != self.player.last_song:
-				self.player.last_song = self.player.get_title()
-
-				if self.dockyManager:
-					self.dockyManager.set_waiting()
-				
-				if self.UIManager.albumcover_item:
-					#get the vars we need
-					cover =  self.player.get_cover_path()
-					artist = self.player.get_artist()
-					album =  self.player.get_album()
-					
-					#================================= GETTING COVER FROM AMAZON ============================== #
-					g.debug("COVER PATH:"+ cover)
-					if ( cover=="" or os.path.exists(cover)==False ):
-					#if (True):
-						g.debug("No cover given")
-						if int(self.config.get("AmazonCovers", "value")) == 1:
-							g.debug("Try to download cover")
-							cover = WEBServices.amazon_download_cover(artist, album, g)
-						else:
-							g.debug("No download (in config)")
-							cover = ""
-
-					self.UIManager.albumcover_item.set_image(cover)
-			
-					
-				if self.dockyManager:
-					self.dockyManager.connect()			#If its still not connecte :D
-					self.dockyManager.set_cover(cover)
-					self.dockyManager.unset_waiting()
-										
-				
-				self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),self.UIManager.get_height()),False)
-				try:
-					g.info(_("Song Changed: " + self.player.last_song))
-				except:
-					g.warning("Song Changed ???")
+			track = self.player.get_track()
+			if self.track.title != track.title:
+				self.track = track
+				self.change_song()
 		else:
-			g.debug("Player not started")
-
-		if not self.player.is_active(self.dbus_iface) and self.player.active:
-			g.warning("Player Stopped")
+			g.debug("Player not active")
 			self.player.active = False
-			self.player.last_song = ""
+			#self.player.last_song = ""
+			self.track = common.Track()
 			self.reset_info()
 			self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),self.UIManager.get_height()),False)
-			
 		
-		return True
+		#return (not active)
+		return False
 
 	
-	# ===================================== Set Callbacks ======= #
-	## This function is called every <b>2 seconds</b>, firsts checks if player is active,
-	## Then checks the status and if it is playing then will it will launch a screen redraw
-	## The redraw function will get the new information
-	##
+	# ============================ Set Callbacks =========================== #
 	def set_player_control_callbacks(self):
 		g.debug('Connecting player controls')
 		if self.UIManager.playercontrols_item:
@@ -556,7 +553,7 @@ class CoverGloobus:
 			if self.UIManager.playercontrols_item.next_button:
 				self.handler_next_id = self.UIManager.playercontrols_item.next_button.connect('button-press-event',self.player.next)
 	
-	# ===================================== Disconnect Callbacks ======= #			
+	# ========================== Disconnect Callbacks ====================== #			
 	## Disconetc the player controls so we can connect the new ones if player changed
 	def disconnect_player_controls(self):
 		g.debug('Disconnecting player controls')
@@ -571,34 +568,55 @@ class CoverGloobus:
 		if self.handler_next_id:
 			self.UIManager.playercontrols_item.next_button.disconnect(self.handler_next_id)
 			self.handler_next_id = None
-
     
-	# ============================ SIGUSR1_Handler =================== #
+	# ============================ SIGUSR1_Handler ========================= #
 	# When configuration changes itself and saved, sends the SIGUSR1 signal to covergloobus
 	# We handle it and init covergloobus with the new configuration    
 	def SIGUSR1_handler(self, signum, frame):
 		g.debug('SIGUSR1 catched')
 		self.init()
+
+	def state_handler(self, state=None, track=None, time=None):
+		#states: started, closed, playing, paused, stopped
+		if state:
+			self.player_state = state
+			if state == 'started':
+				print 'STARTED'
+				self.player.active = self.player.connect()
+			elif state == 'closed':
+				print 'CLOSED'
+				if self.player.active:
+					gobject.timeout_add(200, self.check_song)
+					self.player.active = False
+			elif state == 'playing':
+				print 'PLAYING'
+				if self.track.title == '':
+					self.check_song()
+				if self.UIManager.playercontrols_item:
+					self.UIManager.playercontrols_item.change_state(state)
+			elif state == 'paused':
+				print 'PAUSED'
+				if self.UIManager.playercontrols_item:
+					self.UIManager.playercontrols_item.change_state(state)
+			elif state == 'stopped':
+				print 'STOPPED'
+			else:
+				print state
+				
+		if track:
+			if track != True:
+				self.track = track
+				self.change_song()
+			else:
+				self.check_song()
 		
-	# ===================================== MAIN ===================================== #
-	## Main function
-	## It creates the window depending on the config file and then runs the main gtk bucle 
-	## It creates a timeout of 2 seconds to call <b>check_new_song</b> function
-	def main(self):        
-		self.init_dbus()										#Start dbus
-		self.init()												#Init configurations
-		gobject.timeout_add(2000, self.check_new_song)			#Set for check new songs
-		signal.signal(signal.SIGUSR1, self.SIGUSR1_handler)		#Connect the SIGUSR1 signal to its handler
-		
-		gtk.main()												
-		#try: gtk.main()
-		#except KeyboardInterrupt: print 'terminated'
-		return True
+	def player_handler(self, action):
+		pass
 
 if __name__ == '__main__':
 
 	#TRANSLATIONS
-	gettext.bindtextdomain('covergloobus', config.prefix+'/share/locale/')			##TODO GET IT FROM CONFIG
+	gettext.bindtextdomain('covergloobus', config.prefix+'/share/locale/') ##TODO GET IT FROM CONFIG
 	gettext.textdomain('covergloobus')
 	_ = gettext.gettext
 

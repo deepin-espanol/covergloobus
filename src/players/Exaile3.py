@@ -1,81 +1,223 @@
-#!/usr/bin/env python
-
-# Exaile
+# Copyright (C) 2009-2010 Gloobus Developers
+#
+#This program is free software; you can redistribute it and/or
+#modify it under the terms of the GNU General Public License
+#as published by the Free Software Foundation; either version 2
+#of the License, or (at your option) any later version.
+#
+#This program is distributed in the hope that it will be useful,
+#but WITHOUT ANY WARRANTY; without even the implied warranty of
+#MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#GNU General Public License for more details.
+#
+#You should have received a copy of the GNU General Public License
+#along with this program; if not, write to the Free Software
+#Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 import os
 import dbus
+import urllib
 from GenericPlayer import GenericPlayer
+from common import Track
 
 class Exaile3Player(GenericPlayer):
+    """
+        Exaile 0.3.x player plugin
+    """
     __name__ = 'Exaile3'
     __version__ = '0.1'
-    __author__ = 'Rune Svendsen <runesvend@gmail.com> & Jaap Broekhuizen <jaapz.b@gmail.com>'
+    __author__ = 'Rune Svendsen <runesvend@gmail.com>, Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = 'API to the Exaile Music Player'
-	
-    ns = "org.exaile.Exaile"
+    
     DBUS_NAME   = 'org.exaile.Exaile'
     DBUS_OBJECT = '/org/exaile/Exaile'
-	
+    
     dbus_object = None;
 
-    def is_active(self, dbus_iface):		#Is the player open?
-        if self.ns in dbus_iface.ListNames(): return True
-        else: return False
-
-    def connect(self):						#Connect with dbus
-        self.session_bus = dbus.SessionBus()
-        self.dbus_object = self.session_bus.get_object(self.DBUS_NAME, self.DBUS_OBJECT)
-
-    def get_title(self):					#Get Title
-	try:        	return self.dbus_object.GetTrackAttr('title')
-	except:	return ""
-
-    def get_album(self):					#Get Album
-	try:        	return self.dbus_object.GetTrackAttr('album')
-	except:	return ""
-        
-    def get_artist(self):					#Get Artist
-        try:		return self.dbus_object.GetTrackAttr('artist')
-	except:	return ""
-
-    def get_rating(self):					#Get Rating
-	#GetTrackAttr('__rating')) returns a string describing the rating in percent.
-	#	This string includes a decimal point and a zero following the decimal point,
-	#	so 3 out of 5 starts returns "60.0"
-	#this code works assuming that the rating that get_rating should return is "number of stars out of 5"
-    	try:        return int((float(self.dbus_object.GetTrackAttr('__rating')) * 5) / 100)
-        except:     return 0
-		
-    def get_cover_path(self):				#Get Cover Path and disable Exaile logo when no cover
-        version = str(self.dbus_object.GetVersion())
-        #print version
-        if version != "0.3.1+":
-			# there is no way to retrieve the cover path in version < 0.3.1
-            return ""
-        
-        path = str(self.dbus_object.GetCoverPath())
-        if len(path) == 0:
-            return ""
-            
-        #print path						#FOR DEBUGGING
-        path = path.replace("%20", " ")
-        
-        if path[:7] == "file://":
-            return path[7:]
+    def is_active(self):
+        """
+            Initializes class, begins dbus listening if DBUS_NAME is provided
+            @param d: dbus.Interface
+        """
+        if self.DBUS_NAME in self.dbus.ListNames():
+            return True
         else:
-            return path
-		
+            return False
+
+    def connect(self):
+        """
+            Connects player
+            @return: boolean, True if successful, False if not
+        """
+        self.session_bus = dbus.SessionBus()
+        self.dbus_object = self.session_bus.get_object(self.DBUS_NAME, 
+            self.DBUS_OBJECT)
+        if not self.connected:
+            self.session_bus.add_signal_receiver(self.playing_changed_handler, 
+                "StatusChange", 'org.freedesktop.MediaPlayer', 
+                self.DBUS_NAME, '/Player')
+            self.session_bus.add_signal_receiver(self.song_changed_handler, 
+                "TrackChange", 'org.freedesktop.MediaPlayer', 
+                self.DBUS_NAME, '/Player')
+            self.connected = True
+        return True
+            
+    def disconnect(self):
+        """
+            Disconnects player
+        """
+        if self.connected:
+            self.session_bus.remove_signal_receiver(self.playing_changed_handler, 
+                "StatusChange", 'org.freedesktop.MediaPlayer', 
+                self.DBUS_NAME, '/Player')
+            self.session_bus.remove_signal_receiver(self.song_changed_handler, 
+                "TrackChange", 'org.freedesktop.MediaPlayer', 
+                self.DBUS_NAME, '/Player')
+            self.connected = False
+
+    def get_title(self):
+        """
+            @return: string, title of current playing song
+        """
+        try:
+            return self.dbus_object.GetTrackAttr('title')
+        except:
+            return ""
+
+    def get_album(self):
+        """
+            @return: string, album name of current playing song
+        """
+        try:
+            return self.dbus_object.GetTrackAttr('album')
+        except:
+            return ""
+        
+    def get_artist(self):
+        """
+            @return: string, artist name of current playing song
+        """
+        try:
+            return self.dbus_object.GetTrackAttr('artist')
+        except:
+            return ""
+
+    def get_rating(self):
+        """
+            @return: integer, [0-5] value, representing rating of current
+                playing song
+        """
+        #GetTrackAttr('__rating')) returns a string describing the rating in percent.
+        #    This string includes a decimal point and a zero following the decimal point,
+        #    so 3 out of 5 starts returns "60.0"
+        #this code works assuming that the rating that get_rating should return is "number of stars out of 5"
+        try:
+            return int((float(self.dbus_object.GetTrackAttr('__rating')) * 5) / 100)
+        except:
+            return 0
+        
+    def get_cover_path(self, data=None):
+        """
+            @param data: dictionary, contains info about current playing song.
+                optional
+            @return: string, path to the album art image of current playing
+                songm, (not URI)
+        """
+        try:
+            if data:
+                cover = self.search_cover(data['location'],data)
+                if cover:
+                    return cover
+            cover = str(self.dbus_object.GetCoverData())
+            if cover:
+                cover = urllib.unquote(cover.encode('utf-8'))
+                if cover[:7] == "file://":
+                    cover = cover[7:]
+                return path
+        except:
+            return ''
+        
     def is_playing(self):
-	return self.dbus_object.IsPlaying()
+        """
+            @return: boolean, True if player is playing, False if not
+        """
+        return self.dbus_object.IsPlaying()
 
     def previous(self, widget, event):
-        print "previous"
+        """
+            Changes song to previous
+        """
         self.dbus_object.Prev()
 
     def play(self, widget, event):
-        print "play or pause"
+        """
+            Plays or pauses the player
+        """
         self.dbus_object.PlayPause()
 
     def next(self, widget, event):
-        print "next"
+        """
+            Changes song to next
+        """
         self.dbus_object.Next()
+        
+    def get_track(self, data=None):
+        """
+            Prepares a Track object with current playing song data
+            
+            @param data: dictionary, contains info about current playing song.
+                optional
+            @return: Track, object with current playing song data
+        """
+        if not data:
+            data = {
+                'title' : self.get_title(),
+                'album' : self.get_album(),
+                'artist': self.get_artist(),
+                'rating': self.get_rating(),
+                'genre' : self.dbus_object.GetTrackAttr('genre'),
+                'tracknumber' : self.dbus_object.GetTrackAttr('tracknumber'),
+                'year'  : self.dbus_object.GetTrackAttr('year'),
+                'location'    : self.dbus_object.GetTrackAttr('location')
+            }
+        else:
+            #data['rating'] = int((float(data['rating']) * 5) / 100)
+            data['rating'] = self.get_rating()
+        
+        track = Track(
+            title  = data['title'],
+            album  = data['album'],
+            artist = data['artist'],
+            genre  = data['genre'],
+            year   = data['year'],
+            rating = data['rating']
+            tracknumber = data['tracknumber'],
+            cover  = self.get_cover_path(data)
+        )
+        return track
+        
+# ================================= HANDLERS ================================= #
+
+    def playing_changed_handler(self, message):
+        """
+            Handles StatusChanged dbus signal, calls state_handler()
+            
+            @param message: list
+        """
+        state = int(message[0])
+        if state == 0:
+            self.state_handler(state='playing')
+        elif state == 1:
+            self.state_handler(state='paused')
+        elif state == 2:
+            self.state_handler(state='stopped')
+            
+    def song_changed_handler(self, message):
+        """
+            Handles TrackChanged dbus signal, calls state_handler()
+            
+            @param message: dictionary with current playing song stats
+        """
+        track = self.get_track(message)
+        self.state_handler(track=track)
+

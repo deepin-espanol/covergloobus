@@ -11,7 +11,7 @@
   <rating			x="200" y="120" width="20" height="20" spacing = "3" star="star.png" nostar="nostar.png" />
   <playercontrols spacing="0" x="106" y="298">
      <prev 			x="40"  y="113" src="prev.png"/> 
-     <play		 	x="70"  y="113" src="play.png"/> 
+     <play		 	x="70"  y="113" src="play.png" pause="pause.png"/> 
 	 <next 			x="100" y="113"	src="next.png"/> 
   </playercontrols>
   
