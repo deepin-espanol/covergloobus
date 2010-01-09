@@ -6,8 +6,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
-"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
-"POT-Creation-Date: 2010-01-05 15:49+0100\n"
+"Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
+"POT-Creation-Date: 2010-01-09 15:30+0100\n"
 "PO-Revision-Date: 2010-01-07 02:26+0000\n"
 "Last-Translator: Alexandr Grigorcea <Unknown>\n"
 "Language-Team: Russian <ru@li.org>\n"
@@ -17,33 +17,34 @@ msgstr ""
 "X-Launchpad-Export-Date: 2010-01-08 04:39+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
-#: src/covergloobus.py:281 src/docky.py:72
+#: src/covergloobus.py:326 src/docky.py:72
 msgid "About"
 msgstr "О программе"
 
-#: src/covergloobus.py:277 src/covergloobus-config.py:174
+#: src/covergloobus.py:318 src/covergloobus-config.py:158
 msgid "Always on top"
 msgstr "Поверх всех окон"
 
-#: src/covergloobus-config.py:205
+#: src/covergloobus-config.py:176
 msgid "Background opacity:"
 msgstr "Прозрачность фона"
 
-#: src/covergloobus.py:278
+#: src/covergloobus.py:320
 msgid "Blog"
 msgstr "Блог"
 
-#: src/covergloobus-config.py:214
-msgid "Cancel"
-msgstr "Отменить"
-
-#: src/covergloobus.py:275
+#: src/covergloobus.py:314
 msgid "Configure"
 msgstr "Настройка"
 
 #: src/docky.py:66 src/docky.py:67 src/docky.py:68
 msgid "Controls"
 msgstr "Управление"
+
+#: src/covergloobus-config.py:50
+#, fuzzy
+msgid "CoverGloobus Configuration"
+msgstr "Новая конфигурация сохранена"
 
 #: src/about.py:18
 msgid ""
@@ -53,15 +54,15 @@ msgstr ""
 "CoverGloobus. Взгляни по-другому на то,\n"
 " что ты слушаешь"
 
-#: src/covergloobus.py:279
+#: src/covergloobus.py:322
 msgid "Donate"
 msgstr "Пожертвовать"
 
-#: src/covergloobus-config.py:179
+#: src/covergloobus-config.py:111
 msgid "Enable Amazon Covers"
 msgstr "Включить загрузку обложек"
 
-#: src/covergloobus-config.py:184
+#: src/covergloobus-config.py:117
 msgid "Enable Covers on Docky"
 msgstr "Показывать обложки на панели"
 
@@ -69,7 +70,15 @@ msgstr "Показывать обложки на панели"
 msgid "Go to webpage"
 msgstr ""
 
-#: src/covergloobus-config.py:149
+#: src/covergloobus-config.py:262
+msgid "Host:"
+msgstr ""
+
+#: src/covergloobus-config.py:289
+msgid "Library:"
+msgstr ""
+
+#: src/covergloobus-config.py:220
 msgid "Lyric Engine:"
 msgstr "Для текстов использовать:"
 
@@ -93,35 +102,39 @@ msgstr ""
 msgid "No tabs found"
 msgstr "Аккорды песни не найдены"
 
+#: src/covergloobus-config.py:280
+msgid "Password:"
+msgstr ""
+
 #: src/docky.py:66
 msgid "Play/Pause"
 msgstr "Играть/Пауза"
 
-#: src/covergloobus-config.py:136
+#: src/covergloobus-config.py:124
 msgid "Player:"
 msgstr "Проигрыватель:"
+
+#: src/covergloobus-config.py:271
+msgid "Port:"
+msgstr ""
 
 #: src/docky.py:68
 msgid "Previous"
 msgstr "Предыдущая"
 
-#: src/covergloobus.py:282
+#: src/covergloobus.py:328
 msgid "Quit"
 msgstr "Выйти"
 
-#: src/covergloobus.py:280
+#: src/covergloobus.py:324
 msgid "Report a Bug"
 msgstr "Сообщить об ошибке"
 
-#: src/covergloobus-config.py:333
+#: src/covergloobus-config.py:395
 msgid "Running config in standalone mode"
 msgstr "Запуск конфигурации в обособленном режиме"
 
-#: src/covergloobus-config.py:213
-msgid "Save"
-msgstr "Сохранить"
-
-#: src/covergloobus-config.py:255
+#: src/covergloobus-config.py:331
 msgid "Saving new configuration"
 msgstr "Новая конфигурация сохранена"
 
@@ -129,19 +142,19 @@ msgstr "Новая конфигурация сохранена"
 msgid "Settings"
 msgstr "Параметры"
 
-#: src/covergloobus-config.py:199
+#: src/covergloobus-config.py:170
 msgid "Show Background"
 msgstr "Показать фон"
 
-#: src/covergloobus.py:273 src/docky.py:69
+#: src/covergloobus.py:310 src/docky.py:69
 msgid "Show Lyrics"
 msgstr "Показать текст"
 
-#: src/covergloobus-config.py:194
+#: src/covergloobus-config.py:105
 msgid "Show Status Icon"
 msgstr ""
 
-#: src/covergloobus.py:274 src/docky.py:70
+#: src/covergloobus.py:312 src/docky.py:70
 msgid "Show Tabs"
 msgstr "Показать вкладки"
 
@@ -149,34 +162,46 @@ msgstr "Показать вкладки"
 msgid "Song"
 msgstr "Композиция"
 
-#: src/covergloobus.py:519
-msgid "Song Changed: "
+#: src/covergloobus.py:514
+#, fuzzy
+msgid "Song Changed"
 msgstr "Новая песня: "
 
-#: src/covergloobus-config.py:99
+#: src/covergloobus-config.py:148
 msgid "Start Position x:"
 msgstr "Начальная позиция по X:"
 
-#: src/covergloobus-config.py:108
+#: src/covergloobus-config.py:154
 msgid "Start Position y:"
 msgstr "Начальная позиция по Y:"
 
-#: src/covergloobus-config.py:189
+#: src/covergloobus-config.py:164
 msgid "Stick to Desktop"
 msgstr "Прикрепить к Рабочему Столу"
 
-#: src/covergloobus.py:276
+#: src/covergloobus.py:316
 msgid "Stick to desktop"
 msgstr "Прикрепить к рабочему столу"
+
+#: src/covergloobus-config.py:236
+#, fuzzy
+msgid "Tab Engine:"
+msgstr "Для текстов использовать:"
 
 #: src/tabs/tabs.py:58
 msgid "Tabs"
 msgstr "Аккорды"
 
-#: src/covergloobus.py:146
+#: src/covergloobus.py:188
 msgid "Theme not found, setting default theme"
 msgstr ""
 
-#: src/covergloobus-config.py:117
+#: src/covergloobus-config.py:188
 msgid "Theme:"
 msgstr "Оформление:"
+
+#~ msgid "Cancel"
+#~ msgstr "Отменить"
+
+#~ msgid "Save"
+#~ msgstr "Сохранить"
