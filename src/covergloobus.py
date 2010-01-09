@@ -153,14 +153,18 @@ class CoverGloobus:
 		if self.config.get("Docky","value") == "1":
 			if not self.dockyManager:
 				self.dockyManager 		= docky(self, g)
-				gobject.timeout_add 	(4000, self.docky_connect)
+				g.debug("Show Covergloobus in taskbar")
 				self.win.set_property	("skip-taskbar-hint", False)
+				gobject.timeout_add 	(6000, self.docky_connect)
+				
 		else:
+			g.debug("Hide Covergloobus from taskbar")
 			self.win.set_property	("skip-taskbar-hint", True)
 			self.dockyManager = None
 
 	# ============================== Connect with Docky ==================== #
 	def docky_connect(self):
+		g.debug("DOCKY CONNECT!!!!!!!!!!!!!!!")
 		self.dockyManager.connect()
 		self.dockyManager.create_menu()
 		self.dockyManager.bind_signals()
@@ -487,7 +491,8 @@ class CoverGloobus:
 		cr.line_to	( x,y+r )                      	# Line to H
 		cr.curve_to	( x,y+r,x,y,x+r,y)      		# Curve to G
 		cr.fill		( )
-		
+	
+	#================== CHANGE_SONG ================#	
 	def change_song(self):
 		if self.track.title != self.player.last_song:
 			self.player.last_song = self.track.title
@@ -498,15 +503,16 @@ class CoverGloobus:
 				g.debug("No cover given")
 				if self.config.getboolean("AmazonCovers", "value"):
 					g.debug("Try to download cover")
-					self.track.cover = WEBServices.amazon_download_cover(self.trac.artist,
+					self.track.cover = WEBServices.amazon_download_cover(self.track.artist,
 						self.track.album, g)
 				else:
 					g.debug("No download (in config)")
 					self.track.cover = ""
 			if self.UIManager.albumcover_item:					
 				self.UIManager.albumcover_item.set_image(self.track.cover)
+
 			if self.dockyManager:
-				self.dockyManager.connect() #If its still not connected :D
+				#self.dockyManager.connect() #If its still not connected :D
 				self.dockyManager.set_cover(self.track.cover)
 				self.dockyManager.unset_waiting()
 			self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),
