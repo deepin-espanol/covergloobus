@@ -8,13 +8,13 @@ msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-01-05 15:49+0100\n"
-"PO-Revision-Date: 2010-01-07 02:34+0000\n"
+"PO-Revision-Date: 2010-01-07 19:43+0000\n"
 "Last-Translator: Alexandr Grigorcea <Unknown>\n"
 "Language-Team: Italian <it@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-01-07 04:50+0000\n"
+"X-Launchpad-Export-Date: 2010-01-10 07:18+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:281 src/docky.py:72
@@ -87,7 +87,7 @@ msgstr "Non è stato trovato alcun testo"
 
 #: src/lyrics/lyrics.py:52 src/tabs/tabs.py:53
 msgid "No song playing"
-msgstr ""
+msgstr "Nessuna canzone in riproduzione"
 
 #: src/tabs/tabs.py:50
 msgid "No tabs found"
@@ -175,7 +175,7 @@ msgstr "Tablature"
 
 #: src/covergloobus.py:146
 msgid "Theme not found, setting default theme"
-msgstr ""
+msgstr "Tema non trovato, imposto tema predefinito"
 
 #: src/covergloobus-config.py:117
 msgid "Theme:"
