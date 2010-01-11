@@ -172,7 +172,8 @@ class SpotifyPlayer(GenericPlayer):
             return False
             
     def connect(self):
-        self.timeout_id = gobject.timeout_add(2000, self.check_new_song)
+        if not self.timeout_id:
+            self.timeout_id = gobject.timeout_add(2000, self.check_new_song)
         return True
     
     def disconnect(self):

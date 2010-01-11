@@ -33,34 +33,42 @@ class MPDPlayer(GenericPlayer):
 
     def connect(self):
         if not self.timeout_id:
+            common.c.debug('MPD: registering timeout')
             self.timeout_id = gobject.timeout_add(2000, self.check_new_song)
             return self._connect()
         else:
+            common.c.debug('MPD: timeout already registered')
             return self.is_active()
 
     def _connect(self):
         try:
+            if self.connected:
+                common.c.debug('MPD: was connected, disconnecting')
+                self.client.disconnect()
+            common.c.debug('MPD: connecting')
             self.client.connect(self.config.get('MPD', 'host'),
                 self.config.getint('MPD', 'port'))
             if self.config.get('MPD', 'password') != '':
-                print 'password'
+                common.c.debug('MPD: using password')
                 self.client.password(self.config.get('MPD', 'password'))
             self.connected = True
-            print 'connected'
+            common.c.debug('MPD: connection done')
             return True
         except:
-            print 'connection failed'
+            common.c.debug('MPD: connection failed')
             self.connected = False
             return False
    
     def disconnect(self):
         if self.connected:
             try:
+                common.c.debug('MPD: disconnecting')
                 self.client.disconnect()
             except:
                 pass
             self.connected = False
         if self.timeout_id:
+            common.c.debug('MPD: removing timeout')
             gobject.source_remove(self.timeout_id)
             
     def check_new_song(self):
@@ -68,8 +76,9 @@ class MPDPlayer(GenericPlayer):
         return True
         
     def get_track(self):
+        #common.c.debug('MPD: preparing track')
         data = self.client.currentsong()
-        if self.last_track.title == data['title']
+        if self.last_track.title == data['title']:
             return self.last_track
         path = self.config.get('MPD', 'path')
         if path[-1:] != '/':
@@ -90,6 +99,7 @@ class MPDPlayer(GenericPlayer):
             self.client.status()
             return True
         except:
+            common.c.debug('MPD: maybe not active, trying to reconnect')
             try:
                 self._connect()
                 self.client.status()
@@ -128,7 +138,8 @@ class MPDPlayer(GenericPlayer):
     def is_playing(self):
         # Is the player playing?
         status = str(self.client.status())
-        if status['state'] == "play":
+        print status
+        if status == "play":
             return status
         else:
             return False
