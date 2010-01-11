@@ -212,7 +212,7 @@ class CoverGloobus:
 			self.UIManager.load_xml(theme + "/skin.xml")
 			g.debug("Theme name: "+ self.config.get("Theme","name"))
 			g.debug("Theme path: "+ self.config.get("Theme","path"))
-			if self.UIManager.playercontrols_item and self.player.is_playing():
+			if self.player.is_active() and self.UIManager.playercontrols_item and self.player.is_playing():
 				self.UIManager.playercontrols_item.change_state('playing')
 			
 			self.win.set_title('CoverGloobus')
