@@ -150,21 +150,23 @@ class QuodLibetPlayer(GenericPlayer):
         """
             Changes song to previous
         """
-        os.system('quodlibet --previous')
+        if self.active:
+            os.system('quodlibet --previous')
 
     def play(self ,widget, event):
         """
             Plays or pauses the player
         """
-        os.system('quodlibet --play-pause')
+        if self.active:
+            os.system('quodlibet --play-pause')
  
 
     def next(self ,widget, event):
         """
             Changes song to next
         """
-        print "Next" 
-        os.system('quodlibet --next')
+        if self.active:
+            os.system('quodlibet --next')
 
 # ============================== PRIVATE METHODS ============================= #
 

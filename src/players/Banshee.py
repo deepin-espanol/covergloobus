@@ -156,21 +156,23 @@ class BansheePlayer(GenericPlayer):
         """
             Changes song to previous
         """
-        dbus_obj = self.session_bus.get_object(self.DBUS_NAME, '/org/bansheeproject/Banshee/PlaybackController')
-        dbus_obj.Previous(True)    
+        if self.active:
+            self.session_bus.get_object(self.DBUS_NAME, '/org/bansheeproject/Banshee/PlaybackController').Previous(True)
 
     def play(self, widget, event):
         """
             Plays or pauses the player
         """
-        self.dbus_object.TogglePlaying()
+        if self.active:
+            self.dbus_object.TogglePlaying()
         
     def next(self, widget, event):
         """
             Changes song to next
         """
-        dbus_obj = self.session_bus.get_object(self.DBUS_NAME, '/org/bansheeproject/Banshee/PlaybackController')
-        dbus_obj.Next(True)
+        if self.active:
+            dbus_obj = self.session_bus.get_object(self.DBUS_NAME, '/org/bansheeproject/Banshee/PlaybackController')
+            dbus_obj.Next(True)
 
     def get_track(self, data=None):
         """

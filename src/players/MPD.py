@@ -146,16 +146,19 @@ class MPDPlayer(GenericPlayer):
             
     def previous(self,widget,event):
         # Previous song
-        self.client.previous()
+        if self.active:
+            self.client.previous()
         
     def next(self,widget,event):
         # Next song
-        self.client.next()
+        if self.active:
+            self.client.next()
         
     def play(self,widget,event):
         # Toggle play/pause
-        status = self.client.status()
-        if status['state'] == "play":
-            self.client.pause(1)
-        else:
-            self.client.pause(0)
+        if self.active:
+            status = self.client.status()
+            if status['state'] == "play":
+                self.client.pause(1)
+            else:
+                self.client.pause(0)

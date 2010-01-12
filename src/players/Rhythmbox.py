@@ -145,20 +145,23 @@ class RhythmboxPlayer(GenericPlayer):
         """
             Changes song to previous
         """
-        self.playerAPI.previous()
+        if self.active:
+            self.playerAPI.previous()
 
     def play(self ,widget, event):
         """
             Plays or pauses the player
         """
-        self.playerAPI.playPause(True)
+        if self.active:
+            self.playerAPI.playPause(True)
  
 
     def next(self ,widget, event):
         """
             Changes song to next
         """
-        self.playerAPI.next()
+        if self.active:
+            self.playerAPI.next()
     
     def getProperty(self, name):
         try:
