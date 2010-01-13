@@ -479,7 +479,7 @@ class CoverGloobus:
 				g.debug("No cover given")
 				if self.config.getboolean("AmazonCovers", "value"):
 					g.debug("Try to download cover")
-					self.track.cover = WEBServices.amazon_download_cover(self.trac.artist,
+					self.track.cover = WEBServices.amazon_download_cover(self.track.artist,
 						self.track.album, g)
 				else:
 					g.debug("No download (in config)")
