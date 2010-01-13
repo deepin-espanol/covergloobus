@@ -155,7 +155,7 @@ class CoverGloobus:
 				self.dockyManager 		= docky(self, g)
 				g.debug("Show Covergloobus in taskbar")
 				self.win.set_property	("skip-taskbar-hint", False)
-				gobject.timeout_add 	(6000, self.docky_connect)
+				gobject.timeout_add 	(4000, self.docky_connect)
 				
 		else:
 			g.debug("Hide Covergloobus from taskbar")
@@ -518,7 +518,8 @@ class CoverGloobus:
 			self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),
 				self.UIManager.get_height()),False)
 			g.info(_("Song Changed") + ': ' + self.track.title)
-			
+	
+	#================ CHECK SONG =================#	
 	def check_song(self):
 		"""
 			Checks if player is active or not
