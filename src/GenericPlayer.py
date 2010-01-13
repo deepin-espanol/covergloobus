@@ -14,7 +14,7 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import dbus, gtk, os, urllib
+import dbus, gtk, os, urllib, re
 from gtk import gdk
 
 class GenericPlayer:
@@ -47,6 +47,9 @@ class GenericPlayer:
     
     DBUS_NAME = None
     DBUS_OBJECT = None
+
+    _last_cover = None
+    _last_dirname = None
     
     def __init__(self, d=None):
         """
@@ -111,14 +114,19 @@ class GenericPlayer:
             if unquote:
                 filename = urllib.unquote(filename.encode('utf-8'))
             dirname = os.path.dirname(filename)
-            for base in ('folder', 'cover', 'front', 'album', 'albumart', 'Folder', 'Cover', 'Front', 'Album'):
-                filename = os.path.join(dirname, '{0}.jpg'.format(base))
-                if os.path.exists(filename):
-                    return filename
-            if data:
-                filename = os.path.join(dirname, '{0} - {0}.jpg'.format(data['artist'], data['album']))
-                if os.path.exists(filename):
-                    return filename
+            if dirname == self._last_dirname:
+                return self._last_cover
+            add = ''
+            try:
+                add = '|{0} - {1}'.format(data['artist'], data['album'])
+            except:
+                pass
+            pattern = '^(folder|cover|front|album|albumart{0})\.(jpg|jpeg|png|gif)$'.format(add)
+            reg = re.compile(pattern, re.I)
+            for file in os.listdir(dirname):
+                if reg.match(file):
+                    self._last_cover = dirname + '/' + file
+                    return self._last_cover
         if data:
             pass
         return ''

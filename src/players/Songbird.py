@@ -141,19 +141,22 @@ class SongbirdPlayer(GenericPlayer):
         """
             Changes song to previous
         """
-        self.dbus_object.Prev()
+        if self.active:
+            self.dbus_object.Prev()
 
     def play(self, widget, event):
         """
             Plays or pauses the player
         """
-        self.dbus_object.Pause()
+        if self.active:
+            self.dbus_object.Pause()
 
     def next(self, widget, event):
         """
             Changes song to next
         """
-        self.dbus_object.Next()
+        if self.active:
+            self.dbus_object.Next()
         
     def get_track(self, data=None):
         """

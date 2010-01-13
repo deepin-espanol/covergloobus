@@ -144,19 +144,22 @@ class ExailePlayer(GenericPlayer):
         """
             Changes song to previous
         """
-        self.dbus_object.prev_track()
+        if self.active:
+            self.dbus_object.prev_track()
 
     def play(self, widget, event):
         """
             Plays or pauses the player
         """
-        self.dbus_object.play_pause()
+        if self.active:
+            self.dbus_object.play_pause()
 
     def next(self, widget, event):
         """
             Changes song to next
         """
-        self.dbus_object.next_track()
+        if self.active:
+            self.dbus_object.next_track()
 
     def get_track(self):
         if not self.is_playing():

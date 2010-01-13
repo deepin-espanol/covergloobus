@@ -24,8 +24,6 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-
-#All imports we need
 import sys
 import signal
 import gobject
@@ -44,6 +42,7 @@ import subprocess
 import gettext
 import config
 import WEBServices
+import thread
 
 from docky import*
 from colors import *
@@ -88,6 +87,8 @@ class CoverGloobus:
 	
 	track = common.Track()
 
+	docky_show = None
+
 	# ================================ MAIN ================================ #
 	## Main function
 	## Runs initialization methods, sets SIGUSR1 handler and
@@ -119,6 +120,7 @@ class CoverGloobus:
 		self.show_status_icon()
 		self.check_song()
 		self.win.queue_draw()
+		g.debug('Init done')
 	
 	# ============================== INIT DBUS ============================= #	
 	def init_dbus(self):
@@ -150,30 +152,42 @@ class CoverGloobus:
 	# ============================== INIT DOCKY ============================ #
 	def init_docky(self):
 		# If docky, show in taskbar
-		if self.config.get("Docky","value") == "1":
+		if self.config.getboolean("Docky","value"):
 			if not self.dockyManager:
 				self.dockyManager 		= docky(self, g)
-				g.debug("Show Covergloobus in taskbar")
-				self.win.set_property	("skip-taskbar-hint", False)
-				gobject.timeout_add 	(4000, self.docky_connect)
-				
+				if self.dockyManager.is_active():
+					gobject.timeout_add 	(2000, self.docky_connect)
+				else:
+					self.dockyManager = None
+			self.win.set_property	("skip-taskbar-hint", False)
 		else:
-			g.debug("Hide Covergloobus from taskbar")
+			if self.dockyManager:
+				self.dockyManager.disconnect()
+				self.dockyManager = None
 			self.win.set_property	("skip-taskbar-hint", True)
-			self.dockyManager = None
 
 	# ============================== Connect with Docky ==================== #
 	def docky_connect(self):
-		g.debug("DOCKY CONNECT!!!!!!!!!!!!!!!")
 		self.dockyManager.connect()
 		self.dockyManager.create_menu()
 		self.dockyManager.bind_signals()
+		self.player.last_song = None
+		self.track = common.Track()
+		self.check_song()
+		return False
 
 	# ============================== DRAW WINDOW =========================== #        
 	def draw_window(self):
+		if self.docky_show == None:
+			self.docky_show = self.config.getboolean("Docky","value")
+		elif self.docky_show != self.config.getboolean("Docky","value"):
+			self.docky_show = self.config.getboolean("Docky","value")
+			new_window = True
+		else:
+			new_window = False
 		theme = self.config.get("Theme","path")
 		g.debug("Theme: " + theme)
-		if self.win == None or self.UIManager == None or self.UIManager.theme_path != theme:
+		if self.win == None or self.UIManager == None or self.UIManager.theme_path != theme or new_window:
 			if self.win != None:
 				g.debug("Removing old window")
 				self.win.disconnect(self.win.gloobus_expose_id)
@@ -198,7 +212,7 @@ class CoverGloobus:
 			self.UIManager.load_xml(theme + "/skin.xml")
 			g.debug("Theme name: "+ self.config.get("Theme","name"))
 			g.debug("Theme path: "+ self.config.get("Theme","path"))
-			if self.UIManager.playercontrols_item and self.player.is_playing():
+			if self.player.is_active() and self.UIManager.playercontrols_item and self.player.is_playing():
 				self.UIManager.playercontrols_item.change_state('playing')
 			
 			self.win.set_title('CoverGloobus')
@@ -330,9 +344,8 @@ class CoverGloobus:
 		about 	= gtk.MenuItem(_("About"))
 		self.menu.append (about);
 		quit 	= gtk.MenuItem(_("Quit"))
-		self.menu.append (quit);
+		self.menu.append (quit)
 		
-        
 		stick.set_active(self.config.getboolean("DesktopStick","value"))
 		ontop.set_active(self.config.getboolean("StartPosition","ontop"))
         
@@ -353,7 +366,7 @@ class CoverGloobus:
 	##
 	def menu_option_lyrics(self,widget,event):
 		l = Lyrics(self.config,g)
-		l.show_lyrics(self.player.get_artist(), self.player.get_title());
+		l.show_lyrics(self.player.get_artist(), self.player.get_title())
 
 	def menu_option_tabs(self,widget,event):
 	    t = Tabs(self.config,g)
@@ -420,48 +433,12 @@ class CoverGloobus:
 		if self.config.getboolean('Background', 'show'):
 			(width, height) = widget.get_size() #Get window size
 			self.draw_nice_background(cr,width,height) #Draw the nice background
-			
-		if self.UIManager.titlename_item:
-			self.UIManager.titlename_item.set_text(self.track.title)
-
-		if self.UIManager.albumname_item:
-			self.UIManager.albumname_item.set_text(self.track.album)
 		
-		if self.UIManager.artistname_item:
-			self.UIManager.artistname_item.set_text(self.track.artist)
-
-		if self.UIManager.rating_item:
-			self.UIManager.rating_item.set_rating(self.track.rating)
-			
 		for i in self.UIManager.items[:]:	#Draw each interface item
 		    i.draw(cr)
 		    
-		if self.dockyManager:
-			self.dockyManager.set_title(self.track.artist, self.track.title)
-	
 		return False
 
-	# ===================================== Reset info ===================================== #
-	##
-	## This function resets the info so when the player is closed the data is cleared
-	def reset_info(self):
-		if self.UIManager.titlename_item:
-			self.UIManager.titlename_item.set_text("")
-
-		if self.UIManager.albumname_item:
-			self.UIManager.albumname_item.set_text("")
-		
-		if self.UIManager.artistname_item:
-			self.UIManager.artistname_item.set_text("")
-
-		if self.UIManager.rating_item:
-			self.UIManager.rating_item.set_rating(0)
-		
-		if self.UIManager.albumcover_item:	
-			self.UIManager.albumcover_item.set_image(None)
-		
-		if self.dockyManager:
-			self.dockyManager.set_cover("")
 	# ===================================== Draw Nice Backgroun ===================================== #
 	## 
 	## @param cr Cairo context
@@ -491,8 +468,7 @@ class CoverGloobus:
 		cr.line_to	( x,y+r )                      	# Line to H
 		cr.curve_to	( x,y+r,x,y,x+r,y)      		# Curve to G
 		cr.fill		( )
-	
-	#================== CHANGE_SONG ================#	
+		
 	def change_song(self):
 		if self.track.title != self.player.last_song:
 			self.player.last_song = self.track.title
@@ -503,7 +479,7 @@ class CoverGloobus:
 				g.debug("No cover given")
 				if self.config.getboolean("AmazonCovers", "value"):
 					g.debug("Try to download cover")
-					self.track.cover = WEBServices.amazon_download_cover(self.track.artist,
+					self.track.cover = WEBServices.amazon_download_cover(self.trac.artist,
 						self.track.album, g)
 				else:
 					g.debug("No download (in config)")
@@ -511,15 +487,27 @@ class CoverGloobus:
 			if self.UIManager.albumcover_item:					
 				self.UIManager.albumcover_item.set_image(self.track.cover)
 
+			if self.UIManager.titlename_item:
+				self.UIManager.titlename_item.set_text(self.track.title)
+
+			if self.UIManager.albumname_item:
+				self.UIManager.albumname_item.set_text(self.track.album)
+		
+			if self.UIManager.artistname_item:
+				self.UIManager.artistname_item.set_text(self.track.artist)
+
+			if self.UIManager.rating_item:
+				self.UIManager.rating_item.set_rating(self.track.rating)
+			
 			if self.dockyManager:
 				#self.dockyManager.connect() #If its still not connected :D
 				self.dockyManager.set_cover(self.track.cover)
+				self.dockyManager.set_title(self.track.artist, self.track.title)
 				self.dockyManager.unset_waiting()
 			self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),
 				self.UIManager.get_height()),False)
 			g.info(_("Song Changed") + ': ' + self.track.title)
-	
-	#================ CHECK SONG =================#	
+			
 	def check_song(self):
 		"""
 			Checks if player is active or not
@@ -534,16 +522,12 @@ class CoverGloobus:
 			track = self.player.get_track()
 			if self.track.title != track.title:
 				self.track = track
-				self.change_song()
 		else:
 			g.debug("Player not active")
 			self.player.active = False
-			#self.player.last_song = ""
 			self.track = common.Track()
-			self.reset_info()
 			self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),self.UIManager.get_height()),False)
-		
-		#return (not active)
+		self.change_song()
 		return False
 
 	

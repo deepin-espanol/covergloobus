@@ -81,13 +81,16 @@ class ListenPlayer(GenericPlayer):
             return ""
 
     def previous(self, widget, event):
-        self.dbus_object.previous(True)    
+        if self.active:
+            self.dbus_object.previous(True)    
 
     def play(self, widget, event):
-        self.dbus_object.play_pause()
+        if self.active:
+            self.dbus_object.play_pause()
         
     def next(self, widget, event):
-        self.dbus_object.next()
+        if self.active:
+            self.dbus_object.next()
     
     def get_track(self):
         data = {}
