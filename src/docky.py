@@ -113,7 +113,10 @@ class docky:
     def set_title(self, artist, song):
         self.g.debug("Docky: Set Title")
         if self.connected:
-            self.launcher_dbus.SetText(artist + " - " + song)
+            if artist == '' and song == '':
+                self.launcher_dbus.SetText('CoverGloobus')
+            else:
+                self.launcher_dbus.SetText(artist + " - " + song)
 
     def set_waiting(self):
         self.g.debug("Docky: Set Waiting")

@@ -205,6 +205,7 @@ class CoverGloobus:
 			g.debug("Drawing window")
 			self.win = gtk.Window() 
 			#self.win.set_type_hint(gtk.gdk.WINDOW_TYPE_HINT_DOCK)
+			self.win.set_icon_from_file(common.ICON_PATH)
 			self.win.set_property	("skip-taskbar-hint", True)
 			self.win.set_property	("skip-pager-hint", True)
 			self.win.set_keep_below(True)
@@ -580,25 +581,25 @@ class CoverGloobus:
 		if state:
 			self.player_state = state
 			if state == 'started':
-				print 'STARTED'
+				#print 'STARTED'
 				self.player.active = self.player.connect()
 			elif state == 'closed':
-				print 'CLOSED'
+				#print 'CLOSED'
 				if self.player.active:
 					gobject.timeout_add(200, self.check_song)
 					self.player.active = False
 			elif state == 'playing':
-				print 'PLAYING'
+				#print 'PLAYING'
 				if self.track.title == '':
 					self.check_song()
 				if self.UIManager.playercontrols_item:
 					self.UIManager.playercontrols_item.change_state(state)
 			elif state == 'paused':
-				print 'PAUSED'
+				#print 'PAUSED'
 				if self.UIManager.playercontrols_item:
 					self.UIManager.playercontrols_item.change_state(state)
 			elif state == 'stopped':
-				print 'STOPPED'
+				#print 'STOPPED'
 				self.track = common.Track()
 				self.change_song()
 			else:
