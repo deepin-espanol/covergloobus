@@ -139,6 +139,13 @@ class BansheePlayer(GenericPlayer):
         except:
             pass
         return ''
+
+    def get_state(self,state=None):
+        if not state:
+            state = self.dbus_object.GetCurrentState()
+        if state == 'idle':
+            return 'stopped'
+        return state
         
     
     def is_playing(self):

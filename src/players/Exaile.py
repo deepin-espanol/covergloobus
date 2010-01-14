@@ -128,6 +128,13 @@ class ExailePlayer(GenericPlayer):
         except:
             pass
         return ''
+
+    def get_state(self):
+        """
+            Returns players actual state.
+            @return: string - playing, paused, stopped
+        """
+        return self.dbus_object.status()
         
     def is_playing(self):
         """

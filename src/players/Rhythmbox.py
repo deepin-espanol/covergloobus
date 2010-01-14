@@ -133,7 +133,20 @@ class RhythmboxPlayer(GenericPlayer):
                 return filename
         except:
             pass
-        return '' 
+        return ''
+
+    def get_state(self):
+        """
+            Returns players actual state.
+            @return: string - playing, paused, stopped
+        """
+        if self.playerApi.getPlaying():
+            return 'playing'
+        else:
+            if self.playerAPI.getPlayingUri() == '':
+                return 'stopped'
+            else:
+                return 'paused'
 
     def is_playing(self):
         """

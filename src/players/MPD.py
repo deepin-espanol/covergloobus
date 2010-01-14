@@ -93,6 +93,19 @@ class MPDPlayer(GenericPlayer):
             tracknumber = data['track'],
             cover = self.search_cover(data['file'],data))
         return self.last_track
+
+    def get_state(self):
+        """
+            Returns players actual state.
+            @return: string - playing, paused, stopped
+        """
+        status = self.client.status()
+        if status['state'] == 'play':
+            return 'playing'
+        if status['state'] == 'pause':
+            return 'paused'
+        if status['state'] == 'stop':
+            return 'stopped'
         
     def is_active(self):
         try:

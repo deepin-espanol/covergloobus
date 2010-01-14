@@ -136,6 +136,20 @@ class Exaile3Player(GenericPlayer):
                 return path
         except:
             return ''
+
+    def get_state(self,data=None):
+        """
+            Returns players actual state.
+            @return: string - playing, paused, stopped
+        """
+        if not data:
+            data = self.dbus_object.GetStatus()
+        if data[0] == 0:
+            return 'playing'
+        if data[0] == 1:
+            return 'paused'
+        if data[0] == 2:
+            return 'stopped'
         
     def is_playing(self):
         """

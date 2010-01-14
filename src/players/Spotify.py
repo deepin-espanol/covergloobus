@@ -194,4 +194,5 @@ class SpotifyPlayer(GenericPlayer):
     def is_playing(self):
         return False
 
-
+    def get_state(self):
+        return 'playing'

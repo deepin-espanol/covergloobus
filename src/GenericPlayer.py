@@ -209,6 +209,13 @@ class GenericPlayer:
         """
         return ''
 
+    def get_state(self):
+        """
+            Returns players actual state.
+            @return: string - playing, paused, stopped
+        """
+        pass
+
     def is_playing(self):
         """
             @return: boolean, True if player is playing, False if not
