@@ -2,9 +2,25 @@
 import urllib
 import re
 import os
+from common import c
 
 # ==================== FETCH COVER FROM AMAZON.COM ============================== #
 def amazon_download_cover(artist, album, g):
+	# make the vars lower
+	try:
+		artist = artist.lower()
+		album = album.lower()
+	except:
+		return ""
+
+	# first check if we already have the cover
+	filepath = "~/.covers/"+artist+"-"+album+".jpg"
+	filepath = filepath.replace(" ","_")
+	filepath = os.path.expanduser(filepath)
+	
+	if os.path.isfile(filepath):
+		g.debug("Coverfile already exists!")
+		return filepath
 	
 	if artist == None:
 		g.warning("No Artist")
@@ -26,13 +42,6 @@ def amazon_download_cover(artist, album, g):
 		# no internets!!! go return nothing
 		g.warning("No internet connection!")
 		return ""
-		
-	# make the vars lower
-	try:
-		artist = artist.lower()
-		album = album.lower()
-	except:
-		return ""
 	
 	# check for ~/.covers
 	d = os.path.dirname(os.path.expanduser("~") + "/.covers/something.XXX")
@@ -41,15 +50,6 @@ def amazon_download_cover(artist, album, g):
 		g.debug("no .covers dir so creating it")
 		os.makedirs(d)
 
-	# first check if we already have the cover
-	filepath = "~/.covers/"+artist+"-"+album+".jpg"
-	filepath = filepath.replace(" ","_")
-	filepath = os.path.expanduser(filepath)
-	
-	if os.path.isfile(filepath):
-		g.debug("Coverfile already exists!")
-		return filepath
-	
 	# strip the vars from spaces
 	artist = artist.replace(" ", "+")
 	album = album.replace(" ", "+")

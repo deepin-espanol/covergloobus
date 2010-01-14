@@ -130,6 +130,15 @@ class GenericPlayer:
         if data:
             pass
         return ''
+
+    #def web_search_cover(self, data):
+    #    if self.config.getboolean("AmazonCovers", "value"):
+    #        g.debug("Try to download cover")
+    #        cover = WEBServices.amazon_download_cover(data['artist'],
+    #                self.track.album, g)
+	#			else:
+	#				g.debug("No download (in config)")
+	#				self.track.cover = ""
         
     def get_player_name(self):
         """

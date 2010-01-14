@@ -34,6 +34,7 @@ class absolutelyrics():
             lyric = m.group(1).replace("<br />", "\n")
             #print lyric        
             self.song = unicode.encode(song) +"\n" + unicode.encode(artist) + "\n\n" + lyric
+            lyric = re.sub('</?.+?>', '', lyric)
             return lyric
         else:
             return None
