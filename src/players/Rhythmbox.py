@@ -140,7 +140,7 @@ class RhythmboxPlayer(GenericPlayer):
             Returns players actual state.
             @return: string - playing, paused, stopped
         """
-        if self.playerApi.getPlaying():
+        if self.playerAPI.getPlaying():
             return 'playing'
         else:
             if self.playerAPI.getPlayingUri() == '':

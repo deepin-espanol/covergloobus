@@ -71,7 +71,6 @@ class docky:
                 if c == 10:
                     self.g.error("Docky: something gone wrong with docky :(")
                     sys.exit(1)
-            print self.launcher_path
             self.launcher_dbus = session_bus.get_object(self.DBUS_NAME, self.launcher_path)
             self.connected = True
         self.g.debug("Docky: Connection to DBUS done")

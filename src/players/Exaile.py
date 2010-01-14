@@ -65,7 +65,7 @@ class ExailePlayer(GenericPlayer):
             gobject.source_remove(self.timeout_id)
 
     def check_new_song(self):
-        self.state_handler(track=True)
+        self.state_handler(state=self.get_state(), track=True)
         return True
 
     def get_title(self):
@@ -169,7 +169,7 @@ class ExailePlayer(GenericPlayer):
             self.dbus_object.next_track()
 
     def get_track(self):
-        if not self.is_playing():
+        if self.get_state() == 'stopped':
             return Track()
         data = {}
         data['title'] = self.dbus_object.get_title()

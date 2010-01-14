@@ -109,16 +109,18 @@ class CoverGloobus:
 		self.config = common.config_load()
 		self.k_ctrl = False
 		self.ontop = self.config.getboolean("StartPosition","ontop")
-		self.init_player()
-		self.player.last_song = None
+		#self.player.last_song = ''
 		self.track = common.Track()
 		self.draw_window()
+		self.init_player()
+		self.change_song()
+		#self.draw_window()
 		self.init_docky()
 		self.win.set_keep_above(self.ontop)
 		self.set_player_control_callbacks()
 		self.create_menu()
 		self.show_status_icon()
-		self.check_song()
+		#self.check_song()
 		self.win.queue_draw()
 		g.debug('Init done')
 	
@@ -145,8 +147,15 @@ class CoverGloobus:
 			exec "self.player = " + p_name + "Player(self.dbus_iface)"	#Create the player 
 			self.player.set_handler(self.state_handler)
 			g.debug("Player loaded: " + p_name)
-			if self.player.is_active():
-				self.player.active = self.player.connect()
+		self.player.last_song = None
+		if self.player.is_active():
+			self.player.active = self.player.connect()
+			state = self.player.get_state()
+			if state != 'stopped':
+				self.track = self.player.get_track()
+				if state == 'playing' and self.UIManager.playercontrols_item:
+					self.UIManager.playercontrols_item.change_state('playing')
+			#self.change_song()
 		self.player.set_config(self.config)
     
 	# ============================== INIT DOCKY ============================ #
@@ -171,9 +180,10 @@ class CoverGloobus:
 		self.dockyManager.connect()
 		self.dockyManager.create_menu()
 		self.dockyManager.bind_signals()
-		self.player.last_song = None
-		self.track = common.Track()
-		self.check_song()
+		self.player.last_song = ''
+		#self.track = common.Track()
+		#self.check_song()
+		self.change_song()
 		return False
 
 	# ============================== DRAW WINDOW =========================== #        
@@ -212,8 +222,6 @@ class CoverGloobus:
 			self.UIManager.load_xml(theme + "/skin.xml")
 			g.debug("Theme name: "+ self.config.get("Theme","name"))
 			g.debug("Theme path: "+ self.config.get("Theme","path"))
-			if self.player.is_active() and self.UIManager.playercontrols_item and self.player.is_playing():
-				self.UIManager.playercontrols_item.change_state('playing')
 			
 			self.win.set_title('CoverGloobus')
 			self.win.set_position(gtk.WIN_POS_CENTER)
@@ -591,6 +599,8 @@ class CoverGloobus:
 					self.UIManager.playercontrols_item.change_state(state)
 			elif state == 'stopped':
 				print 'STOPPED'
+				self.track = common.Track()
+				self.change_song()
 			else:
 				print state
 				

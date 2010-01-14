@@ -68,11 +68,12 @@ class MPDPlayer(GenericPlayer):
                 pass
             self.connected = False
         if self.timeout_id:
+            self.state_handler(track='stopped')
             common.c.debug('MPD: removing timeout')
             gobject.source_remove(self.timeout_id)
             
     def check_new_song(self):
-        self.state_handler(track=True)
+        self.state_handler(state=self.get_state(), track=True)
         return True
         
     def get_track(self):
@@ -93,19 +94,6 @@ class MPDPlayer(GenericPlayer):
             tracknumber = data['track'],
             cover = self.search_cover(data['file'],data))
         return self.last_track
-
-    def get_state(self):
-        """
-            Returns players actual state.
-            @return: string - playing, paused, stopped
-        """
-        status = self.client.status()
-        if status['state'] == 'play':
-            return 'playing'
-        if status['state'] == 'pause':
-            return 'paused'
-        if status['state'] == 'stop':
-            return 'stopped'
         
     def is_active(self):
         try:
@@ -147,13 +135,25 @@ class MPDPlayer(GenericPlayer):
             return artist
         else:
             return ""
+
+    def get_state(self):
+        """
+            Returns players actual state.
+            @return: string - playing, paused, stopped
+        """
+        status = self.client.status()
+        if status['state'] == 'play':
+            return 'playing'
+        if status['state'] == 'pause':
+            return 'paused'
+        if status['state'] == 'stop':
+            return 'stopped'
         
     def is_playing(self):
         # Is the player playing?
-        status = str(self.client.status())
-        print status
-        if status == "play":
-            return status
+        status = self.client.status()
+        if status['state'] == "play":
+            return True
         else:
             return False
             

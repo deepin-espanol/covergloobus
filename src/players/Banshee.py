@@ -219,7 +219,7 @@ class BansheePlayer(GenericPlayer):
             
             @param message: string
         """
-        self.state_handler(state=str(message))
+        self.state_handler(state=self.get_state(message))
             
     def song_changed_handler(self, message,b=None,c=None):
         """
