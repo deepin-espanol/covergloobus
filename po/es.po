@@ -6,28 +6,28 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
-"Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
+"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-01-09 15:30+0100\n"
-"PO-Revision-Date: 2009-12-23 03:19+0000\n"
-"Last-Translator: mathgeek618 <Unknown>\n"
+"PO-Revision-Date: 2010-01-14 17:18+0000\n"
+"Last-Translator: tamalet <Unknown>\n"
 "Language-Team: Spanish <es@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2009-12-25 04:42+0000\n"
+"X-Launchpad-Export-Date: 2010-01-15 04:36+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:326 src/docky.py:72
 msgid "About"
-msgstr ""
+msgstr "¿Quiénes Somos?"
 
 #: src/covergloobus.py:318 src/covergloobus-config.py:158
 msgid "Always on top"
-msgstr "Siempre Visible"
+msgstr "Siempre visible"
 
 #: src/covergloobus-config.py:176
 msgid "Background opacity:"
-msgstr ""
+msgstr "Opacidad del fondo:"
 
 #: src/covergloobus.py:320
 msgid "Blog"
@@ -43,46 +43,47 @@ msgstr "Controles"
 
 #: src/covergloobus-config.py:50
 msgid "CoverGloobus Configuration"
-msgstr ""
+msgstr "Configuración del CoverGloobus"
 
 #: src/about.py:18
 msgid ""
 "CoverGloobus. See what you're listening to\n"
 " from another point of view"
 msgstr ""
+"CoverGloobus. Vea lo que está eschuchando\n"
+" desde otro punto de vista"
 
 #: src/covergloobus.py:322
 msgid "Donate"
-msgstr "Hacer Una Donación"
+msgstr "Hacer una donación"
 
 #: src/covergloobus-config.py:111
 msgid "Enable Amazon Covers"
-msgstr "Habilitar Carátulas de Amazon"
+msgstr "Habilitar carátulas de Amazon"
 
 #: src/covergloobus-config.py:117
 msgid "Enable Covers on Docky"
-msgstr "Habilitar Carátulas en Docky"
+msgstr "Habilitar carátulas en Docky"
 
 #: src/lyrics/lyrics.py:179 src/tabs/tabs.py:173
 msgid "Go to webpage"
-msgstr ""
+msgstr "Ir a la página en Internet"
 
 #: src/covergloobus-config.py:262
 msgid "Host:"
-msgstr ""
+msgstr "Dirección (host):"
 
 #: src/covergloobus-config.py:289
 msgid "Library:"
-msgstr ""
+msgstr "Biblioteca:"
 
 #: src/covergloobus-config.py:220
 msgid "Lyric Engine:"
-msgstr "Motor de Lyrics:"
+msgstr "Motor de letras de canciones"
 
 #: src/lyrics/lyrics.py:57
-#, fuzzy
 msgid "Lyrics"
-msgstr "Mostrar Lyrics"
+msgstr "Letras"
 
 #: src/docky.py:67
 msgid "Next"
@@ -90,19 +91,19 @@ msgstr "Siguiente"
 
 #: src/lyrics/lyrics.py:49
 msgid "No lyrics found"
-msgstr ""
+msgstr "No se encontró la letra"
 
 #: src/lyrics/lyrics.py:52 src/tabs/tabs.py:53
 msgid "No song playing"
-msgstr ""
+msgstr "Ninguna canción está siendo reproducida"
 
 #: src/tabs/tabs.py:50
 msgid "No tabs found"
-msgstr ""
+msgstr "No se encontró la tabulación"
 
 #: src/covergloobus-config.py:280
 msgid "Password:"
-msgstr ""
+msgstr "Contraseña:"
 
 #: src/docky.py:66
 msgid "Play/Pause"
@@ -114,7 +115,7 @@ msgstr "Reproductor:"
 
 #: src/covergloobus-config.py:271
 msgid "Port:"
-msgstr ""
+msgstr "Puerto:"
 
 #: src/docky.py:68
 msgid "Previous"
@@ -125,9 +126,8 @@ msgid "Quit"
 msgstr "Salir"
 
 #: src/covergloobus.py:324
-#, fuzzy
 msgid "Report a Bug"
-msgstr "Informar de un Error"
+msgstr "Reportar un error"
 
 #: src/covergloobus-config.py:395
 msgid "Running config in standalone mode"
@@ -135,7 +135,7 @@ msgstr "Ejecutar configuración en modo independiente"
 
 #: src/covergloobus-config.py:331
 msgid "Saving new configuration"
-msgstr ""
+msgstr "Grabando la nueva configuración"
 
 #: src/docky.py:71
 msgid "Settings"
@@ -143,65 +143,56 @@ msgstr "Configuración"
 
 #: src/covergloobus-config.py:170
 msgid "Show Background"
-msgstr ""
+msgstr "Mostrar el fondo"
 
 #: src/covergloobus.py:310 src/docky.py:69
 msgid "Show Lyrics"
-msgstr "Mostrar Lyrics"
+msgstr "Mostrar letras"
 
 #: src/covergloobus-config.py:105
 msgid "Show Status Icon"
-msgstr ""
+msgstr "Mostrar el ícono de estado"
 
 #: src/covergloobus.py:312 src/docky.py:70
 msgid "Show Tabs"
-msgstr "Mostrar Solapas"
+msgstr "Mostrar tabulaciones"
 
 #: src/docky.py:69 src/docky.py:70
 msgid "Song"
 msgstr "Canción"
 
 #: src/covergloobus.py:514
-#, fuzzy
 msgid "Song Changed"
-msgstr "Canción Cambiada: "
+msgstr "Ha cambiado la canción"
 
 #: src/covergloobus-config.py:148
 msgid "Start Position x:"
-msgstr "Posición Inicial x:"
+msgstr "Posición inicial x:"
 
 #: src/covergloobus-config.py:154
 msgid "Start Position y:"
-msgstr "Posición Inicial y:"
+msgstr "Posición inicial y:"
 
 #: src/covergloobus-config.py:164
 msgid "Stick to Desktop"
-msgstr ""
+msgstr "Pegar al escritorio"
 
 #: src/covergloobus.py:316
 msgid "Stick to desktop"
-msgstr ""
+msgstr "Pegar al escritorio"
 
 #: src/covergloobus-config.py:236
-#, fuzzy
 msgid "Tab Engine:"
-msgstr "Motor de Lyrics:"
+msgstr "Motor de tabulaciones"
 
 #: src/tabs/tabs.py:58
-#, fuzzy
 msgid "Tabs"
-msgstr "Mostrar Solapas"
+msgstr "Tabulaciones"
 
 #: src/covergloobus.py:188
 msgid "Theme not found, setting default theme"
-msgstr ""
+msgstr "Tema no encontrado, usando el tema predeterminado"
 
 #: src/covergloobus-config.py:188
 msgid "Theme:"
 msgstr "Tema:"
-
-#~ msgid "Cancel"
-#~ msgstr "Cancelar"
-
-#~ msgid "Save"
-#~ msgstr "Guardar"
