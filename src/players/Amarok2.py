@@ -143,6 +143,20 @@ class Amarok2Player(GenericPlayer):
             except:
                 pass
         return ''
+
+    def get_state(self, data=None):
+        """
+            Returns players actual state.
+            @return: string - playing, paused, stopped
+        """
+        if not data:
+            data = self.dbus_object.GetStatus()
+        if data[0] == 0:
+            return 'playing'
+        if data[0] == 1:
+            return 'paused'
+        if data[0] == 2:
+            return 'stopped'
         
     def is_playing(self):
         """
@@ -206,13 +220,7 @@ class Amarok2Player(GenericPlayer):
             
             @param message: list
         """
-        state = int(message[0])
-        if state == 0:
-            self.state_handler(state='playing')
-        elif state == 1:
-            self.state_handler(state='paused')
-        elif state == 2:
-            self.state_handler(state='stopped')
+        self.state_handler(state=self.get_state(message))
             
     def song_changed_handler(self, message):
         """

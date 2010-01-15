@@ -85,7 +85,7 @@ class QuodLibetPlayer(GenericPlayer):
             @return: string, title of current playing song
         """
         try:
-            return self.getProperty('title')
+            return self.dbus_object.CurrentSong()['title']
         except:
             return ""
 
@@ -94,7 +94,7 @@ class QuodLibetPlayer(GenericPlayer):
             @return: string, album name of current playing song
         """
         try:
-            return self.getProperty('album')
+            return self.dbus_object.CurrentSong()['album']
         except:
             return ""
         
@@ -103,7 +103,7 @@ class QuodLibetPlayer(GenericPlayer):
             @return: string, artist name of current playing song
         """
         try:
-            return self.getProperty('artist')
+            self.dbus_object.CurrentSong()['artist']
         except:
             return ""
 
@@ -113,7 +113,7 @@ class QuodLibetPlayer(GenericPlayer):
                 playing song
         """
         try:
-            return int(self.getProperty('~#rating'))
+            return round(float(self.dbus_object.CurrentSong()['~#rating']))
         except:
             return 0
 
@@ -138,12 +138,48 @@ class QuodLibetPlayer(GenericPlayer):
             pass
         return ''
 
+    def get_state(self):
+        """
+            Returns players actual state.
+            @return: string - playing, paused, stopped
+        """
+        if self.dbus_object.IsPlaying():
+            return 'playing'
+        else:
+            try:
+                self.dbus_object.CurrentSong()
+                return 'paused'
+            except:
+                return 'stopped'
+
+    def get_track(self, data=None):
+        """
+            Prepares a Track object with current playing song data
+            
+            @param data: dictionary, contains info about current playing song.
+                optional
+            @return: Track, object with current playing song data
+        """
+        if not data:
+            data = self.dbus_object.CurrentSong()
+        
+        track = Track(
+            title = data['title'],
+            album = data['album'],
+            artist= data['artist'],
+            rating= round(float(data['~#rating'])),
+            genre = data['genre'],
+            year  = data['date'],
+            tracknumber = data['tracknumber'],
+            cover = self.get_cover_path()
+        )
+        return track
 
     def is_playing(self):
         """
             @return: boolean, True if player is playing, False if not
         """
-        return self.systemOutput('quodlibet --status')[0:7] == 'playing'
+        return self.dbus_object.IsPlaying()
 
 
     def previous(self ,widget, event):
@@ -187,29 +223,6 @@ class QuodLibetPlayer(GenericPlayer):
         os.waitpid(process.pid, 0)
         return process.stdout.read().strip()
         
-    def get_track(self, data=None):
-        """
-            Prepares a Track object with current playing song data
-            
-            @param data: dictionary, contains info about current playing song.
-                optional
-            @return: Track, object with current playing song data
-        """
-        if not data:
-            data = self.dbus_object.CurrentSong()
-        
-        track = Track(
-            title = data['title'],
-            album = data['album'],
-            artist= data['artist'],
-            rating= round(float(data['~#rating'])),
-            genre = data['genre'],
-            year  = data['date'],
-            tracknumber = data['tracknumber'],
-            cover = self.get_cover_path()
-        )
-        return track
-        
 # ================================= HANDLERS ================================= #
     
     def playing_handler(self):
@@ -232,4 +245,3 @@ class QuodLibetPlayer(GenericPlayer):
         """
         track = self.get_track(message)
         self.state_handler(track=track)
-

@@ -18,6 +18,7 @@ import os
 import dbus
 import urllib
 from GenericPlayer import GenericPlayer
+import common
 from common import Track
 
 class SongbirdPlayer(GenericPlayer):
@@ -33,7 +34,8 @@ class SongbirdPlayer(GenericPlayer):
     DBUS_NAME   = 'org.mpris.songbird'
     DBUS_OBJECT = '/Player'
     
-    dbus_object = None;
+    dbus_object = None
+    _artwork_path = None
 
     def is_active(self):
         """
@@ -123,9 +125,30 @@ class SongbirdPlayer(GenericPlayer):
         try:
             if not data:
                 data = self.dbus_object.GetMetadata()
-            return self.search_cover(data['location'],data)
+            cover = self.search_cover(data['location'],data)
+            if cover:
+                return cover
+            cover = data['arturl']
+            if cover[:21] == 'resource://sb-artwork':
+                cover = self._get_artwork_path() + cover[21:]
+                return cover
         except:
-            return ''
+            pass
+        return ''
+
+    def get_state(self,data=None):
+        """
+            Returns players actual state.
+            @return: string - playing, paused, stopped
+        """
+        if not data:
+            data = self.dbus_object.GetStatus()
+        if data[0] == 0:
+            return 'playing'
+        if data[0] == 1:
+            return 'paused'
+        if data[0] == 2:
+            return 'stopped'
 
     def is_playing(self):
         """
@@ -182,6 +205,37 @@ class SongbirdPlayer(GenericPlayer):
             return track
         except:
             return Track()
+
+    def _get_artwork_path(self):
+        if self._artwork_path:
+            return self._artwork_path
+            
+        profile = open(common.HOME_PATH + '/.songbird2/profiles.ini')
+
+        found = False
+        relative = False
+        name = None
+        for line in profile:
+            line = line.strip()
+            data = line.split('=',1)
+            if len(data) == 2:
+                key = data[0].strip()
+                val = data[1].strip()
+                if key == 'Name' and val == 'default':
+                    found = True
+                if found and key == 'Path':
+                    name = val
+                if found and key == 'IsRelative':
+                    if val == '1':
+                        relative = True
+        if name:
+            if relative:
+                self._artwork_path = common.HOME_PATH + '/.songbird2/' + name + '/artwork'
+            else:
+                if self._artwork_path[1:] == '/':
+                    self._artwork_path = self._artwork_path[:-1]
+                self._artwork_path = name + '/artwork/'
+            return self._artwork_path
         
 # ================================= HANDLERS ================================= #
 
@@ -191,13 +245,7 @@ class SongbirdPlayer(GenericPlayer):
             
             @param message: list
         """
-        state = int(message[0])
-        if state == 0:
-            self.state_handler(state='playing')
-        elif state == 1:
-            self.state_handler(state='paused')
-        elif state == 2:
-            self.state_handler(state='stopped')
+        self.state_handler(state=self.get_state(message))
             
     def song_changed_handler(self, message):
         """

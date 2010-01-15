@@ -17,13 +17,7 @@ class lyricsmirkforce():
     
     
     def get_lyrics( self , artist, song ):
-        #artist_name = artist.replace(" ","_")
-        #artist_name = artist_name.replace("\'","")
         artist_name = self.prepare(artist, True)
-        #artist_name = urllib.quote(artist_name.encode('utf-8'))
-        #song_name = song.replace(" ","_")
-        #song_name = song_name.replace("\'","")
-        #song_name = urllib.quote(song_name.encode('utf-8'))
         song_name = self.prepare(song)
            
         URL = "http://lyrics.mirkforce.net/" + artist_name + "/" + song_name + ".txt"

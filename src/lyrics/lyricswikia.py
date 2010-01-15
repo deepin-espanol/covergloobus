@@ -3,6 +3,7 @@
 import urllib
 import re
 import lyrics
+import string
 
 
 class lyricswikia():
@@ -15,10 +16,12 @@ class lyricswikia():
     
     
     def get_lyrics( self , artist, song ):
-        artist_name = artist.replace(" ","_")
+        artist_name = string.capwords(artist)
+        artist_name = artist_name.replace(" ","_")
         artist_name = artist_name.replace("\'","")
         artist_name = urllib.quote(artist_name.encode('utf-8'))
-        song_name = song.replace(" ","_")
+        song_name = string.capwords(song)
+        song_name = song_name.replace(" ","_")
         song_name = song_name.replace("\'","")
         song_name = urllib.quote(song_name.encode('utf-8'))
            
@@ -36,17 +39,19 @@ class lyricswikia():
         regexp = re.compile ("<div class='lyricbox'>(.*)(?:<!--(.*?)<p>)",re.DOTALL)
         m = re.search(regexp, webcode)
 
-        try:
+        #try:
+        if m:
             lyric = m.group(1).replace("<br />", "\n")
             #(?:<div.*>)                 ==> Leading divs
             #(.*)                        ==> Finally the lyric
             regexp = re.compile ("(?:<div.*>)(.*)",re.DOTALL)
             m = re.search(regexp, lyric)
-            lyric =  m.group(1)
+            if m:
+                lyric =  m.group(1)
 
             lyric = lyrics.html_unescape(lyric)
             return lyric
-        except:
+        else:
             return "       No Lyric Found \n\nAnyway, You can fill it going to the webpage \n\n"
 
         

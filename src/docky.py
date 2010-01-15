@@ -71,7 +71,6 @@ class docky:
                 if c == 10:
                     self.g.error("Docky: something gone wrong with docky :(")
                     sys.exit(1)
-            print self.launcher_path
             self.launcher_dbus = session_bus.get_object(self.DBUS_NAME, self.launcher_path)
             self.connected = True
         self.g.debug("Docky: Connection to DBUS done")
@@ -114,7 +113,10 @@ class docky:
     def set_title(self, artist, song):
         self.g.debug("Docky: Set Title")
         if self.connected:
-            self.launcher_dbus.SetText(artist + " - " + song)
+            if artist == '' and song == '':
+                self.launcher_dbus.SetText('CoverGloobus')
+            else:
+                self.launcher_dbus.SetText(artist + " - " + song)
 
     def set_waiting(self):
         self.g.debug("Docky: Set Waiting")

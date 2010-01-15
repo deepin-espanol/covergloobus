@@ -139,6 +139,13 @@ class BansheePlayer(GenericPlayer):
         except:
             pass
         return ''
+
+    def get_state(self,state=None):
+        if not state:
+            state = self.dbus_object.GetCurrentState()
+        if state == 'idle':
+            return 'stopped'
+        return state
         
     
     def is_playing(self):
@@ -212,7 +219,7 @@ class BansheePlayer(GenericPlayer):
             
             @param message: string
         """
-        self.state_handler(state=str(message))
+        self.state_handler(state=self.get_state(message))
             
     def song_changed_handler(self, message,b=None,c=None):
         """
