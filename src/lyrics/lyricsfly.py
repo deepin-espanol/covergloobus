@@ -38,4 +38,4 @@ class lyricsfly():
 
     #==================== GET WEBPAGE ============================= #
     def get_webpage(self):
-        return self.URL
+        return 'http://lyricsfly.com/'
