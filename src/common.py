@@ -1,4 +1,25 @@
-import os, sys, gettext, ConfigParser, glob
+# Copyright (C) 2009-2010 Gloobus Developers
+#
+#This program is free software; you can redistribute it and/or
+#modify it under the terms of the GNU General Public License
+#as published by the Free Software Foundation; either version 2
+#of the License, or (at your option) any later version.
+#
+#This program is distributed in the hope that it will be useful,
+#but WITHOUT ANY WARRANTY; without even the implied warranty of
+#MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#GNU General Public License for more details.
+#
+#You should have received a copy of the GNU General Public License
+#along with this program; if not, write to the Free Software
+#Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+
+import cairo
+import ConfigParser
+import gettext
+import glob
+import os
+import sys
 import config
 from colors import *
 
@@ -135,6 +156,31 @@ class Track:
         
     def __str__(self):
         return self.artist + ', ' + self.title + ', ' + self.album + ', ' + str(self.rating) + ', ' + self.cover + ', ' + self.genre
+
+def draw_background(context, width, height, opacity=0.8, r=12):
+    """
+        This function draws a nice semiblack background using cairo.
+        
+        @param context: Cairo context
+        @param width: width of the rectangle to draw
+        @param height: height of the rectangle to draw
+        @param opacity: background opacity
+        @param r: background roundness
+        @return: None
+    """
+    context.set_operator(cairo.OPERATOR_OVER);
+    context.set_source_rgba (0, 0, 0, opacity)
+        
+    context.move_to (r, 0)
+    context.line_to (width - r, 0)
+    context.curve_to(width - r, 0, width, 0, width, r )
+    context.line_to (width, height - r )
+    context.curve_to(width, height - r, width , height, width - r, height)
+    context.line_to (r, height)
+    context.curve_to(r, height, 0, height, 0, height - r)
+    context.line_to (0, r)
+    context.curve_to(0, r, 0, 0, r, 0)
+    context.fill    ()
    
 # ============================================================== #
 ABS_PATH = os.path.abspath(os.path.dirname(sys.argv[0]))

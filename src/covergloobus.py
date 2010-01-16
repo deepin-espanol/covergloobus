@@ -50,6 +50,7 @@ from ui import *
 from about import *
 
 import common
+import widgets
 
 sys.path.append(common.ABS_PATH + "/players")
 from GenericPlayer import *
@@ -273,30 +274,28 @@ class CoverGloobus:
 	##
 	## This function mask the buttons from mouse
 	def clicked(self, widget, event):
-		    g.debug("Button Pressed: " + str(event.button))
-		    try:
-			if event.button == 2:
-				l = Lyrics(self.config,g)
-				l.show_lyrics(self.player.get_artist(), self.player.get_title())
-
-			elif event.button == 1:
+		g.debug("Button Pressed: " + str(event.button))
+		if event.button == 1:
+			if event.type == gtk.gdk.BUTTON_PRESS:
 				stick = self.config.getboolean("DesktopStick", "value")
 				if not stick:
 					g.debug("Moving")
 					self.win.begin_move_drag(event.button, int(event.x_root), 
-                        int(event.y_root), event.time)
+						int(event.y_root), event.time)
 				else:
 					g.debug("Sticked to desktop, can't move!")
-
-			elif event.button == 3:
-					g.debug("Right Button Pressed, Launch menu")
-					self.menu.popup(None,None,None,3,event.get_time(),0)
-					
-		    except UnicodeError: 
-				print "Unicode title"
+			elif event.type == gtk.gdk._2BUTTON_PRESS:
+				if self.track.cover:
+					widgets.CoverWindow(self.track)
+		elif event.button == 2:
+			l = Lyrics(self.config,g)
+			l.show_lyrics(self.player.get_artist(), self.player.get_title())
+		elif event.button == 3:
+			g.debug("Right Button Pressed, Launch menu")
+			self.menu.popup(None,None,None,3,event.get_time(),0)
 			
-		    if not self.ontop:
-		    	self.win.set_keep_below(True)
+		if not self.ontop:
+			self.win.set_keep_below(True)
 	
 	#======================== STATUS ICON MENU ============================= #			
 	def status_icon_menu(self, icon, button, time):
