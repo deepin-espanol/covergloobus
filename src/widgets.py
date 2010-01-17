@@ -18,10 +18,16 @@ import cairo
 import gtk
 import os
 import common
+import gettext
+import gobject
+import pango
 
 class GloobusWindow(gtk.Window):
     def __init__(self):
+        gtk.rc_parse(common.ABS_PATH + '/gloobusgtk.rc')
+        
         # initilizing propertries
+        self._to_resize_id = None
         self._resize_show = False
         self._roundness = 10
         self._opacity = 0.8
@@ -37,6 +43,7 @@ class GloobusWindow(gtk.Window):
         self.set_app_paintable(True)
         self.set_colormap( self.get_screen().get_rgba_colormap())
         self.set_border_width(0)
+        self.set_icon_from_file(common.ICON_PATH)
         self._init_buttons()
 
         self.set_size_request(50, 50)
@@ -47,7 +54,7 @@ class GloobusWindow(gtk.Window):
         self.connect('button_press_event', self.button_press_event)
 
         width, height = self.get_size()
-        self.container = gtk.HBox()
+        self.container = gtk.VBox()
         self.container.set_size_request(width-self._gap_left-self._gap_right,
             height-self._gap_top-self._gap_bottom)
 
@@ -206,6 +213,49 @@ class GloobusWindow(gtk.Window):
             width + self._gap_left + self._gap_right,
             height + self._gap_top + self._gap_bottom)
 
+    def resize(self, width, height):
+        gtk.Window.resize(self,
+            width + self._gap_left + self._gap_right,
+            height + self._gap_top + self._gap_bottom)
+
+    def smooth_resize(self, w, h):
+        print 'resize', w, 'x', h
+        width, height = self.get_size()
+        print 'resize from', width, 'x', height
+        if w > width:
+            self._to_resize_way_w = 1
+        else:
+            self._to_resize_way_w = -1
+        self._to_resize_width = self._to_resize_way_w*(w - width)
+        print self._to_resize_width
+        if h > height:
+            self._to_resize_way_h = 1
+        else:
+            self._to_resize_way_h = -1
+        self._to_resize_height = self._to_resize_way_h*(h - height)
+        print self._to_resize_height
+        self._to_resize_step_w = self._to_resize_width/10
+        print self._to_resize_step_w
+        self._to_resize_step_h = self._to_resize_height/10
+        print self._to_resize_step_h
+        if self._to_resize_id:
+            gobject.source_remove(self._to_resize_id)
+        self._to_resize_id = gobject.timeout_add(25, self._smooth_resize)
+
+    def _smooth_resize(self):
+        width, height = self.get_size()
+        if self._to_resize_width <= self._to_resize_step_w or self._to_resize_height <= self._to_resize_step_h:
+            self.resize(width + self._to_resize_way_w*self._to_resize_width,
+                height + self._to_resize_way_h*self._to_resize_height)
+            self._to_resize_id = None
+            return False
+        else:
+            self.resize(width + self._to_resize_way_w*self._to_resize_step_w,
+                height + self._to_resize_way_h*self._to_resize_step_h)
+            self._to_resize_width = self._to_resize_width - self._to_resize_step_w
+            self._to_resize_height = self._to_resize_height - self._to_resize_step_h
+            return True
+
 
 class CoverWindow(GloobusWindow):
     def __init__(self, track):
@@ -259,3 +309,141 @@ class CoverWindow(GloobusWindow):
     def keypressed(self, widget, event):
         if event.keyval == gtk.keysyms.Escape:
             self.destroy()
+            
+# =============================== LYRIC WINDOW =============================== #
+
+class LyricWindow(GloobusWindow):
+    def __init__(self, text, url):
+        GloobusWindow.__init__(self)
+        self.text = LyricText(text)
+        self.calc_sizes()
+        print 'lyric window: ',self.width,'x', self.height
+
+        self.scroll = gtk.ScrolledWindow()
+        viewport = gtk.Viewport()
+        viewport.add(self.text)
+        viewport.set_border_width(0)
+        viewport.set_shadow_type(gtk.SHADOW_NONE)
+        self.scroll.add(viewport)
+        self.scroll.set_policy(gtk.POLICY_AUTOMATIC, gtk.POLICY_AUTOMATIC)
+        self.scroll.set_shadow_type(gtk.SHADOW_NONE)
+        #self.scroll.set_size_request(self.width-10,self.height-40)
+        #self.set_text(text,url)
+        self.scroll.set_size_request(self.width,self.height-25)
+
+        self.button = LyricLabel(_("Go to webpage"))
+        #self.button = gtk.Label(_("Go to webpage"))
+        #self.button.modify_font(pango.FontDescription("Lucida Grande 12 bold"))
+        self.web = gtk.EventBox()
+        self.web.set_visible_window(False)
+        self.web.add(self.button)
+        self.web.connect('button-press-event',self.go_to_webpage)
+        self.web.connect("enter-notify-event", self.hover)
+        self.web.connect("leave-notify-event", self.unhover)
+
+        #self.add(self.scroll)
+        #self.add(self.web)
+        self.container.pack_start(self.scroll)
+        self.container.pack_end(self.web, False)
+
+    def set_waiting(self, wait):
+        self.set_text(wait, 'http://gloobus.net/')
+
+    def set_text(self, text, url):
+        self.text.set_text(text)
+        self.calc_sizes()
+        #self.scroll.set_size_request(self.width,self.height-25)
+        self.url = url
+
+    def calc_sizes(self):
+        tw = self.text.w+20
+        th = self.text.h+45
+        sw = gtk.gdk.screen_width()-200
+        sh = gtk.gdk.screen_height()-200
+        if tw < sw:
+            self.width = tw
+        else:
+            self.width = sw
+
+        if th < sh:
+            self.height = th
+        else:
+            self.height = sh
+        
+        #self.smooth_resize(self.width,self.height)
+        self.resize(self.width,self.height)
+
+    def hover(self, widget,event):
+        hand = gtk.gdk.Cursor(gtk.gdk.HAND2)
+        self.window.set_cursor(hand)
+        
+    def unhover(self,widget,event):
+        self.window.set_cursor(None)
+    
+    def go_to_webpage(self, widget, event):
+        print 'web'
+        #os.system("gnome-open " + self.url)
+        
+class LyricText(gtk.DrawingArea):
+    def __init__(self, text):
+        gtk.DrawingArea.__init__(self)
+        self.connect("expose_event", self.expose)
+        self.set_text(text)
+
+    def set_text(self, text):
+        self.text = text.strip().decode('utf-8')
+        self.calc_size()
+        self.queue_draw()
+
+    def expose(self, widget, event):
+        cr = widget.window.cairo_create()
+        cr.set_operator(cairo.OPERATOR_CLEAR)
+        cr.paint()
+        cr.set_operator(cairo.OPERATOR_OVER)
+        cr.set_source_rgba (0, 0, 0, 0.8)
+        cr.paint()
+        self.draw(cr)
+        return False
+
+    def draw(self, cr):
+        cr.select_font_face("Lucida Grande", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+        cr.set_font_size(12)
+        x = 5
+        y = 15
+        for line in self.text.splitlines():
+            # first some text shadow
+            cr.move_to(x-1,y)
+            cr.set_source_rgba(0.0, 0.0, 0.0,0.9)
+            cr.show_text(line)
+            # now white text
+            cr.move_to(x,y)
+            cr.set_source_rgb(1.0, 1.0, 1.0)
+            cr.show_text(line)
+            y = y + 15
+
+    def calc_size(self):
+        lines = len(self.text.splitlines())
+        self.h = lines*15+12
+        width = 40
+        for line in self.text.splitlines():
+            size = len(line)
+            if size > width:
+                width = size
+        self.w = width*6+30
+        self.set_size_request(self.w, self.h)
+        print 'lyric text: ',self.w,'x', self.h
+
+class LyricLabel(gtk.Label):
+    def __init__(self, label):
+        gtk.Label.__init__(self, label)
+        self.calc_size(label)
+        self.modify_font(pango.FontDescription("Lucida Grande 12 bold"))
+
+    def calc_size(self, text):
+        self.h = 25
+        self.w = len(text)*10 + 40
+        self.set_size_request(self.w, self.h)
+
+# ============================================================================ #
+
+_ = gettext.gettext

@@ -13,6 +13,7 @@ covergloobus_PYTHON = \
 	WEBServices.py \
 	docky.py \
 	GenericPlayer.py \
-	widgets.py
+	widgets.py \
+	lyricsearch.py
 
 

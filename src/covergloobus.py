@@ -48,6 +48,7 @@ from docky import*
 from colors import *
 from ui import *
 from about import *
+from lyricsearch import *
 
 import common
 import widgets
@@ -81,6 +82,7 @@ class CoverGloobus:
 	dockyManager 	= None
 	statusIcon 		= None
 	menu 			= None
+	lyrics          = None
 	
 	handler_play_id = None
 	handler_prev_id = None
@@ -116,6 +118,7 @@ class CoverGloobus:
 		self.init_player()
 		#self.draw_window()
 		self.init_docky()
+		self.init_lyrics()
 		self.change_song()
 		self.win.set_keep_above(self.ontop)
 		self.set_player_control_callbacks()
@@ -175,6 +178,14 @@ class CoverGloobus:
 				self.dockyManager.disconnect()
 				self.dockyManager = None
 			self.win.set_property	("skip-taskbar-hint", True)
+
+	# ============================== INIT LYRICS ============================ #
+	def init_lyrics(self):
+		if not self.lyrics:
+			self.lyrics = LyricSearch(self.config)
+		else:
+			self.lyrics.set_config(self.config)
+		
 
 	# ============================== Connect with Docky ==================== #
 	def docky_connect(self):
@@ -373,8 +384,9 @@ class CoverGloobus:
 	# ========================== MENU OPTION================================ #
 	##
 	def menu_option_lyrics(self,widget,event):
-		l = Lyrics(self.config,g)
-		l.show_lyrics(self.player.get_artist(), self.player.get_title())
+		#l = Lyrics(self.config,g)
+		#l.show_lyrics(self.player.get_artist(), self.player.get_title())
+		self.lyrics.load_lyrics(self.track)
 
 	def menu_option_tabs(self,widget,event):
 	    t = Tabs(self.config,g)

@@ -78,6 +78,8 @@ def config_default(conf=None):
     conf.set('Theme'        ,'path'    ,ABS_PATH + '/themes/BadChoice')
     conf.set('Player'       ,'name'    ,'Rhythmbox')        
     conf.set('Lyrics'       ,'name'    ,'lyricswikia')
+    conf.set('Lyrics'       ,'widget'  ,'0')
+    conf.set('Lyrics'       ,'window'  ,'new')
     conf.set('Tabs'         ,'name'    ,'ultimateguitar')
     conf.set('AmazonCovers' ,'value'   ,'1')
     conf.set('Docky'        ,'value'   ,'0')
