@@ -185,6 +185,7 @@ def draw_background(context, width, height, opacity=0.8, r=12):
     context.fill    ()
    
 # ============================================================== #
+
 ABS_PATH = os.path.abspath(os.path.dirname(sys.argv[0]))
 HOME_PATH = os.path.expanduser("~")
 CONFIG_PATH = HOME_PATH + '/.config/CoverGloobus/CoverGloobus.cfg'

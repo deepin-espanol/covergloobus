@@ -317,7 +317,6 @@ class LyricWindow(GloobusWindow):
         GloobusWindow.__init__(self)
         self.text = LyricText(text)
         self.calc_sizes()
-        print 'lyric window: ',self.width,'x', self.height
 
         self.scroll = gtk.ScrolledWindow()
         viewport = gtk.Viewport()
@@ -381,8 +380,7 @@ class LyricWindow(GloobusWindow):
         self.window.set_cursor(None)
     
     def go_to_webpage(self, widget, event):
-        print 'web'
-        #os.system("gnome-open " + self.url)
+        os.system("gnome-open " + self.url)
         
 class LyricText(gtk.DrawingArea):
     def __init__(self, text):
@@ -407,6 +405,7 @@ class LyricText(gtk.DrawingArea):
 
     def draw(self, cr):
         cr.select_font_face("Lucida Grande", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+        #cr.select_font_face("Aller", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
         cr.set_font_size(12)
         x = 5
         y = 15
@@ -424,14 +423,13 @@ class LyricText(gtk.DrawingArea):
     def calc_size(self):
         lines = len(self.text.splitlines())
         self.h = lines*15+12
-        width = 40
+        width = 20
         for line in self.text.splitlines():
             size = len(line)
             if size > width:
                 width = size
-        self.w = width*6+30
+        self.w = width*8+10
         self.set_size_request(self.w, self.h)
-        print 'lyric text: ',self.w,'x', self.h
 
 class LyricLabel(gtk.Label):
     def __init__(self, label):

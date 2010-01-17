@@ -389,8 +389,9 @@ class CoverGloobus:
 		self.lyrics.load_lyrics(self.track)
 
 	def menu_option_tabs(self,widget,event):
-	    t = Tabs(self.config,g)
-	    t.show_tabs(self.player.get_artist(), self.player.get_title())
+	    #t = Tabs(self.config,g)
+	    #t.show_tabs(self.player.get_artist(), self.player.get_title())
+	    self.lyrics.load_tabs(self.track)
 
 	def menu_option_config(self,widget,event):
 		g.debug("MENU OPTION: config")
