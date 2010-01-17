@@ -14,11 +14,20 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
+# todo: window as widget
+# todo: remove windows if config changed
+# todo: do something when song changes
+# todo: automatic refreshing on/off
+# todo: lyric caching (with on/off )
+# todo: window constant size ???
+# todo: if window is closed while thread download what happens?
+
 import common
 import widgets
 import gettext
 import threading
 import gobject
+from widgets import LyricWindow
 
 class LyricSearch:
     def __init__(self, config):
@@ -26,7 +35,7 @@ class LyricSearch:
         self.lyric_engines = {}
         self.tab_engines = {}
         self.windows = {
-            'lyric'  : None,
+            'lyrics'  : None,
             'tabs'   : None,
             'shared' : None
         }
@@ -51,44 +60,64 @@ class LyricSearch:
         self.config = config
         self.lyrics_source = config.get("Lyrics","name")
         self.tabs_source = config.get("Tabs","name")
+        self.conf_window = config.get("Lyrics","window")
+        self.try_all = config.getboolean("Lyrics","try_all")
 
     def song_changed(self, track):
         pass
 
     def load_lyrics(self, track):
-        if track.title != '' and track.artist != '':
-            win = widgets.LyricWindow(_('Searching ...'), 'http://gloobus.net/')
-            win.show_all()
-            win.set_title(_('CoverGloobus Lyrics'))
-            loader = LyricLoader(track,win, self.lyric_engines,
-                self.lyrics_source, _('No lyrics found')) #todo more than one engine from config
-            loader.start()
-        else:
-            win = widgets.LyricWindow(_('No song playing'), 'http://gloobus.net/')
-            win.show_all()
-            win.set_title(_('CoverGloobus Lyrics'))
+        self.load('lyrics', track)
 
     def load_tabs(self, track):
+        self.load('tabs', track)
+
+    def load(self, target, track):
+        if self.conf_window == 'new':
+            window = LyricWindow()
+        elif self.conf_window == 'separate':
+            if not self.windows[target]:
+                self.windows[target] = LyricWindow()
+            window = self.windows[target]
+            window.connect('destroy', self.remove_window, target)
+        elif self.conf_window == 'shared':
+            if not self.windows['shared']:
+                self.windows['shared'] = LyricWindow()
+            window = self.windows['shared']
+            window.connect('destroy', self.remove_window, 'shared')
+
+        if target == 'lyrics':
+            not_found = _('No lyrics found')
+            window.set_title(_('CoverGloobus Lyrics'))
+            engines = self.lyric_engines
+            source = self.lyrics_source
+        elif target == 'tabs':
+            not_found = _('No tabs found')
+            window.set_title(_('CoverGloobus Tabs'))
+            engines = self.tab_engines
+            source = self.tabs_source
+        
         if track.title != '' and track.artist != '':
-            win = widgets.LyricWindow(_('Searching ...'), 'http://gloobus.net/')
-            win.show_all()
-            win.set_title(_('CoverGloobus Lyrics'))
-            loader = LyricLoader(track,win, self.tab_engines,
-                self.tabs_source, _('No tabs found')) #todo more than one engine from config
+            window.set_text(_('Searching ...'), common.GLOOBUS_URL)
+            loader = LyricLoader(track,window, engines,
+                source, not_found, self.try_all)
             loader.start()
         else:
-            win = widgets.LyricWindow(_('No song playing'), 'http://gloobus.net/')
-            win.show_all()
-            win.set_title(_('CoverGloobus Lyrics'))
+            window.set_text(_('No song playing'), common.GLOOBUS_URL)
+        window.show_all()
+
+    def remove_window(self, widget, target):
+        self.windows[target] = None
+        
 
 class LyricLoader(threading.Thread):
-    def __init__(self, track, target, engines, source, bad, try_all=False):
+    def __init__(self, track, window, engines, source, not_found, try_all=False):
         threading.Thread.__init__(self)
         self.track = track
         self.engines = engines
         self.source = source
-        self.target = target
-        self.bad = bad
+        self.window = window
+        self.not_found = not_found
         self.try_all = try_all
 
     def run(self):
@@ -104,8 +133,8 @@ class LyricLoader(threading.Thread):
                     if text:
                         break
         if not text:
-            text = self.bad
-        gobject.idle_add(self.target.set_text, text, url)
+            text = self.not_found
+        gobject.idle_add(self.window.set_text, text, url)
 
 # ============================================================================ #
 gobject.threads_init()

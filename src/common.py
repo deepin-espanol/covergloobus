@@ -80,7 +80,10 @@ def config_default(conf=None):
     conf.set('Lyrics'       ,'name'    ,'lyricswikia')
     conf.set('Lyrics'       ,'widget'  ,'0')
     conf.set('Lyrics'       ,'window'  ,'new')
+    conf.set('Lyrics'       ,'refresh' ,'0')
+    conf.set('Lyrics'       ,'try_all' ,'0')
     conf.set('Tabs'         ,'name'    ,'ultimateguitar')
+    #conf.set('Tabs'         ,'try_all' ,'0')
     conf.set('AmazonCovers' ,'value'   ,'1')
     conf.set('Docky'        ,'value'   ,'0')
     conf.set('DesktopStick' ,'value'   ,'1')
@@ -190,9 +193,12 @@ ABS_PATH = os.path.abspath(os.path.dirname(sys.argv[0]))
 HOME_PATH = os.path.expanduser("~")
 CONFIG_PATH = HOME_PATH + '/.config/CoverGloobus/CoverGloobus.cfg'
 ICON_PATH = ABS_PATH + '/images/covergloobus.png'
+GLOOBUS_URL = 'http://gloobus.net/'
+
 gettext.bindtextdomain('covergloobus', config.prefix+'/share/locale/')
 gettext.textdomain('covergloobus')
 _ = gettext.gettext
+
 c = colors()
 for a in sys.argv:
     if a == '--debug':

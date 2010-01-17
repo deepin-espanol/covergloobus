@@ -218,9 +218,10 @@ class CoverGloobusConfig(gtk.Window):
         #=================== LYRICS ================== #
         box_lyrics = gtk.HBox()
         label_lyrics = gtk.Label(_("Lyric Engine:"))
-        label_lyrics.set_size_request(125,30)
+        label_lyrics.set_size_request(175,30)
+        label_lyrics.set_alignment(0.0, 0.5)
         self.entry_lyrics = gtk.combo_box_new_text()
-        self.entry_lyrics.set_size_request(250,30)
+        self.entry_lyrics.set_size_request(200,30)
         engines = common.get_lyric_engines()
         current = self.config.get("Lyrics","name")
         for i in range(len(engines)):
@@ -230,13 +231,15 @@ class CoverGloobusConfig(gtk.Window):
                 c.debug("Active:" + engines[i])
         box_lyrics.add(label_lyrics)
         box_lyrics.add(self.entry_lyrics)
+        box.add(box_lyrics)
         
         #=================== TABS ================== #
         box_tabs = gtk.HBox()
         label_tabs = gtk.Label(_("Tab Engine:"))
-        label_tabs.set_size_request(125,30)
+        label_tabs.set_size_request(175,30)
+        label_tabs.set_alignment(0.0, 0.5)
         self.entry_tabs = gtk.combo_box_new_text()
-        self.entry_tabs.set_size_request(250,30)
+        self.entry_tabs.set_size_request(200,30)
         engines = common.get_tab_engines()
         current = self.config.get("Tabs","name")
         for i in range(len(engines)):
@@ -246,9 +249,34 @@ class CoverGloobusConfig(gtk.Window):
                 c.debug("Active:" + engines[i])
         box_tabs.add(label_tabs)
         box_tabs.add(self.entry_tabs)
-
-        box.add(box_lyrics)
         box.add(box_tabs)
+
+        self.check_lyrics_try_all = gtk.CheckButton(label=_("Try other engines if nothing found"), use_underline=False)
+        self.check_lyrics_try_all.set_active(self.config.getboolean("Lyrics","try_all"))
+        box.add(self.check_lyrics_try_all)
+
+        #=================== WINDOW TARGET ================== #
+        self.lyric_window_targets = [
+            ('new'     , 'New window'),
+            ('separate', 'Separate windows'),
+            ('shared'  , 'Same window')
+        ]
+        box_window = gtk.HBox()
+        label_window = gtk.Label(_("Open lyrics and tabs in:"))
+        label_window.set_size_request(175,30)
+        label_window.set_alignment(0.0, 0.5)
+        self.entry_lyric_window = gtk.combo_box_new_text()
+        self.entry_lyric_window.set_size_request(200,30)
+        current = self.config.get("Lyrics","window")
+        i = 0
+        for entry in self.lyric_window_targets:
+            self.entry_lyric_window.append_text(entry[1])
+            if entry[0] == current:
+                self.entry_lyric_window.set_active(i)
+            i = i + 1
+        box_window.add(label_window)
+        box_window.add(self.entry_lyric_window)
+        box.add(box_window)
         
         return box
 
@@ -351,9 +379,9 @@ class CoverGloobusConfig(gtk.Window):
         self.config.set('Player', 'name', self.entry_player.get_active_text())        
         self.config.set('Lyrics', 'name', self.entry_lyrics.get_active_text())
         self.config.set('Tabs', 'name', self.entry_tabs.get_active_text())
-        self.config.set('AmazonCovers', 'value', str(int(self.check_amazon.get_active())))        #Amazon Covers
-        self.config.set('Docky', 'value', str(int(self.check_docky.get_active())))            #Docky
-        self.config.set('DesktopStick', 'value', str(int(self.check_stick.get_active())))    #Stick to Desktop
+        self.config.set('AmazonCovers', 'value', str(int(self.check_amazon.get_active())))
+        self.config.set('Docky', 'value', str(int(self.check_docky.get_active())))
+        self.config.set('DesktopStick', 'value', str(int(self.check_stick.get_active())))
         self.config.set('StatusIcon', 'value', str(int(self.check_status_icon.get_active())))
         self.config.set('Background', 'show', str(int(self.check_background.get_active())))
         self.config.set('Background', 'opacity', str(self.spin_opacity.get_value()))
@@ -361,6 +389,8 @@ class CoverGloobusConfig(gtk.Window):
         self.config.set('MPD', 'port', self.entry_mpd_port.get_text())
         self.config.set('MPD', 'password', self.entry_mpd_pass.get_text())
         self.config.set('MPD', 'path', self.entry_mpd_path.get_text())
+        self.config.set('Lyrics', 'try_all', str(int(self.check_lyrics_try_all.get_active())))
+        self.config.set('Lyrics', 'window', self.lyric_window_targets[self.entry_lyric_window.get_active()][0])
 
         common.config_save(self.config)
         

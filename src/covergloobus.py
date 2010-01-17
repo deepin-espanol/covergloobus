@@ -299,8 +299,7 @@ class CoverGloobus:
 				if self.track.cover:
 					widgets.CoverWindow(self.track)
 		elif event.button == 2:
-			l = Lyrics(self.config,g)
-			l.show_lyrics(self.player.get_artist(), self.player.get_title())
+			self.lyrics.load_lyrics(self.track)
 		elif event.button == 3:
 			g.debug("Right Button Pressed, Launch menu")
 			self.menu.popup(None,None,None,3,event.get_time(),0)
@@ -384,13 +383,9 @@ class CoverGloobus:
 	# ========================== MENU OPTION================================ #
 	##
 	def menu_option_lyrics(self,widget,event):
-		#l = Lyrics(self.config,g)
-		#l.show_lyrics(self.player.get_artist(), self.player.get_title())
 		self.lyrics.load_lyrics(self.track)
 
 	def menu_option_tabs(self,widget,event):
-	    #t = Tabs(self.config,g)
-	    #t.show_tabs(self.player.get_artist(), self.player.get_title())
 	    self.lyrics.load_tabs(self.track)
 
 	def menu_option_config(self,widget,event):
@@ -493,6 +488,7 @@ class CoverGloobus:
 	def change_song(self):
 		if self.track.title != self.player.last_song:
 			self.player.last_song = self.track.title
+			self.lyrics.song_changed(self.track)
 			if self.dockyManager:
 				self.dockyManager.set_waiting()
 			g.debug("COVER PATH:"+ self.track.cover)

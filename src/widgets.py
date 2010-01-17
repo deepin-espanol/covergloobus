@@ -313,7 +313,7 @@ class CoverWindow(GloobusWindow):
 # =============================== LYRIC WINDOW =============================== #
 
 class LyricWindow(GloobusWindow):
-    def __init__(self, text, url):
+    def __init__(self, text='CoverGloobus', url='http://gloobus.net/'):
         GloobusWindow.__init__(self)
         self.text = LyricText(text)
         self.calc_sizes()
@@ -405,7 +405,7 @@ class LyricText(gtk.DrawingArea):
 
     def draw(self, cr):
         cr.select_font_face("Lucida Grande", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-        #cr.select_font_face("Aller", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+        #cr.select_font_face("Freesans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
         cr.set_font_size(12)
         x = 5
         y = 15
@@ -433,9 +433,10 @@ class LyricText(gtk.DrawingArea):
 
 class LyricLabel(gtk.Label):
     def __init__(self, label):
-        gtk.Label.__init__(self, label)
+        gtk.Label.__init__(self)
         self.calc_size(label)
         self.modify_font(pango.FontDescription("Lucida Grande 12 bold"))
+        self.set_markup('<span foreground="white">'+label+'</span>')
 
     def calc_size(self, text):
         self.h = 25

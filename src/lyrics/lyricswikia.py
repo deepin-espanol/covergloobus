@@ -51,7 +51,8 @@ class lyricswikia():
             lyric = lyrics.html_unescape(lyric)
             return lyric
         else:
-            return "       No Lyric Found \n\nAnyway, You can fill it going to the webpage \n\n"
+            #return "       No Lyric Found \n\nAnyway, You can fill it going to the webpage \n\n"
+            return None
 
         
     #==================== GET WEBPAGE ============================= #
