@@ -14,10 +14,6 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-# todo: window as widget
-# todo: remove windows if config changed
-# todo: do something when song changes
-# todo: automatic refreshing on/off
 # todo: lyric caching (with on/off )
 # todo: window constant size ???
 # todo: if window is closed while thread download what happens?
@@ -61,10 +57,31 @@ class LyricSearch:
         self.lyrics_source = config.get("Lyrics","name")
         self.tabs_source = config.get("Tabs","name")
         self.conf_window = config.get("Lyrics","window")
+        if self.conf_window == 'new':
+            if self.windows['lyrics']:
+                self.windows['lyrics'].destroy()
+            if self.windows['tabs']:
+                self.windows['tabs'].destroy()
+            if self.windows['shared']:
+                self.windows['shared'].destroy()
+        elif self.conf_window == 'personal':
+            if self.windows['shared']:
+                self.windows['shared'].destroy()
+        elif self.conf_window == 'shared':
+            if self.windows['lyrics']:
+                self.windows['lyrics'].destroy()
+            if self.windows['tabs']:
+                self.windows['tabs'].destroy()
         self.try_all = config.getboolean("Lyrics","try_all")
+        self.widget = config.getboolean('Lyrics', 'widget')
+        self.refresh = config.getboolean('Lyrics', 'refresh')
 
     def song_changed(self, track):
-        pass
+        if self.refresh:
+            if self.windows['lyrics']:
+                self.load('lyrics', track)
+            if self.windows['tabs']:
+                self.load('tabs', track)
 
     def load_lyrics(self, track):
         self.load('lyrics', track)
@@ -85,6 +102,8 @@ class LyricSearch:
                 self.windows['shared'] = LyricWindow()
             window = self.windows['shared']
             window.connect('destroy', self.remove_window, 'shared')
+
+        window.set_widget(self.widget)
 
         if target == 'lyrics':
             not_found = _('No lyrics found')

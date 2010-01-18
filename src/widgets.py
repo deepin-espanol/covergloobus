@@ -345,6 +345,20 @@ class LyricWindow(GloobusWindow):
         self.container.pack_start(self.scroll)
         self.container.pack_end(self.web, False)
 
+        self._widget = False
+
+    def set_widget(self, widget):
+        if widget != self._widget:
+            self._widget = widget
+            if widget:
+                self.stick()
+                self.set_property("skip-taskbar-hint", True)
+                self.set_property("skip-pager-hint", True)
+            else:
+                self.unstick()
+                self.set_property("skip-taskbar-hint", False)
+                self.set_property("skip-pager-hint", False)
+
     def set_waiting(self, wait):
         self.set_text(wait, 'http://gloobus.net/')
 
