@@ -2,8 +2,8 @@
 
 import urllib
 import re
-import lyrics
 import string
+import common
 
 
 class lyricswikia():
@@ -48,7 +48,7 @@ class lyricswikia():
             if m:
                 lyric =  m.group(1)
 
-            lyric = lyrics.html_unescape(lyric)
+            lyric = common.html_unescape(lyric)
             return lyric
         else:
             #return "       No Lyric Found \n\nAnyway, You can fill it going to the webpage \n\n"

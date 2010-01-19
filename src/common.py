@@ -20,6 +20,7 @@ import gettext
 import glob
 import os
 import sys
+import re
 import config
 from colors import *
 
@@ -190,23 +191,52 @@ def draw_background(context, width, height, opacity=0.8, r=12):
 def get_pid():
     try:
         if os.path.exists('/tmp/covergloobus.pid'):
-                f = open('/tmp/covergloobus.pid', 'r')
-                pid = f.read()
+            f = open('/tmp/covergloobus.pid', 'r')
+            pid = f.read()
+            f.close()
+            if os.path.exists('/proc/' + pid + '/cmdline'):
+                f = open('/proc/' + pid + '/cmdline')
+                cmd = f.read()
                 f.close()
-                if os.path.exists('/proc/' + pid + '/cmdline'):
-                    f = open('/proc/' + pid + '/cmdline')
-                    cmd = f.read()
-                    f.close()
-                    if cmd.find('covergloobus.py') == -1:
-                        os.remove('/tmp/covergloobus.pid')
-                        pid = None
-                    else:
-                        pid = int(pid)
+                if cmd.find('covergloobus.py') == -1:
+                    os.remove('/tmp/covergloobus.pid')
+                    pid = None
+                else:
+                    pid = int(pid)
         else:
             pid = None
     except:
         pid = None
     return pid
+
+# ========================= HTML_UNESCAPE ================================ #
+## 
+## @param text The HTML (or XML) source text.
+## @return The plain text, as a Unicode string, if necessary.
+##
+## Removes HTML or XML character references and entities from a text string.
+## from Fredrik Lundh
+## http://effbot.org/zone/re-sub.htm#unescape-html
+def html_unescape(text):
+    def fixup(m):
+        text = m.group(0)
+        if text[:2] == "&#":
+            # character reference
+            try:
+                if text[:3] == "&#x":
+                    return unichr(int(text[3:-1], 16))
+                else:
+                    return unichr(int(text[2:-1]))
+            except ValueError:
+                pass
+        else:
+            # named entity
+            try:
+                text = unichr(htmlentitydefs.name2codepoint[text[1:-1]])
+            except KeyError:
+                pass
+        return text # leave as is
+    return re.sub("&#?\w+;", fixup, text)
    
 # ============================================================== #
 

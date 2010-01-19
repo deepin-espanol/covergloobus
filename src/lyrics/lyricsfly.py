@@ -3,7 +3,7 @@
 import urllib
 import urllib2
 import re
-import lyrics
+#import lyrics
 from xml.dom import minidom 
 
 class lyricsfly():

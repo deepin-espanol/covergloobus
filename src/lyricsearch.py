@@ -16,7 +16,6 @@
 
 # todo: lyric caching (with on/off )
 # todo: window constant size ???
-# todo: if window is closed while thread download what happens?
 
 import common
 import widgets
@@ -127,7 +126,9 @@ class LyricSearch:
         window.show_all()
 
     def remove_window(self, widget, target):
+        widget.loader.load_lock.acquire()
         widget.loader.load = False
+        widget.loader.load_lock.release()
         self.windows[target] = None
         
 
@@ -142,6 +143,7 @@ class LyricLoader(threading.Thread):
         self.try_all = try_all
 
         self.load = False
+        self.load_lock = threading.Lock()
 
     def run(self):
         text = self.engines[self.source].get_data(self.track.artist,
@@ -157,8 +159,10 @@ class LyricLoader(threading.Thread):
                         break
         if not text:
             text = self.not_found
+        self.load_lock.acquire()
         if self.load:
             gobject.idle_add(self.window.set_text, text, url)
+        self.load_lock.release()
 
 # ============================================================================ #
 gobject.threads_init()

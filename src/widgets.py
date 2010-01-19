@@ -134,11 +134,11 @@ class GloobusWindow(gtk.Window):
     def button_press_event(self,widget,event):
         if event.button == 1:
             self.begin_move_drag(event.button, int(event.x_root), int(event.y_root), event.time)
-        elif event.button == 2:
-            pass
-        elif event.button == 3:
-            if self.menu:
-                self.menu.popup(None,None,None,event.button,event.get_time())
+        #elif event.button == 2:
+            #pass
+        #elif event.button == 3:
+            #if self.menu:
+                #self.menu.popup(None,None,None,event.button,event.get_time())
     
     def draw_background(self, cr, w, h):
         r = self._roundness
@@ -316,6 +316,7 @@ class LyricWindow(GloobusWindow):
     def __init__(self, text='CoverGloobus', url='http://gloobus.net/'):
         GloobusWindow.__init__(self)
         self.text = LyricText(text)
+        self.url = url
         self.calc_sizes()
 
         self.scroll = gtk.ScrolledWindow()
@@ -326,19 +327,17 @@ class LyricWindow(GloobusWindow):
         self.scroll.add(viewport)
         self.scroll.set_policy(gtk.POLICY_AUTOMATIC, gtk.POLICY_AUTOMATIC)
         self.scroll.set_shadow_type(gtk.SHADOW_NONE)
-        #self.scroll.set_size_request(self.width-10,self.height-40)
-        #self.set_text(text,url)
         self.scroll.set_size_request(self.width,self.height-25)
 
         self.button = LyricLabel(_("Go to webpage"))
-        #self.button = gtk.Label(_("Go to webpage"))
-        #self.button.modify_font(pango.FontDescription("Lucida Grande 12 bold"))
         self.web = gtk.EventBox()
         self.web.set_visible_window(False)
         self.web.add(self.button)
-        self.web.connect('button-press-event',self.go_to_webpage)
-        self.web.connect("enter-notify-event", self.hover)
-        self.web.connect("leave-notify-event", self.unhover)
+        self.web.connect('button-press-event', lambda w,e: os.system("gnome-open " + self.url))
+        self.web.connect("enter-notify-event", lambda w,e: self.window.set_cursor(gtk.gdk.Cursor(gtk.gdk.HAND2)))
+        self.web.connect("leave-notify-event", lambda w,e: self.window.set_cursor(None))
+
+        self.create_menu()
 
         #self.add(self.scroll)
         #self.add(self.web)
@@ -347,6 +346,29 @@ class LyricWindow(GloobusWindow):
 
         self._widget = False
         self.loader = None
+
+    def create_menu(self):
+
+        toclipboard = gtk.MenuItem(_("Copy to clipboard"))
+        toclipboard.connect('activate', lambda w: gtk.clipboard_get().set_text(self.text.get_text()))
+        self.menu_add(toclipboard)
+
+        save = gtk.MenuItem(_("Save to file"))
+        save.connect('activate', self.save_to_file)
+        self.menu_add(save)
+
+        self.menu_add(gtk.SeparatorMenuItem())
+        
+        ontop = gtk.CheckMenuItem(_("Always on top"))
+        ontop.connect('activate', lambda w: self.set_keep_above(w.get_active()))
+        self.menu_add(ontop)
+
+        self.menu_add(gtk.SeparatorMenuItem())
+        
+        close = gtk.MenuItem(_("Close"))
+        close.connect('activate', lambda w: self.destroy())
+        self.menu_add(close)
+        
 
     def set_widget(self, widget):
         if widget != self._widget:
@@ -393,15 +415,32 @@ class LyricWindow(GloobusWindow):
         #self.smooth_resize(self.width,self.height)
         self.resize(self.width,self.height)
 
-    def hover(self, widget,event):
-        hand = gtk.gdk.Cursor(gtk.gdk.HAND2)
-        self.window.set_cursor(hand)
-        
-    def unhover(self,widget,event):
-        self.window.set_cursor(None)
-    
-    def go_to_webpage(self, widget, event):
-        os.system("gnome-open " + self.url)
+    def save_to_file(self, widget):
+        text = self.text.get_text()
+        chooser = gtk.FileChooserDialog('CoverGloobus - Save to ...',self,
+            gtk.FILE_CHOOSER_ACTION_SAVE,
+            (gtk.STOCK_CANCEL,gtk.RESPONSE_CANCEL,gtk.STOCK_SAVE,gtk.RESPONSE_OK))
+        chooser.set_icon_from_file(common.ICON_PATH)
+        response = chooser.run()
+        if response == gtk.RESPONSE_OK:
+            filename = chooser.get_filename()
+        else:
+            filename = None
+        chooser.destroy()
+        if filename and os.path.exists(filename):
+            md = gtk.Dialog('', self, gtk.DIALOG_DESTROY_WITH_PARENT, 
+                (gtk.STOCK_CANCEL,gtk.RESPONSE_CANCEL,gtk.STOCK_OK,gtk.RESPONSE_OK))
+            label = gtk.Label(_('A file named "{0}" already exists.  Do you want to replace it?').format(os.path.basename(filename)))
+            md.vbox.pack_start(label)
+            label.show()
+            response = md.run()
+            md.destroy()
+            if response == gtk.RESPONSE_CANCEL:
+                filename = None
+        if filename:
+            f = open(filename, 'w')
+            f.write(text)
+            f.close()
         
 class LyricText(gtk.DrawingArea):
     def __init__(self, text):
@@ -413,6 +452,9 @@ class LyricText(gtk.DrawingArea):
         self.text = text.strip().decode('utf-8')
         self.calc_size()
         self.queue_draw()
+
+    def get_text(self):
+        return self.text
 
     def expose(self, widget, event):
         cr = widget.window.cairo_create()
@@ -456,14 +498,8 @@ class LyricText(gtk.DrawingArea):
 class LyricLabel(gtk.Label):
     def __init__(self, label):
         gtk.Label.__init__(self)
-        #self.calc_size(label)
         self.modify_font(pango.FontDescription("Liberation Mono 12 bold"))
         self.set_markup('<span foreground="white">'+label+'</span>')
-
-    def calc_size(self, text):
-        self.h = 25
-        self.w = len(text)*10 + 40
-        self.set_size_request(self.w, self.h)
 
 # ============================================================================ #
 
