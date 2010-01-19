@@ -384,9 +384,13 @@ class LyricWindow(GloobusWindow):
 
     def set_loader(self, loader):
         if self.loader:
+            self.loader.load_lock.acquire()
             self.loader.load = False
+            self.loader.load_lock.release()
         self.loader = loader
+        self.loader.load_lock.acquire()
         self.loader.load = True
+        self.loader.load_lock.release()
 
     def set_waiting(self, wait):
         self.set_text(wait, 'http://gloobus.net/')
