@@ -285,6 +285,10 @@ class CoverGloobusConfig(gtk.Window):
         self.check_lyrics_refresh = gtk.CheckButton(label=_("Refresh lyrics/tabs when song changes"), use_underline=False)
         self.check_lyrics_refresh.set_active(self.config.getboolean("Lyrics","refresh"))
         box.add(self.check_lyrics_refresh)
+
+        self.check_lyrics_cache = gtk.CheckButton(label=_("Cache lyrics/tabs"), use_underline=False)
+        self.check_lyrics_cache.set_active(self.config.getboolean("Lyrics","cache"))
+        box.add(self.check_lyrics_cache)
         
         return box
 
@@ -401,6 +405,7 @@ class CoverGloobusConfig(gtk.Window):
         self.config.set('Lyrics', 'window', self.lyric_window_targets[self.entry_lyric_window.get_active()][0])
         self.config.set('Lyrics', 'widget', str(int(self.check_lyrics_widget.get_active())))
         self.config.set('Lyrics', 'refresh', str(int(self.check_lyrics_refresh.get_active())))
+        self.config.set('Lyrics', 'cache', str(int(self.check_lyrics_cache.get_active())))
 
         common.config_save(self.config)
         

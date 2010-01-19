@@ -35,8 +35,8 @@ class lyricsmirkforce():
         s = str.decode('utf-8')
         s = s.lower()
         if artist:
-            s = re.sub('^[Tt][Hh][Ee] ?', '', s)
-        s = re.sub('[\[\(](live|bonus|feat|ft).*?[\]|\)]', '', s)
+            s = re.sub('^[Tt][Hh][Ee]\s*', '', s)
+        s = re.sub('[\[\(]\s*(live|bonus|feat|ft).*?[\]\)]', '', s)
         s = s.encode('utf-8')
         s = s.translate(string.maketrans('',''), string.punctuation + ' -')
         s = urllib.quote(s)

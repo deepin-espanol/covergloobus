@@ -17,11 +17,15 @@
 # todo: lyric caching (with on/off )
 # todo: window constant size ???
 
+import gettext
+import gobject
+import os
+import re
+import string
+import threading
+
 import common
 import widgets
-import gettext
-import threading
-import gobject
 from widgets import LyricWindow
 
 class LyricSearch:
@@ -74,6 +78,8 @@ class LyricSearch:
         self.try_all = config.getboolean("Lyrics","try_all")
         self.widget = config.getboolean('Lyrics', 'widget')
         self.refresh = config.getboolean('Lyrics', 'refresh')
+        self.cache = config.getboolean('Lyrics', 'cache')
+        #self.cache_time = config.getint('Lyrics', 'cache_time')
 
     def song_changed(self, track):
         if self.refresh:
@@ -91,6 +97,7 @@ class LyricSearch:
     def load(self, target, track):
         if self.conf_window == 'new':
             window = LyricWindow()
+            window.connect('destroy', self.remove_window, None)
         elif self.conf_window == 'separate':
             if not self.windows[target]:
                 self.windows[target] = LyricWindow()
@@ -103,6 +110,8 @@ class LyricSearch:
             window.connect('destroy', self.remove_window, 'shared')
 
         window.set_widget(self.widget)
+        if window.loader:
+            self.remove_window(window,None)
 
         if target == 'lyrics':
             not_found = _('No lyrics found')
@@ -118,7 +127,7 @@ class LyricSearch:
         if track.title != '' and track.artist != '':
             window.set_text(_('Searching ...'), common.GLOOBUS_URL)
             loader = LyricLoader(track,window, engines,
-                source, not_found, self.try_all)
+                source, not_found, self.try_all, self.cache, target)
             window.set_loader(loader)
             loader.start()
         else:
@@ -129,11 +138,12 @@ class LyricSearch:
         widget.loader.load_lock.acquire()
         widget.loader.load = False
         widget.loader.load_lock.release()
-        self.windows[target] = None
+        if target:
+            self.windows[target] = None
         
 
 class LyricLoader(threading.Thread):
-    def __init__(self, track, window, engines, source, not_found, try_all=False):
+    def __init__(self, track, window, engines, source, not_found, try_all, cache, target):
         threading.Thread.__init__(self)
         self.track = track
         self.engines = engines
@@ -141,14 +151,21 @@ class LyricLoader(threading.Thread):
         self.window = window
         self.not_found = not_found
         self.try_all = try_all
+        self.cache = cache
+        #self.cache_time = cache_time
+        self.target = target
 
         self.load = False
         self.load_lock = threading.Lock()
 
     def run(self):
-        text = self.engines[self.source].get_data(self.track.artist,
-            self.track.title)
-        url = self.engines[self.source].get_webpage()
+        text = self.check_cache()
+        if text:
+            url = common.GLOOBUS_URL
+        else:
+            text = self.engines[self.source].get_data(self.track.artist,
+                self.track.title)
+            url = self.engines[self.source].get_webpage()
         
         if not text and self.try_all:
             for name, engine in self.engines.items():
@@ -159,10 +176,44 @@ class LyricLoader(threading.Thread):
                         break
         if not text:
             text = self.not_found
+        else:
+            self.save_cache(text)
+        
         self.load_lock.acquire()
         if self.load:
             gobject.idle_add(self.window.set_text, text, url)
         self.load_lock.release()
+
+    def check_cache(self):
+        if self.cache:
+            PATH = common.CACHE_PATH + self.target + '/'
+            filename = self.prepare(self.track.artist) + ' - ' + self.prepare(self.track.title)
+            if os.path.exists(PATH+filename):
+                f = open(PATH+filename, 'r')
+                data = f.read()
+                f.close()
+                return data
+        return None
+
+    def save_cache(self, data):
+        if self.cache:
+            PATH = common.CACHE_PATH + self.target + '/'
+            if not os.path.exists(PATH):
+                os.mkdir(PATH)
+            filename = self.prepare(self.track.artist) + ' - ' + self.prepare(self.track.title)
+            f = open(PATH+filename, 'w')
+            f.write(data)
+            f.close()
+
+    def prepare(self, str, artist=False):
+        s = str.decode('utf-8')
+        s = s.lower()
+        if artist:
+            s = re.sub('^the\s*', '', s)
+        s = re.sub('[\[\(]\s*(live|bonus|feat|ft).*?[\]\)]', '', s)
+        s = s.encode('utf-8')
+        s = s.translate(string.maketrans('',''), string.punctuation + ' -')
+        return s
 
 # ============================================================================ #
 gobject.threads_init()
