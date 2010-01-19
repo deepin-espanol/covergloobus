@@ -205,6 +205,8 @@ def get_pid():
                     pid = None
                 else:
                     pid = int(pid)
+            else:
+                pid = None
         else:
             pid = None
     except:
