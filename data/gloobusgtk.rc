@@ -1,0 +1,86 @@
+style "cg-colors"
+{
+    fg[NORMAL]       = "#ffffff"
+    fg[ACTIVE]       = "#000000"
+    fg[PRELIGHT]     = "#000000"
+    fg[SELECTED]     = "#000000"
+    fg[INSENSITIVE]  = "#000000"
+    bg[NORMAL]	     = "#000000"
+    bg[PRELIGHT]	 = "#000000"
+    bg[ACTIVE]       = "#000000"
+    bg[SELECTED]     = "#000000"
+    bg[INSENSITIVE]  = "#000000"
+    base[NORMAL]     = "#000000"
+    base[ACTIVE]     = "#000000"
+    base[PRELIGHT]   = "#000000"
+    base[INSENSITIVE]= "#000000"
+    base[SELECTED]   = "#000000"
+    text[NORMAL]     = "#000000"
+    text[INSENSITIVE]= "#000000"
+    text[SELECTED]   = "#000000"
+    text[ACTIVE]     = "#000000"
+    text[PRELIGHT]   = "#000000"
+}
+#class "GtkWidget"    style "cg-colors"
+
+style "cg-scrollbar" 
+{
+
+    GtkRange::trough_border = 0
+    GtkRange::slider_width = 12
+    GtkRange::stepper_size = 0
+
+    GtkScrollbar::min_slider_length = 30
+
+    engine "pixmap" 
+    {
+        image 
+        {
+            function        = BOX
+            recolorable     = TRUE
+            detail          = "trough"
+            file            = "images/zero.png"
+            border          = { 0, 0, 0, 0 }
+            stretch         = TRUE
+            orientation     = VERTICAL
+        }
+
+        image 
+        {
+            function        = BOX
+            recolorable     = TRUE
+            detail          = "trough"
+            file            = "images/zero.png"
+            border          = { 0, 0, 0, 0 }
+            stretch         = TRUE
+            orientation     = HORIZONTAL
+        }
+
+        image 
+        {
+            function        = SLIDER 
+            recolorable     = TRUE
+            file            = "images/scroll_h.png"
+            border          = { 8,8,0,0 }
+            stretch         = TRUE
+            overlay_file	= "images/scroll_h.png"
+            overlay_border	= { 8,8,0,0 }
+            overlay_stretch	= TRUE
+            orientation     = HORIZONTAL
+        }
+
+        image 
+        {
+            function        = SLIDER
+            recolorable     = TRUE
+            file            = "images/scroll_v.png"
+            border          = { 0,0,8,8 }
+            stretch         = TRUE
+            overlay_file	= "images/scroll_v.png"
+            overlay_border	= { 0,0,8,8 }
+            overlay_stretch	= TRUE
+            orientation     = VERTICAL
+        }
+    }
+}
+class "GtkScrollbar" style "cg-scrollbar"

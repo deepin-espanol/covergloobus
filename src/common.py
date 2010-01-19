@@ -1,4 +1,26 @@
-import os, sys, gettext, ConfigParser, glob
+# Copyright (C) 2009-2010 Gloobus Developers
+#
+#This program is free software; you can redistribute it and/or
+#modify it under the terms of the GNU General Public License
+#as published by the Free Software Foundation; either version 2
+#of the License, or (at your option) any later version.
+#
+#This program is distributed in the hope that it will be useful,
+#but WITHOUT ANY WARRANTY; without even the implied warranty of
+#MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#GNU General Public License for more details.
+#
+#You should have received a copy of the GNU General Public License
+#along with this program; if not, write to the Free Software
+#Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+
+import cairo
+import ConfigParser
+import gettext
+import glob
+import os
+import sys
+import re
 import config
 from colors import *
 
@@ -57,7 +79,14 @@ def config_default(conf=None):
     conf.set('Theme'        ,'path'    ,ABS_PATH + '/themes/BadChoice')
     conf.set('Player'       ,'name'    ,'Rhythmbox')        
     conf.set('Lyrics'       ,'name'    ,'lyricswikia')
+    conf.set('Lyrics'       ,'widget'  ,'0')
+    conf.set('Lyrics'       ,'window'  ,'new')
+    conf.set('Lyrics'       ,'refresh' ,'0')
+    conf.set('Lyrics'       ,'try_all' ,'0')
+    conf.set('Lyrics'       ,'cache' ,'0')
+    #conf.set('Lyrics'       ,'cache_time' ,'0')
     conf.set('Tabs'         ,'name'    ,'ultimateguitar')
+    #conf.set('Tabs'         ,'try_all' ,'0')
     conf.set('AmazonCovers' ,'value'   ,'1')
     conf.set('Docky'        ,'value'   ,'0')
     conf.set('DesktopStick' ,'value'   ,'1')
@@ -135,15 +164,97 @@ class Track:
         
     def __str__(self):
         return self.artist + ', ' + self.title + ', ' + self.album + ', ' + str(self.rating) + ', ' + self.cover + ', ' + self.genre
+
+def draw_background(context, width, height, opacity=0.8, r=12):
+    """
+        This function draws a nice semiblack background using cairo.
+        
+        @param context: Cairo context
+        @param width: width of the rectangle to draw
+        @param height: height of the rectangle to draw
+        @param opacity: background opacity
+        @param r: background roundness
+        @return: None
+    """
+    context.set_operator(cairo.OPERATOR_OVER);
+    context.set_source_rgba (0, 0, 0, opacity)
+        
+    context.move_to (r, 0)
+    context.line_to (width - r, 0)
+    context.curve_to(width - r, 0, width, 0, width, r )
+    context.line_to (width, height - r )
+    context.curve_to(width, height - r, width , height, width - r, height)
+    context.line_to (r, height)
+    context.curve_to(r, height, 0, height, 0, height - r)
+    context.line_to (0, r)
+    context.curve_to(0, r, 0, 0, r, 0)
+    context.fill    ()
+
+def get_pid():
+    try:
+        if os.path.exists('/tmp/covergloobus.pid'):
+            f = open('/tmp/covergloobus.pid', 'r')
+            pid = f.read()
+            f.close()
+            if os.path.exists('/proc/' + pid + '/cmdline'):
+                f = open('/proc/' + pid + '/cmdline')
+                cmd = f.read()
+                f.close()
+                if cmd.find('covergloobus.py') == -1:
+                    os.remove('/tmp/covergloobus.pid')
+                    pid = None
+                else:
+                    pid = int(pid)
+        else:
+            pid = None
+    except:
+        pid = None
+    return pid
+
+# ========================= HTML_UNESCAPE ================================ #
+## 
+## @param text The HTML (or XML) source text.
+## @return The plain text, as a Unicode string, if necessary.
+##
+## Removes HTML or XML character references and entities from a text string.
+## from Fredrik Lundh
+## http://effbot.org/zone/re-sub.htm#unescape-html
+def html_unescape(text):
+    def fixup(m):
+        text = m.group(0)
+        if text[:2] == "&#":
+            # character reference
+            try:
+                if text[:3] == "&#x":
+                    return unichr(int(text[3:-1], 16))
+                else:
+                    return unichr(int(text[2:-1]))
+            except ValueError:
+                pass
+        else:
+            # named entity
+            try:
+                text = unichr(htmlentitydefs.name2codepoint[text[1:-1]])
+            except KeyError:
+                pass
+        return text # leave as is
+    return re.sub("&#?\w+;", fixup, text)
    
 # ============================================================== #
+
 ABS_PATH = os.path.abspath(os.path.dirname(sys.argv[0]))
 HOME_PATH = os.path.expanduser("~")
 CONFIG_PATH = HOME_PATH + '/.config/CoverGloobus/CoverGloobus.cfg'
 ICON_PATH = ABS_PATH + '/images/covergloobus.png'
+GLOOBUS_URL = 'http://gloobus.net/'
+CACHE_PATH = HOME_PATH + '/.cache/covergloobus/'
+if not os.path.exists(CACHE_PATH):
+    os.mkdir(CACHE_PATH)
+
 gettext.bindtextdomain('covergloobus', config.prefix+'/share/locale/')
 gettext.textdomain('covergloobus')
 _ = gettext.gettext
+
 c = colors()
 for a in sys.argv:
     if a == '--debug':

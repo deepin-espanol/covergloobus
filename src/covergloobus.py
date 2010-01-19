@@ -44,12 +44,16 @@ import config
 import WEBServices
 import thread
 
+from subprocess import Popen
+
 from docky import*
 from colors import *
 from ui import *
 from about import *
+from lyricsearch import *
 
 import common
+import widgets
 
 sys.path.append(common.ABS_PATH + "/players")
 from GenericPlayer import *
@@ -80,6 +84,7 @@ class CoverGloobus:
 	dockyManager 	= None
 	statusIcon 		= None
 	menu 			= None
+	lyrics          = None
 	
 	handler_play_id = None
 	handler_prev_id = None
@@ -89,11 +94,14 @@ class CoverGloobus:
 
 	docky_show = None
 
+	conf_window = None
+
 	# ================================ MAIN ================================ #
 	## Main function
 	## Runs initialization methods, sets SIGUSR1 handler and
 	## then runs the main gtk bucle.
-	def main(self):        
+	def main(self):
+		self.set_pid()
 		self.init_dbus() # Start dbus
 		self.init() #Init configurations
 		signal.signal(signal.SIGUSR1, self.SIGUSR1_handler)
@@ -102,6 +110,12 @@ class CoverGloobus:
 		#try: gtk.main()
 		#except KeyboardInterrupt: print 'terminated'
 		#return True
+
+	def set_pid(self):
+		f = open('/tmp/covergloobus.pid', 'w')
+		f.truncate()
+		f.write(str(os.getpid()))
+		f.close()
 	
 	# =============================== INIT  ================================ #	
 	def init(self):
@@ -115,6 +129,7 @@ class CoverGloobus:
 		self.init_player()
 		#self.draw_window()
 		self.init_docky()
+		self.init_lyrics()
 		self.change_song()
 		self.win.set_keep_above(self.ontop)
 		self.set_player_control_callbacks()
@@ -174,6 +189,14 @@ class CoverGloobus:
 				self.dockyManager.disconnect()
 				self.dockyManager = None
 			self.win.set_property	("skip-taskbar-hint", True)
+
+	# ============================== INIT LYRICS ============================ #
+	def init_lyrics(self):
+		if not self.lyrics:
+			self.lyrics = LyricSearch(self.config)
+		else:
+			self.lyrics.set_config(self.config)
+		
 
 	# ============================== Connect with Docky ==================== #
 	def docky_connect(self):
@@ -273,30 +296,27 @@ class CoverGloobus:
 	##
 	## This function mask the buttons from mouse
 	def clicked(self, widget, event):
-		    g.debug("Button Pressed: " + str(event.button))
-		    try:
-			if event.button == 2:
-				l = Lyrics(self.config,g)
-				l.show_lyrics(self.player.get_artist(), self.player.get_title())
-
-			elif event.button == 1:
+		g.debug("Button Pressed: " + str(event.button))
+		if event.button == 1:
+			if event.type == gtk.gdk.BUTTON_PRESS:
 				stick = self.config.getboolean("DesktopStick", "value")
 				if not stick:
 					g.debug("Moving")
 					self.win.begin_move_drag(event.button, int(event.x_root), 
-                        int(event.y_root), event.time)
+						int(event.y_root), event.time)
 				else:
 					g.debug("Sticked to desktop, can't move!")
-
-			elif event.button == 3:
-					g.debug("Right Button Pressed, Launch menu")
-					self.menu.popup(None,None,None,3,event.get_time(),0)
-					
-		    except UnicodeError: 
-				print "Unicode title"
+			elif event.type == gtk.gdk._2BUTTON_PRESS:
+				if self.track.cover:
+					widgets.CoverWindow(self.track)
+		elif event.button == 2:
+			self.lyrics.load_lyrics(self.track)
+		elif event.button == 3:
+			g.debug("Right Button Pressed, Launch menu")
+			self.menu.popup(None,None,None,3,event.get_time(),0)
 			
-		    if not self.ontop:
-		    	self.win.set_keep_below(True)
+		if not self.ontop:
+			self.win.set_keep_below(True)
 	
 	#======================== STATUS ICON MENU ============================= #			
 	def status_icon_menu(self, icon, button, time):
@@ -374,22 +394,27 @@ class CoverGloobus:
 	# ========================== MENU OPTION================================ #
 	##
 	def menu_option_lyrics(self,widget,event):
-		l = Lyrics(self.config,g)
-		l.show_lyrics(self.player.get_artist(), self.player.get_title())
+		self.lyrics.load_lyrics(self.track)
 
 	def menu_option_tabs(self,widget,event):
-	    t = Tabs(self.config,g)
-	    t.show_tabs(self.player.get_artist(), self.player.get_title())
+	    self.lyrics.load_tabs(self.track)
 
 	def menu_option_config(self,widget,event):
+		if self.conf_window:
+			if self.conf_window.poll() == None:
+				g.warning('Configuration allready running')
+				return
+			
 		g.debug("MENU OPTION: config")
 		self.update_config()
 		common.config_save(self.config)
-		command = 'python ' + os.path.abspath(os.path.dirname(sys.argv[0])) + '/covergloobus-config.py ' + str(os.getpid())
+		command = 'python ' + common.ABS_PATH + '/covergloobus-config.py ' + str(os.getpid())
 		if debug:
 			command = command + ' --debug'
-		command = command + ' &'
-		os.system(command);
+		self.conf_window = Popen(command, shell=True)
+		#command = command + ' &'
+		#os.system(command);
+		
         
 	def menu_option_stick(self,widget):
 		if widget.active:
@@ -421,6 +446,12 @@ class CoverGloobus:
 		self.update_config()
 		common.config_save(self.config)
 		g.debug("Position saved")
+
+		if self.conf_window and self.conf_window.poll() == None:
+			self.conf_window.kill()
+
+		os.remove('/tmp/covergloobus.pid')
+		
 		gtk.main_quit()
 	
 
@@ -481,6 +512,7 @@ class CoverGloobus:
 	def change_song(self):
 		if self.track.title != self.player.last_song:
 			self.player.last_song = self.track.title
+			self.lyrics.song_changed(self.track)
 			if self.dockyManager:
 				self.dockyManager.set_waiting()
 			g.debug("COVER PATH:"+ self.track.cover)
@@ -631,6 +663,11 @@ if __name__ == '__main__':
 	
 	g.debug(config.prefix+'/share/locale/')
 	g.debug(config.sysconfdir)
+
+	pid = common.get_pid()
+	if pid:
+		g.warning('CoverGloobus already running.')
+		sys.exit(1)
     	
 	c = CoverGloobus()
 	sys.exit(c.main())  

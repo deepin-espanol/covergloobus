@@ -3,7 +3,7 @@
 import urllib
 import urllib2
 import re
-import lyrics
+#import lyrics
 import string
 
 
@@ -14,18 +14,18 @@ class lyricsmirkforce():
     __desc__ = 'API to load lyrics.mirkforce.net lyrics'
     
     URL = ""
-    
-    
-    def get_lyrics( self , artist, song ):
+
+    def get_data( self , artist, song ):
         artist_name = self.prepare(artist, True)
         song_name = self.prepare(song)
            
         URL = "http://lyrics.mirkforce.net/" + artist_name + "/" + song_name + ".txt"
-        print URL
+        #print URL
         self.URL = URL
         try:
             web = urllib2.urlopen(URL)
             return web.read()
+            print web
         except:
             return None
         
@@ -35,8 +35,8 @@ class lyricsmirkforce():
         s = str.decode('utf-8')
         s = s.lower()
         if artist:
-            s = re.sub('^[Tt][Hh][Ee] ?', '', s)
-        s = re.sub('[\[\(](live|bonus|feat|ft).*?[\]|\)]', '', s)
+            s = re.sub('^[Tt][Hh][Ee]\s*', '', s)
+        s = re.sub('[\[\(]\s*(live|bonus|feat|ft).*?[\]\)]', '', s)
         s = s.encode('utf-8')
         s = s.translate(string.maketrans('',''), string.punctuation + ' -')
         s = urllib.quote(s)

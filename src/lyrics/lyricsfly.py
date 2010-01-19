@@ -3,7 +3,7 @@
 import urllib
 import urllib2
 import re
-import lyrics
+#import lyrics
 from xml.dom import minidom 
 
 class lyricsfly():
@@ -15,8 +15,8 @@ class lyricsfly():
     URL = ""
     key = '1c0736f65ac693cbd-temporary.API.access'
     #we need a pemanent api key
-    
-    def get_lyrics(self,artist,song):
+
+    def get_data(self,artist,song):
         artist_name = artist.replace(" ","_")
         artist_name = artist_name.replace("\'","")
         artist_name = urllib.quote(artist_name.encode('utf-8'))
@@ -25,7 +25,7 @@ class lyricsfly():
         song_name = urllib.quote(song_name.encode('utf-8'))
 
         self.URL = "http://lyricsfly.com/api/api.php?i="+self.key+"&a="+artist_name+"&t="+song_name
-        print self.URL
+        #print self.URL
         web = urllib2.urlopen(self.URL) 
         try: 
             xml = minidom.parseString(web.read())

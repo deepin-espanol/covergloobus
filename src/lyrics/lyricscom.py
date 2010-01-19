@@ -13,7 +13,7 @@ class lyricscom():
     
     URL = ""
     
-    def get_lyrics( self , artist, song ):
+    def get_data( self , artist, song ):
     
         artist_name = artist.replace(" ","-")
         artist_name = artist_name.replace("\'","")
@@ -23,7 +23,7 @@ class lyricscom():
         song_name = urllib.quote(song_name.encode('utf-8'))
         
         URL = "http://lyrics.com/lyrics/" + artist_name + "/" + song_name +".html"
-        print URL
+        #print URL
         self.URL = URL
         web = urllib.urlopen(URL)
         webcode = web.read()
