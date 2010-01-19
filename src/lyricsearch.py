@@ -120,12 +120,14 @@ class LyricSearch:
             window.set_text(_('Searching ...'), common.GLOOBUS_URL)
             loader = LyricLoader(track,window, engines,
                 source, not_found, self.try_all)
+            window.set_loader(loader)
             loader.start()
         else:
             window.set_text(_('No song playing'), common.GLOOBUS_URL)
         window.show_all()
 
     def remove_window(self, widget, target):
+        widget.loader.load = False
         self.windows[target] = None
         
 
@@ -138,6 +140,8 @@ class LyricLoader(threading.Thread):
         self.window = window
         self.not_found = not_found
         self.try_all = try_all
+
+        self.load = False
 
     def run(self):
         text = self.engines[self.source].get_data(self.track.artist,
@@ -153,7 +157,8 @@ class LyricLoader(threading.Thread):
                         break
         if not text:
             text = self.not_found
-        gobject.idle_add(self.window.set_text, text, url)
+        if self.load:
+            gobject.idle_add(self.window.set_text, text, url)
 
 # ============================================================================ #
 gobject.threads_init()

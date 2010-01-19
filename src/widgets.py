@@ -346,6 +346,7 @@ class LyricWindow(GloobusWindow):
         self.container.pack_end(self.web, False)
 
         self._widget = False
+        self.loader = None
 
     def set_widget(self, widget):
         if widget != self._widget:
@@ -358,6 +359,12 @@ class LyricWindow(GloobusWindow):
                 self.unstick()
                 self.set_property("skip-taskbar-hint", False)
                 self.set_property("skip-pager-hint", False)
+
+    def set_loader(self, loader):
+        if self.loader:
+            self.loader.load = False
+        self.loader = loader
+        self.loader.load = True
 
     def set_waiting(self, wait):
         self.set_text(wait, 'http://gloobus.net/')
@@ -418,9 +425,10 @@ class LyricText(gtk.DrawingArea):
         return False
 
     def draw(self, cr):
-        cr.select_font_face("Lucida Grande", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-        #cr.select_font_face("Freesans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-        cr.set_font_size(12)
+        #cr.select_font_face("Lucida Grande", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+        cr.select_font_face("Liberation Mono", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+        #cr.set_font_size(12)
+        cr.set_font_size(14)
         x = 5
         y = 15
         for line in self.text.splitlines():
@@ -448,8 +456,8 @@ class LyricText(gtk.DrawingArea):
 class LyricLabel(gtk.Label):
     def __init__(self, label):
         gtk.Label.__init__(self)
-        self.calc_size(label)
-        self.modify_font(pango.FontDescription("Lucida Grande 12 bold"))
+        #self.calc_size(label)
+        self.modify_font(pango.FontDescription("Liberation Mono 12 bold"))
         self.set_markup('<span foreground="white">'+label+'</span>')
 
     def calc_size(self, text):

@@ -186,6 +186,27 @@ def draw_background(context, width, height, opacity=0.8, r=12):
     context.line_to (0, r)
     context.curve_to(0, r, 0, 0, r, 0)
     context.fill    ()
+
+def get_pid():
+    try:
+        if os.path.exists('/tmp/covergloobus.pid'):
+                f = open('/tmp/covergloobus.pid', 'r')
+                pid = f.read()
+                f.close()
+                if os.path.exists('/proc/' + pid + '/cmdline'):
+                    f = open('/proc/' + pid + '/cmdline')
+                    cmd = f.read()
+                    f.close()
+                    if cmd.find('covergloobus.py') == -1:
+                        os.remove('/tmp/covergloobus.pid')
+                        pid = None
+                    else:
+                        pid = int(pid)
+        else:
+            pid = None
+    except:
+        pid = None
+    return pid
    
 # ============================================================== #
 

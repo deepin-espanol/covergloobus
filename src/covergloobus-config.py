@@ -423,16 +423,22 @@ pid = None
 c = colors()
 
 #Know the pid to restart covergloobus
-try:        
+try:
     for i in range(len(sys.argv)):
+        if i == 0:
+            continue
         if sys.argv[i] == "--debug":
             c.set_debug(True)
             debug=True
         else:
-            pid = sys.argv[i]
+            pid = int(sys.argv[i])
+    if pid == None:
+        pid = common.get_pid()
 except:
-    if(pid == None):
-        c.info(_("Running config in standalone mode"))
+    pid = None
+
+if pid == None:
+    c.info(_("Running config in standalone mode"))
 
 c.debug("Prefix: " + config.prefix)
 c.debug("Path: "   + common.ABS_PATH)

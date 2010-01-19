@@ -44,6 +44,8 @@ import config
 import WEBServices
 import thread
 
+from subprocess import Popen
+
 from docky import*
 from colors import *
 from ui import *
@@ -92,11 +94,14 @@ class CoverGloobus:
 
 	docky_show = None
 
+	conf_window = None
+
 	# ================================ MAIN ================================ #
 	## Main function
 	## Runs initialization methods, sets SIGUSR1 handler and
 	## then runs the main gtk bucle.
-	def main(self):        
+	def main(self):
+		self.set_pid()
 		self.init_dbus() # Start dbus
 		self.init() #Init configurations
 		signal.signal(signal.SIGUSR1, self.SIGUSR1_handler)
@@ -105,6 +110,12 @@ class CoverGloobus:
 		#try: gtk.main()
 		#except KeyboardInterrupt: print 'terminated'
 		#return True
+
+	def set_pid(self):
+		f = open('/tmp/covergloobus.pid', 'w')
+		f.truncate()
+		f.write(str(os.getpid()))
+		f.close()
 	
 	# =============================== INIT  ================================ #	
 	def init(self):
@@ -389,14 +400,21 @@ class CoverGloobus:
 	    self.lyrics.load_tabs(self.track)
 
 	def menu_option_config(self,widget,event):
+		if self.conf_window:
+			if self.conf_window.poll() == None:
+				g.warning('Configuration allready running')
+				return
+			
 		g.debug("MENU OPTION: config")
 		self.update_config()
 		common.config_save(self.config)
-		command = 'python ' + os.path.abspath(os.path.dirname(sys.argv[0])) + '/covergloobus-config.py ' + str(os.getpid())
+		command = 'python ' + common.ABS_PATH + '/covergloobus-config.py ' + str(os.getpid())
 		if debug:
 			command = command + ' --debug'
-		command = command + ' &'
-		os.system(command);
+		self.conf_window = Popen(command, shell=True)
+		#command = command + ' &'
+		#os.system(command);
+		
         
 	def menu_option_stick(self,widget):
 		if widget.active:
@@ -428,6 +446,12 @@ class CoverGloobus:
 		self.update_config()
 		common.config_save(self.config)
 		g.debug("Position saved")
+
+		if self.conf_window and self.conf_window.poll() == None:
+			self.conf_window.kill()
+
+		os.remove('/tmp/covergloobus.pid')
+		
 		gtk.main_quit()
 	
 
@@ -639,6 +663,11 @@ if __name__ == '__main__':
 	
 	g.debug(config.prefix+'/share/locale/')
 	g.debug(config.sysconfdir)
+
+	pid = common.get_pid()
+	if pid:
+		g.warning('CoverGloobus already running.')
+		sys.exit(1)
     	
 	c = CoverGloobus()
 	sys.exit(c.main())  
