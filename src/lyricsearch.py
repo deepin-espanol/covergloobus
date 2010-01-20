@@ -14,7 +14,6 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-# todo: lyric caching (with on/off )
 # todo: window constant size ???
 
 import gettext
@@ -30,7 +29,6 @@ from widgets import LyricWindow
 
 class LyricSearch:
     def __init__(self, config):
-        self.set_config(config)
         self.lyric_engines = {}
         self.tab_engines = {}
         self.windows = {
@@ -38,6 +36,7 @@ class LyricSearch:
             'tabs'   : None,
             'shared' : None
         }
+        self.set_config(config)
         self._load_engines()
 
     def _load_engines(self):
