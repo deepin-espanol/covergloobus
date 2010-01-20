@@ -6,20 +6,20 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
-"Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
+"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-01-09 15:30+0100\n"
-"PO-Revision-Date: 2009-12-22 12:49+0000\n"
+"PO-Revision-Date: 2010-01-19 08:43+0000\n"
 "Last-Translator: Richard Somlói <ricsipontaz@gmail.com>\n"
 "Language-Team: Hungarian <hu@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2009-12-25 04:42+0000\n"
+"X-Launchpad-Export-Date: 2010-01-20 04:37+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:326 src/docky.py:72
 msgid "About"
-msgstr ""
+msgstr "Névjegy"
 
 #: src/covergloobus.py:318 src/covergloobus-config.py:158
 msgid "Always on top"
@@ -27,7 +27,7 @@ msgstr "Mindig felül"
 
 #: src/covergloobus-config.py:176
 msgid "Background opacity:"
-msgstr ""
+msgstr "Háttér átlátszósága:"
 
 #: src/covergloobus.py:320
 msgid "Blog"
@@ -43,13 +43,15 @@ msgstr "Vezérlők"
 
 #: src/covergloobus-config.py:50
 msgid "CoverGloobus Configuration"
-msgstr ""
+msgstr "CoverGloobus Beállításai"
 
 #: src/about.py:18
 msgid ""
 "CoverGloobus. See what you're listening to\n"
 " from another point of view"
 msgstr ""
+"CoverGloobus. Kövesd nyomon mit hallgatsz,\n"
+" egy teljesen új szemszögből."
 
 #: src/covergloobus.py:322
 msgid "Donate"
@@ -65,24 +67,23 @@ msgstr "Albumborítók engedélyezése a Dockyn"
 
 #: src/lyrics/lyrics.py:179 src/tabs/tabs.py:173
 msgid "Go to webpage"
-msgstr ""
+msgstr "Ugrás a honlapra"
 
 #: src/covergloobus-config.py:262
 msgid "Host:"
-msgstr ""
+msgstr "Kiszolgáló:"
 
 #: src/covergloobus-config.py:289
 msgid "Library:"
-msgstr ""
+msgstr "Könyvtár:"
 
 #: src/covergloobus-config.py:220
 msgid "Lyric Engine:"
 msgstr "Dalszöveg forrása:"
 
 #: src/lyrics/lyrics.py:57
-#, fuzzy
 msgid "Lyrics"
-msgstr "Dalszöveg mutatása"
+msgstr "Dalszövegek"
 
 #: src/docky.py:67
 msgid "Next"
@@ -90,19 +91,19 @@ msgstr "Következő"
 
 #: src/lyrics/lyrics.py:49
 msgid "No lyrics found"
-msgstr ""
+msgstr "Nem található dalszöveg"
 
 #: src/lyrics/lyrics.py:52 src/tabs/tabs.py:53
 msgid "No song playing"
-msgstr ""
+msgstr "Nem szól zene"
 
 #: src/tabs/tabs.py:50
 msgid "No tabs found"
-msgstr ""
+msgstr "Nem található tab"
 
 #: src/covergloobus-config.py:280
 msgid "Password:"
-msgstr ""
+msgstr "Jelszó:"
 
 #: src/docky.py:66
 msgid "Play/Pause"
@@ -114,7 +115,7 @@ msgstr "Lejátszó:"
 
 #: src/covergloobus-config.py:271
 msgid "Port:"
-msgstr ""
+msgstr "Port:"
 
 #: src/docky.py:68
 msgid "Previous"
@@ -125,7 +126,6 @@ msgid "Quit"
 msgstr "Kilépés"
 
 #: src/covergloobus.py:324
-#, fuzzy
 msgid "Report a Bug"
 msgstr "Hibajelentés"
 
@@ -135,7 +135,7 @@ msgstr "A konfiguráció külön ablakban futtatása"
 
 #: src/covergloobus-config.py:331
 msgid "Saving new configuration"
-msgstr ""
+msgstr "Új beállítások mentése"
 
 #: src/docky.py:71
 msgid "Settings"
@@ -143,7 +143,7 @@ msgstr "Beállítások"
 
 #: src/covergloobus-config.py:170
 msgid "Show Background"
-msgstr ""
+msgstr "Háttér mutatása"
 
 #: src/covergloobus.py:310 src/docky.py:69
 msgid "Show Lyrics"
@@ -151,7 +151,7 @@ msgstr "Dalszöveg mutatása"
 
 #: src/covergloobus-config.py:105
 msgid "Show Status Icon"
-msgstr ""
+msgstr "Állapotikon mutatása"
 
 #: src/covergloobus.py:312 src/docky.py:70
 msgid "Show Tabs"
@@ -162,9 +162,8 @@ msgid "Song"
 msgstr "Dal"
 
 #: src/covergloobus.py:514
-#, fuzzy
 msgid "Song Changed"
-msgstr "A Dal Megváltozott: "
+msgstr "Számot váltott"
 
 #: src/covergloobus-config.py:148
 msgid "Start Position x:"
@@ -176,32 +175,24 @@ msgstr "Y Kezdőpontja"
 
 #: src/covergloobus-config.py:164
 msgid "Stick to Desktop"
-msgstr ""
+msgstr "Asztalhoz ragad"
 
 #: src/covergloobus.py:316
 msgid "Stick to desktop"
-msgstr ""
+msgstr "Asztalhoz ragad"
 
 #: src/covergloobus-config.py:236
-#, fuzzy
 msgid "Tab Engine:"
-msgstr "Dalszöveg forrása:"
+msgstr "Tab kereső:"
 
 #: src/tabs/tabs.py:58
-#, fuzzy
 msgid "Tabs"
-msgstr "Lapok megjelenítése"
+msgstr "Tabok"
 
 #: src/covergloobus.py:188
 msgid "Theme not found, setting default theme"
-msgstr ""
+msgstr "A téma nem található, az alapértelmezett lesz használva"
 
 #: src/covergloobus-config.py:188
 msgid "Theme:"
 msgstr "Téma:"
-
-#~ msgid "Cancel"
-#~ msgstr "Mégse"
-
-#~ msgid "Save"
-#~ msgstr "Mentés"
