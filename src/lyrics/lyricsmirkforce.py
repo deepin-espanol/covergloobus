@@ -1,10 +1,24 @@
-#!/usr/bin/env python
+# Copyright (C) 2009-2010 Gloobus Developers
+#
+#This program is free software; you can redistribute it and/or
+#modify it under the terms of the GNU General Public License
+#as published by the Free Software Foundation; either version 2
+#of the License, or (at your option) any later version.
+#
+#This program is distributed in the hope that it will be useful,
+#but WITHOUT ANY WARRANTY; without even the implied warranty of
+#MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#GNU General Public License for more details.
+#
+#You should have received a copy of the GNU General Public License
+#along with this program; if not, write to the Free Software
+#Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 import urllib
 import urllib2
 import re
-#import lyrics
 import string
+from common import c
 
 
 class lyricsmirkforce():
@@ -19,13 +33,11 @@ class lyricsmirkforce():
         artist_name = self.prepare(artist, True)
         song_name = self.prepare(song)
            
-        URL = "http://lyrics.mirkforce.net/" + artist_name + "/" + song_name + ".txt"
-        #print URL
-        self.URL = URL
+        self.URL = "http://lyrics.mirkforce.net/" + artist_name + "/" + song_name + ".txt"
+        c.debug('lyrics.mirkforce URL: ' + self.URL)
         try:
-            web = urllib2.urlopen(URL)
+            web = urllib2.urlopen(self.URL)
             return web.read()
-            print web
         except:
             return None
         
