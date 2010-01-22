@@ -8,13 +8,13 @@ msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-01-09 15:30+0100\n"
-"PO-Revision-Date: 2010-01-13 13:01+0000\n"
-"Last-Translator: Artem Yakimenko <Unknown>\n"
+"PO-Revision-Date: 2010-01-14 22:44+0000\n"
+"Last-Translator: Alexandr Grigorcea <Unknown>\n"
 "Language-Team: Russian <ru@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-01-14 04:50+0000\n"
+"X-Launchpad-Export-Date: 2010-01-16 04:36+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:326 src/docky.py:72
@@ -39,11 +39,11 @@ msgstr "Настройка"
 
 #: src/docky.py:66 src/docky.py:67 src/docky.py:68
 msgid "Controls"
-msgstr "Управление"
+msgstr "Элементы управления"
 
 #: src/covergloobus-config.py:50
 msgid "CoverGloobus Configuration"
-msgstr ""
+msgstr "Настройка CoverGloobus"
 
 #: src/about.py:18
 msgid ""
@@ -71,15 +71,15 @@ msgstr "Перейти на сайт"
 
 #: src/covergloobus-config.py:262
 msgid "Host:"
-msgstr ""
+msgstr "Сервер:"
 
 #: src/covergloobus-config.py:289
 msgid "Library:"
-msgstr ""
+msgstr "Библиотека:"
 
 #: src/covergloobus-config.py:220
 msgid "Lyric Engine:"
-msgstr "Для текстов использовать:"
+msgstr "Поиск текстов"
 
 #: src/lyrics/lyrics.py:57
 msgid "Lyrics"
@@ -95,7 +95,7 @@ msgstr "Текст песни не найден"
 
 #: src/lyrics/lyrics.py:52 src/tabs/tabs.py:53
 msgid "No song playing"
-msgstr "Ничего не играет"
+msgstr "Ничего не воспроизводится"
 
 #: src/tabs/tabs.py:50
 msgid "No tabs found"
@@ -103,7 +103,7 @@ msgstr "Аккорды песни не найдены"
 
 #: src/covergloobus-config.py:280
 msgid "Password:"
-msgstr ""
+msgstr "Пароль:"
 
 #: src/docky.py:66
 msgid "Play/Pause"
@@ -115,7 +115,7 @@ msgstr "Проигрыватель:"
 
 #: src/covergloobus-config.py:271
 msgid "Port:"
-msgstr ""
+msgstr "Порт:"
 
 #: src/docky.py:68
 msgid "Previous"
@@ -135,7 +135,7 @@ msgstr "Запуск конфигурации в обособленном реж
 
 #: src/covergloobus-config.py:331
 msgid "Saving new configuration"
-msgstr "Новая конфигурация сохранена"
+msgstr "Сохраняю новую конфигурацию"
 
 #: src/docky.py:71
 msgid "Settings"
@@ -163,7 +163,7 @@ msgstr "Композиция"
 
 #: src/covergloobus.py:514
 msgid "Song Changed"
-msgstr ""
+msgstr "Композиция изменена"
 
 #: src/covergloobus-config.py:148
 msgid "Start Position x:"
@@ -183,7 +183,7 @@ msgstr "Прикрепить к рабочему столу"
 
 #: src/covergloobus-config.py:236
 msgid "Tab Engine:"
-msgstr ""
+msgstr "Поиск аккордов"
 
 #: src/tabs/tabs.py:58
 msgid "Tabs"
@@ -191,7 +191,7 @@ msgstr "Аккорды"
 
 #: src/covergloobus.py:188
 msgid "Theme not found, setting default theme"
-msgstr "Тема не найдена, выбрана тема по умолчанию"
+msgstr "Тема оформления не найдена, применяется тема по умолчанию"
 
 #: src/covergloobus-config.py:188
 msgid "Theme:"
