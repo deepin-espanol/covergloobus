@@ -198,8 +198,14 @@ class LyricLoader(threading.Thread):
             Main thread function
         """
         c.debug('LYRIC: thread ' + str(self._num) + ' start')
-        text = self.check_cache()
-        url = common.GLOOBUS_URL
+        data = self.check_cache()
+        if data:
+            source = data[0]
+            url = data[1]
+            text = data[2]
+        else:
+            text = None
+            url = common.GLOOBUS_URL
         if not text:
             c.debug('LYRIC: trying to load from ' + self.source)
             try:
@@ -235,7 +241,7 @@ class LyricLoader(threading.Thread):
             c.debug('LYRIC: lyric not found')
             text = self.not_found
         elif not self._cached:
-            self.save_cache(text)
+            self.save_cache(text, url, self.source)
         
         self.check_load()
         gobject.idle_add(self.window.set_text, text, url)
@@ -264,13 +270,15 @@ class LyricLoader(threading.Thread):
             filename = self.prepare(self.track.artist, True) + ' - ' + self.prepare(self.track.title)
             if os.path.exists(PATH+filename):
                 f = open(PATH+filename, 'r')
+                source = f.readline()
+                url = f.readline()
                 data = f.read()
                 f.close()
                 self._cached = True
-                return data
+                return (source,url,data)
         return None
 
-    def save_cache(self, data):
+    def save_cache(self, data, url, source):
         """
             Saves songs lyrics/tabs in cache
 
@@ -283,6 +291,7 @@ class LyricLoader(threading.Thread):
                 os.mkdir(PATH)
             filename = self.prepare(self.track.artist, True) + ' - ' + self.prepare(self.track.title)
             f = open(PATH+filename, 'w')
+            data = source + '\n' + url + '\n' + data
             f.write(data)
             f.close()
             self._cached = True
