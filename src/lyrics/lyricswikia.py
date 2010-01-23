@@ -64,6 +64,7 @@ class lyricswikia():
                 lyric =  m.group(1)
 
             lyric = common.html_unescape(lyric)
+            lyric = re.sub('</?.+?>', '', lyric)
             return lyric
         else:
             #return "       No Lyric Found \n\nAnyway, You can fill it going to the webpage \n\n"

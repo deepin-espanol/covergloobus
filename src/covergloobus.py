@@ -177,7 +177,7 @@ class CoverGloobus:
 		# If docky, show in taskbar
 		if self.config.getboolean("Docky","value"):
 			if not self.dockyManager:
-				self.dockyManager = docky(self, g)
+				self.dockyManager = docky(self, c)
 				if self.dockyManager.is_active():
 					gobject.timeout_add (2000, self.docky_connect)
 				else:
