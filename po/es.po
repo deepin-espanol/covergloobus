@@ -8,13 +8,13 @@ msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-01-09 15:30+0100\n"
-"PO-Revision-Date: 2010-01-22 15:53+0000\n"
-"Last-Translator: Joaquin <jknvv13@gmail.com>\n"
+"PO-Revision-Date: 2010-01-23 15:23+0000\n"
+"Last-Translator: Sebastián Porta <sebastianporta@gmail.com>\n"
 "Language-Team: Spanish <es@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-01-23 04:46+0000\n"
+"X-Launchpad-Export-Date: 2010-01-24 04:51+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:326 src/docky.py:72
@@ -155,7 +155,7 @@ msgstr "Mostrar el ícono de estado"
 
 #: src/covergloobus.py:312 src/docky.py:70
 msgid "Show Tabs"
-msgstr "Mostrar tabulaciones"
+msgstr "Mostrar Tablaturas"
 
 #: src/docky.py:69 src/docky.py:70
 msgid "Song"

@@ -8,13 +8,13 @@ msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-01-09 15:30+0100\n"
-"PO-Revision-Date: 2010-01-11 00:07+0000\n"
-"Last-Translator: Jarosław Ogrodnik <nobodythere@gmail.com>\n"
+"PO-Revision-Date: 2010-01-23 15:11+0000\n"
+"Last-Translator: manequin <Unknown>\n"
 "Language-Team: Polish <pl@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-01-16 04:36+0000\n"
+"X-Launchpad-Export-Date: 2010-01-24 04:51+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:326 src/docky.py:72
@@ -27,7 +27,7 @@ msgstr "Zawsze na wierzchu"
 
 #: src/covergloobus-config.py:176
 msgid "Background opacity:"
-msgstr ""
+msgstr "Nieprzezroczystość tła:"
 
 #: src/covergloobus.py:320
 msgid "Blog"
@@ -43,7 +43,7 @@ msgstr "Kontrolki"
 
 #: src/covergloobus-config.py:50
 msgid "CoverGloobus Configuration"
-msgstr ""
+msgstr "Konfiguracja CoverGloobus"
 
 #: src/about.py:18
 msgid ""
@@ -63,27 +63,27 @@ msgstr "Okładki z serwisu Amazon"
 
 #: src/covergloobus-config.py:117
 msgid "Enable Covers on Docky"
-msgstr ""
+msgstr "Okładki w Docky'im"
 
 #: src/lyrics/lyrics.py:179 src/tabs/tabs.py:173
 msgid "Go to webpage"
-msgstr ""
+msgstr "Strona internetowa programu"
 
 #: src/covergloobus-config.py:262
 msgid "Host:"
-msgstr ""
+msgstr "Host:"
 
 #: src/covergloobus-config.py:289
 msgid "Library:"
-msgstr ""
+msgstr "Biblioteka:"
 
 #: src/covergloobus-config.py:220
 msgid "Lyric Engine:"
-msgstr ""
+msgstr "Źródło tekstów:"
 
 #: src/lyrics/lyrics.py:57
 msgid "Lyrics"
-msgstr ""
+msgstr "Tekst utworu"
 
 #: src/docky.py:67
 msgid "Next"
@@ -91,19 +91,19 @@ msgstr "Następny"
 
 #: src/lyrics/lyrics.py:49
 msgid "No lyrics found"
-msgstr ""
+msgstr "Nie odnaleziono tekstów utworów"
 
 #: src/lyrics/lyrics.py:52 src/tabs/tabs.py:53
 msgid "No song playing"
-msgstr ""
+msgstr "Nic nie jest odtwarzane"
 
 #: src/tabs/tabs.py:50
 msgid "No tabs found"
-msgstr ""
+msgstr "Nie znaleziono tabulatrów"
 
 #: src/covergloobus-config.py:280
 msgid "Password:"
-msgstr ""
+msgstr "Hasło:"
 
 #: src/docky.py:66
 msgid "Play/Pause"
@@ -115,7 +115,7 @@ msgstr "Odtwarzacz:"
 
 #: src/covergloobus-config.py:271
 msgid "Port:"
-msgstr ""
+msgstr "Port:"
 
 #: src/docky.py:68
 msgid "Previous"
@@ -131,7 +131,7 @@ msgstr "Zgłoś błąd"
 
 #: src/covergloobus-config.py:395
 msgid "Running config in standalone mode"
-msgstr ""
+msgstr "Uruchamianie konfiguracji niezależnie"
 
 #: src/covergloobus-config.py:331
 msgid "Saving new configuration"
@@ -143,7 +143,7 @@ msgstr "Ustawienia"
 
 #: src/covergloobus-config.py:170
 msgid "Show Background"
-msgstr ""
+msgstr "Pokaż tło"
 
 #: src/covergloobus.py:310 src/docky.py:69
 msgid "Show Lyrics"
@@ -151,11 +151,11 @@ msgstr "Pokaż tekst utworu"
 
 #: src/covergloobus-config.py:105
 msgid "Show Status Icon"
-msgstr ""
+msgstr "Pokaż ikonkę stanu"
 
 #: src/covergloobus.py:312 src/docky.py:70
 msgid "Show Tabs"
-msgstr ""
+msgstr "Wyświetl tabulatory gitarowe"
 
 #: src/docky.py:69 src/docky.py:70
 msgid "Song"
@@ -163,7 +163,7 @@ msgstr "Utwór"
 
 #: src/covergloobus.py:514
 msgid "Song Changed"
-msgstr ""
+msgstr "Zmiana utworu"
 
 #: src/covergloobus-config.py:148
 msgid "Start Position x:"
@@ -179,19 +179,19 @@ msgstr "Przyklej do pulpitu"
 
 #: src/covergloobus.py:316
 msgid "Stick to desktop"
-msgstr ""
+msgstr "Przyklej do pulpitu"
 
 #: src/covergloobus-config.py:236
 msgid "Tab Engine:"
-msgstr ""
+msgstr "Źródło tabów"
 
 #: src/tabs/tabs.py:58
 msgid "Tabs"
-msgstr ""
+msgstr "Tabulatory"
 
 #: src/covergloobus.py:188
 msgid "Theme not found, setting default theme"
-msgstr ""
+msgstr "Skórka nie znaleziona, ustawiono domyślną"
 
 #: src/covergloobus-config.py:188
 msgid "Theme:"
