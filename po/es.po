@@ -6,8 +6,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
-"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
-"POT-Creation-Date: 2010-01-09 15:30+0100\n"
+"Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
+"POT-Creation-Date: 2010-01-26 20:10+0100\n"
 "PO-Revision-Date: 2010-01-23 15:23+0000\n"
 "Last-Translator: Sebastián Porta <sebastianporta@gmail.com>\n"
 "Language-Team: Spanish <es@li.org>\n"
@@ -17,33 +17,29 @@ msgstr ""
 "X-Launchpad-Export-Date: 2010-01-24 04:51+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
-#: src/covergloobus.py:326 src/docky.py:72
+#: src/covergloobus.py:370 src/docky.py:99
 msgid "About"
 msgstr "Acerca de"
 
-#: src/covergloobus.py:318 src/covergloobus-config.py:158
+#: src/covergloobus.py:362
 msgid "Always on top"
 msgstr "Siempre encima"
 
-#: src/covergloobus-config.py:176
-msgid "Background opacity:"
-msgstr "Opacidad del fondo:"
-
-#: src/covergloobus.py:320
+#: src/covergloobus.py:364
 msgid "Blog"
 msgstr "Blog"
 
-#: src/covergloobus.py:314
+#: src/covergloobus.py:421
+msgid "Configuration already running"
+msgstr ""
+
+#: src/covergloobus.py:358
 msgid "Configure"
 msgstr "Configurar"
 
-#: src/docky.py:66 src/docky.py:67 src/docky.py:68
+#: src/docky.py:93 src/docky.py:94 src/docky.py:95
 msgid "Controls"
 msgstr "Controles"
-
-#: src/covergloobus-config.py:50
-msgid "CoverGloobus Configuration"
-msgstr "Configuración de CoverGloobus"
 
 #: src/about.py:18
 msgid ""
@@ -53,146 +49,135 @@ msgstr ""
 "CoverGloobus. Vea lo que está eschuchando\n"
 " desde otro punto de vista"
 
-#: src/covergloobus.py:322
+#: src/covergloobus.py:366
 msgid "Donate"
 msgstr "Contribuir con una donación"
 
-#: src/covergloobus-config.py:111
-msgid "Enable Amazon Covers"
-msgstr "Habilitar carátulas de Amazon"
-
-#: src/covergloobus-config.py:117
-msgid "Enable Covers on Docky"
-msgstr "Habilitar carátulas en Docky"
-
-#: src/lyrics/lyrics.py:179 src/tabs/tabs.py:173
+#: src/lyrics/lyrics.py:193 src/tabs/tabs.py:187
 msgid "Go to webpage"
 msgstr "Ir a la página en Internet"
 
-#: src/covergloobus-config.py:262
-msgid "Host:"
-msgstr "Dirección (host):"
-
-#: src/covergloobus-config.py:289
-msgid "Library:"
-msgstr "Biblioteca:"
-
-#: src/covergloobus-config.py:220
-msgid "Lyric Engine:"
-msgstr "Motor de letras de canciones"
-
-#: src/lyrics/lyrics.py:57
+#: src/lyrics/lyrics.py:71
 msgid "Lyrics"
 msgstr "Letras"
 
-#: src/docky.py:67
+#: src/docky.py:94
 msgid "Next"
 msgstr "Siguiente"
 
-#: src/lyrics/lyrics.py:49
+#: src/lyrics/lyrics.py:63
 msgid "No lyrics found"
 msgstr "No se encontró la letra"
 
-#: src/lyrics/lyrics.py:52 src/tabs/tabs.py:53
+#: src/lyrics/lyrics.py:66 src/tabs/tabs.py:67
 msgid "No song playing"
 msgstr "Ninguna canción está siendo reproducida"
 
-#: src/tabs/tabs.py:50
+#: src/tabs/tabs.py:64
 msgid "No tabs found"
 msgstr "No se encontró la tabulación"
 
-#: src/covergloobus-config.py:280
-msgid "Password:"
-msgstr "Contraseña:"
-
-#: src/docky.py:66
+#: src/docky.py:93
 msgid "Play/Pause"
 msgstr "Reproducir/Pausar"
 
-#: src/covergloobus-config.py:124
-msgid "Player:"
-msgstr "Reproductor:"
-
-#: src/covergloobus-config.py:271
-msgid "Port:"
-msgstr "Puerto:"
-
-#: src/docky.py:68
+#: src/docky.py:95
 msgid "Previous"
 msgstr "Anterior"
 
-#: src/covergloobus.py:328
+#: src/covergloobus.py:372
 msgid "Quit"
 msgstr "Salir"
 
-#: src/covergloobus.py:324
+#: src/covergloobus.py:368
 msgid "Report a Bug"
 msgstr "Reportar un error"
 
-#: src/covergloobus-config.py:395
-msgid "Running config in standalone mode"
-msgstr "Ejecutar configuración en modo independiente"
-
-#: src/covergloobus-config.py:331
-msgid "Saving new configuration"
-msgstr "Grabando la nueva configuración"
-
-#: src/docky.py:71
+#: src/docky.py:98
 msgid "Settings"
 msgstr "Configuración"
 
-#: src/covergloobus-config.py:170
-msgid "Show Background"
-msgstr "Mostrar el fondo"
-
-#: src/covergloobus.py:310 src/docky.py:69
+#: src/covergloobus.py:354 src/docky.py:96
 msgid "Show Lyrics"
 msgstr "Mostrar letras"
 
-#: src/covergloobus-config.py:105
-msgid "Show Status Icon"
-msgstr "Mostrar el ícono de estado"
-
-#: src/covergloobus.py:312 src/docky.py:70
+#: src/covergloobus.py:356 src/docky.py:97
 msgid "Show Tabs"
 msgstr "Mostrar Tablaturas"
 
-#: src/docky.py:69 src/docky.py:70
+#: src/docky.py:96 src/docky.py:97
 msgid "Song"
 msgstr "Canción"
 
-#: src/covergloobus.py:514
+#: src/covergloobus.py:564
 msgid "Song Changed"
 msgstr "Ha cambiado la canción"
 
-#: src/covergloobus-config.py:148
-msgid "Start Position x:"
-msgstr "Posición inicial x:"
-
-#: src/covergloobus-config.py:154
-msgid "Start Position y:"
-msgstr "Posición inicial y:"
-
-#: src/covergloobus-config.py:164
-msgid "Stick to Desktop"
-msgstr "Pegar al escritorio"
-
-#: src/covergloobus.py:316
+#: src/covergloobus.py:360
 msgid "Stick to desktop"
 msgstr "Pegar al escritorio"
 
-#: src/covergloobus-config.py:236
-msgid "Tab Engine:"
-msgstr "Motor de tabulaciones"
-
-#: src/tabs/tabs.py:58
+#: src/tabs/tabs.py:72
 msgid "Tabs"
 msgstr "Tabulaciones"
 
-#: src/covergloobus.py:188
+#: src/covergloobus.py:237
 msgid "Theme not found, setting default theme"
 msgstr "Tema no encontrado, usando el tema predeterminado"
 
-#: src/covergloobus-config.py:188
-msgid "Theme:"
-msgstr "Tema:"
+#~ msgid "Background opacity:"
+#~ msgstr "Opacidad del fondo:"
+
+#~ msgid "CoverGloobus Configuration"
+#~ msgstr "Configuración de CoverGloobus"
+
+#~ msgid "Enable Amazon Covers"
+#~ msgstr "Habilitar carátulas de Amazon"
+
+#~ msgid "Enable Covers on Docky"
+#~ msgstr "Habilitar carátulas en Docky"
+
+#~ msgid "Host:"
+#~ msgstr "Dirección (host):"
+
+#~ msgid "Library:"
+#~ msgstr "Biblioteca:"
+
+#~ msgid "Lyric Engine:"
+#~ msgstr "Motor de letras de canciones"
+
+#~ msgid "Password:"
+#~ msgstr "Contraseña:"
+
+#~ msgid "Player:"
+#~ msgstr "Reproductor:"
+
+#~ msgid "Port:"
+#~ msgstr "Puerto:"
+
+#~ msgid "Running config in standalone mode"
+#~ msgstr "Ejecutar configuración en modo independiente"
+
+#~ msgid "Saving new configuration"
+#~ msgstr "Grabando la nueva configuración"
+
+#~ msgid "Show Background"
+#~ msgstr "Mostrar el fondo"
+
+#~ msgid "Show Status Icon"
+#~ msgstr "Mostrar el ícono de estado"
+
+#~ msgid "Start Position x:"
+#~ msgstr "Posición inicial x:"
+
+#~ msgid "Start Position y:"
+#~ msgstr "Posición inicial y:"
+
+#~ msgid "Stick to Desktop"
+#~ msgstr "Pegar al escritorio"
+
+#~ msgid "Tab Engine:"
+#~ msgstr "Motor de tabulaciones"
+
+#~ msgid "Theme:"
+#~ msgstr "Tema:"
