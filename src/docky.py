@@ -136,10 +136,8 @@ class docky:
                 self.launcher_dbus.SetIcon("/tmp/cover.png")
             except:
                 self.launcher_dbus.SetIcon(config.prefix + "/share/covergloobus/images/nocover.png")
-                
-            
         else:
-            print("Docky Not connected")
+            self.g.warning("DOCKY: Docky Not connected")
         
     def round_image(self,filename):
         pixbuf = gtk.gdk.pixbuf_new_from_file(filename)

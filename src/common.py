@@ -31,17 +31,17 @@ def config_load():
     else:
         c.warning(_("Using default Configuration"))
         
-    c.debug("Position to start: "     + conf.get('StartPosition','x') + "," 
+    c.debug("CONF: Start position: "    + conf.get('StartPosition','x') + "," 
         + conf.get ("StartPosition",'y'))
-    c.debug("Theme Name:"             + conf.get("Theme","name"))
-    c.debug("Player Name:"             + conf.get("Player","name"))
-    c.debug("Lyrics Name:"             + conf.get("Lyrics","name"))
-    c.debug("Tabs Name:"             + conf.get("Tabs","name"))
-    c.debug("On top?:"                 + conf.get("StartPosition","ontop"))
-    c.debug("Amazon Covers:"         + conf.get("AmazonCovers","value"))
-    c.debug("Docky:"                 + conf.get("Docky","value"))
-    c.debug("Stick to desktop:"        + conf.get("DesktopStick","value"))
-    c.debug("Show status icon:"        + conf.get("StatusIcon","value"))
+    c.debug("CONF: Theme Name:"         + conf.get("Theme","name"))
+    c.debug("CONF: Player Name:"        + conf.get("Player","name"))
+    c.debug("CONF: Lyrics Name:"        + conf.get("Lyrics","name"))
+    c.debug("CONF: Tabs Name:"          + conf.get("Tabs","name"))
+    c.debug("CONF: On top?:"            + conf.get("StartPosition","ontop"))
+    c.debug("CONF: Amazon Covers:"      + conf.get("AmazonCovers","value"))
+    c.debug("CONF: Docky:"              + conf.get("Docky","value"))
+    c.debug("CONF: Stick to desktop:"   + conf.get("DesktopStick","value"))
+    c.debug("CONF: Show status icon:"   + conf.get("StatusIcon","value"))
     
     return conf
 
@@ -56,6 +56,7 @@ def config_save(conf):
     f = open(CONFIG_PATH, 'wb')
     conf.write(f)
     f.close()
+    c.debug('Configuration saved')
 
 def config_default(conf=None):
     if not conf:
@@ -132,8 +133,9 @@ def get_lyric_engines():
     path = ABS_PATH + '/lyrics/'
     lyrics = []
     for infile in glob.glob( os.path.join(path, '*.py') ):
-        if infile[len(path):]!="lyrics.py":
-            lyrics.append(infile[len(path):-3])
+        name = infile[len(path):-3]
+        if name != "lyrics" and name != "lyricsfly":
+            lyrics.append(name)
     return sorted(lyrics)
 
 def get_tab_engines():
@@ -191,6 +193,11 @@ def draw_background(context, width, height, opacity=0.8, r=12):
     context.fill    ()
 
 def get_pid():
+    """
+        Checks if covergloobus.pid,
+        if exists checks in /proc if it is really covergllobus,
+        if it is covergloobus returns its pid, None otherwise
+    """
     try:
         if os.path.exists('/tmp/covergloobus.pid'):
             f = open('/tmp/covergloobus.pid', 'r')
@@ -213,15 +220,17 @@ def get_pid():
         pid = None
     return pid
 
-# ========================= HTML_UNESCAPE ================================ #
-## 
-## @param text The HTML (or XML) source text.
-## @return The plain text, as a Unicode string, if necessary.
-##
-## Removes HTML or XML character references and entities from a text string.
-## from Fredrik Lundh
-## http://effbot.org/zone/re-sub.htm#unescape-html
+# ============================= HTML_UNESCAPE ================================ #
+
 def html_unescape(text):
+    """
+        Removes HTML or XML character references and entities from a text string.
+        from Fredrik Lundh
+        http://effbot.org/zone/re-sub.htm#unescape-html
+        
+        @param text The HTML (or XML) source text.
+        @return The plain text, as a Unicode string, if necessary.
+    """
     def fixup(m):
         text = m.group(0)
         if text[:2] == "&#":
@@ -242,7 +251,7 @@ def html_unescape(text):
         return text # leave as is
     return re.sub("&#?\w+;", fixup, text)
    
-# ============================================================== #
+# ============================================================================ #
 
 ABS_PATH = os.path.abspath(os.path.dirname(sys.argv[0]))
 HOME_PATH = os.path.expanduser("~")
@@ -253,6 +262,8 @@ CACHE_PATH = HOME_PATH + '/.cache/covergloobus/'
 if not os.path.exists(CACHE_PATH):
     os.mkdir(CACHE_PATH)
 
+THREAD_COUNTER = 0
+
 gettext.bindtextdomain('covergloobus', config.prefix+'/share/locale/')
 gettext.textdomain('covergloobus')
 _ = gettext.gettext
@@ -261,3 +272,18 @@ c = colors()
 for a in sys.argv:
     if a == '--debug':
         c.set_debug(True)
+        c.debug('Installed themes:')
+        for theme in get_themes():
+            print theme, ',',
+        print '\n',
+        c.debug('Installed players:')
+        print get_players()
+        c.debug('Installed lyrics search engines:')
+        print get_lyric_engines()
+        c.debug('Installed tabs search engines:')
+        print get_tab_engines()
+
+c.debug("Prefix: " + config.prefix)
+#c.debug(config.prefix+'/share/locale/')
+#c.debug(config.sysconfdir)
+c.debug("ABS_PATH: " + ABS_PATH)

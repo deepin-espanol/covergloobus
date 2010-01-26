@@ -24,22 +24,26 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import ConfigParser
-import os
-import sys
-import glob
+#import ConfigParser
+#import os
+#import sys
+#import glob
 import gtk
-import signal
-from colors import *
-import gettext
-import config
+#import signal
+#from colors import *
+#import gettext
+#import config
 import common
+import widgets
 
-pages = ['General', 'Window', 'Theme', 'Lyrics', 'MPD']
+#from common import c
 
+"""
 class CoverGloobusConfig(gtk.Window): 
     def __init__(self):
-        gtk.Window.__init__(self)
+        gtk.Window.__init__(self, parent = None)
+
+        self._parent = parent
 
         self.config = common.config_load()
         self.themes = common.get_themes()
@@ -86,7 +90,8 @@ class CoverGloobusConfig(gtk.Window):
         cancel = gtk.Button(stock=gtk.STOCK_CANCEL)
         cancel.set_size_request(100,25)
         save.connect('clicked', self.save_config)
-        cancel.connect("clicked", gtk.main_quit)
+        #cancel.connect("clicked", gtk.main_quit)
+        cancel.connect("clicked", self.cancel)
         
         buttons = gtk.HBox()
         buttons.set_border_width(5)
@@ -409,57 +414,67 @@ class CoverGloobusConfig(gtk.Window):
 
         common.config_save(self.config)
         
-        try:
-            if pid:
-                os.kill(int(pid),signal.SIGUSR1)
-        except:
-            pass
-        gtk.main_quit()
+        #try:
+            #if pid:
+                #os.kill(int(pid),signal.SIGUSR1)
+        #except:
+            #pass
+        if self._parent:
+            self.parent.init()
+        self.destroy()
+        #gtk.main_quit()
 
+    def cancel(self):
+        if not self._parent:
+            gtk.main_quit()
+        else:
+            self.destroy()
+"""
 # ============================================================================ #
 
-#TRANSLATIONS
-gettext.bindtextdomain('covergloobus', config.prefix+'/share/locale/')
-gettext.textdomain('covergloobus')
-_ = gettext.gettext
-
-debug = False
-pid = None
-c = colors()
-
-#Know the pid to restart covergloobus
-try:
-    for i in range(len(sys.argv)):
-        if i == 0:
-            continue
-        if sys.argv[i] == "--debug":
-            c.set_debug(True)
-            debug=True
-        else:
-            pid = int(sys.argv[i])
-    if pid == None:
-        pid = common.get_pid()
-except:
-    pid = None
-
-if pid == None:
-    c.info(_("Running config in standalone mode"))
-
-c.debug("Prefix: " + config.prefix)
-c.debug("Path: "   + common.ABS_PATH)
-if(debug):
-    c.debug('Installed themes:')
-    for theme in common.get_themes():
-        print theme, ',',
-    print '\n',
-    c.debug('Installed players:')
-    print common.get_players()
-    c.debug('Installed lyrics search engines:')
-    print common.get_lyric_engines()
-    c.debug('Installed tabs search engines:')
-    print common.get_tab_engines()
-
 if __name__ == "__main__":
-    CoverGloobusConfig()
+    #TRANSLATIONS
+    #gettext.bindtextdomain('covergloobus', config.prefix+'/share/locale/')
+    #gettext.textdomain('covergloobus')
+    #_ = gettext.gettext
+
+    #debug = False
+    #pid = None
+    #c = colors()
+
+    """
+    #Know the pid to restart covergloobus
+    try:
+        for i in range(len(sys.argv)):
+            if i == 0:
+                continue
+            if sys.argv[i] == "--debug":
+                c.set_debug(True)
+                debug=True
+            else:
+                pid = int(sys.argv[i])
+        if pid == None:
+            pid = common.get_pid()
+    except:
+        pid = None
+
+    if pid == None:
+        c.info(_("Running config in standalone mode"))
+    
+    c.debug("Prefix: " + config.prefix)
+    c.debug("Path: "   + common.ABS_PATH)
+    if(debug):
+        c.debug('Installed themes:')
+        for theme in common.get_themes():
+            print theme, ',',
+        print '\n',
+        c.debug('Installed players:')
+        print common.get_players()
+        c.debug('Installed lyrics search engines:')
+        print common.get_lyric_engines()
+        c.debug('Installed tabs search engines:')
+        print common.get_tab_engines()
+    """
+    widgets.CoverGloobusConfig()
     gtk.main()
 
