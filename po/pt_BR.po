@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
-"Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
+"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-01-26 20:10+0100\n"
 "PO-Revision-Date: 2009-11-29 11:41+0000\n"
 "Last-Translator: Raylton <Unknown>\n"
@@ -14,7 +14,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2009-12-21 17:00+0000\n"
+"X-Launchpad-Export-Date: 2010-01-27 04:47+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:370 src/docky.py:99
@@ -56,9 +56,8 @@ msgid "Go to webpage"
 msgstr ""
 
 #: src/lyrics/lyrics.py:71
-#, fuzzy
 msgid "Lyrics"
-msgstr "Mostrar Latra"
+msgstr ""
 
 #: src/docky.py:94
 msgid "Next"
@@ -89,9 +88,8 @@ msgid "Quit"
 msgstr "Sair"
 
 #: src/covergloobus.py:368
-#, fuzzy
 msgid "Report a Bug"
-msgstr "Relatar Erro"
+msgstr ""
 
 #: src/docky.py:98
 msgid "Settings"
@@ -110,54 +108,17 @@ msgid "Song"
 msgstr ""
 
 #: src/covergloobus.py:564
-#, fuzzy
 msgid "Song Changed"
-msgstr "Canção Alterada: "
+msgstr ""
 
 #: src/covergloobus.py:360
 msgid "Stick to desktop"
 msgstr ""
 
 #: src/tabs/tabs.py:72
-#, fuzzy
 msgid "Tabs"
-msgstr "Mostrar Abas"
+msgstr ""
 
 #: src/covergloobus.py:237
 msgid "Theme not found, setting default theme"
 msgstr ""
-
-#~ msgid "Enable Amazon Covers"
-#~ msgstr "Habilitar Amazon Covers"
-
-#, fuzzy
-#~ msgid "Enable Covers on Docky"
-#~ msgstr "Habilitar Amazon Covers"
-
-#~ msgid "Lyric Engine:"
-#~ msgstr "Motor de Legenda:"
-
-#~ msgid "Player:"
-#~ msgstr "Player:"
-
-#~ msgid "Running config in standalone mode"
-#~ msgstr "Iniciar configuração no modo autônomo"
-
-#~ msgid "Start Position x:"
-#~ msgstr "Posição inicial x:"
-
-#~ msgid "Start Position y:"
-#~ msgstr "Posição inicial y:"
-
-#, fuzzy
-#~ msgid "Tab Engine:"
-#~ msgstr "Motor de Legenda:"
-
-#~ msgid "Theme:"
-#~ msgstr "Tema:"
-
-#~ msgid "Cancel"
-#~ msgstr "Cancelar"
-
-#~ msgid "Save"
-#~ msgstr "Salvar"
