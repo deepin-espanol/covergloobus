@@ -8,13 +8,13 @@ msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-01-26 20:10+0100\n"
-"PO-Revision-Date: 2010-01-26 13:27+0000\n"
+"PO-Revision-Date: 2010-01-27 18:03+0000\n"
 "Last-Translator: Mirek Kašpar <Unknown>\n"
 "Language-Team: Czech <cs@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-01-27 04:46+0000\n"
+"X-Launchpad-Export-Date: 2010-01-28 04:37+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:370 src/docky.py:99
@@ -31,7 +31,7 @@ msgstr "Blog"
 
 #: src/covergloobus.py:421
 msgid "Configuration already running"
-msgstr ""
+msgstr "Volby již běží"
 
 #: src/covergloobus.py:358
 msgid "Configure"
@@ -46,8 +46,8 @@ msgid ""
 "CoverGloobus. See what you're listening to\n"
 " from another point of view"
 msgstr ""
-"CoverGloobus. Objevte, co posloucháte,\n"
-" v jiném úhlu pohledu."
+"CoverGloobus. Objevte, vaši hudbu,\n"
+" v novém světle."
 
 #: src/covergloobus.py:366
 msgid "Donate"
