@@ -22,6 +22,7 @@ import gobject
 import os
 import re
 import string
+import sys
 import threading
 
 import common
