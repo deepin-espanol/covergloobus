@@ -64,27 +64,23 @@ if gtk.pygtk_version < (2,10,0):
 #=						 COVER GLOOBUS MAIN CLASS							==#
 #=============================================================================#
 class CoverGloobus:
+	config       = None
+	conf_window  = None
+	dbus_iface   = None
+	dockyManager = None
+	lyrics       = None
+	menu         = None
+	player       = None
+	statusIcon   = None
+	track        = None
+	win          = None
 
-	win 			= None
-	config 			= None
-	dbus_iface 		= None
-	player 			= None
-	config       	= None
-	dockyManager 	= None
-	statusIcon 		= None
-	menu 			= None
-	lyrics          = None
-	
-	track = common.Track()
-
-	docky_show = None
-
-	conf_window = None
+	#docky_show = None
 
 	# ================================ MAIN ================================ #
 	## Main function
-	## Runs initialization methods, sets SIGUSR1 handler and
-	## then runs the main gtk bucle.
+	## Runs initialization methods,
+	## and then runs the main gtk bucle.
 	def main(self):
 		self.set_pid()
 		self.init_dbus() # Start dbus
@@ -98,7 +94,7 @@ class CoverGloobus:
 		f.write(str(os.getpid()))
 		f.close()
 	
-	# =============================== INIT  ================================ #	
+	# =============================== INIT  ================================ #
 	def init(self):
 		self.config = common.config_load()
 		self.k_ctrl = False
@@ -112,21 +108,22 @@ class CoverGloobus:
 		self.win.set_keep_above(self.ontop)
 		self.create_menu()
 		self.show_status_icon()
-		self.win.queue_draw()
+		#self.win.queue_draw()
 		c.debug('Init done')
 	
-	# ============================== INIT DBUS ============================= #	
+	# ============================== INIT DBUS ============================== #
 	def init_dbus(self):
 		c.debug("Initializing dbus")
 		DBUS_NAME = "org.freedesktop.DBus"
 		DBUS_OBJECT = "/org/freedesktop/DBus"
 
-		dbus.set_default_main_loop(DBusGMainLoop(set_as_default=True)) #SET Global dbus main loop
+		#SET Global dbus main loop
+		dbus.set_default_main_loop(DBusGMainLoop(set_as_default=True))
 		session_bus = dbus.SessionBus()
 		dbus_object = session_bus.get_object(DBUS_NAME, DBUS_OBJECT)
 		self.dbus_iface = dbus.Interface(dbus_object, DBUS_NAME)
 	
-	# ============================== INIT PLAYER =========================== #	
+	# ============================== INIT PLAYER ============================ #
 	def init_player(self):
 		p_name = self.config.get("Player","name")
 		if self.player == None or p_name != self.player.get_player_name():
@@ -134,8 +131,10 @@ class CoverGloobus:
 				c.debug("Removing old player")
 				self.player.close()
 			c.debug("Loading player")
-			exec "from "+ p_name + " import *"	#Import player
-			exec "self.player = " + p_name + "Player(self.dbus_iface)"	#Create the player 
+			#Import player
+			exec "from "+ p_name + " import *"
+			#Create the player
+			exec "self.player = " + p_name + "Player(self.dbus_iface)"
 			self.player.set_handler(self.state_handler)
 			c.debug("Player loaded: " + p_name)
 		self.player.last_song = None
@@ -150,7 +149,7 @@ class CoverGloobus:
 		self.player.set_config(self.config)
 		self.win.set_player(self.player)
     
-	# ============================== INIT DOCKY ============================ #
+	# ============================== INIT DOCKY ============================= #
 	def init_docky(self):
 		# If docky, show in taskbar
 		if self.config.getboolean("Docky","value"):
@@ -261,7 +260,7 @@ class CoverGloobus:
 		self.win.move(int(self.config.get("StartPosition","x")),
             self.config.getint("StartPosition","y"))
 	
-	# ========================= SHOW STATUS ICON =========================== #
+	# ========================= SHOW STATUS ICON ============================ #
 	# Show icon in notification area
 	def show_status_icon(self):
 		show = self.config.getboolean("StatusIcon","value")
@@ -273,7 +272,7 @@ class CoverGloobus:
 		elif self.statusIcon != None:
 			self.statusIcon.set_visible(show)
 	
-	# ============================ UPDATE CONFIG =========================== #
+	# ============================ UPDATE CONFIG ============================ #
 	# It saves the configuration of the positions
 	def update_config(self):
 		save_pos = self.win.get_position()
@@ -281,7 +280,7 @@ class CoverGloobus:
 		self.config.set('StartPosition', 'y', str(save_pos[1]))
 		self.config.set('StartPosition', 'ontop', str(int(self.ontop)))
 	
-	# ========================= CLICKED ==================================== #
+	# ========================= CLICKED ===================================== #
 	## 
 	## @param widget Main Application window
 	## @param event Clicked Event
@@ -311,14 +310,14 @@ class CoverGloobus:
 		if not self.ontop:
 			self.win.set_keep_below(True)
 	
-	#======================== STATUS ICON MENU ============================= #			
+	#======================== STATUS ICON MENU ============================== #
 	def status_icon_menu(self, icon, button, time):
 		c.debug("Status icon right-clicked")
 		if button == 3:
 			self.menu.popup(None,None,gtk.status_icon_position_menu,3,time,
 				self.statusIcon)
 
-	# ========================= PRESSED ==================================== #
+	# ========================== PRESSED ==================================== #
 	## 
 	## @param widget Main Application window
 	## @param event Pressed Event
@@ -339,7 +338,7 @@ class CoverGloobus:
 				self.win.set_keep_above(self.ontop)
 				self.k_ctrl=False
 
-	# ============================= MENU =================================== #
+	# ============================== MENU =================================== #
 	## @return None
 	##
 	## This function creates and shows the menu
@@ -384,8 +383,7 @@ class CoverGloobus:
 
 		self.menu.show_all()
 
-	# ========================== MENU OPTION================================ #
-	##
+	# =========================== MENU OPTION================================ #
 	def menu_option_lyrics(self,widget,event):
 		c.debug("MENU OPTION: show lyrics")
 		self.lyrics.load_lyrics(self.track)
@@ -422,7 +420,7 @@ class CoverGloobus:
 
 	def menu_option_blog(self,widget,event):
 		c.debug("MENU OPTION: blog")
-		os.system("gnome-open http://gloobus.wordpress.com/");
+		os.system("gnome-open http://gloobus.wordpress.com/")
 
 	def menu_option_donate(self,widget,event):
 		c.debug("MENU OPTION: donate")
@@ -430,7 +428,7 @@ class CoverGloobus:
 
 	def menu_option_bug(self,widget,event):
 		c.debug("MENU OPTION: report bug")
-		os.system("gnome-open https://bugs.launchpad.net/covergloobus");
+		os.system("gnome-open https://bugs.launchpad.net/covergloobus")
 
 	def menu_option_about(self,widget,event):
 		c.debug("MENU OPTION: about")
@@ -451,12 +449,13 @@ class CoverGloobus:
 			if self.dockyManager:
 				self.dockyManager.set_waiting()
 			c.debug("COVER PATH:"+ self.track.cover)
-			if (self.track.cover == "" and self.player.active) or not os.path.exists(self.track.cover):
+			if (self.track.cover == "" and self.player.active
+				) or not os.path.exists(self.track.cover):
 				c.debug("No cover given")
 				if self.config.getboolean("AmazonCovers", "value"):
 					c.debug("Try to download cover")
-					self.track.cover = WEBServices.amazon_download_cover(self.track.artist,
-						self.track.album, c)
+					self.track.cover = WEBServices.amazon_download_cover(
+						self.track.artist, self.track.album, c)
 				else:
 					c.debug("No download (in config)")
 					self.track.cover = ""
@@ -464,7 +463,8 @@ class CoverGloobus:
 			if self.dockyManager:
 				#self.dockyManager.connect() #If its still not connected :D
 				self.dockyManager.set_cover(self.track.cover)
-				self.dockyManager.set_title(self.track.artist, self.track.title)
+				self.dockyManager.set_title(self.track.artist,
+					self.track.title)
 				self.dockyManager.unset_waiting()
 			c.info(_("Song Changed") + ': ' + self.track.title)
 			
@@ -524,7 +524,5 @@ if __name__ == '__main__':
 	if pid:
 		c.warning('CoverGloobus already running.')
 		sys.exit(1)
-    	
 	cg = CoverGloobus()
-	sys.exit(cg.main())  
-
+	sys.exit(cg.main())

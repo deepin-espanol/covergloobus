@@ -107,7 +107,7 @@ class CoverGloobusUI(gtk.Window):
             self.change_track(self._track)
         self._new_background()
         for w in self._widgets.itervalues():
-            self.fixed.put(w, w.x, w.y)
+            self.fixed.put(w, w.size.x, w.size.y)
 
         self._loaded = True
         self.show_all()
@@ -199,7 +199,7 @@ class CoverGloobusUI(gtk.Window):
 
         for w in self._widgets.itervalues():
             w.resize(percent)
-            self.fixed.move(w, w.x, w.y)
+            self.fixed.move(w, w.size.x, w.size.y)
         
         self._new_background()
 
@@ -223,34 +223,75 @@ class CoverGloobusUI(gtk.Window):
             else:
                 self._widgets['play'].set_playing(False)
 
-    def add_image(self, domitem, cover=False):
+    def add_button(self, domitem):
+        x = domitem.getAttribute("x")
+        y = domitem.getAttribute("y")
         w = domitem.getAttribute("width")
         h = domitem.getAttribute("height")
-        if w: w = int(w)
-        else: w = 0
-        if h: h = int(h)
-        else: h = 0
-        x = int(domitem.getAttribute("x"))
-        y = int(domitem.getAttribute("y"))
-        if cover:
-            src = None
-        else:
-            src  = self.path + '/' + domitem.getAttribute("src")
-        img = Image(src,x,y,w,h)
+        try:
+            x = int(x)
+            y = int(y)
+            if w: w = int(w)
+            else: w = 0
+            if h: h = int(h)
+            else: h = 0
+        except:
+            c.error('UI: bad button size values:'+str(x)+' '+str(y)+' '+str(w)+' '+str(h))
+            sys.exit(1)
+        size = Rectangle(x,y,w,h)
+        
+        normal = self.path + "/" + domitem.getAttribute("src")
+        hover = domitem.getAttribute("hover")
+        if hover: hover = self.path + "/" + hover
+        pressed = domitem.getAttribute("pressed")
+        if pressed: pressed = self.path + "/" + pressed
+        pause = domitem.getAttribute("pause")
+        if pause: pause = self.path + "/" + pause
+        pause_hover = domitem.getAttribute("pause_hover")
+        if pause_hover: pause_hover = self.path + "/" + pause_hover
+        pause_pressed = domitem.getAttribute("pause_pressed")
+        if pause_pressed: pause_pressed = self.path + "/" + pause_pressed
+        type = domitem.nodeName
+        if type == 'prev' and 'prev' not in self._widgets:
+            self._widgets['prev'] = PlayerButton(size, normal, hover, pressed)
+        elif type == 'play' and 'play' not in self._widgets:
+            self._widgets['play'] = PlayButton(size, normal, hover, pressed,
+                pause, pause_hover, pause_pressed)
+        elif type == 'next' and 'next' not in self._widgets:
+            self._widgets['next'] = PlayerButton(size, normal,hover,pressed)
+
+    def add_image(self, domitem, cover=False):
+        x = domitem.getAttribute("x")
+        y = domitem.getAttribute("y")
+        w = domitem.getAttribute("width")
+        h = domitem.getAttribute("height")
+        try:
+            x = int(x)
+            y = int(y)
+            if w: w = int(w)
+            else: w = 0
+            if h: h = int(h)
+            else: h = 0
+        except:
+            print 'UI: images sizes are wrong'
+
+        size = Rectangle(x,y,w,h)
+        
+        if cover: src = None
+        else: src  = self.path + '/' + domitem.getAttribute("src")
+        img = Image(size, src)
 
         round = domitem.getAttribute("round")
-        if round:
-            img.set_round(int(round))
+        if round: img.set_round(int(round))
         
         reflect = domitem.getAttribute("reflect")
-        if reflect:
-            img.set_reflection( self.calc_reflect( reflect ) )
+        if reflect: img.set_reflection( Reflection( reflect ) )
         
         mask = domitem.getAttribute("mask")
         if mask:
             mask = self.path + '/' + mask
             if os.path.exists(mask):
-                img.set_mask(Image(mask))
+                img.set_mask(Image(size, mask))
         opacity = domitem.getAttribute("opacity")
         if opacity:
             try:
@@ -259,51 +300,48 @@ class CoverGloobusUI(gtk.Window):
                 print 'UI: wrong opacity value'
 
         self._images.append(img)
-        if cover:
-            self._cover = img
+        if cover: self._cover = img
 
-    def add_widget(self, domitem, type):
-        pass
-
-    def add_button(self, item):
-        x = item.getAttribute("x")
-        y = item.getAttribute("y")
-        w = item.getAttribute("width")
-        h = item.getAttribute("height")
+    def add_rating(self, domitem):
+        x = domitem.getAttribute("x")
+        y = domitem.getAttribute("y")
+        w = domitem.getAttribute("width")
+        h = domitem.getAttribute("height")
         try:
             x = int(x)
             y = int(y)
             if w: w = int(w)
+            else: w = 0
             if h: h = int(h)
+            else: h = 0
         except:
-            c.error('UI: bad button size values:'+str(x)+' '+str(y)+' '+str(w)+' '+str(h))
+            c.error('UI: bad rating size values:'+str(x)+' '+str(y)+' '+str(w)+' '+str(h))
             sys.exit(1)
-        normal = self.path + "/" + item.getAttribute("src")
-        hover = item.getAttribute("hover")
-        if hover: hover = self.path + "/" + hover
-        pressed = item.getAttribute("pressed")
-        if pressed: pressed = self.path + "/" + pressed
-        pause = item.getAttribute("pause")
-        if pause: pause = self.path + "/" + pause
-        pause_hover = item.getAttribute("pause_hover")
-        if pause_hover: pause_hover = self.path + "/" + pause_hover
-        pause_pressed = item.getAttribute("pause_pressed")
-        if pause_pressed: pause_pressed = self.path + "/" + pause_pressed
-        type = item.nodeName
-        if type == 'prev' and 'prev' not in self._widgets:
-            self._widgets['prev'] = PlayerButton(x, y, w, h,
-                normal, hover, pressed)
-            self._widgets['prev'].connect("button_press_event",
-                self.button_clicked,'prev')
-        elif type == 'play' and 'play' not in self._widgets:
-            self._widgets['play'] = PlayButton(x, y, w, h,
-                normal, hover, pressed, pause, pause_hover, pause_pressed)
-            self._widgets['play'].connect("button_press_event",
-                self.button_clicked, 'play')
-        elif type == 'next' and 'next' not in self._widgets:
-            self._widgets['next'] = PlayerButton(x, y, w, h, normal,hover,pressed)
-            self._widgets['next'].connect("button_press_event",
-                self.button_clicked, 'next')
+        size = Rectangle(x,y,w,h)
+
+        try:
+            spacing = int(domitem.getAttribute("spacing"))
+        except:
+            spacing = 0
+
+        src_star   = self.path + "/" + domitem.getAttribute("star")
+        src_nostar = self.path + "/" + domitem.getAttribute("nostar")
+        src_hover  = domitem.getAttribute("hover")
+        if src_hover: src_hover = self.path + "/" + src_hover
+        src_pressed  = domitem.getAttribute("pressed")
+        if src_pressed: src_pressed = self.path + "/" + src_pressed
+
+        direction = domitem.getAttribute("direction")
+        if direction and direction == 'vertical':
+            self._widgets['rating'] = RatingV(size,spacing,
+                src_star, src_nostar, src_hover, src_pressed)
+        else:
+            self._widgets['rating'] = RatingH(size,spacing,
+                src_star, src_nostar, src_hover, src_pressed)
+
+        reflect = domitem.getAttribute("reflect")
+        if reflect:
+            self._widgets['rating'].set_reflection(Reflection(reflect))
 
     def add_text(self, domitem, type):
         x = domitem.getAttribute("x")
@@ -314,12 +352,14 @@ class CoverGloobusUI(gtk.Window):
             x = int(x)
             y = int(y)
             if w: w = int(w)
+            else: w = self.width - x
             if h: h = int(h)
+            else: h = 0
         except:
             c.error('UI: bad text size values:'+str(x)+' '+str(y)+' '+str(w)+' '+str(h))
             sys.exit(1)
-
-        text = Text(x, y, w, h)
+        size = Rectangle(x,y,w,h)
+        text = Text(size)
         
         font = domitem.getAttribute("font")
         if font: text.set_font(pango.FontDescription(font))
@@ -349,73 +389,8 @@ class CoverGloobusUI(gtk.Window):
         text.set_align(align)
         
         text.set_wrap(domitem.getAttribute("wrap") == 'yes')
-
-        reflect = domitem.getAttribute("reflect")
-        if reflect:
-            text.set_reflection(self.calc_reflect(reflect))
         
         self._widgets[type] = text
-
-    def add_rating(self, domitem):
-        x = domitem.getAttribute("x")
-        y = domitem.getAttribute("y")
-        w = domitem.getAttribute("width")
-        h = domitem.getAttribute("height")
-        try:
-            x = int(x)
-            y = int(y)
-            if w: w = int(w)
-            if h: h = int(h)
-        except:
-            c.error('UI: bad rating size values:'+str(x)+' '+str(y)+' '+str(w)+' '+str(h))
-            sys.exit(1)
-
-        try:
-            spacing = int(domitem.getAttribute("spacing"))
-        except:
-            spacing = 0
-
-        src_star   = self.path + "/" + domitem.getAttribute("star")
-        src_nostar = self.path + "/" + domitem.getAttribute("nostar")
-        src_hover  = domitem.getAttribute("hover")
-        if src_hover: src_hover = self.path + "/" + src_hover
-        src_pressed  = domitem.getAttribute("pressed")
-        if src_pressed: src_pressed = self.path + "/" + src_pressed
-
-        direction = domitem.getAttribute("direction")
-        if direction and direction == 'vertical':
-            self._widgets['rating'] = RatingV(x,y,w,h,spacing,
-                src_star, src_nostar, src_hover, src_pressed)
-        else:
-            self._widgets['rating'] = RatingH(x,y,w,h,spacing,
-                src_star, src_nostar, src_hover, src_pressed)
-
-        reflect = domitem.getAttribute("reflect")
-        if reflect:
-            self._widgets['rating'].set_reflection(self.calc_reflect(reflect))
-
-    def calc_reflect(self, reflect):
-        #result = [gap,height,alpha]
-        result = [0,0,0]
-        i = 0
-        for c in reflect:
-            if c == '-':
-                i += 1
-            elif not c.isdigit():
-                print 'error in reflect option'
-                sys.exit(1)
-            else:
-                result[i] = result[i]*10 + int(c)
-        if not result[1]:
-            print 'error in reflect option'
-            sys.exit(1)
-
-        if not result[2]:
-            result[2] = 0.5
-        else:
-            result[2] = result[2] / 100.0
-
-        return result
 
     def get_rgba(self, color):
         if not color: return (1,1,1,1)
@@ -442,86 +417,15 @@ class CoverGloobusUI(gtk.Window):
                 self.player.next(None,None)
         return True
 
-# ============================ GENERIC ITEM =========================== #
-##
-## Each interface item will be part of this GeneriItem class,
-## everyone will have a position and a display mode
-##
-class GenericItem(object):
-    def __init__(self, parent, domitem):
-        super(GenericItem,self).__init__()
-        try:
-            w = domitem.getAttribute("width")
-            h = domitem.getAttribute("height")
-            if w: self.width = int(w)
-            else: self.width = 0
-            if h: self.height = int(h)
-            else: self.height = 0
-            self.x = int(domitem.getAttribute("x"))
-            self.y = int(domitem.getAttribute("y"))
-
-            self.src_x = self.x
-            self.src_y = self.y
-            self.src_width = self.width
-            self.src_height = self.height
-        except ValueError:
-            c.error('UI: problem with sizes')
-        self.parent = parent
-
-    def draw(self, ctx):
-        pass
-
-    def resize(self, percent):
-        self.x = int( self.src_x / 100.0 * percent )
-        self.y = int( self.src_y / 100.0 * percent )
-        self.width  = int( self.src_width  / 100.0 * percent )
-        self.height = int( self.src_height / 100.0 * percent )
-
-    def calc_reflect(self, reflect):
-        #result = [gap,height,alpha]
-        result = [0,0,0]
-        i = 0
-        for c in reflect:
-            if c == '-':
-                i += 1
-            elif not c.isdigit():
-                print 'error in reflect option'
-                sys.exit(1)
-            else:
-                result[i] = result[i]*10 + int(c)
-        if not result[1]:
-            print 'error in reflect option'
-            sys.exit(1)
-
-        if not result[2]:
-            result[2] = 0.5
-        else:
-            result[2] = result[2] / 100.0
-
-        return result
-
 class Text(gtk.EventBox):
-    def __init__(self, x, y, width, height, text=''):
+    def __init__(self, size, text=''):
         super(Text,self).__init__()
         self.set_visible_window(False)
 
         self.surface = None
         self.reflect = None
         self.wrap = False
-        self.chksz = [False,False]
-
-        self.x = x
-        self.y = y
-        self.src_x = x
-        self.src_y = y
-        self.width = width
-        if not width:
-            self.chksz[0] = True
-        if not height:
-            self.chksz[1] = True
-        self.height = height
-        self.src_width = width
-        self.src_height = height
+        self.size = size
         self.color = (1,1,1,1)
         self.shadowcolor = None
         self.maxchars = 0
@@ -529,9 +433,8 @@ class Text(gtk.EventBox):
         self.set_font(pango.FontDescription('Liberation 12'))
         self.layout.set_wrap(pango.WRAP_WORD_CHAR)
         self.set_text(text)
-        #if not 
 
-        #self.set_size_request(self.width, self.height)
+        self.set_size_request(self.size.width, self.size.height)
 
     def set_width(self, width):
         if width > 0:
@@ -564,7 +467,7 @@ class Text(gtk.EventBox):
     def set_wrap(self, wrap):
         if wrap:
             self.wrap = True
-            self.set_width(self.width)
+            self.set_width(self.size.width)
         else:
             self.wrap = False
             self.layout.set_width(-1)
@@ -575,165 +478,116 @@ class Text(gtk.EventBox):
 
     def set_text(self, text):
         if self.maxchars and len(text) > self.maxchars:
-            text = text[:self.maxchars]
+            text = text[:self.maxchars] + '...'
         self.layout.set_text(text)
-        if True in self.chksz:
-            w,h = self.layout.get_size()
-            if self.chksz[0]:
-                self.width = w / pango.SCALE
-            if self.chksz[1]:
-                self.height = h / pango.SCALE
-        self.set_size_request(self.width, self.height)
+        ext = self.layout.get_pixel_extents()
+        w = ext[1][0] + ext[1][2]
+        if w < self.size.width:
+            w = self.size.width
+            self.layout.set_width(w*pango.SCALE)
+        elif self.wrap:
+            self.layout.set_width(w*pango.SCALE)
+            ext = self.layout.get_pixel_extents()
+        h = ext[1][1] + ext[1][3]
+        if not self.size.src.height:
+            self.size.height = h
+        self.surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
+        ctx = gtk.gdk.CairoContext(cairo.Context(self.surface))
+        if self.shadowcolor:
+            self.draw_text(ctx, self.shadowcolor, self.shadow_x,
+                self.shadow_y, w, h)
+        self.draw_text(ctx, self.color, 0, 0, w, h)
 
     def do_expose_event(self, event):
         ctx = self.window.cairo_create()
-        if self.shadowcolor:
-            self.draw_text(ctx, self.shadowcolor, self.shadow_x + self.x,
-                self.shadow_y + self.y, self.width, self.height)
-        self.draw_text(ctx, self.color, self.x, self.y,
-            self.width, self.height)
-        if self.reflect:
-            self.draw_reflect(ctx)
+        ctx.rectangle(self.size.x, self.size.y,
+            self.size.width, self.size.height)
+        ctx.clip()
+        ctx.set_source_surface(self.surface,self.size.x, self.size.y)
+        ctx.paint()
+        ctx.reset_clip()
 
     def draw_text(self, ctx, color, x, y, width, height):
-        ctx.save()
         ctx.translate(x,y)
         ctx.set_source_rgba(color[0], color[1], color[2], color[3])
-        ctx.rectangle(0, 0, width, height)
-        ctx.clip()
         ctx.show_layout(self.layout)
-        ctx.reset_clip()
-        ctx.restore()
-
-    def draw_reflect(self, ctx):
-        ref = cairo.ImageSurface(cairo.FORMAT_ARGB32, self.width, self.height)
-        cr = gtk.gdk.CairoContext(cairo.Context(ref))
-        cr.set_source_rgba(self.color[0], self.color[1], self.color[2],
-            self.color[3])
-        cr.rectangle(0, 0, self.width, self.height)
-        cr.clip()
-        cr.show_layout(self.layout)
-        cr.reset_clip()
-
-        ctx.save()
-        ctx.translate(self.x, self.y + 2 * self.height + self.reflect[0])
-        ctx.scale(1, -1)
-        linear = cairo.LinearGradient(0 ,self.height, 0,
-            self.height - self.reflect[1])
-        linear.add_color_stop_rgba(0, 0, 0, 0, self.reflect[2])
-        linear.add_color_stop_rgba(1, 0, 0, 0, 0)
-        ctx.set_source_surface(ref)
-        ctx.mask(linear)
-        ctx.restore()
+        ctx.translate(-x,-y)
 
     def resize(self, percent):
-        self.x = int( self.src_x / 100.0 * percent )
-        self.y = int( self.src_y / 100.0 * percent )
+        self.size.resize(percent)
         font = self.layout.get_font_description()
         font.set_size( int( self.font_size / 100 * percent ) )
         self.layout.set_font_description(font)
-        w,h = self.layout.get_size()
-        if not self.chksz[0]:
-            self.width  = int( self.src_width  / 100.0 * percent )
-        else:
-            self.width = w / pango.SCALE
-        if not self.chksz[1]:
-            self.height = int( self.src_height / 100.0 * percent )
-        else:
-            self.height = h / pango.SCALE
-        if self.reflect:
-            self.reflect[0] = int(self.src_reflect[0] / 100.0 * percent)
-            self.reflect[1] = int(self.src_reflect[1] / 100.0 * percent)
-        if self.wrap and not self.chksz[0]:
-            self.layout.set_width(self.width * pango.SCALE)
-        self.set_size_request(self.width, self.height)
+        if self.wrap:
+            self.layout.set_width(self.size.width * pango.SCALE)
+        self.set_text(self.layout.get_text())
+        self.set_size_request(self.size.width, self.size.height)
 
 class PlayerButton(gtk.EventBox):
-    def __init__(self,x,y,width,height,normal,hover=None,pressed=None):
+    def __init__(self,size,normal,hover=None,pressed=None):
         super(PlayerButton,self).__init__()
         self.set_visible_window(False)
 
-        self.x = x
-        self.y = y
-        self.width = width
-        self.height = height
-
-        self.src_x = x
-        self.src_y = y
-        self.src_width = width
-        self.src_height = height
-
+        self.size = size
         self.normal = None
         self.hover = None
         self.pressed = None
         self.current = None
 
         if normal and os.path.exists(normal):
-            self.normal = Image(normal, x, y)
-            if not self.width or not self.height:
-                self.width = self.normal.get_width()
-                self.height = self.normal.get_height()
-                self.src_width = self.width
-                self.src_height = self.height
-            else:
-                self.normal.resize(width=self.width, height=self.height)
-
-            self.current = self.normal
+            self.normal = Image(size, normal)
         else:
-            print 'player button error: normal not found'
+            c.error('UI: player button error: normal not found >> ' + normal)
             sys.exit(1)
+        self.current = self.normal
 
         if hover and os.path.exists(hover):
-            self.hover = Image(hover, x, y)
-            self.hover.resize(width=self.width, height=self.height)
+            self.hover = Image(size, hover)
 
         if pressed and os.path.exists(pressed):
-            self.pressed = Image(pressed, x, y)
-            self.pressed.resize(width=self.width, height=self.height)
+            self.pressed = Image(size, pressed)
 
-        self.set_size_request(self.width, self.height)
+        self.set_size_request(self.size.width, self.size.height)
 
     def do_expose_event(self, event):
         cr = self.window.cairo_create()
-        self.current.draw(cr, self.x, self.y)
+        self.current.draw(cr)
         cr.paint()
 
     def do_button_press_event(self, event):
         if event.button == 1 and self.pressed:
             self.current = self.pressed
             self.queue_draw()
+        return True
 
     def do_button_release_event(self, event):
         if event.button == 1 and self.pressed:
             self.current = self.normal
             self.queue_draw()
+        return True
 
     def do_enter_notify_event(self, event):
         if self.hover:
             self.current = self.hover
             self.queue_draw()
+        return True
 
     def do_leave_notify_event(self, event):
         if self.hover:
             self.current = self.normal
             self.queue_draw()
+        return True
 
     def resize(self, percent):
-        self.x = int( self.src_x / 100.0 * percent )
-        self.y = int( self.src_y / 100.0 * percent )
-        self.width  = int( self.src_width  / 100.0 * percent )
-        self.height = int( self.src_height / 100.0 * percent )
-
-        self.set_size_request(self.width, self.height)
-
+        self.size.resize(percent)
+        self.set_size_request(self.size.width, self.size.height)
         for e in (self.normal, self.hover, self.pressed):
-            if e: e.resize(width=self.width, height=self.height)
+            if e: e.resize(percent, False)
 
 class PlayButton(PlayerButton):
-    def __init__(self, x, y, width, height, normal, hover=None,pressed=None,
+    def __init__(self, size, normal, hover=None,pressed=None,
             pause=None, pause_hover=None, pause_pressed=None):
-        super(PlayButton,self).__init__(x, y, width, height,
-            normal, hover, pressed)
+        super(PlayButton,self).__init__(size, normal, hover, pressed)
 
         self.imgs = [
             self.normal,
@@ -744,66 +598,52 @@ class PlayButton(PlayerButton):
             None
         ]
         if pause and os.path.exists(pause):
-            self.imgs[3] = Image(pause)
-            self.imgs[3].resize(width=self.width, height=self.height)
+            self.imgs[3] = Image(self.size, pause)
 
         if pause_hover and os.path.exists(pause_hover):
-            self.imgs[4] = Image(pause_hover)
-            self.imgs[4].resize(width=self.width, height=self.height)
+            self.imgs[4] = Image(self.size, pause_hover)
 
         if pause_pressed and os.path.exists(pause_pressed):
-            self.imgs[5] = Image(pause_pressed)
-            self.imgs[5].resize(width=self.width, height=self.height)
+            self.imgs[5] = Image(self.size, pause_pressed)
 
     def set_playing(self, state):
-        if state:
-            self.normal, self.hover, self.pressed = self.imgs[3:]
-        else:
-            self.normal, self.hover, self.pressed = self.imgs[:3]
-        self.current = self.normal
-        self.queue_draw()
+        if self.imgs[3]:
+            if state:
+                self.normal, self.hover, self.pressed = self.imgs[3:]
+            else:
+                self.normal, self.hover, self.pressed = self.imgs[:3]
+            self.current = self.normal
+            self.queue_draw()
 
     def resize(self, percent):
         PlayerButton.resize(self, percent)
         for e in self.imgs[3:]:
-            if e: e.resize(width=self.width, height=self.height)
+            if e: e.resize(percent, False)
         
 # =============================== RATING WIDGET ============================== #
 
 class Rating(gtk.EventBox):
-    def __init__(self, x, y, width, height, spacing,
+    def __init__(self, size, spacing,
             src_star, src_nostar, src_hover, src_pressed, number=5, rating=0):
         super(Rating,self).__init__()
         self.set_visible_window(False)
-
-        self.x = x
-        self.y = y
-        self.width = width
-        self.height = height
+        self.size = size
         self.spacing = spacing
-
-        self.src_x = x
-        self.src_y = y
-        self.src_width = width
-        self.src_height = height
         self.src_spacing = spacing
-        
         self.number = number
         self.rating = rating
         self.src_rating = rating
-        self.star = Image(src_star, 0, 0, width, height)
-        self.star.resize(width=self.width, height=self.height)
-        self.nostar = Image(src_nostar, 0, 0, width, height)
-        self.nostar.resize(width=self.width, height=self.height)
+        
+        self.star = Image(size, src_star)
+        self.nostar = Image(size, src_nostar)
+        
         if src_hover:
-            self.hover = Image(src_hover, 0, 0, width, height)
-            self.hover.resize(width=self.width, height=self.height)
+            self.hover = Image(size, src_hover)
         else:
             self.hover = None
-
+        
         if src_pressed:
-            self.pressed = Image(src_pressed, 0, 0, width, height)
-            self.pressed.resize(width=self.width, height=self.height)
+            self.pressed = Image(size, src_pressed)
         else:
             self.pressed = None
             
@@ -822,17 +662,7 @@ class Rating(gtk.EventBox):
             | gtk.gdk.POINTER_MOTION_HINT_MASK)
 
     def do_expose_event(self, event):
-        return
-        cr = self.window.cairo_create()
-        w = 0
-        h = (self.height * (self.number-1))+(self.spacing *(self.number-2))
-        for i in range(1,self.number+1):
-            if i <= self.rating: img = self.current
-            else: img = self.nostar
-            if self.direction == 'h': img.draw(cr,self.x + w, self.y)
-            else: img.draw(cr,self.x, self.y + h)
-            w += self.width + self.spacing
-            h -= self.height + self.spacing
+        pass
 
     def do_button_press_event(self, event):
         if self.pressed:
@@ -885,23 +715,22 @@ class Rating(gtk.EventBox):
         pass
 
     def resize(self, percent):
-        self.x = int( self.src_x / 100.0 * percent )
-        self.y = int( self.src_y / 100.0 * percent )
-        self.width  = int( self.src_width  / 100.0 * percent )
-        self.height = int( self.src_height / 100.0 * percent )
+        self.size.resize(percent)
         self.spacing = int( self.src_spacing / 100.0 * percent )
-        self.star.resize(width=self.width, height=self.height)
-        self.nostar.resize(width=self.width, height=self.height)
-        if self.hover: self.hover.resize(percent)
-        if self.pressed: self.pressed.resize(percent)
+        if self.reflect: self.reflect.resize(percent)
+        self.star.resize(percent, False)
+        self.nostar.resize(percent, False)
+        if self.hover: self.hover.resize(percent, False)
+        if self.pressed: self.pressed.resize(percent, False)
+        
         self.w = self.get_width()
         self.h = self.get_height()
         self.set_size_request(self.w, self.h)
 
 class RatingH(Rating):
-    def __init__(self, x, y, width, height, spacing,
+    def __init__(self, size, spacing,
             src_star, src_nostar, src_hover, src_pressed, number=5, rating=0):
-        super(RatingH, self).__init__(x, y, width, height, spacing,
+        super(RatingH, self).__init__(size, spacing,
             src_star, src_nostar, src_hover, src_pressed, number, rating)
 
     def do_expose_event(self, event):
@@ -910,59 +739,61 @@ class RatingH(Rating):
         for i in range(1,self.number+1):
             if i <= self.rating: img = self.current
             else: img = self.nostar
-            img.draw(cr,self.x + w, self.y)
-            w += self.width + self.spacing
-        #return True
+            img.draw(cr,self.size.x + w, self.size.y)
+            w += self.size.width + self.spacing
 
     def get_width(self):
-        return (self.width * self.number) + (self.spacing * (self.number-1))
+        return (self.size.width * self.number) + (self.spacing * (
+            self.number-1))
         
     def get_height(self):
         if self.reflect:
-            return self.height + self.reflect[0] + self.reflect[1]
+            return self.size.height + self.reflect.gap + self.reflect.height
         else:
-            return self.height
+            return self.size.height
 
     def check_rating(self, event):
         rating = 0
         w = 0
         while event.x > w:
             rating += 1
-            w += self.spacing + self.width
+            w += self.spacing + self.size.width
         return rating
 
     def set_reflection(self, reflect):
         self.reflect = reflect
         for img in (self.star, self.nostar, self.hover, self.pressed):
             if img: img.set_reflection(reflect)
-        self.set_size_request(self.w, self.height+reflect[0]+reflect[1])
+        self.set_size_request(self.w,
+            self.size.height + reflect.gap + reflect.height)
 
 class RatingV(Rating):
-    def __init__(self, x, y, width, height, spacing,
+    def __init__(self, size, spacing,
             src_star, src_nostar, src_hover, src_pressed, number=5, rating=0):
-        super(RatingV, self).__init__(x, y, width, height, spacing,
+        super(RatingV, self).__init__(size, spacing,
             src_star, src_nostar, src_hover, src_pressed, number, rating)
 
     def do_expose_event(self, event):
         cr = self.window.cairo_create()
-        h = (self.height * (self.number-1))+(self.spacing *(self.number-2))
+        h = (self.size.height * (self.number-1)) + (self.spacing * (
+            self.number-2))
         ref = True
         for i in range(1,self.number+1):
             if i <= self.rating: img = self.current
             else: img = self.nostar
-            img.draw(cr,self.x, self.y + h, ref)
-            h -= self.width + self.spacing
+            img.draw(cr,self.size.x, self.size.y + h, ref)
+            h -= self.size.height + self.spacing
             ref = False
 
     def get_width(self):
-        return self.width
+        return self.size.width
         
     def get_height(self):
         if self.reflect:
-            return (self.height * self.number) + (self.spacing * (
-                self.number - 1)) + self.reflect[0] + self.reflect[1]
+            return (self.size.height * self.number) + (self.spacing * (
+                self.number - 1)) + self.reflect.gap + self.reflect.height
         else:
-            return (self.height * self.number) + (self.spacing * (
+            return (self.size.height * self.number) + (self.spacing * (
                 self.number - 1))
 
     def check_rating(self, event):
@@ -970,30 +801,24 @@ class RatingV(Rating):
         h = 0
         while event.y > h:
             rating -= 1
-            h += self.spacing + self.height
+            h += self.spacing + self.size.height
         return rating
 
     def set_reflection(self, reflect):
         self.reflect = reflect
         for img in (self.star, self.nostar, self.hover, self.pressed):
             if img: img.set_reflection(reflect)
-        self.set_size_request(self.width, self.h+reflect[0]+reflect[1])
+        self.set_size_request(self.size.width,
+            self.h + reflect.gap + reflect.height)
 
 class Image(object):
-    def __init__(self, src=None, x=0, y=0, width=None, height=None, mask=None):
+    def __init__(self, size, src=None):
         super(Image,self).__init__()
+        self.size = size
         self.vector = False
         self.src = None
         self.source = None
         self.surface = None
-        self.x = x
-        self.y = y
-        self.src_x = x
-        self.src_y = y
-        self.width = width
-        self.height = height
-        self.src_width = width
-        self.src_height = height
         self.mask = None
         self.opacity = 1
         self.round = 0
@@ -1012,27 +837,30 @@ class Image(object):
         if src[l-3:] == 'svg':
             self.vector = True
             self.source = rsvg.Handle(file=src)
-            if not self.width or not self.height:
-                self.width,self.height = self.source.get_dimension_data()[:2]
+            if not self.size.width or not self.size.height:
+                width, height = self.source.get_dimension_data()[:2]
+                self.size.set_width(width)
+                self.size.set_height(height)
+                
         else:
             self.source = gtk.gdk.pixbuf_new_from_file(src)
-            if not self.width or not self.height:
-                self.width = self.source.get_width()
-                self.height = self.source.get_height()
+            if not self.size.width or not self.size.height:
+                self.size.set_width(self.source.get_width())
+                self.size.set_height(self.source.get_height())
         self.paint_surface()
 
     def paint_surface(self):
         self.surface = cairo.ImageSurface(cairo.FORMAT_ARGB32,
-                self.width, self.height)
+                self.size.width, self.size.height)
         ctx = gtk.gdk.CairoContext(cairo.Context(self.surface))
         if self.vector:
             width, height = self.source.get_dimension_data()[:2]
-            ctx.scale( float(self.width) / float(width),
-                      float(self.height) / float(height))
+            ctx.scale( float(self.size.width) / float(width),
+                      float(self.size.height) / float(height))
             self.source.render_cairo(ctx)
         else:
-            ctx.set_source_pixbuf(self.source.scale_simple(
-                self.width, self.height, gtk.gdk.INTERP_BILINEAR), 0, 0)
+            ctx.set_source_pixbuf(self.source.scale_simple( self.size.width,
+                self.size.height, gtk.gdk.INTERP_BILINEAR), 0, 0)
             ctx.paint()
 
         if self.mask:
@@ -1042,39 +870,21 @@ class Image(object):
         if self.surface:
             ctx = cairo.Context(self.surface)
             ctx.set_operator(cairo.OPERATOR_DEST_IN)
-            self.mask.draw(ctx)
+            self.mask.draw(ctx,0,0)
 
-    def resize(self, percent=None, width=None, height=None):
-        if percent:
-            self.width = int(float(self.src_width) / 100.0 * float(percent))
-            self.height = int(float(self.src_height) / 100.0 * float(percent))
-            self.x = int(float(self.src_x) / 100.0 * float(percent))
-            self.y = int(float(self.src_y) / 100.0 * float(percent))
-            if self.reflect:
-                self.reflect[0] = int(self.src_reflect[0] / 100.0 * percent)
-                self.reflect[1] = int(self.src_reflect[1] / 100.0 * percent)
-            if self.round:
-                self.round = self.src_round / 100.0 * percent
-        elif width and height:
-            self.width = width
-            self.height = height
-        if self.mask:
-            self.mask.resize(width=self.width, height=self.height)
+    def resize(self, percent=None, full=True):
+        percent = float(percent)
+        if full:
+            self.size.resize(percent)
+            if self.reflect: self.reflect.resize(percent)
+        if self.round: self.round = self.src_round / 100.0 * percent
         self.paint_surface()
-
-    def _draw(self, ctx, x=None, y=None):
-        if x is None:
-            x = self.x
-        if y is None:
-            y = self.y
-        ctx.set_source_surface(self.surface, x, y)
-        ctx.paint_with_alpha(self.opacity)
 
     def draw(self,ctx, x=None, y=None, ref=True):
         if x is None:
-            x = self.x
+            x = self.size.x
         if y is None:
-            y = self.y
+            y = self.size.y
         if not self.surface:
             return
 
@@ -1088,14 +898,14 @@ class Image(object):
         
         if ref and self.reflect:
             x = float(x)
-            y = float(y + 2 * self.height + self.reflect[0])
+            y = float(y + 2 * self.size.height + self.reflect.gap)
             ctx.translate(x, y)
             ctx.scale(1, -1)
             if self.round:
                 self.clip_round(ctx)
-            linear = cairo.LinearGradient(0 ,self.height, 0,
-                self.height - self.reflect[1])
-            linear.add_color_stop_rgba(0, 0, 0, 0, self.reflect[2])
+            linear = cairo.LinearGradient(0 ,self.size.height, 0,
+                self.size.height - self.reflect.height)
+            linear.add_color_stop_rgba(0, 0, 0, 0, self.reflect.alpha)
             linear.add_color_stop_rgba(1, 0, 0, 0, 0)
             ctx.set_source_surface(self.surface)
             ctx.mask(linear)
@@ -1104,8 +914,8 @@ class Image(object):
             ctx.translate(-x, -y)
 
     def clip_round(self,ctx,x=0,y=0):
-        w = self.width
-        h = self.height
+        w = self.size.width
+        h = self.size.height
         r = self.round
 
         ctx.move_to  ( x+r,y )
@@ -1120,13 +930,14 @@ class Image(object):
         ctx.clip     ( )
 
     def get_width(self):
-        return self.width
+        return self.size.width
     def get_height(self):
-        return self.height
+        return self.size.height
 
     def set_mask(self, mask):
         self.mask = mask
-        self.mask.resize(width=self.width, height=self.height)
+        self.mask.size.set_width(self.width)
+        self.mask.size.set_height(self.height)
         self.apply_mask()
 
     def set_opacity(self, opacity):
@@ -1137,14 +948,73 @@ class Image(object):
 
     def set_reflection(self, reflect):
         self.reflect = reflect
-        self.src_reflect = reflect
 
     def set_round(self,round):
         if round > 0:
-            if round > (self.width/2) or round > (self.height/2):
+            if round > (self.size.width/2) or round > (self.size.height/2):
                 return
             self.round = round
             self.src_round = round
+
+class Rectangle(gtk.gdk.Rectangle):
+    def __init__(self, x=0, y=0, width=0, height=0):
+        super(Rectangle, self).__init__(x, y, width, height)
+        self.src = gtk.gdk.Rectangle(x, y, width, height)
+
+    def resize(self, percent):
+        percent = float(percent)
+        self.x = int(float(self.src.x) / 100.0 * percent)
+        self.y = int(float(self.src.y) / 100.0 * percent)
+        self.width = int(  float(self.src.width)  / 100.0 * percent)
+        self.height = int( float(self.src.height) / 100.0 * percent)
+
+    def set_x(self, x):
+        self.x = x
+        self.src.x = x
+
+    def set_y(self, y):
+        self.y = y
+        self.src.y = y
+    
+    def set_width(self, width):
+        self.width = width
+        self.src.width = width
+
+    def set_height(self, height):
+        self.height = height
+        self.src.height = height
+
+class Reflection:
+    def __init__(self, str):
+        ref = [0,0,0]
+        i = 0
+        for c in str:
+            if c == '-':
+                i += 1
+            elif not c.isdigit():
+                print 'error in reflect option'
+                sys.exit(1)
+            else:
+                ref[i] = ref[i]*10 + int(c)
+        if not ref[1]:
+            print 'error in reflect option'
+            sys.exit(1)
+
+        if not ref[2]:
+            ref[2] = 0.5
+        else:
+            ref[2] = ref[2] / 100.0
+
+        self.gap = ref[0]
+        self.src_gap = ref[0]
+        self.height = ref[1]
+        self.src_height = ref[1]
+        self.alpha = ref[2]
+
+    def resize(self, percent):
+        percent = float(percent)
+        self.gap = int(float(self.src_gap) / 100.0 * percent)
+        self.height = int(float(self.src_height) / 100.0 * percent)
 
 # ============================================================================ #
 
