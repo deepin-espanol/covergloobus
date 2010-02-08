@@ -254,11 +254,17 @@ class CoverGloobusUI(gtk.Window):
         type = domitem.nodeName
         if type == 'prev' and 'prev' not in self._widgets:
             self._widgets['prev'] = PlayerButton(size, normal, hover, pressed)
+            self._widgets['prev'].connect("button_press_event",
+                self.button_clicked, 'prev')
         elif type == 'play' and 'play' not in self._widgets:
             self._widgets['play'] = PlayButton(size, normal, hover, pressed,
                 pause, pause_hover, pause_pressed)
+            self._widgets['play'].connect("button_press_event",
+                self.button_clicked, 'play')
         elif type == 'next' and 'next' not in self._widgets:
             self._widgets['next'] = PlayerButton(size, normal,hover,pressed)
+            self._widgets['next'].connect("button_press_event",
+                self.button_clicked, 'next')
 
     def add_image(self, domitem, cover=False):
         x = domitem.getAttribute("x")
