@@ -162,6 +162,7 @@ class CoverGloobus:
 			self.player.set_handler(self.state_handler)
 			c.debug("Player loaded: " + p_name)
 		self.player.last_song = None
+		self.player.set_config(self.config)
 		if self.player.is_active():
 			self.player.active = self.player.connect()
 			state = self.player.get_state()
@@ -170,7 +171,6 @@ class CoverGloobus:
 				if state == 'playing' and self.UIManager.playercontrols_item:
 					self.UIManager.playercontrols_item.change_state('playing')
 			#self.change_song()
-		self.player.set_config(self.config)
     
 	# ============================== INIT DOCKY ============================ #
 	def init_docky(self):

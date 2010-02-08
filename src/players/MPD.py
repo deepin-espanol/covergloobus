@@ -141,7 +141,10 @@ class MPDPlayer(GenericPlayer):
             Returns players actual state.
             @return: string - playing, paused, stopped
         """
-        status = self.client.status()
+        try:
+            status = self.client.status()
+        except:
+            return 'stopped'
         if status['state'] == 'play':
             return 'playing'
         if status['state'] == 'pause':
