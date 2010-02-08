@@ -213,6 +213,18 @@ class RhythmboxPlayer(GenericPlayer):
             tracknumber = data['track-number'],
             cover  = self.get_cover_path(data))
         return track
+
+    def can_set_rating(self):
+        """
+            Returns True if players D-Bus interface supports setting rating,
+            return False otherwise
+        """
+        return True
+
+    def set_rating(self,rating):
+        if 0 <= rating and rating <= 5:
+            self.shellAPI.setSongProperty(self.playerAPI.getPlayingUri(),
+                "rating", dbus.Double(float(rating)))
             
 # ================================= HANDLERS ================================= #
 

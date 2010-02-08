@@ -14,6 +14,14 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
+#todo:
+#   * bug:
+#       [DEBUG] No download (in config)
+#       file not found
+#   * treat well empty track (related to previous bug)
+#   * Listen player improvement
+
+
 import cairo, gobject, gtk, os.path, pango, rsvg, string, sys
 import common
 from xml.dom import minidom
@@ -345,6 +353,8 @@ class CoverGloobusUI(gtk.Window):
             self._widgets['rating'] = RatingH(size,spacing,
                 src_star, src_nostar, src_hover, src_pressed)
 
+        self._widgets['rating'].connect('set_rating', self.rating_clicked)
+
         reflect = domitem.getAttribute("reflect")
         if reflect:
             self._widgets['rating'].set_reflection(Reflection(reflect))
@@ -422,6 +432,11 @@ class CoverGloobusUI(gtk.Window):
             elif button is 'next':
                 self.player.next(None,None)
         return True
+
+    def rating_clicked(self, widget, rating):
+        if self.player and self.player.can_set_rating():
+            c.debug('UI: setting rating to ' + str(rating))
+            self.player.set_rating(rating)
 
 class Text(gtk.EventBox):
     def __init__(self, size, text=''):
@@ -629,6 +644,10 @@ class PlayButton(PlayerButton):
 # =============================== RATING WIDGET ============================== #
 
 class Rating(gtk.EventBox):
+    __gsignals__ = {
+        'set_rating': (gobject.SIGNAL_RUN_LAST, gobject.TYPE_NONE, (int,)),
+    }
+
     def __init__(self, size, spacing,
             src_star, src_nostar, src_hover, src_pressed, number=5, rating=0):
         super(Rating,self).__init__()
@@ -678,7 +697,9 @@ class Rating(gtk.EventBox):
 
     def do_button_release_event(self, event):
         if event.x >= 0 and event.y >=0 and event.x <= self.w and event.y <= self.h:
-            self.set_rating(self.check_rating(event))
+            rating = self.check_rating(event)
+            self.set_rating(rating)
+            self.emit('set_rating', rating)
         if self.pressed:
             if self.hovered:
                 self.current = self.hover

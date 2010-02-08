@@ -239,4 +239,14 @@ class GenericPlayer:
             Changes song to next
         """
         pass
+
+    def can_set_rating(self):
+        """
+            Returns True if players D-Bus interface supports setting rating,
+            return False otherwise
+        """
+        return False
+
+    def set_rating(self, rating):
+        pass
     
