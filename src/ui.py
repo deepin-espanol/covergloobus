@@ -854,6 +854,10 @@ class Image(object):
             self.set_image(src)
 
     def set_image(self, src):
+        if not src:
+            self.source = None
+            self.surface = None
+            return
         if src == self.src:
             return
         if not os.path.exists(src):
@@ -877,6 +881,9 @@ class Image(object):
         self.paint_surface()
 
     def paint_surface(self):
+        if not self.source:
+            self.surface = None
+            return
         self.surface = cairo.ImageSurface(cairo.FORMAT_ARGB32,
                 self.size.width, self.size.height)
         ctx = gtk.gdk.CairoContext(cairo.Context(self.surface))
@@ -908,6 +915,9 @@ class Image(object):
         self.paint_surface()
 
     def draw(self,ctx, x=None, y=None, ref=True):
+        if not self.surface:
+            return
+    
         if x is None:
             x = self.size.x
         if y is None:
