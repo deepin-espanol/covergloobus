@@ -6,15 +6,15 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
-"Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
+"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-01-26 20:10+0100\n"
-"PO-Revision-Date: 2010-01-13 22:57+0000\n"
+"PO-Revision-Date: 2010-02-02 00:35+0000\n"
 "Last-Translator: Pierre Slamich <pierre.slamich@gmail.com>\n"
 "Language-Team: French <fr@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-01-16 04:36+0000\n"
+"X-Launchpad-Export-Date: 2010-02-03 04:49+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:370 src/docky.py:99
@@ -31,7 +31,7 @@ msgstr "Blog"
 
 #: src/covergloobus.py:421
 msgid "Configuration already running"
-msgstr ""
+msgstr "Configuration déjà en cours d'exécution"
 
 #: src/covergloobus.py:358
 msgid "Configure"
@@ -75,7 +75,7 @@ msgstr "Aucune chanson en cours de lecture"
 
 #: src/tabs/tabs.py:64
 msgid "No tabs found"
-msgstr ""
+msgstr "Aucun onglet n'a été trouvé"
 
 #: src/docky.py:93
 msgid "Play/Pause"
@@ -115,7 +115,7 @@ msgstr "La chanson a changé"
 
 #: src/covergloobus.py:360
 msgid "Stick to desktop"
-msgstr ""
+msgstr "Coller au bureau"
 
 #: src/tabs/tabs.py:72
 msgid "Tabs"
@@ -124,45 +124,3 @@ msgstr "Onglets"
 #: src/covergloobus.py:237
 msgid "Theme not found, setting default theme"
 msgstr "Thème non trouvé, utilisation du thème par défaut"
-
-#~ msgid "Background opacity:"
-#~ msgstr "Opacité de l'arrière-plan :"
-
-#~ msgid "CoverGloobus Configuration"
-#~ msgstr "Configuration de CoverGloobus"
-
-#~ msgid "Enable Amazon Covers"
-#~ msgstr "Activer les pochettes depuis Amazon"
-
-#~ msgid "Enable Covers on Docky"
-#~ msgstr "Activer les pochettes sur Docky"
-
-#~ msgid "Host:"
-#~ msgstr "Hôte :"
-
-#~ msgid "Lyric Engine:"
-#~ msgstr "Moteur de recherche de paroles :"
-
-#~ msgid "Password:"
-#~ msgstr "Mot de passe :"
-
-#~ msgid "Player:"
-#~ msgstr "Lecteur :"
-
-#~ msgid "Port:"
-#~ msgstr "Port :"
-
-#~ msgid "Running config in standalone mode"
-#~ msgstr "Exécution de l'interface de configuration en mode autonome"
-
-#~ msgid "Start Position x:"
-#~ msgstr "Abscisse x de démarrage :"
-
-#~ msgid "Start Position y:"
-#~ msgstr "Ordonnée y de démarrage :"
-
-#~ msgid "Stick to Desktop"
-#~ msgstr "Lier au bureau"
-
-#~ msgid "Theme:"
-#~ msgstr "Thème :"

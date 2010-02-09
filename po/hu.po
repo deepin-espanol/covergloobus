@@ -6,15 +6,15 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
-"Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
+"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-01-26 20:10+0100\n"
-"PO-Revision-Date: 2010-01-19 08:43+0000\n"
+"PO-Revision-Date: 2010-01-27 08:48+0000\n"
 "Last-Translator: Richard Somlói <ricsipontaz@gmail.com>\n"
 "Language-Team: Hungarian <hu@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-01-21 04:35+0000\n"
+"X-Launchpad-Export-Date: 2010-01-28 04:37+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:370 src/docky.py:99
@@ -31,7 +31,7 @@ msgstr "Blog"
 
 #: src/covergloobus.py:421
 msgid "Configuration already running"
-msgstr ""
+msgstr "A konfiguráció már fut"
 
 #: src/covergloobus.py:358
 msgid "Configure"
@@ -124,60 +124,3 @@ msgstr "Tabok"
 #: src/covergloobus.py:237
 msgid "Theme not found, setting default theme"
 msgstr "A téma nem található, az alapértelmezett lesz használva"
-
-#~ msgid "Background opacity:"
-#~ msgstr "Háttér átlátszósága:"
-
-#~ msgid "CoverGloobus Configuration"
-#~ msgstr "CoverGloobus Beállításai"
-
-#~ msgid "Enable Amazon Covers"
-#~ msgstr "Amazonos borítók engedélyezése"
-
-#~ msgid "Enable Covers on Docky"
-#~ msgstr "Albumborítók engedélyezése a Dockyn"
-
-#~ msgid "Host:"
-#~ msgstr "Kiszolgáló:"
-
-#~ msgid "Library:"
-#~ msgstr "Könyvtár:"
-
-#~ msgid "Lyric Engine:"
-#~ msgstr "Dalszöveg forrása:"
-
-#~ msgid "Password:"
-#~ msgstr "Jelszó:"
-
-#~ msgid "Player:"
-#~ msgstr "Lejátszó:"
-
-#~ msgid "Port:"
-#~ msgstr "Port:"
-
-#~ msgid "Running config in standalone mode"
-#~ msgstr "A konfiguráció külön ablakban futtatása"
-
-#~ msgid "Saving new configuration"
-#~ msgstr "Új beállítások mentése"
-
-#~ msgid "Show Background"
-#~ msgstr "Háttér mutatása"
-
-#~ msgid "Show Status Icon"
-#~ msgstr "Állapotikon mutatása"
-
-#~ msgid "Start Position x:"
-#~ msgstr "X Kezdőpontja"
-
-#~ msgid "Start Position y:"
-#~ msgstr "Y Kezdőpontja"
-
-#~ msgid "Stick to Desktop"
-#~ msgstr "Asztalhoz ragad"
-
-#~ msgid "Tab Engine:"
-#~ msgstr "Tab kereső:"
-
-#~ msgid "Theme:"
-#~ msgstr "Téma:"

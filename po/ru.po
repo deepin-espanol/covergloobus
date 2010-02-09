@@ -6,15 +6,15 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
-"Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
+"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-01-26 20:10+0100\n"
-"PO-Revision-Date: 2010-01-14 22:44+0000\n"
+"PO-Revision-Date: 2010-01-26 20:07+0000\n"
 "Last-Translator: Alexandr Grigorcea <Unknown>\n"
 "Language-Team: Russian <ru@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-01-16 04:36+0000\n"
+"X-Launchpad-Export-Date: 2010-01-27 04:47+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:370 src/docky.py:99
@@ -31,7 +31,7 @@ msgstr "Блог"
 
 #: src/covergloobus.py:421
 msgid "Configuration already running"
-msgstr ""
+msgstr "Окно конфигурации уже открыто"
 
 #: src/covergloobus.py:358
 msgid "Configure"
@@ -124,60 +124,3 @@ msgstr "Аккорды"
 #: src/covergloobus.py:237
 msgid "Theme not found, setting default theme"
 msgstr "Тема оформления не найдена, применяется тема по умолчанию"
-
-#~ msgid "Background opacity:"
-#~ msgstr "Прозрачность фона"
-
-#~ msgid "CoverGloobus Configuration"
-#~ msgstr "Настройка CoverGloobus"
-
-#~ msgid "Enable Amazon Covers"
-#~ msgstr "Включить загрузку обложек"
-
-#~ msgid "Enable Covers on Docky"
-#~ msgstr "Показывать обложки на панели"
-
-#~ msgid "Host:"
-#~ msgstr "Сервер:"
-
-#~ msgid "Library:"
-#~ msgstr "Библиотека:"
-
-#~ msgid "Lyric Engine:"
-#~ msgstr "Поиск текстов"
-
-#~ msgid "Password:"
-#~ msgstr "Пароль:"
-
-#~ msgid "Player:"
-#~ msgstr "Проигрыватель:"
-
-#~ msgid "Port:"
-#~ msgstr "Порт:"
-
-#~ msgid "Running config in standalone mode"
-#~ msgstr "Запуск конфигурации в обособленном режиме"
-
-#~ msgid "Saving new configuration"
-#~ msgstr "Сохраняю новую конфигурацию"
-
-#~ msgid "Show Background"
-#~ msgstr "Показать фон"
-
-#~ msgid "Show Status Icon"
-#~ msgstr "Показать значок статуса"
-
-#~ msgid "Start Position x:"
-#~ msgstr "Начальная позиция по X:"
-
-#~ msgid "Start Position y:"
-#~ msgstr "Начальная позиция по Y:"
-
-#~ msgid "Stick to Desktop"
-#~ msgstr "Прикрепить к Рабочему Столу"
-
-#~ msgid "Tab Engine:"
-#~ msgstr "Поиск аккордов"
-
-#~ msgid "Theme:"
-#~ msgstr "Оформление:"

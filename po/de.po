@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
-"Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
+"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-01-26 20:10+0100\n"
 "PO-Revision-Date: 2009-11-29 07:46+0000\n"
 "Last-Translator: Jan Tiedemann <tiedemannjan@gmail.com>\n"
@@ -14,7 +14,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2009-12-21 17:00+0000\n"
+"X-Launchpad-Export-Date: 2010-01-27 04:46+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:370 src/docky.py:99
@@ -56,9 +56,8 @@ msgid "Go to webpage"
 msgstr ""
 
 #: src/lyrics/lyrics.py:71
-#, fuzzy
 msgid "Lyrics"
-msgstr "Liedtext anzeigen"
+msgstr ""
 
 #: src/docky.py:94
 msgid "Next"
@@ -89,9 +88,8 @@ msgid "Quit"
 msgstr "Beenden"
 
 #: src/covergloobus.py:368
-#, fuzzy
 msgid "Report a Bug"
-msgstr "Fehler melden"
+msgstr ""
 
 #: src/docky.py:98
 msgid "Settings"
@@ -110,54 +108,17 @@ msgid "Song"
 msgstr ""
 
 #: src/covergloobus.py:564
-#, fuzzy
 msgid "Song Changed"
-msgstr "Lied geändert: "
+msgstr ""
 
 #: src/covergloobus.py:360
 msgid "Stick to desktop"
 msgstr ""
 
 #: src/tabs/tabs.py:72
-#, fuzzy
 msgid "Tabs"
-msgstr "Reiter anzeigen"
+msgstr ""
 
 #: src/covergloobus.py:237
 msgid "Theme not found, setting default theme"
 msgstr ""
-
-#~ msgid "Enable Amazon Covers"
-#~ msgstr "Amazon Covers aktivieren"
-
-#, fuzzy
-#~ msgid "Enable Covers on Docky"
-#~ msgstr "Amazon Covers aktivieren"
-
-#~ msgid "Lyric Engine:"
-#~ msgstr "Liedtext-Engine:"
-
-#~ msgid "Player:"
-#~ msgstr "Player:"
-
-#~ msgid "Running config in standalone mode"
-#~ msgstr "Konfiguration läuft allein stehend"
-
-#~ msgid "Start Position x:"
-#~ msgstr "Start Position x:"
-
-#~ msgid "Start Position y:"
-#~ msgstr "Start Position y:"
-
-#, fuzzy
-#~ msgid "Tab Engine:"
-#~ msgstr "Liedtext-Engine:"
-
-#~ msgid "Theme:"
-#~ msgstr "Theme:"
-
-#~ msgid "Cancel"
-#~ msgstr "Abbrechen"
-
-#~ msgid "Save"
-#~ msgstr "Speichern"

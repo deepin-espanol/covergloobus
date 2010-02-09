@@ -7,37 +7,37 @@ msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
-"POT-Creation-Date: 2009-12-30 14:37+0100\n"
+"POT-Creation-Date: 2010-01-26 20:10+0100\n"
 "PO-Revision-Date: 2009-12-26 19:28+0000\n"
 "Last-Translator: zekopeko <zekopeko@gmail.com>\n"
 "Language-Team: Croatian <hr@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2009-12-31 04:59+0000\n"
+"X-Launchpad-Export-Date: 2010-01-27 04:47+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
-#: src/covergloobus.py:239
+#: src/covergloobus.py:370 src/docky.py:99
 msgid "About"
 msgstr ""
 
-#: src/covergloobus-config.py:264
+#: src/covergloobus.py:362
 msgid "Always on top"
 msgstr "Uvijek na vrhu"
 
-#: src/covergloobus.py:236
+#: src/covergloobus.py:364
 msgid "Blog"
 msgstr "Blog"
 
-#: src/covergloobus-config.py:289
-msgid "Cancel"
-msgstr "Prekini"
+#: src/covergloobus.py:421
+msgid "Configuration already running"
+msgstr ""
 
-#: src/covergloobus.py:235
+#: src/covergloobus.py:358
 msgid "Configure"
 msgstr "Postavke"
 
-#: src/docky.py:63 src/docky.py:64 src/docky.py:65
+#: src/docky.py:93 src/docky.py:94 src/docky.py:95
 msgid "Controls"
 msgstr "Kontrole"
 
@@ -47,86 +47,78 @@ msgid ""
 " from another point of view"
 msgstr ""
 
-#: src/covergloobus.py:237
+#: src/covergloobus.py:366
 msgid "Donate"
 msgstr "Doniraj"
 
-#: src/covergloobus-config.py:271
-msgid "Enable Amazon Covers"
+#: src/lyrics/lyrics.py:193 src/tabs/tabs.py:187
+msgid "Go to webpage"
 msgstr ""
 
-#: src/covergloobus-config.py:278
-msgid "Enable Covers on Docky"
+#: src/lyrics/lyrics.py:71
+msgid "Lyrics"
 msgstr ""
 
-#: src/covergloobus-config.py:240
-msgid "Lyric Engine:"
-msgstr ""
-
-#: src/docky.py:64
+#: src/docky.py:94
 msgid "Next"
 msgstr "Slijedeći"
 
-#: src/docky.py:63
+#: src/lyrics/lyrics.py:63
+msgid "No lyrics found"
+msgstr ""
+
+#: src/lyrics/lyrics.py:66 src/tabs/tabs.py:67
+msgid "No song playing"
+msgstr ""
+
+#: src/tabs/tabs.py:64
+msgid "No tabs found"
+msgstr ""
+
+#: src/docky.py:93
 msgid "Play/Pause"
 msgstr "Pokreni/Pauziraj"
 
-#: src/covergloobus-config.py:228
-msgid "Player:"
-msgstr ""
-
-#: src/docky.py:65
+#: src/docky.py:95
 msgid "Previous"
 msgstr "Prethodni"
 
-#: src/covergloobus.py:240
+#: src/covergloobus.py:372
 msgid "Quit"
 msgstr "Ugasi"
 
-#: src/covergloobus.py:238
+#: src/covergloobus.py:368
 msgid "Report a Bug"
 msgstr ""
 
-#: src/covergloobus-config.py:390
-msgid "Running config in standalone mode"
-msgstr ""
-
-#: src/covergloobus-config.py:288
-msgid "Save"
-msgstr "Spremi"
-
-#: src/docky.py:68
+#: src/docky.py:98
 msgid "Settings"
 msgstr "Postavke"
 
-#: src/covergloobus.py:233 src/docky.py:66
+#: src/covergloobus.py:354 src/docky.py:96
 msgid "Show Lyrics"
 msgstr ""
 
-#: src/covergloobus.py:234 src/docky.py:67
+#: src/covergloobus.py:356 src/docky.py:97
 msgid "Show Tabs"
 msgstr ""
 
-#: src/docky.py:66 src/docky.py:67
+#: src/docky.py:96 src/docky.py:97
 msgid "Song"
 msgstr "Pjesma"
 
-#: src/covergloobus.py:462
-msgid "Song Changed: "
+#: src/covergloobus.py:564
+msgid "Song Changed"
 msgstr ""
 
-#: src/covergloobus-config.py:189
-msgid "Start Position x:"
+#: src/covergloobus.py:360
+msgid "Stick to desktop"
 msgstr ""
 
-#: src/covergloobus-config.py:197
-msgid "Start Position y:"
+#: src/tabs/tabs.py:72
+msgid "Tabs"
 msgstr ""
 
-#: src/covergloobus-config.py:283
-msgid "Stick to Desktop"
+#: src/covergloobus.py:237
+msgid "Theme not found, setting default theme"
 msgstr ""
-
-#: src/covergloobus-config.py:205
-msgid "Theme:"
-msgstr "Tema:"

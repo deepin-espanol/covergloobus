@@ -1,0 +1,126 @@
+# Hindi translation for covergloobus
+# Copyright (c) 2010 Rosetta Contributors and Canonical Ltd 2010
+# This file is distributed under the same license as the covergloobus package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2010.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: covergloobus\n"
+"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
+"POT-Creation-Date: 2010-01-26 20:10+0100\n"
+"PO-Revision-Date: 2010-01-30 05:00+0000\n"
+"Last-Translator: ssj6akshat <ssj6akshat1234@gmail.com>\n"
+"Language-Team: Hindi <hi@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Launchpad-Export-Date: 2010-01-31 04:52+0000\n"
+"X-Generator: Launchpad (build Unknown)\n"
+
+#: src/covergloobus.py:370 src/docky.py:99
+msgid "About"
+msgstr "परिचय"
+
+#: src/covergloobus.py:362
+msgid "Always on top"
+msgstr "हमेशा ऊपर रहें"
+
+#: src/covergloobus.py:364
+msgid "Blog"
+msgstr "ब्लॉग"
+
+#: src/covergloobus.py:421
+msgid "Configuration already running"
+msgstr "कांफिगुरेशन पहले से ही चल रहा है"
+
+#: src/covergloobus.py:358
+msgid "Configure"
+msgstr "कॉन्फ़िगर करें"
+
+#: src/docky.py:93 src/docky.py:94 src/docky.py:95
+msgid "Controls"
+msgstr "नियंत्रण"
+
+#: src/about.py:18
+msgid ""
+"CoverGloobus. See what you're listening to\n"
+" from another point of view"
+msgstr ""
+"कवरग्लूबस,देखिये आप क्या सुन रहे हैं\n"
+" एक दूसरे नज़रिए से"
+
+#: src/covergloobus.py:366
+msgid "Donate"
+msgstr "दान करें"
+
+#: src/lyrics/lyrics.py:193 src/tabs/tabs.py:187
+msgid "Go to webpage"
+msgstr "ग्लूबस वेबसाइट पर जायें"
+
+#: src/lyrics/lyrics.py:71
+msgid "Lyrics"
+msgstr "काव्य"
+
+#: src/docky.py:94
+msgid "Next"
+msgstr "अगला"
+
+#: src/lyrics/lyrics.py:63
+msgid "No lyrics found"
+msgstr "काव्य नहीं मिला"
+
+#: src/lyrics/lyrics.py:66 src/tabs/tabs.py:67
+msgid "No song playing"
+msgstr "कोई गाना नहीं चल रहा है"
+
+#: src/tabs/tabs.py:64
+msgid "No tabs found"
+msgstr "कोई टैब नहीं मिला"
+
+#: src/docky.py:93
+msgid "Play/Pause"
+msgstr "बजाएँ/ठहरें"
+
+#: src/docky.py:95
+msgid "Previous"
+msgstr "पिछला"
+
+#: src/covergloobus.py:372
+msgid "Quit"
+msgstr "बाहर जाएँ"
+
+#: src/covergloobus.py:368
+msgid "Report a Bug"
+msgstr "बग रिपोर्ट करें"
+
+#: src/docky.py:98
+msgid "Settings"
+msgstr "सेटिंगस"
+
+#: src/covergloobus.py:354 src/docky.py:96
+msgid "Show Lyrics"
+msgstr "काव्य दिखाएं"
+
+#: src/covergloobus.py:356 src/docky.py:97
+msgid "Show Tabs"
+msgstr "टैब दर्शाएँ"
+
+#: src/docky.py:96 src/docky.py:97
+msgid "Song"
+msgstr "गाना"
+
+#: src/covergloobus.py:564
+msgid "Song Changed"
+msgstr "गाना बदल गया"
+
+#: src/covergloobus.py:360
+msgid "Stick to desktop"
+msgstr "डेस्कटॉप पर चिपकाएं"
+
+#: src/tabs/tabs.py:72
+msgid "Tabs"
+msgstr "टैब्स"
+
+#: src/covergloobus.py:237
+msgid "Theme not found, setting default theme"
+msgstr "थीम नहीं मिली,शुरुवाती  थीम लगायी जा रही है"
