@@ -192,6 +192,11 @@ class SongbirdPlayer(GenericPlayer):
         try:
             if not data:
                 data = self.dbus_object.GetMetadata()
+
+            if 'rating' in data:
+                rating = data['rating']
+            else:
+                rating = 0
         
             track = Track(
                 title = data['title'],
@@ -199,12 +204,24 @@ class SongbirdPlayer(GenericPlayer):
                 artist= data['artist'],
                 genre = data['genre'],
                 year  = data['year'],
+                rating = rating,
                 tracknumber = data['tracknumber'],
                 cover = self.get_cover_path(data)
             )
             return track
         except:
             return Track()
+
+    def can_set_rating(self):
+        """
+            Returns True if players D-Bus interface supports setting rating,
+            return False otherwise
+        """
+        return True
+
+    def set_rating(self,rating):
+        if 0 <= rating and rating <= 5:
+            self.dbus_object.SetMetadata('rating', str(rating))
 
     def _get_artwork_path(self):
         if self._artwork_path:

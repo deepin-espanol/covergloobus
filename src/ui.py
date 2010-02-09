@@ -15,10 +15,6 @@
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 #todo:
-#   * bug:
-#       [DEBUG] No download (in config)
-#       file not found
-#   * treat well empty track (related to previous bug)
 #   * Listen player improvement
 
 
