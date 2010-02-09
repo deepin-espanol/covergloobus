@@ -53,12 +53,20 @@ class Exaile3Player(GenericPlayer):
         self.dbus_object = self.session_bus.get_object(self.DBUS_NAME, 
             self.DBUS_OBJECT)
         if not self.connected:
-            self.session_bus.add_signal_receiver(self.playing_changed_handler, 
-                "StatusChange", 'org.freedesktop.MediaPlayer', 
-                self.DBUS_NAME, '/Player')
-            self.session_bus.add_signal_receiver(self.song_changed_handler, 
-                "TrackChange", 'org.freedesktop.MediaPlayer', 
-                self.DBUS_NAME, '/Player')
+            # this is for MPRIS plugin:
+            #self.session_bus.add_signal_receiver(self.playing_changed_handler, 
+            #    "StatusChange", 'org.freedesktop.MediaPlayer', 
+            #    self.DBUS_NAME, '/Player')
+            #self.session_bus.add_signal_receiver(self.song_changed_handler, 
+            #    "TrackChange", 'org.freedesktop.MediaPlayer', 
+            #    self.DBUS_NAME, '/Player')
+            # and this is for latest changes in Exaile  dbus:
+            self.session_bus.add_signal_receiver(self.state_changed_handler, 
+                "StateChanged", self.DBUS_NAME,
+                self.DBUS_NAME, self.DBUS_OBJECT)
+            self.session_bus.add_signal_receiver(self.track_changed_handler, 
+                "TrackChanged", self.DBUS_NAME,
+                self.DBUS_NAME, self.DBUS_OBJECT)
             self.connected = True
         return True
             
@@ -128,7 +136,10 @@ class Exaile3Player(GenericPlayer):
                 cover = self.search_cover(data['location'],data)
                 if cover:
                     return cover
-            cover = str(self.dbus_object.GetCoverData())
+            try:
+                cover = str(self.dbus_object.GetCoverData())
+            except:
+                pass
             if cover:
                 cover = urllib.unquote(cover.encode('utf-8'))
                 if cover[:7] == "file://":
@@ -142,14 +153,18 @@ class Exaile3Player(GenericPlayer):
             Returns players actual state.
             @return: string - playing, paused, stopped
         """
-        if not data:
-            data = self.dbus_object.GetStatus()
-        if data[0] == 0:
-            return 'playing'
-        if data[0] == 1:
-            return 'paused'
-        if data[0] == 2:
-            return 'stopped'
+        #this is bad, uses MPRIS :(
+        #if not data:
+        #    data = self.dbus_object.GetStatus()
+        #if data[0] == 0:
+        #    return 'playing'
+        #if data[0] == 1:
+        #    return 'paused'
+        #if data[0] == 2:
+        #    return 'stopped'
+        
+        #this is good uses core dbus methods
+        return str(self.dbus_object.GetState())
         
     def is_playing(self):
         """
@@ -194,11 +209,10 @@ class Exaile3Player(GenericPlayer):
                 'rating': self.get_rating(),
                 'genre' : self.dbus_object.GetTrackAttr('genre'),
                 'tracknumber' : self.dbus_object.GetTrackAttr('tracknumber'),
-                'year'  : self.dbus_object.GetTrackAttr('year'),
-                'location'    : self.dbus_object.GetTrackAttr('location')
+                'year'  : self.dbus_object.GetTrackAttr('date'),
+                'location'    : self.dbus_object.GetTrackAttr('__loc')
             }
         else:
-            #data['rating'] = int((float(data['rating']) * 5) / 100)
             data['rating'] = self.get_rating()
         
         track = Track(
@@ -207,16 +221,29 @@ class Exaile3Player(GenericPlayer):
             artist = data['artist'],
             genre  = data['genre'],
             year   = data['year'],
-            rating = data['rating']
+            rating = data['rating'],
             tracknumber = data['tracknumber'],
             cover  = self.get_cover_path(data)
         )
         return track
+
+    def can_set_rating(self):
+        """
+            Returns True if players D-Bus interface supports setting rating,
+            return False otherwise
+        """
+        return True
+
+    def set_rating(self,rating):
+        if 0 <= rating and rating <= 5:
+            rating *= 20.0
+            self.dbus_object.SetTrackAttr('__rating', rating)
         
 # ================================= HANDLERS ================================= #
 
     def playing_changed_handler(self, message):
         """
+            for MPRIS plugin
             Handles StatusChanged dbus signal, calls state_handler()
             
             @param message: list
@@ -225,6 +252,7 @@ class Exaile3Player(GenericPlayer):
             
     def song_changed_handler(self, message):
         """
+            for MPRIS plugin
             Handles TrackChanged dbus signal, calls state_handler()
             
             @param message: dictionary with current playing song stats
@@ -232,3 +260,15 @@ class Exaile3Player(GenericPlayer):
         track = self.get_track(message)
         self.state_handler(track=track)
 
+    def state_changed_handler(self):
+        """
+            Handles StateChanged dbus signal, calls state_handler()
+        """
+        self.state_handler(state=self.get_state())
+
+    def track_changed_handler(self):
+        """
+            Handles TrackChanged dbus signal, calls state_handler()
+        """
+        track = self.get_track()
+        self.state_handler(track=track)
