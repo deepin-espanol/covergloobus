@@ -674,6 +674,14 @@ class CoverGloobusConfig(gtk.Window):
         table.attach(label_opacity, 0, 1, 5, 6)
         table.attach(self.spin_opacity, 1, 2, 5, 6)
 
+        #============== WINDOW RESIZE ============== #
+        label_resize = gtk.Label(_("Resize window:"))
+        adjustment = gtk.Adjustment(100, 1, 500, 1, 1)
+        self.spin_resize = gtk.SpinButton(adjustment)
+        self.spin_resize.connect('value-changed', self.window_resize)
+        table.attach(label_resize, 0, 1, 6, 7)
+        table.attach(self.spin_resize, 1, 2, 6, 7)
+
         return table
 
     def make_Theme(self):
@@ -920,3 +928,8 @@ class CoverGloobusConfig(gtk.Window):
             gtk.main_quit()
         else:
             self.destroy()
+
+    def window_resize(self, widget):
+        percent = int(widget.get_value())
+        print percent
+        self._parent.win.resize(percent)
