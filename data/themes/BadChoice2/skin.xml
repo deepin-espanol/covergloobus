@@ -2,6 +2,7 @@
 
 
   <rating		x="210" y="60" width="20" height="20" spacing = "3" star="star.png" nostar="noStar.png" direction="vertical" />
+  <image  src="nocover.png" 	x="63" y="39"  width="139" height="139" round="20" /> 
   <albumcover   x="63" y="39" width="139" height="139" round="20" reflect="200-230-250"/>
    
   <titlename 	x="18" y="185" width="230" maxchars="25" align="center" font="Lucida Grande bold 11" color="#ffffffFF" shadowcolor="#000000ff" />     

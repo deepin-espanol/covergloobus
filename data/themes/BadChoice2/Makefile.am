@@ -6,6 +6,7 @@ thistheme_DATA = \
 	next.png \
 	next_hover.png \
 	noStar.png \
+	nocover.png \
 	pause.png \
 	pause_hover.png \
 	play.png \
