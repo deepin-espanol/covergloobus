@@ -31,6 +31,8 @@ class Exaile3Player(GenericPlayer):
     
     DBUS_NAME   = 'org.exaile.Exaile'
     DBUS_OBJECT = '/org/exaile/Exaile'
+    #DBUS_NAME   = 'org.mpris.exaile'
+    #DBUS_OBJECT = '/Player'
     
     dbus_object = None;
 
@@ -49,7 +51,11 @@ class Exaile3Player(GenericPlayer):
             Connects player
             @return: boolean, True if successful, False if not
         """
+        if self.connected:
+            self.disconnect()
         self.session_bus = dbus.SessionBus()
+        self.mpris = self.session_bus.get_object('org.mpris.exaile',
+            '/Player')
         self.dbus_object = self.session_bus.get_object(self.DBUS_NAME, 
             self.DBUS_OBJECT)
         if not self.connected:
@@ -79,8 +85,8 @@ class Exaile3Player(GenericPlayer):
         """
             @return: string, title of current playing song
         """
-        try:
-            return self.dbus_object.GetTrackAttr('title')
+        try: 
+            return self.mpris.GetMetadata()['title']
         except:
             return ""
 
@@ -88,8 +94,8 @@ class Exaile3Player(GenericPlayer):
         """
             @return: string, album name of current playing song
         """
-        try:
-            return self.dbus_object.GetTrackAttr('album')
+        try: 
+            return self.mpris.GetMetadata()['album']
         except:
             return ""
         
@@ -97,8 +103,8 @@ class Exaile3Player(GenericPlayer):
         """
             @return: string, artist name of current playing song
         """
-        try:
-            return self.dbus_object.GetTrackAttr('artist')
+        try: 
+            return self.mpris.GetMetadata()['artist']
         except:
             return ""
 
@@ -143,7 +149,7 @@ class Exaile3Player(GenericPlayer):
             @return: string - playing, paused, stopped
         """
         if not data:
-            data = self.dbus_object.GetStatus()
+            data = self.mpris.GetStatus()
         if data[0] == 0:
             return 'playing'
         if data[0] == 1:
@@ -187,19 +193,8 @@ class Exaile3Player(GenericPlayer):
             @return: Track, object with current playing song data
         """
         if not data:
-            data = {
-                'title' : self.get_title(),
-                'album' : self.get_album(),
-                'artist': self.get_artist(),
-                'rating': self.get_rating(),
-                'genre' : self.dbus_object.GetTrackAttr('genre'),
-                'tracknumber' : self.dbus_object.GetTrackAttr('tracknumber'),
-                'year'  : self.dbus_object.GetTrackAttr('year'),
-                'location'    : self.dbus_object.GetTrackAttr('location')
-            }
-        else:
-            #data['rating'] = int((float(data['rating']) * 5) / 100)
-            data['rating'] = self.get_rating()
+            data = self.mpris.GetMetadata()
+        data['rating'] = self.get_rating()
         
         track = Track(
             title  = data['title'],
@@ -207,7 +202,7 @@ class Exaile3Player(GenericPlayer):
             artist = data['artist'],
             genre  = data['genre'],
             year   = data['year'],
-            rating = data['rating']
+            rating = data['rating'],
             tracknumber = data['tracknumber'],
             cover  = self.get_cover_path(data)
         )
