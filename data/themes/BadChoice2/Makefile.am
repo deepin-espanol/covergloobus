@@ -15,6 +15,7 @@ thistheme_DATA = \
 	prev_hover.png \
 	screenshot.png \
 	skin.xml \
+    shadow.png \
 	star.png \
 	top.png
 
