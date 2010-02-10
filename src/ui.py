@@ -1025,12 +1025,12 @@ class Reflection:
             if c == '-':
                 i += 1
             elif not c.isdigit():
-                print 'error in reflect option'
+                print 'error in reflect option 1'
                 sys.exit(1)
             else:
                 ref[i] = ref[i]*10 + int(c)
         if not ref[1]:
-            print 'error in reflect option'
+            print 'error in reflect option 2'
             sys.exit(1)
 
         if not ref[2]:
