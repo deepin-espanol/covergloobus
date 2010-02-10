@@ -8,7 +8,7 @@
 
 	<artistname x="16" y="190" width="150" font="URW Gothic L Book 8" align="center" color="#ffffffFF" shadowcolor="#000000BB" maxchqars="20" scroll="true"/>	
 
-	<titlename x="16" y="200" width="150" height="49" font="URW Gothic L Book 8" align="center" color="#999B9494" shadowcolor="#000000BB" maxchars="20" scroll="true"/>
+	<titlename x="16" y="200" width="150" font="URW Gothic L Book 8" align="center" color="#999B9494" shadowcolor="#000000BB" maxchars="20" scroll="true"/>
 
 	<albumname x="16" y="210" width="150" font="URW Gothic L Book 8" align="center" color="#999B9494" shadowcolor="#000000BB" maxchars="20" scroll="true"/>
 

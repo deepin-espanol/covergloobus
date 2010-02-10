@@ -199,17 +199,33 @@ class BansheePlayer(GenericPlayer):
                 else:
                     self.state_handler(state='quit')
                     return False
+        try:
+            rating = data['rating']
+        except:
+            rating = 0
         track = Track(
             title  = data['name'],
             album  = data['album'],
             artist = data['artist'],
             genre  = data['genre'],
             year   = data['year'],
+            rating = rating,
             tracknumber = data['track-number'],
             cover  = self.get_cover_path(data['URI'])
         )
         
         return track
+
+    def can_set_rating(self):
+        """
+            Returns True if players D-Bus interface supports setting rating,
+            return False otherwise
+        """
+        return True
+
+    def set_rating(self,rating):
+        if 0 <= rating and rating <= 5:
+            self.dbus_object.SetRating(dbus.Byte(rating))
             
 # ================================= HANDLERS ================================= #
 

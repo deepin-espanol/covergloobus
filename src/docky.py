@@ -66,7 +66,8 @@ class docky:
             self.launcher_path = None
             c = 0
             while not self.launcher_path:
-                self.launcher_path  = self.dbus_iface.DockItemPathForDesktopFile(self.FILE_PATH)
+                #self.launcher_path  = self.dbus_iface.DockItemPathForDesktopFile(self.FILE_PATH)
+                self.launcher_path  = self.dbus_iface.DockItemPathForWindowXID(self.cg.win.window.xid)
                 c = c+1
                 if c == 10:
                     self.g.error("Docky: something gone wrong with docky :(")

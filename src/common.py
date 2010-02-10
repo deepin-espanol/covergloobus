@@ -152,17 +152,21 @@ class Track:
         self.title = title
         self.album = album
         self.artist = artist
-        if rating == '':
-            self.rating = 0
-        else:
+        try:
             self.rating = int(rating)
+        except:
+            self.rating = 0
         self.cover = cover
         self.genre = genre
-        if year == '':
-            self.year = 0
-        else:
+        try:
             self.year = int(year)
-        self.tracknumber = tracknumber
+        except:
+            self.year = 0
+            
+        try:
+            self.tracknumber = int(tracknumber)
+        except:
+            self.tracknumber = 0
         
     def __str__(self):
         return self.artist + ', ' + self.title + ', ' + self.album + ', ' + str(self.rating) + ', ' + self.cover + ', ' + self.genre
