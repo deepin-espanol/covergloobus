@@ -633,8 +633,9 @@ class PlayButton(PlayerButton):
             self.queue_draw()
 
     def resize(self, percent):
-        PlayerButton.resize(self, percent)
-        for e in self.imgs[3:]:
+        self.size.resize(percent)
+        self.set_size_request(self.size.width, self.size.height)
+        for e in self.imgs:
             if e: e.resize(percent, False)
         
 # =============================== RATING WIDGET ============================== #
