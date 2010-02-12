@@ -853,6 +853,7 @@ class Image(object):
         if not src:
             self.source = None
             self.surface = None
+            self.src = ''
             return
         if src == self.src:
             return
