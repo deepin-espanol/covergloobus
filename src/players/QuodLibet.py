@@ -113,7 +113,8 @@ class QuodLibetPlayer(GenericPlayer):
                 playing song
         """
         try:
-            return round(float(self.dbus_object.CurrentSong()['~#rating']))
+            rating = float(self.dbus_object.CurrentSong()['~#rating'])
+            return round( 5.0 * rating )
         except:
             return 0
 
@@ -167,7 +168,7 @@ class QuodLibetPlayer(GenericPlayer):
             title = data['title'],
             album = data['album'],
             artist= data['artist'],
-            rating= round(float(data['~#rating'])),
+            rating= round(5*float(data['~#rating'])),
             genre = data['genre'],
             year  = data['date'],
             tracknumber = data['tracknumber'],
@@ -203,6 +204,22 @@ class QuodLibetPlayer(GenericPlayer):
         """
         if self.active:
             os.system('quodlibet --next')
+
+    def can_set_rating(self):
+        """
+            Returns True if players D-Bus interface supports setting rating,
+            return False otherwise
+        """
+        return True
+
+    def set_rating(self,rating):
+        try:
+            if 0 <= rating and rating <= 5:
+                rating = str( rating / 5.0 )
+                if self.active:
+                    os.system('quodlibet --set-rating ' + rating)
+        except:
+            pass
 
 # ============================== PRIVATE METHODS ============================= #
 

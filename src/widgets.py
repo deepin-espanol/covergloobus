@@ -676,7 +676,7 @@ class CoverGloobusConfig(gtk.Window):
 
         #============== WINDOW RESIZE ============== #
         label_resize = gtk.Label(_("Resize window:"))
-        adjustment = gtk.Adjustment(100, 1, 500, 1, 1)
+        adjustment = gtk.Adjustment(100, 1, 500, 5, 1)
         self.spin_resize = gtk.SpinButton(adjustment)
         self.spin_resize.connect('value-changed', self.window_resize)
         table.attach(label_resize, 0, 1, 6, 7)
