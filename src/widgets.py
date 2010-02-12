@@ -535,17 +535,20 @@ class CoverGloobusConfig(gtk.Window):
 
         self._parent = parent
 
-        self.config = common.config_load()
+        if parent:
+            self.config = parent.config
+        else:
+            self.config = common.config_load()
         self.themes = common.get_themes()
         self.current_theme = common.Theme(self.config.get("Theme","name"), 
             self.config.get("Theme","path"))
         c.debug('Current theme: ' + self.current_theme.path)
 
+        self.src_resize = self.config.getint('Window', 'resize')
+
         self.set_title(_('CoverGloobus Configuration'))
         self.set_icon_from_file(common.ICON_PATH)
         
-        #self.connect('destroy', gtk.main_quit)
-        #self.connect('delete_event', gtk.main_quit)
         self.set_position(gtk.WIN_POS_CENTER)
         
         self.notebook = gtk.Notebook()
@@ -676,7 +679,8 @@ class CoverGloobusConfig(gtk.Window):
 
         #============== WINDOW RESIZE ============== #
         label_resize = gtk.Label(_("Resize window:"))
-        adjustment = gtk.Adjustment(100, 1, 500, 5, 1)
+        init = self.config.getint('Window', 'resize')
+        adjustment = gtk.Adjustment(init, 1, 500, 5, 1)
         self.spin_resize = gtk.SpinButton(adjustment)
         self.spin_resize.connect('value-changed', self.window_resize)
         table.attach(label_resize, 0, 1, 6, 7)
@@ -909,14 +913,10 @@ class CoverGloobusConfig(gtk.Window):
         self.config.set('Lyrics', 'widget', str(int(self.check_lyrics_widget.get_active())))
         self.config.set('Lyrics', 'refresh', str(int(self.check_lyrics_refresh.get_active())))
         self.config.set('Lyrics', 'cache', str(int(self.check_lyrics_cache.get_active())))
+        self.config.set('Window', 'resize', str(int(self.spin_resize.get_value())))
 
         common.config_save(self.config)
         
-        #try:
-            #if pid:
-                #os.kill(int(pid),signal.SIGUSR1)
-        #except:
-            #pass
         if self._parent:
             self._parent.init()
             self.destroy()
@@ -927,9 +927,9 @@ class CoverGloobusConfig(gtk.Window):
         if not self._parent:
             gtk.main_quit()
         else:
+            self._parent.win.resize(self.src_resize)
             self.destroy()
 
     def window_resize(self, widget):
         percent = int(widget.get_value())
-        print percent
         self._parent.win.resize(percent)

@@ -72,6 +72,7 @@ def config_default(conf=None):
     conf.add_section('StatusIcon')
     conf.add_section('Background')
     conf.add_section('MPD')
+    conf.add_section('Window')
     
     conf.set('StartPosition','x'       ,'20')
     conf.set('StartPosition','y'       ,'20')
@@ -98,6 +99,7 @@ def config_default(conf=None):
     conf.set('MPD'          ,'port'    ,'6600')
     conf.set('MPD'          ,'password','')
     conf.set('MPD'          ,'path'    ,HOME_PATH + '/Music')
+    conf.set('Window'       ,'resize','100')
     
     return conf
     

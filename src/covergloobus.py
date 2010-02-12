@@ -194,6 +194,7 @@ class CoverGloobus:
 			self.win.add_events	(gtk.gdk.BUTTON_PRESS_MASK)
 			self.win.connect('button-press-event', self.clicked)
 			self.win.connect('key-press-event', self.keypressed)
+			self.win.resize(self.config.getint('Window', 'resize'))
 		else:
 			self.win.set_config(self.config)
 			self.win.load_theme(theme)
@@ -395,6 +396,7 @@ class CoverGloobus:
 	def menu_option_config(self,widget,event):
 		c.debug("MENU OPTION: configure")
 		if not self.conf_window:
+			self.update_config()
 			self.conf_window = widgets.CoverGloobusConfig(self)
 			self.conf_window.connect('destroy', self.clear_conf_window)
 		else:
