@@ -96,7 +96,8 @@ class CoverGloobus:
 	
 	# =============================== INIT  ================================ #
 	def init(self):
-		self.config = common.config_load()
+		if not self.config:
+			self.config = common.config_load()
 		self.k_ctrl = False
 		self.ontop = self.config.getboolean("StartPosition","ontop")
 		self.track = common.Track()
@@ -196,9 +197,9 @@ class CoverGloobus:
 			self.win.connect('key-press-event', self.keypressed)
 			self.win.resize(self.config.getint('Window', 'resize'))
 		else:
-			self.win.set_config(self.config)
+			#self.win.set_config(self.config)
 			self.win.load_theme(theme)
-
+			self.win.resize(self.config.getint('Window', 'resize'))
 		return
 
 

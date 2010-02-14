@@ -545,6 +545,7 @@ class CoverGloobusConfig(gtk.Window):
         c.debug('Current theme: ' + self.current_theme.path)
 
         self.src_resize = self.config.getint('Window', 'resize')
+        self.src_theme = self.config.get('Theme', 'path')
 
         self.set_title(_('CoverGloobus Configuration'))
         self.set_icon_from_file(common.ICON_PATH)
@@ -701,6 +702,8 @@ class CoverGloobusConfig(gtk.Window):
             if theme.path == self.current_theme.path:
                 self.entry_theme.set_active(self.themes.index(theme))
                 c.debug("Active: " + theme.name)
+
+        self.entry_theme.connect('changed', self.theme_changed)
             
         box_theme.add(label_theme)
         box_theme.add(self.entry_theme)
@@ -927,9 +930,18 @@ class CoverGloobusConfig(gtk.Window):
         if not self._parent:
             gtk.main_quit()
         else:
+            self._parent.win.load_theme(self.src_theme)
             self._parent.win.resize(self.src_resize)
             self.destroy()
 
     def window_resize(self, widget):
         percent = int(widget.get_value())
         self._parent.win.resize(percent)
+
+    def theme_changed(self, widget):
+        self._parent.win.load_theme(self.themes[widget.get_active()].path)
+        self._parent.win.move(
+            int(self.entry_pos_x.get_text()),
+            int(self.entry_pos_y.get_text())
+        )
+        self.spin_resize.set_value(100)
