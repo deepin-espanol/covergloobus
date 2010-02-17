@@ -177,15 +177,18 @@ class CoverGloobusUI(gtk.Window):
         if percent < 1:
             print 'too little percent'
             return
+
+        min = 50
+            
         self.width  = int( self.src_width  / 100.0 * percent )
         self.height = int( self.src_height / 100.0 * percent )
-        if self.width < 100:
-            self.width = 100
-            percent = 100.0 / (self.src_width / 100.0)
+        if self.width < min:
+            self.width = min
+            percent = min / (self.src_width / 100.0)
             self.height = int( self.src_height / 100.0 * percent )
-        if self.height < 100:
-            self.height = 100
-            percent = 100.0 / (self.src_height / 100.0)
+        if self.height < min:
+            self.height = min
+            percent = min / (self.src_height / 100.0)
             self.width = int( self.src_width / 100.0 * percent )
         if self.width > gtk.gdk.screen_width():
             self.width = gtk.gdk.screen_width()
@@ -633,8 +636,9 @@ class PlayButton(PlayerButton):
             self.queue_draw()
 
     def resize(self, percent):
-        PlayerButton.resize(self, percent)
-        for e in self.imgs[3:]:
+        self.size.resize(percent)
+        self.set_size_request(self.size.width, self.size.height)
+        for e in self.imgs:
             if e: e.resize(percent, False)
         
 # =============================== RATING WIDGET ============================== #
@@ -853,6 +857,7 @@ class Image(object):
         if not src:
             self.source = None
             self.surface = None
+            self.src = ''
             return
         if src == self.src:
             return
@@ -999,7 +1004,9 @@ class Rectangle(gtk.gdk.Rectangle):
         self.x = int(float(self.src.x) / 100.0 * percent)
         self.y = int(float(self.src.y) / 100.0 * percent)
         self.width = int(  float(self.src.width)  / 100.0 * percent)
+        if self.width < 1: self.width = 1
         self.height = int( float(self.src.height) / 100.0 * percent)
+        if self.height < 1: self.height = 1
 
     def set_x(self, x):
         self.x = x
@@ -1048,6 +1055,7 @@ class Reflection:
         percent = float(percent)
         self.gap = int(float(self.src_gap) / 100.0 * percent)
         self.height = int(float(self.src_height) / 100.0 * percent)
+        if self.height < 1: self.height = 1
 
 # ============================================================================ #
 

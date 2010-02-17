@@ -12,7 +12,6 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import os
 import dbus
 import gobject
 from GenericPlayer import GenericPlayer
@@ -52,37 +51,60 @@ class ListenPlayer(GenericPlayer):
     
     def get_title(self):
         try:
-            return self.dbus_object.get_title()
+            title = self.dbus_object.get_title()
+            if title:
+                return title
         except:
-            return ""
+            pass
+        return ""
     
     def get_album(self):
         try:
-            return self.dbus_object.get_album()
+            album = self.dbus_object.get_album()
+            if album:
+                return album
         except:
-            return ""
+            pass
+        return ""
         
     def get_artist(self):
         try:
-            return self.dbus_object.get_artist()
+            artist = self.dbus_object.get_artist()
+            if artist:
+                return artist
         except:
-            return ""
+            pass
+        return ""
 
-    def get_cover_path(self):
+    def get_cover_path(self,data=None):
         try:
+            uri = self.dbus_object.get_uri()
+            cover = self.search_cover(uri, data)
+            if cover:
+                return cover
             return self.dbus_object.get_cover_path()
         except:
-            return None
+            return ''
+
+    def get_state(self):
+        """
+            Returns players actual state.
+            @return: string - playing, paused, stopped
+        """
+        if self.dbus_object.playing():
+            return 'playing'
+        else:
+            return 'paused'
     
     def is_playing(self):
         try:
             return self.dbus_object.playing()
         except:
-            return ""
+            return False
 
     def previous(self, widget, event):
         if self.active:
-            self.dbus_object.previous(True)    
+            self.dbus_object.previous()    
 
     def play(self, widget, event):
         if self.active:
@@ -93,20 +115,12 @@ class ListenPlayer(GenericPlayer):
             self.dbus_object.next()
     
     def get_track(self):
-        data = {}
-        data['title'] = self.dbus_object.get_title()
-        data['artist'] = self.dbus_object.get_artist()
-        data['album'] = self.dbus_object.get_album()
-        
-        location = self.dbus_object.get_uri()
-        
-        cover = self.search_cover(location, data)
-        if not cover:
-            try:
-                cover = self.dbus_object.get_cover_path()
-            except:
-                cover = ''
-        
+        data = {
+            'title' : self.get_title(),
+            'artist': self.get_artist(),
+            'album' : self.get_album()
+        }
+        cover = self.get_cover_path(data)
         track = Track(
             title = data['title'],
             album = data['album'],
