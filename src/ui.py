@@ -974,8 +974,8 @@ class Image(object):
 
     def set_mask(self, mask):
         self.mask = mask
-        self.mask.size.set_width(self.width)
-        self.mask.size.set_height(self.height)
+        #self.mask.size.set_width(self.size.width)
+        #self.mask.size.set_height(self.size.height)
         self.apply_mask()
 
     def set_opacity(self, opacity):

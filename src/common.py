@@ -149,8 +149,8 @@ def get_tab_engines():
     return sorted(tabs)
     
 class Track:
-    def __init__(self, title='', album='',artist='',rating=0,cover='', 
-        genre='', year=0, tracknumber=0):
+    def __init__(self, title='', album='',artist='',rating='0',cover='', 
+        genre='', year='0', tracknumber='0'):
         self.title = title
         self.album = album
         self.artist = artist
