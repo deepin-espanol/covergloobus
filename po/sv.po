@@ -8,13 +8,13 @@ msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-01-26 20:10+0100\n"
-"PO-Revision-Date: 2010-01-17 16:48+0000\n"
-"Last-Translator: Simon Hammarström <hammarstrom.simon@gmail.com>\n"
+"PO-Revision-Date: 2010-02-20 19:41+0000\n"
+"Last-Translator: Linus Sjögren <thelinx@unreliablepollution.net>\n"
 "Language-Team: Swedish <sv@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-02-18 04:49+0000\n"
+"X-Launchpad-Export-Date: 2010-02-21 04:58+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:370 src/docky.py:99
@@ -31,7 +31,7 @@ msgstr "Blogg"
 
 #: src/covergloobus.py:421
 msgid "Configuration already running"
-msgstr ""
+msgstr "Konfigureringen körs redan"
 
 #: src/covergloobus.py:358
 msgid "Configure"
@@ -47,7 +47,7 @@ msgid ""
 " from another point of view"
 msgstr ""
 "CoverGloobus. Se vad du lyssnar på\n"
-" -Från ett annat perspektiv"
+" från ett annat perspektiv"
 
 #: src/covergloobus.py:366
 msgid "Donate"
@@ -59,7 +59,7 @@ msgstr "Gå till webbsida"
 
 #: src/lyrics/lyrics.py:71
 msgid "Lyrics"
-msgstr "Låttext"
+msgstr "Sångtext"
 
 #: src/docky.py:94
 msgid "Next"
@@ -67,11 +67,11 @@ msgstr "Nästa"
 
 #: src/lyrics/lyrics.py:63
 msgid "No lyrics found"
-msgstr "Inga låttexter hittades"
+msgstr "Inga sångtexter hittades"
 
 #: src/lyrics/lyrics.py:66 src/tabs/tabs.py:67
 msgid "No song playing"
-msgstr "Ingen låt spelas"
+msgstr "Ingen sång spelas"
 
 #: src/tabs/tabs.py:64
 msgid "No tabs found"
@@ -91,7 +91,7 @@ msgstr "Avsluta"
 
 #: src/covergloobus.py:368
 msgid "Report a Bug"
-msgstr "Rapportera ett fel"
+msgstr "Felanmälan"
 
 #: src/docky.py:98
 msgid "Settings"
@@ -99,19 +99,19 @@ msgstr "Inställningar"
 
 #: src/covergloobus.py:354 src/docky.py:96
 msgid "Show Lyrics"
-msgstr "Visa Låttexter"
+msgstr "Visa sångtexter"
 
 #: src/covergloobus.py:356 src/docky.py:97
 msgid "Show Tabs"
-msgstr "Visa Noter"
+msgstr "Visa noter"
 
 #: src/docky.py:96 src/docky.py:97
 msgid "Song"
-msgstr "Låt"
+msgstr "Sång"
 
 #: src/covergloobus.py:564
 msgid "Song Changed"
-msgstr "Låt Bytt"
+msgstr "Bytt låt"
 
 #: src/covergloobus.py:360
 msgid "Stick to desktop"
