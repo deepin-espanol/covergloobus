@@ -8,18 +8,18 @@ msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-01-26 20:10+0100\n"
-"PO-Revision-Date: 2009-12-24 16:29+0000\n"
+"PO-Revision-Date: 2010-02-27 14:19+0000\n"
 "Last-Translator: Jaap Broekhuizen <Unknown>\n"
 "Language-Team: Dutch <nl@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-02-18 04:49+0000\n"
+"X-Launchpad-Export-Date: 2010-02-28 04:56+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:370 src/docky.py:99
 msgid "About"
-msgstr ""
+msgstr "Over"
 
 #: src/covergloobus.py:362
 msgid "Always on top"
@@ -31,7 +31,7 @@ msgstr "Blog"
 
 #: src/covergloobus.py:421
 msgid "Configuration already running"
-msgstr ""
+msgstr "Voorkeurscherm draait al"
 
 #: src/covergloobus.py:358
 msgid "Configure"
@@ -46,6 +46,8 @@ msgid ""
 "CoverGloobus. See what you're listening to\n"
 " from another point of view"
 msgstr ""
+"CoverGloobus. Zie waar je naar luistert\n"
+" vanuit een andere oogpunt"
 
 #: src/covergloobus.py:366
 msgid "Donate"
@@ -53,11 +55,11 @@ msgstr "Doneer"
 
 #: src/lyrics/lyrics.py:193 src/tabs/tabs.py:187
 msgid "Go to webpage"
-msgstr ""
+msgstr "Ga naar website"
 
 #: src/lyrics/lyrics.py:71
 msgid "Lyrics"
-msgstr ""
+msgstr "Teksten"
 
 #: src/docky.py:94
 msgid "Next"
@@ -65,15 +67,15 @@ msgstr "Volgende"
 
 #: src/lyrics/lyrics.py:63
 msgid "No lyrics found"
-msgstr ""
+msgstr "Geen tekst gevonden"
 
 #: src/lyrics/lyrics.py:66 src/tabs/tabs.py:67
 msgid "No song playing"
-msgstr ""
+msgstr "Niks aan het spelen"
 
 #: src/tabs/tabs.py:64
 msgid "No tabs found"
-msgstr ""
+msgstr "Geen tabs gevonden"
 
 #: src/docky.py:93
 msgid "Play/Pause"
@@ -89,7 +91,7 @@ msgstr "Afsluiten"
 
 #: src/covergloobus.py:368
 msgid "Report a Bug"
-msgstr ""
+msgstr "Meld een bug"
 
 #: src/docky.py:98
 msgid "Settings"
@@ -109,16 +111,16 @@ msgstr "Nummer"
 
 #: src/covergloobus.py:564
 msgid "Song Changed"
-msgstr ""
+msgstr "Nummer veranderd"
 
 #: src/covergloobus.py:360
 msgid "Stick to desktop"
-msgstr ""
+msgstr "Plak op bureaublad"
 
 #: src/tabs/tabs.py:72
 msgid "Tabs"
-msgstr ""
+msgstr "Tabs"
 
 #: src/covergloobus.py:237
 msgid "Theme not found, setting default theme"
-msgstr ""
+msgstr "Thema niet gevonden, gebruik standaard thema"
