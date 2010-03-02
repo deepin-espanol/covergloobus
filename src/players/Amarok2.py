@@ -19,6 +19,7 @@ import dbus
 import urllib
 from GenericPlayer import GenericPlayer
 from common import Track
+from common import c
 
 class Amarok2Player(GenericPlayer):
     """
@@ -199,7 +200,13 @@ class Amarok2Player(GenericPlayer):
         """
         if not data:
             data = self.dbus_object.GetMetadata()
-        
+
+        vals = ('title','album','artist', 'genre', 'year', 'tracknumber',
+            'location')
+        for key in [key for key in vals if key not in data]:
+            c.warning('AMAROK2: '+ key +' not found in current track')
+            data[key] = ''
+
         track = Track(
             title  = data['title'],
             album  = data['album'],

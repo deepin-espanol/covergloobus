@@ -19,6 +19,7 @@ import dbus
 import urllib
 from GenericPlayer import GenericPlayer
 from common import Track
+from common import c
 
 class BansheePlayer(GenericPlayer):
     """
@@ -199,17 +200,20 @@ class BansheePlayer(GenericPlayer):
                 else:
                     self.state_handler(state='quit')
                     return False
-        try:
-            rating = data['rating']
-        except:
-            rating = 0
+
+        vals = ('name','album','artist', 'genre', 'year','track-number',
+            'URI', 'rating')
+        for key in [key for key in vals if key not in data]:
+            c.warning('BANSHEE: '+ key +' not found in current track')
+            data[key] = ''
+        
         track = Track(
             title  = data['name'],
             album  = data['album'],
             artist = data['artist'],
             genre  = data['genre'],
             year   = data['year'],
-            rating = rating,
+            rating = data['rating'],
             tracknumber = data['track-number'],
             cover  = self.get_cover_path(data['URI'])
         )

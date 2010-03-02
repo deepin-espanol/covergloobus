@@ -41,6 +41,7 @@ class LyricSearch:
         Lyrics/tabs searching and dispalying class
     """
     def __init__(self, config):
+        self.last_loaded = None
         self.lyric_engines = {}
         self.tab_engines = {}
         self.windows = {
@@ -83,7 +84,7 @@ class LyricSearch:
         if self.conf_window == 'new':
             for n, w in self.windows.items():
                 if w: w.destroy()
-        elif self.conf_window == 'personal':
+        elif self.conf_window == 'separate':
             if self.windows['shared']:
                 self.windows['shared'].destroy()
         elif self.conf_window == 'shared':
@@ -108,6 +109,8 @@ class LyricSearch:
                 self.load('lyrics', track)
             if self.windows['tabs']:
                 self.load('tabs', track)
+            if self.windows['shared']:
+                self.load(self.last_loaded, track)
 
     def load_lyrics(self, track):
         self.load('lyrics', track)
@@ -120,6 +123,7 @@ class LyricSearch:
             Loads lyrics/tabs, creates a new window if needed,
             creates a new thread for every lyrics/tabs
         """
+        self.last_loaded = target
         c.debug('LYRICS: loading ' + target)
         if self.conf_window == 'new':
             window = LyricWindow()

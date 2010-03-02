@@ -19,6 +19,7 @@ import dbus
 import urllib
 from GenericPlayer import GenericPlayer
 from common import Track
+from common import c
 
 class Exaile3Player(GenericPlayer):
     """
@@ -214,6 +215,12 @@ class Exaile3Player(GenericPlayer):
             }
         else:
             data['rating'] = self.get_rating()
+
+        #vals = ('title','album','artist', 'genre', 'year', 'tracknumber',
+        #    'location', 'rating')
+        #for key in [key for key in vals if key not in data]:
+        #    c.warning('EXAILE3: '+ key +' not found in current track')
+        #    data[key] = ''
         
         track = Track(
             title  = data['title'],

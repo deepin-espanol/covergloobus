@@ -20,6 +20,7 @@ import urllib
 from GenericPlayer import GenericPlayer
 import common
 from common import Track
+from common import c
 
 class SongbirdPlayer(GenericPlayer):
     """
@@ -193,18 +194,19 @@ class SongbirdPlayer(GenericPlayer):
             if not data:
                 data = self.dbus_object.GetMetadata()
 
-            if 'rating' in data:
-                rating = data['rating']
-            else:
-                rating = 0
+            vals = ('title','album','artist', 'genre', 'year', 'tracknumber',
+                'location', 'rating')
+            for key in [key for key in vals if key not in data]:
+                c.warning('SONGBIRD: '+ key +' not found in current track')
+                data[key] = ''
         
             track = Track(
-                title = data['title'],
-                album = data['album'],
-                artist= data['artist'],
-                genre = data['genre'],
-                year  = data['year'],
-                rating = rating,
+                title  = data['title'],
+                album  = data['album'],
+                artist = data['artist'],
+                genre  = data['genre'],
+                year   = data['year'],
+                rating = data['rating'],
                 tracknumber = data['tracknumber'],
                 cover = self.get_cover_path(data)
             )
