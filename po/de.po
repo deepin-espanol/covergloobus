@@ -8,13 +8,13 @@ msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-01-26 20:10+0100\n"
-"PO-Revision-Date: 2010-02-16 20:01+0000\n"
-"Last-Translator: Aljosha Papsch <joschi.papsch@yahoo.de>\n"
+"PO-Revision-Date: 2010-03-07 08:02+0000\n"
+"Last-Translator: Fabian Riechsteiner <Unknown>\n"
 "Language-Team: German <de@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-02-18 04:49+0000\n"
+"X-Launchpad-Export-Date: 2010-03-08 05:38+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:370 src/docky.py:99
@@ -46,6 +46,8 @@ msgid ""
 "CoverGloobus. See what you're listening to\n"
 " from another point of view"
 msgstr ""
+"CoverGloobus. Sehen Sie was Sie hören\n"
+" von einem anderen Standpunkt aus"
 
 #: src/covergloobus.py:366
 msgid "Donate"
@@ -61,7 +63,7 @@ msgstr "Liedtexte"
 
 #: src/docky.py:94
 msgid "Next"
-msgstr ""
+msgstr "Nächste"
 
 #: src/lyrics/lyrics.py:63
 msgid "No lyrics found"
@@ -69,11 +71,11 @@ msgstr "Es wurden keine Liedtexte gefunden."
 
 #: src/lyrics/lyrics.py:66 src/tabs/tabs.py:67
 msgid "No song playing"
-msgstr ""
+msgstr "Kein Song am Laufen"
 
 #: src/tabs/tabs.py:64
 msgid "No tabs found"
-msgstr ""
+msgstr "Keine Reiter gefunden"
 
 #: src/docky.py:93
 msgid "Play/Pause"
