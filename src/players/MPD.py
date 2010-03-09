@@ -15,6 +15,7 @@ except ImportError:
     sys.exit(1)
 from GenericPlayer import GenericPlayer
 from common import Track
+from common import c
 
 class MPDPlayer(GenericPlayer):
     __name__ = 'Music Player Deamon'
@@ -79,6 +80,10 @@ class MPDPlayer(GenericPlayer):
     def get_track(self):
         #common.c.debug('MPD: preparing track')
         data = self.client.currentsong()
+        vals = ('title','album','artist', 'genre', 'date', 'track', 'file')
+        for key in [key for key in vals if key not in data]:
+            c.warning('MPD: '+ key +' not found in current track')
+            data[key] = ''
         if self.last_track.title == data['title']:
             return self.last_track
         path = self.config.get('MPD', 'path')

@@ -19,6 +19,7 @@ import dbus
 import urllib
 from GenericPlayer import GenericPlayer
 from common import Track
+from common import c
 
 class RhythmboxPlayer(GenericPlayer):
     """
@@ -203,6 +204,13 @@ class RhythmboxPlayer(GenericPlayer):
                 else:
                     self.state_handler(state='closed')
                     return
+
+        vals = ('title','album','artist', 'genre', 'year', 'track-number',
+            'location', 'genre')
+        for key in [key for key in vals if key not in data]:
+            c.warning('RHYTHMBOX: '+ key +' not found in current track')
+            data[key] = ''
+        
         track = Track(
             title  = data['title'],
             album  = data['album'],

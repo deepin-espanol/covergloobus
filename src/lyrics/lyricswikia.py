@@ -34,11 +34,11 @@ class lyricswikia():
         artist_name = string.capwords(artist_name)
         artist_name = artist_name.replace('. ','.')
         artist_name = artist_name.replace(" ","_")
-        artist_name = artist_name.replace("\'","")
+        #artist_name = artist_name.replace("\'","")
         artist_name = urllib.quote(artist_name.encode('utf-8'))
         song_name = string.capwords(song)
         song_name = song_name.replace(" ","_")
-        song_name = song_name.replace("\'","")
+        #song_name = song_name.replace("\'","")
         song_name = urllib.quote(song_name.encode('utf-8'))
            
         self.URL = "http://lyrics.wikia.com/" + artist_name + ":" + song_name

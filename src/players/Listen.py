@@ -16,6 +16,7 @@ import dbus
 import gobject
 from GenericPlayer import GenericPlayer
 from common import Track
+from common import c
 
 class ListenPlayer(GenericPlayer):
     __name__ = 'Listen'

@@ -19,6 +19,7 @@ import dbus
 import gobject
 from GenericPlayer import GenericPlayer
 from common import Track
+from common import c
 
 
 class ExailePlayer(GenericPlayer):

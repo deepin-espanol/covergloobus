@@ -19,6 +19,7 @@ import dbus
 import subprocess
 from GenericPlayer import GenericPlayer
 from common import Track
+from common import c
 
 class QuodLibetPlayer(GenericPlayer):
     """
@@ -163,6 +164,12 @@ class QuodLibetPlayer(GenericPlayer):
         """
         if not data:
             data = self.dbus_object.CurrentSong()
+
+        vals = ('title','album','artist', 'genre', 'date', 'tracknumber',
+            '~#rating')
+        for key in [key for key in vals if key not in data]:
+            c.warning('QUODLIBET: '+ key +' not found in current track')
+            data[key] = ''
         
         track = Track(
             title = data['title'],
