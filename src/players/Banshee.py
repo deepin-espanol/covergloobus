@@ -247,6 +247,6 @@ class BansheePlayer(GenericPlayer):
             
             @param message: string
         """
-        if message == 'startofstream':
+        if message in ('startofstream', 'trackinfoupdated'):
             track = self.get_track()
             self.state_handler(track=track)
