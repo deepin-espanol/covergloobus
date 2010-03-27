@@ -8,13 +8,13 @@ msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-01-26 20:10+0100\n"
-"PO-Revision-Date: 2010-03-07 08:02+0000\n"
-"Last-Translator: Fabian Riechsteiner <Unknown>\n"
+"PO-Revision-Date: 2010-03-26 20:22+0000\n"
+"Last-Translator: Jan-Christoph Borchardt <jan@inquata.com>\n"
 "Language-Team: German <de@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-03-08 05:38+0000\n"
+"X-Launchpad-Export-Date: 2010-03-27 05:01+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:370 src/docky.py:99
@@ -91,7 +91,7 @@ msgstr "Beenden"
 
 #: src/covergloobus.py:368
 msgid "Report a Bug"
-msgstr "Einen Fehler (Bug) melden"
+msgstr "Einen Fehler melden"
 
 #: src/docky.py:98
 msgid "Settings"
@@ -123,4 +123,4 @@ msgstr "Reiter"
 
 #: src/covergloobus.py:237
 msgid "Theme not found, setting default theme"
-msgstr "Theme nicht gefunden, benutze das Standardtheme"
+msgstr "Thema nicht gefunden, benutze das Standardthema"
