@@ -133,7 +133,11 @@ class BansheePlayer(GenericPlayer):
             if filename:
                 return filename
             else:
-                path = "~/.cache/album-art/" + self.dbus_object.GetCurrentTrack()['artwork-id']+".jpg"
+                art_id = self.dbus_object.GetCurrentTrack()['artwork-id']
+                path = "~/.cache/media-art/" + art_id +".jpg"
+                path = os.path.expanduser(path)
+                if not os.path.exists(path):
+                    path = "~/.cache/album-art/" + art_id +".jpg"
                 path = os.path.expanduser(path)
                 if os.path.exists(path):
                     return path
@@ -247,6 +251,6 @@ class BansheePlayer(GenericPlayer):
             
             @param message: string
         """
-        if message == 'startofstream':
+        if message in ('startofstream', 'trackinfoupdated'):
             track = self.get_track()
             self.state_handler(track=track)
