@@ -23,9 +23,7 @@ from common import c
 
 class VLCPlayer(GenericPlayer):
     """
-        Audacious 2.x player plugin
-        I was NOT tested with Audacious 1.5!
-        There is no guarantee it will or won't work with Audacious < 2
+        VLC player plugin
     """
     __name__ = 'VLC'
     __version__ = '0.1'

@@ -22,9 +22,7 @@ from common import c
 
 class gmusicbrowserPlayer(GenericPlayer):
     """
-        Audacious 2.x player plugin
-        I was NOT tested with Audacious 1.5!
-        There is no guarantee it will or won't work with Audacious < 2
+        gmusicbrowser player plugin
     """
     __name__ = 'gmusicbrowser'
     __version__ = '0.1'
