@@ -124,7 +124,7 @@ class BansheePlayer(GenericPlayer):
             @param filename: string, contains path to current playing song.
                 optional
             @return: string, path to the album art image of current playing
-                songm, (not URI)
+                song, (not URI)
         """
         try:
             if not filename:

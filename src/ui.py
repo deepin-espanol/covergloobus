@@ -150,7 +150,6 @@ class CoverGloobusUI(gtk.Window):
         cr.set_operator(cairo.OPERATOR_OVER)
         cr.set_source_surface(self._background)
         cr.paint()
-        cr.reset_clip()
         return False
 
     def draw_nice_background(self,cr,w,h):
@@ -525,7 +524,6 @@ class Text(gtk.EventBox):
         ctx.clip()
         ctx.set_source_surface(self.surface,self.size.x, self.size.y)
         ctx.paint()
-        ctx.reset_clip()
 
     def draw_text(self, ctx, color, x, y, width, height):
         ctx.translate(x,y)
@@ -925,16 +923,17 @@ class Image(object):
             y = self.size.y
         if not self.surface:
             return
-
+        
+        ctx.save()
         ctx.translate(float(x), float(y))
         if self.round:
             self.clip_round(ctx)
         ctx.set_source_surface(self.surface)
         ctx.paint_with_alpha(self.opacity)
-        ctx.translate(-float(x), -float(y))
-        ctx.reset_clip()
+        ctx.restore()
         
         if ref and self.reflect:
+            ctx.save()
             x = float(x)
             y = float(y + 2 * self.size.height + self.reflect.gap)
             ctx.translate(x, y)
@@ -947,9 +946,7 @@ class Image(object):
             linear.add_color_stop_rgba(1, 0, 0, 0, 0)
             ctx.set_source_surface(self.surface)
             ctx.mask(linear)
-            ctx.reset_clip()
-            ctx.scale(1, -1)
-            ctx.translate(-x, -y)
+            ctx.restore()
 
     def clip_round(self,ctx,x=0,y=0):
         w = self.size.width
