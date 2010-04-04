@@ -570,7 +570,6 @@ class PlayerButton(gtk.EventBox):
     def do_expose_event(self, event):
         cr = self.window.cairo_create()
         self.current.draw(cr)
-        cr.paint()
 
     def do_button_press_event(self, event):
         if event.button == 1 and self.pressed:
