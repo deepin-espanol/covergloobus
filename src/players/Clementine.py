@@ -188,7 +188,7 @@ class ClementinePlayer(GenericPlayer):
         vals = ('title','album','artist', 'genre', 'year', 'tracknumber',
             'location')
         for key in [key for key in vals if key not in data]:
-            c.warning('AUDACIOUS: '+ key +' not found in current track')
+            c.warning('CLEMENTINE: '+ key +' not found in current track')
             data[key] = ''
         
         track = Track(
