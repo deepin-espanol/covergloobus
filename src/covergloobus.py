@@ -188,8 +188,7 @@ class CoverGloobus:
 	def draw_window(self):
 		theme = self.config.get("Theme","path")
 		if not self.win:
-			self.win = ui.CoverGloobusUI()
-			self.win.set_config(self.config)
+			self.win = ui.CoverGloobusUI(self.config)
 			self.win.load_theme(theme)
 			self.win.add_events	(gtk.gdk.KEY_PRESS_MASK)
 			self.win.add_events	(gtk.gdk.BUTTON_PRESS_MASK)
@@ -197,7 +196,6 @@ class CoverGloobus:
 			self.win.connect('key-press-event', self.keypressed)
 			self.win.resize(self.config.getint('Window', 'resize'))
 		else:
-			#self.win.set_config(self.config)
 			self.win.load_theme(theme)
 			self.win.resize(self.config.getint('Window', 'resize'))
 		return

@@ -24,9 +24,9 @@ from xml.dom import minidom
 from common import c
 
 class CoverGloobusUI(gtk.Window):
-    def __init__(self):      
+    def __init__(self, config):
         super(CoverGloobusUI,self).__init__()
-        self.config = None
+        self.config = config
         self.player = None
         self._images = []
         self._widgets = {}
@@ -48,23 +48,22 @@ class CoverGloobusUI(gtk.Window):
         self.set_title('CoverGloobus')
 
     def load_theme(self, path):
-        if path == self.path:
-            return
-        if not os.path.exists(path + "/skin.xml"):
-            c.warning('UI: ' + _('Theme not found'))
-            c.debug('UI: Theme not found: ' + path)
-            if not self._loaded:
-                c.warning('UI: ' + _('Setting default theme'))
-                conf = common.config_default()
-                path = conf.get("Theme","path")
+        if path != self.path:
+            if not os.path.exists(path + "/skin.xml"):
+                c.warning('UI: ' + _('Theme not found'))
+                c.debug('UI: Theme not found: ' + path)
+                if not self._loaded:
+                    c.warning('UI: ' + _('Setting default theme'))
+                    conf = common.config_default()
+                    path = conf.get("Theme","path")
+                    self.path = path
+                    self.load_xml(path + "/skin.xml")
+            else:
+                c.debug("UI: Theme path: " + path)
                 self.path = path
                 self.load_xml(path + "/skin.xml")
-        else:
-            c.debug("UI: Theme path: " + path)
-            self.path = path
-            self.load_xml(path + "/skin.xml")
-            self.move(self.config.getint("StartPosition","x"),
-                self.config.getint("StartPosition","y"))
+        self.move(self.config.getint("StartPosition","x"),
+            self.config.getint("StartPosition","y"))
         
 
     def load_xml(self, filename):
@@ -414,9 +413,6 @@ class CoverGloobusUI(gtk.Window):
             int(color[5:7], 16)/255.0,
             int(color[7:9], 16)/255.0
         )
-
-    def set_config(self, config):
-        self.config = config
 
     def set_player(self, player):
         self.player = player
