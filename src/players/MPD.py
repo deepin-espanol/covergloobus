@@ -69,7 +69,7 @@ class MPDPlayer(GenericPlayer):
                 pass
             self.connected = False
         if self.timeout_id:
-            self.state_handler(track='stopped')
+            self.state_handler(state='stopped')
             common.c.debug('MPD: removing timeout')
             gobject.source_remove(self.timeout_id)
             
