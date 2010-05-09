@@ -8,5 +8,5 @@ Homepage: http://gloobus.net
 
 Package: covergloobus
 Architecture: any
-Depends: ${shlibs:Depends}, ${misc:Depends} python-xlib
+Depends: ${shlibs:Depends}, ${misc:Depends}, python-xlib, python-rsvg
 Description: Display the playing song in a nice widget on your desktop, download the lyrics and tablatures of the songs, Customize it with a lot of themes.

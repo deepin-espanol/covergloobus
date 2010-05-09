@@ -8,18 +8,18 @@ msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-01-26 20:10+0100\n"
-"PO-Revision-Date: 2009-12-25 15:15+0000\n"
-"Last-Translator: Daniel Rodrigues <Unknown>\n"
+"PO-Revision-Date: 2010-05-05 20:41+0000\n"
+"Last-Translator: irtigor <Unknown>\n"
 "Language-Team: Portuguese <pt@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-02-10 04:45+0000\n"
+"X-Launchpad-Export-Date: 2010-05-06 04:05+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:370 src/docky.py:99
 msgid "About"
-msgstr ""
+msgstr "Sobre"
 
 #: src/covergloobus.py:362
 msgid "Always on top"
@@ -31,7 +31,7 @@ msgstr "Blogue"
 
 #: src/covergloobus.py:421
 msgid "Configuration already running"
-msgstr ""
+msgstr "Configuração já em execução"
 
 #: src/covergloobus.py:358
 msgid "Configure"
@@ -46,6 +46,8 @@ msgid ""
 "CoverGloobus. See what you're listening to\n"
 " from another point of view"
 msgstr ""
+"CoverGloobus. Veja o que está a ouvir\n"
+" de outro ponto de vista."
 
 #: src/covergloobus.py:366
 msgid "Donate"
@@ -53,11 +55,11 @@ msgstr "Fazer donativo"
 
 #: src/lyrics/lyrics.py:193 src/tabs/tabs.py:187
 msgid "Go to webpage"
-msgstr ""
+msgstr "Ir para o sitio na web"
 
 #: src/lyrics/lyrics.py:71
 msgid "Lyrics"
-msgstr ""
+msgstr "Letras"
 
 #: src/docky.py:94
 msgid "Next"
@@ -65,15 +67,15 @@ msgstr "Seguinte"
 
 #: src/lyrics/lyrics.py:63
 msgid "No lyrics found"
-msgstr ""
+msgstr "Letra não encontrada"
 
 #: src/lyrics/lyrics.py:66 src/tabs/tabs.py:67
 msgid "No song playing"
-msgstr ""
+msgstr "Nenhuma canção em repodução"
 
 #: src/tabs/tabs.py:64
 msgid "No tabs found"
-msgstr ""
+msgstr "Não foram encontradas tablaturas"
 
 #: src/docky.py:93
 msgid "Play/Pause"
@@ -89,7 +91,7 @@ msgstr "Sair"
 
 #: src/covergloobus.py:368
 msgid "Report a Bug"
-msgstr ""
+msgstr "Reportar uma falha"
 
 #: src/docky.py:98
 msgid "Settings"
@@ -109,7 +111,7 @@ msgstr "Música"
 
 #: src/covergloobus.py:564
 msgid "Song Changed"
-msgstr ""
+msgstr "Música mudou"
 
 #: src/covergloobus.py:360
 msgid "Stick to desktop"
@@ -121,4 +123,4 @@ msgstr ""
 
 #: src/covergloobus.py:237
 msgid "Theme not found, setting default theme"
-msgstr ""
+msgstr "Tema não encontrado, definido o tema padrão"
