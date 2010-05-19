@@ -51,6 +51,7 @@ AC_CONFIG_FILES([ po/Makefile.in
 	data/themes/simple/Makefile 
 	data/themes/Vinyl/Makefile
 	data/themes/Ibex/Makefile
+	data/themes/ToolTip/Makefile
 	data/images/Makefile
 
 ])
