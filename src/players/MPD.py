@@ -18,7 +18,7 @@ from common import Track
 from common import c
 
 class MPDPlayer(GenericPlayer):
-    __name__ = 'Music Player Deamon'
+    __name__ = 'MPD'
     __version__ = '0.0'
     __author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>'
     __desc__ = 'API to the Music Player Deamon'
@@ -69,7 +69,7 @@ class MPDPlayer(GenericPlayer):
                 pass
             self.connected = False
         if self.timeout_id:
-            self.state_handler(track='stopped')
+            self.state_handler(state='stopped')
             common.c.debug('MPD: removing timeout')
             gobject.source_remove(self.timeout_id)
             

@@ -4,12 +4,16 @@ players_PYTHON = \
 	Amarok2.py \
 	Audacious2.py \
 	Banshee.py \
+	Clementine.py \
 	Exaile.py \
 	Exaile3.py \
+	gmusicbrowser.py \
+	Guayadeque.py \
 	Listen.py \
 	MPD.py \
 	QuodLibet.py \
-	Songbird.py \
 	Rhythmbox.py \
-	Spotify.py 
-	
+	Songbird.py \
+	Spotify.py \
+	Totem.py \
+	VLC.py
