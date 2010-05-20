@@ -22,6 +22,7 @@ import cairo, gobject, gtk, os.path, pango, rsvg, string, sys
 import common
 from xml.dom import minidom
 from common import c
+from common import _
 
 class CoverGloobusUI(gtk.Window):
     def __init__(self, config):
