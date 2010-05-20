@@ -18,7 +18,7 @@
 #   * Listen player improvement
 
 
-import cairo, gobject, gtk, os.path, pango, rsvg, string, sys
+import cairo, gobject, gtk, glib, os.path, pango, rsvg, string, sys
 import common
 from xml.dom import minidom
 from common import c
@@ -869,7 +869,20 @@ class Image(object):
                 self.size.set_height(height)
                 
         else:
-            self.source = gtk.gdk.pixbuf_new_from_file(src)
+            try:
+                self.source = gtk.gdk.pixbuf_new_from_file(src)
+            except glib.GError as error:
+                c.warning(_("Error loading image file.") + " " + error.message)
+                self.source = None
+                self.surface = None
+                self.src = ''
+                return
+            except:
+                c.warning(_("Error loading image file."))
+                self.source = None
+                self.surface = None
+                self.src = ''
+                return
             if not self.size.width or not self.size.height:
                 self.size.set_width(self.source.get_width())
                 self.size.set_height(self.source.get_height())
