@@ -8,13 +8,13 @@ msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-01-26 20:10+0100\n"
-"PO-Revision-Date: 2010-02-18 08:00+0000\n"
-"Last-Translator: Jordi Puigdellívol <Unknown>\n"
+"PO-Revision-Date: 2010-05-18 11:59+0000\n"
+"Last-Translator: Eduardo Parra <Unknown>\n"
 "Language-Team: Spanish <es@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-05-15 05:04+0000\n"
+"X-Launchpad-Export-Date: 2010-05-20 05:30+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:370 src/docky.py:99
@@ -55,7 +55,7 @@ msgstr "Contribuir con una donación"
 
 #: src/lyrics/lyrics.py:193 src/tabs/tabs.py:187
 msgid "Go to webpage"
-msgstr "Ir a la página en Internet"
+msgstr "Ir a la página web"
 
 #: src/lyrics/lyrics.py:71
 msgid "Lyrics"
@@ -71,7 +71,7 @@ msgstr "No se encontraron letras"
 
 #: src/lyrics/lyrics.py:66 src/tabs/tabs.py:67
 msgid "No song playing"
-msgstr "Ninguna canción está siendo reproducida"
+msgstr "No se está reproduciendo ninguna canción"
 
 #: src/tabs/tabs.py:64
 msgid "No tabs found"
@@ -91,7 +91,7 @@ msgstr "Salir"
 
 #: src/covergloobus.py:368
 msgid "Report a Bug"
-msgstr "Reportar un error"
+msgstr "Informar de un error"
 
 #: src/docky.py:98
 msgid "Settings"
