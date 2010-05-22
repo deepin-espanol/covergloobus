@@ -612,6 +612,12 @@ class CoverGloobusConfig(gtk.Window):
         self.check_amazon.set_active(self.config.getboolean("AmazonCovers","value"))
         box.add(self.check_amazon)
 
+        #=============== ENABLE AMAZON ================== #
+        self.check_coverload = gtk.CheckButton(label=_("Download covers from the internet"), use_underline=False)
+        c.debug("Download covers:" + str(self.config.getboolean("Covers","download")))
+        self.check_coverload.set_active(self.config.getboolean("Covers","Download"))
+        box.add(self.check_coverload)
+
         #=============== ENABLE DOCKY ================== #
         self.check_docky = gtk.CheckButton(label=_("Enable Covers on Docky"), use_underline=False)
         c.debug("Docky:" + str(self.config.getboolean("Docky","value")))
@@ -914,6 +920,7 @@ class CoverGloobusConfig(gtk.Window):
         self.config.set('Lyrics', 'name', self.entry_lyrics.get_active_text())
         self.config.set('Tabs', 'name', self.entry_tabs.get_active_text())
         self.config.set('AmazonCovers', 'value', str(int(self.check_amazon.get_active())))
+        self.config.set('Covers', 'download', str(int(self.check_coverload.get_active())))
         self.config.set('Docky', 'value', str(int(self.check_docky.get_active())))
         self.config.set('DesktopStick', 'value', str(int(self.check_stick.get_active())))
         self.config.set('StatusIcon', 'value', str(int(self.check_status_icon.get_active())))

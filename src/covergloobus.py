@@ -39,9 +39,10 @@ from dbus.mainloop.glib import DBusGMainLoop
 import config
 import WEBServices
 
-from docky import*
+from docky import *
 from about import *
 from lyricsearch import LyricSearch
+from coversearch import CoverSearch
 
 import common
 from common import c
@@ -49,8 +50,9 @@ from common import _
 import widgets
 import ui
 
-sys.path.append(common.ABS_PATH + "/players")
+sys.path.append(common.ABS_PATH + "/covers")
 sys.path.append(common.ABS_PATH + "/lyrics")
+sys.path.append(common.ABS_PATH + "/players")
 sys.path.append(common.ABS_PATH + "/tabs")
 
 from lyrics import *
@@ -69,6 +71,7 @@ class CoverGloobus:
 	dbus_iface   = None
 	dockyManager = None
 	lyrics       = None
+	covers       = None
 	menu         = None
 	player       = None
 	statusIcon   = None
@@ -105,6 +108,7 @@ class CoverGloobus:
 		self.init_player()
 		self.init_docky()
 		self.init_lyrics()
+		self.init_covers()
 		self.change_song()
 		self.win.set_keep_above(self.ontop)
 		self.create_menu()
@@ -173,7 +177,13 @@ class CoverGloobus:
 			self.lyrics = LyricSearch(self.config)
 		else:
 			self.lyrics.set_config(self.config)
-		
+
+	def init_covers(self):
+		if not self.covers:
+			self.covers = CoverSearch(self.config)
+			self.covers.set_updater(self.update_cover)
+		else:
+			self.covers.set_config(self.config)
 
 	# ============================== Connect with Docky ==================== #
 	def docky_connect(self):
@@ -325,18 +335,18 @@ class CoverGloobus:
 	##
 	## This function mask the key pressed by keyboard
 	def keypressed(self, widget, event):
-			if event.keyval == 65507:
-				c.debug("Keypress: CONTROL")
-				self.k_ctrl=True
+			#if event.keyval == 65507:
+			#	c.debug("Keypress: CONTROL")
+			#	self.k_ctrl=True
 			if event.keyval == 65307:
 				self.menu_option_quit(None,None)
-			elif event.keyval == 116 or event.keyval == 84:
+			#elif event.keyval == 116 or event.keyval == 84:
 				#t or T
-				c.debug("Keypress: t or T")
-				self.ontop=not self.ontop
-				self.config.set('StartPosition', 'ontop', str(int(self.ontop)))
-				self.win.set_keep_above(self.ontop)
-				self.k_ctrl=False
+			#	c.debug("Keypress: t or T")
+			#	self.ontop=not self.ontop
+			#	self.config.set('StartPosition', 'ontop', str(int(self.ontop)))
+			#	self.win.set_keep_above(self.ontop)
+			#	self.k_ctrl=False
 
 	# ============================== MENU =================================== #
 	## @return None
@@ -450,16 +460,14 @@ class CoverGloobus:
 			if self.dockyManager:
 				self.dockyManager.set_waiting()
 			c.debug("COVER PATH:"+ self.track.cover)
-			if (self.track.cover == "" and self.player.active
-				) or not os.path.exists(self.track.cover):
+			if self.track.cover == '' and self.player.active:
 				c.debug("No cover given")
-				if self.config.getboolean("AmazonCovers", "value"):
+				if self.config.getboolean("Covers", "download"):
 					c.debug("Try to download cover")
-					self.track.cover = WEBServices.amazon_download_cover(
-						self.track.artist, self.track.album, c)
-				else:
-					c.debug("No download (in config)")
-					self.track.cover = ""
+					cover = self.covers.search(self.track.artist, self.track.album)
+					if cover:
+						print 'GOT'
+						self.track.cover = cover
 			self.win.change_track(self.track)
 			if self.dockyManager:
 				#self.dockyManager.connect() #If its still not connected :D
@@ -490,6 +498,14 @@ class CoverGloobus:
 			#self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),self.UIManager.get_height()),False)
 		self.change_song()
 		return False
+
+	def update_cover(self, artist, album, cover):
+		if self.track.artist == artist and self.track.album == album:
+			c.debug("Updating cover")
+			self.track.cover = cover
+			self.win.change_track(self.track)
+			if self.dockyManager:
+				self.dockyManager.set_cover(self.track.cover)
 
 	def state_handler(self, state=None, track=None, time=None):
 		#states: started, closed, playing, paused, stopped

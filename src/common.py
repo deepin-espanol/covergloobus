@@ -66,6 +66,7 @@ def config_default(conf=None):
     conf.add_section('Player')
     conf.add_section('Lyrics')
     conf.add_section('Tabs')
+    conf.add_section('Covers')
     conf.add_section('AmazonCovers')
     conf.add_section('Docky')
     conf.add_section('DesktopStick')
@@ -85,7 +86,10 @@ def config_default(conf=None):
     conf.set('Lyrics'       ,'window'  ,'new')
     conf.set('Lyrics'       ,'refresh' ,'0')
     conf.set('Lyrics'       ,'try_all' ,'0')
-    conf.set('Lyrics'       ,'cache' ,'0')
+    conf.set('Lyrics'       ,'cache'   ,'0')
+    conf.set('Covers'       ,'download','0')
+    conf.set('Covers'       ,'name'    ,'Amazon')
+    conf.set('Covers'       ,'try_all' ,'0')
     #conf.set('Lyrics'       ,'cache_time' ,'0')
     conf.set('Tabs'         ,'name'    ,'ultimateguitar')
     #conf.set('Tabs'         ,'try_all' ,'0')
@@ -140,6 +144,13 @@ def get_lyric_engines():
             lyrics.append(name)
     return sorted(lyrics)
 
+def get_cover_engines():
+    path = ABS_PATH + '/covers/'
+    covers = []
+    for infile in glob.glob( os.path.join(path, '*.py') ):
+        covers.append(infile[len(path):-3])
+    return sorted(covers)
+
 def get_tab_engines():
     path = ABS_PATH + '/tabs/'
     tabs = []
@@ -158,7 +169,10 @@ class Track:
             self.rating = int(rating)
         except:
             self.rating = 0
-        self.cover = cover
+        if os.path.exists(cover):
+            self.cover = cover
+        else:
+            self.cover = ''
         self.genre = genre
         try:
             self.year = int(year)
