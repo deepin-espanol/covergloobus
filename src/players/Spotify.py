@@ -13,6 +13,7 @@ import WEBServices
 from xml.dom import minidom 
 from GenericPlayer import GenericPlayer
 from common import Track
+from common import _
 
 
 try:
@@ -30,7 +31,7 @@ class SpotifyPlayer(GenericPlayer):
     __name__ = 'Spotify'
     __version__ = '0.0'
     __author__ = 'BadChoice <guitarboy000@gmail.com>'
-    __desc__ = 'API to the Spotify Music Player'
+    __desc__ = _('Spotify music player plugin')
     
     timeout_id = None
 

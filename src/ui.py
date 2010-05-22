@@ -47,6 +47,14 @@ class CoverGloobusUI(gtk.Window):
         self.stick()
         self.set_resizable(False)
         self.set_title('CoverGloobus')
+        self.connect("realize", self.realize_event)
+        self.show()
+
+    def realize_event(self, widget):
+        # We need this for metacity to place window at startup at right place
+        # I don't know why, but this works
+        self.move(self.config.getint("StartPosition","x"),
+            self.config.getint("StartPosition","y"))
 
     def load_theme(self, path):
         if path != self.path:

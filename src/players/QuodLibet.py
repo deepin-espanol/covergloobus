@@ -20,6 +20,7 @@ import subprocess
 from GenericPlayer import GenericPlayer
 from common import Track
 from common import c
+from common import _
 
 class QuodLibetPlayer(GenericPlayer):
     """
@@ -28,7 +29,7 @@ class QuodLibetPlayer(GenericPlayer):
     __name__ = 'QuodLibet'
     __version__ = '0.1'
     __author__ = 'Daniel Ribeiro <danielrmt@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
-    __desc__ = 'API to the QuodLibet Music Player'
+    __desc__ = _('QuodLibet music player plugin')
     
     DBUS_NAME   = 'net.sacredchao.QuodLibet'
     DBUS_OBJECT = '/net/sacredchao/QuodLibet'

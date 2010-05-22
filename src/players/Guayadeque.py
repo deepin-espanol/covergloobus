@@ -19,6 +19,7 @@ import dbus
 from GenericPlayer import GenericPlayer
 from common import Track
 from common import c
+from common import _
 
 class GuayadequePlayer(GenericPlayer):
     """
@@ -29,7 +30,7 @@ class GuayadequePlayer(GenericPlayer):
     __name__ = 'Guayadeque'
     __version__ = '0.1'
     __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
-    __desc__ = 'API to the Guayadeque Media Player'
+    __desc__ = _('Guayadeque music player plugin')
     
     DBUS_NAME   = 'org.mpris.guayadeque'
     DBUS_OBJECT = '/Player'

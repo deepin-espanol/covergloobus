@@ -16,12 +16,13 @@ except ImportError:
 from GenericPlayer import GenericPlayer
 from common import Track
 from common import c
+from common import _
 
 class MPDPlayer(GenericPlayer):
     __name__ = 'MPD'
     __version__ = '0.0'
     __author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>'
-    __desc__ = 'API to the Music Player Deamon'
+    __desc__ = _('Music Player Daemon plugin')
     
     client = mpd.MPDClient()
     timeout_id = None

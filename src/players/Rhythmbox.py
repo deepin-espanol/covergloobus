@@ -20,6 +20,7 @@ import urllib
 from GenericPlayer import GenericPlayer
 from common import Track
 from common import c
+from common import _
 
 class RhythmboxPlayer(GenericPlayer):
     """
@@ -28,7 +29,7 @@ class RhythmboxPlayer(GenericPlayer):
     __name__ = 'Rhythmbox'
     __version__ = '0.1'
     __author__ = 'BadChoice <guitarboy000@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
-    __desc__ = 'API to the Rythmbox Music Player'
+    __desc__ = _('Rythmbox music player plugin')
     
     DBUS_NAME   = 'org.gnome.Rhythmbox'
     DBUS_OBJECT = '/org/gnome/Rhythmbox/Player'

@@ -624,6 +624,7 @@ class CoverGloobusConfig(gtk.Window):
         label_player.set_size_request(150,30)
         self.entry_player = gtk.combo_box_new_text()
         self.entry_player.set_size_request(200,30)
+        self.entry_player.set_has_tooltip(True)
         players = common.get_players()
         current = self.config.get("Player","name")
         for i in range(len(players)):
@@ -631,9 +632,14 @@ class CoverGloobusConfig(gtk.Window):
             if players[i] == current:
                 self.entry_player.set_active(i)
                 c.debug("Active:" + players[i])
+        self.entry_player.connect("changed", self.player_entry_changed)
         box_player.add(label_player)
         box_player.add(self.entry_player)
         box.add(box_player)
+
+        exec "from "+ current + " import *"
+        exec "p_info = " + current + "Player.__desc__"
+        self.entry_player.set_tooltip_text(p_info)
         
         return box
 
@@ -876,6 +882,12 @@ class CoverGloobusConfig(gtk.Window):
         if ratio:
             pic = pic.scale_simple(int(w/ratio), int(h/ratio), gtk.gdk.INTERP_BILINEAR)
         self.image.set_from_pixbuf(pic)
+
+    def player_entry_changed(self, widget):
+        p_name = widget.get_active_text()
+        exec "from "+ p_name + " import *"
+        exec "p_info = " + p_name + "Player.__desc__"
+        self.entry_player.set_tooltip_text(p_info)
 
     def save_config(self,button):
         c.info(c.color('brown', _('Saving new configuration')))
