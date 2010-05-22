@@ -605,23 +605,35 @@ class CoverGloobusConfig(gtk.Window):
         self.check_status_icon.set_active(self.config.getint("StatusIcon","value"))
         box.add(self.check_status_icon)
 
-        #=============== ENABLE AMAZON ================== #
-        self.check_amazon = gtk.CheckButton(label=_("Enable Amazon Covers"), use_underline=False)
-        c.debug("Amazon Covers:" + str(self.config.getboolean("AmazonCovers","value")))
-        self.check_amazon.set_active(self.config.getboolean("AmazonCovers","value"))
-        box.add(self.check_amazon)
-
-        #=============== ENABLE AMAZON ================== #
-        self.check_coverload = gtk.CheckButton(label=_("Download covers from the internet"), use_underline=False)
-        c.debug("Download covers:" + str(self.config.getboolean("Covers","download")))
-        self.check_coverload.set_active(self.config.getboolean("Covers","Download"))
-        box.add(self.check_coverload)
-
         #=============== ENABLE DOCKY ================== #
         self.check_docky = gtk.CheckButton(label=_("Enable Covers on Docky"), use_underline=False)
         c.debug("Docky:" + str(self.config.getboolean("Docky","value")))
         self.check_docky.set_active(self.config.getboolean("Docky","value"))
         box.add(self.check_docky)
+
+        #=============== ENABLE COVERS DOWNLOADING ================== #
+        self.check_coverload = gtk.CheckButton(label=_("Download missing covers from the internet"), use_underline=False)
+        c.debug("Download covers:" + str(self.config.getboolean("Covers","download")))
+        self.check_coverload.set_active(self.config.getboolean("Covers","Download"))
+        box.add(self.check_coverload)
+
+        #=================== COVER SEARCH ENGINES ================== #
+        box_covers = gtk.HBox()
+        label_covers = gtk.Label(_("Cover search:"))
+        label_covers.set_size_request(150,30)
+        self.entry_covers = gtk.combo_box_new_text()
+        self.entry_covers.set_size_request(200,30)
+        self.entry_covers.set_has_tooltip(True)
+        covers = common.get_cover_engines()
+        current = self.config.get("Covers","name")
+        for i in range(len(covers)):
+            self.entry_covers.append_text(covers[i])
+            if covers[i] == current:
+                self.entry_covers.set_active(i)
+                c.debug("Active covers search:" + covers[i])
+        box_covers.add(label_covers)
+        box_covers.add(self.entry_covers)
+        box.add(box_covers)
 
         #=================== PLAYER ================== #
         box_player = gtk.HBox()
@@ -903,7 +915,6 @@ class CoverGloobusConfig(gtk.Window):
         c.debug("Lyrics:" + self.entry_lyrics.get_active_text())
         c.debug("Tabs:" + self.entry_tabs.get_active_text())
         c.debug("Ontop:" + str(int(self.check_ontop.get_active())))
-        c.debug("Amazon Covers:" + str(int(self.check_amazon.get_active())))
         c.debug("Docky:" + str(int(self.check_docky.get_active())))
         c.debug("Stick to desktop:" + str(int(self.check_stick.get_active())))
         c.debug("Show status icon:" + str(int(self.check_status_icon.get_active())))
@@ -918,8 +929,8 @@ class CoverGloobusConfig(gtk.Window):
         self.config.set('Player', 'name', self.entry_player.get_active_text())        
         self.config.set('Lyrics', 'name', self.entry_lyrics.get_active_text())
         self.config.set('Tabs', 'name', self.entry_tabs.get_active_text())
-        self.config.set('AmazonCovers', 'value', str(int(self.check_amazon.get_active())))
         self.config.set('Covers', 'download', str(int(self.check_coverload.get_active())))
+        self.config.set('Covers', 'name', self.entry_covers.get_active_text())        
         self.config.set('Docky', 'value', str(int(self.check_docky.get_active())))
         self.config.set('DesktopStick', 'value', str(int(self.check_stick.get_active())))
         self.config.set('StatusIcon', 'value', str(int(self.check_status_icon.get_active())))
