@@ -501,8 +501,11 @@ class Text(gtk.EventBox):
         self.src_reflect = reflect
 
     def set_text(self, text):
-        if self.maxchars and len(text) > self.maxchars:
-            text = text[:self.maxchars] + '...'
+        if self.maxchars:
+            text = text.decode('utf-8')
+            if len(text) > self.maxchars:
+                text = text[:self.maxchars] + '...'
+            text = text.encode('utf-8')
         self.layout.set_text(text)
         ext = self.layout.get_pixel_extents()
         w = ext[1][0] + ext[1][2]
