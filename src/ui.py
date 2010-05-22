@@ -220,15 +220,15 @@ class CoverGloobusUI(gtk.Window):
     def change_track(self, track):
         self._track = track
         if self._cover:
-            self._cover.set_image(track.cover)
+            if self._cover.set_image(track.cover):
+                self._draw_background()
         for x in ('title', 'album', 'artist', 'genre', 'year', 'tracknumber'):
             if x in self._widgets:
                 self._widgets[x].set_text( str( getattr( track, x ) ) )
         
         if 'rating' in self._widgets:
             self._widgets['rating'].set_rating(track.rating)
-
-        self._draw_background()
+        
 
     def change_state(self, state):
         if 'play' in self._widgets:
@@ -506,14 +506,15 @@ class Text(gtk.EventBox):
             if len(text) > self.maxchars:
                 text = text[:self.maxchars] + '...'
             text = text.encode('utf-8')
+        
         self.layout.set_text(text)
         ext = self.layout.get_pixel_extents()
         w = ext[1][0] + ext[1][2]
         if w < self.size.width:
             w = self.size.width
-            self.layout.set_width(w*pango.SCALE)
-        elif self.wrap:
-            self.layout.set_width(w*pango.SCALE)
+            #self.layout.set_width(w*pango.SCALE)
+        #if self.wrap:
+        #    self.layout.set_width(w*pango.SCALE)
             ext = self.layout.get_pixel_extents()
         h = ext[1][1] + ext[1][3]
         if not self.size.src.height:
@@ -524,6 +525,7 @@ class Text(gtk.EventBox):
             self.draw_text(ctx, self.shadowcolor, self.shadow_x,
                 self.shadow_y, w, h)
         self.draw_text(ctx, self.color, 0, 0, w, h)
+        self.queue_draw()
 
     def do_expose_event(self, event):
         ctx = self.window.cairo_create()
@@ -534,10 +536,12 @@ class Text(gtk.EventBox):
         ctx.paint()
 
     def draw_text(self, ctx, color, x, y, width, height):
+        ctx.save()
         ctx.translate(x,y)
         ctx.set_source_rgba(color[0], color[1], color[2], color[3])
         ctx.show_layout(self.layout)
-        ctx.translate(-x,-y)
+        #ctx.translate(-x,-y)
+        ctx.restore()
 
     def resize(self, percent):
         self.size.resize(percent)
@@ -863,9 +867,9 @@ class Image(object):
             self.source = None
             self.surface = None
             self.src = ''
-            return
+            return True
         if src == self.src:
-            return
+            return False
         if not os.path.exists(src):
             print 'file not found'
             sys.exit(1)
@@ -898,6 +902,7 @@ class Image(object):
                 self.size.set_width(self.source.get_width())
                 self.size.set_height(self.source.get_height())
         self.paint_surface()
+        return True
 
     def paint_surface(self):
         if not self.source:
