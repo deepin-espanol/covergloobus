@@ -36,6 +36,8 @@ class BansheePlayer(GenericPlayer):
     
     dbus_object = None;
 
+    state = None
+
     def is_active(self):
         """
             Initializes class, begins dbus listening if DBUS_NAME is provided
@@ -244,7 +246,12 @@ class BansheePlayer(GenericPlayer):
             
             @param message: string
         """
-        self.state_handler(state=self.get_state(message))
+        state=self.get_state(message)
+        if state == 'playing' or state == 'paused':
+            self.state = state
+        elif self.state == 'playing' and state == 'stopped':
+            return
+        self.state_handler(state=state)
             
     def song_changed_handler(self, message,b=None,c=None):
         """

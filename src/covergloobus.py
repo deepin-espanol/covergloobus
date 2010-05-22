@@ -466,7 +466,6 @@ class CoverGloobus:
 					c.debug("Try to download cover")
 					cover = self.covers.search(self.track.artist, self.track.album)
 					if cover:
-						print 'GOT'
 						self.track.cover = cover
 			self.win.change_track(self.track)
 			if self.dockyManager:

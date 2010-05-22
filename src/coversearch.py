@@ -68,6 +68,8 @@ class CoverSearch:
 		self.try_all = config.getboolean("Covers","try_all")
 
 	def search(self, artist, album):
+		if artist == '' and album == '':
+			return
 		cover = None
 		if self.custom:
 			# search in custom directory first

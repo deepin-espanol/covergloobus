@@ -124,7 +124,6 @@ class GloobusWindow(gtk.Window):
         cr.set_operator(cairo.OPERATOR_OVER)
         cr.set_source_surface(self._background)
         cr.paint()
-        cr.reset_clip()
         return False
 
     def configure_event(self, widget, event):
