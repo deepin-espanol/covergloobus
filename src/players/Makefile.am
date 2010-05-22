@@ -10,6 +10,7 @@ players_PYTHON = \
 	gmusicbrowser.py \
 	Guayadeque.py \
 	Listen.py \
+	MOC.py \
 	MPD.py \
 	QuodLibet.py \
 	Rhythmbox.py \
