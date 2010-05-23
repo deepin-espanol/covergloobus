@@ -14,9 +14,7 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import urllib, urllib2
-import re
-import os
+import os, re, urllib2
 from common import c
 from common import _
 
@@ -35,28 +33,17 @@ class AmazonSearch:
 		if artist == None:
 			c.warning(_("No Artist"))
 		else:
-			artist = urllib.quote(artist.lower().encode('utf-8'))
+			artist = urllib2.quote(artist.lower().encode('utf-8'))
 		if album == None:
 			c.warning(_("No Album"))
 		else:
-			album = urllib.quote(album.lower().encode('utf-8'))
-
-		# check connection
-		checkurl = "http://www.google.com/robots.txt"
-		try:
-			connection = urllib.urlopen(checkurl)
-			# succesfull, close connection
-			connection.close()
-		except:
-			# no internets!!! go return nothing
-			c.warning(_("No internet connection"))
-			return None
+			album = urllib2.quote(album.lower().encode('utf-8'))
 	
 		url = "http://www.albumart.org/index.php?srchkey="+artist+"+"+album+"&searchindex=Music"
 
 		c.debug("Amazon url: "+url)
 	
-		web = urllib.urlopen(url)
+		web = urllib2.urlopen(url)
 		content = web.read()
 
 		regex = re.compile("<img src=\"(.*)\" border=\"0\" class=\"image_border\"")

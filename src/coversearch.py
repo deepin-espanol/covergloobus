@@ -136,15 +136,18 @@ class CoverLoader(threading.Thread):
 
 	def run(self):
 
+		if not self.check_connection():
+			return
+
 		(fp, path) = tempfile.mkstemp(prefix="cg_tmp_")
 
 		ext = None
-		ext = self.engines[self.selected].get_cover(self.album, self.artist, fp)
+		ext = self.engines[self.selected].get_cover(self.artist, self.album, fp)
 
 		if not ext and self.search.try_all:
 			for name, engine in self.engines.items():
 				if name != self.selected:
-					ext = self.engines[name].get_cover(self.album, self.artist, fp)
+					ext = self.engines[name].get_cover(self.artist, self.album, fp)
 				if ext:
 					break
 
@@ -154,3 +157,13 @@ class CoverLoader(threading.Thread):
 			gobject.idle_add(self.search.set_cover, self.artist, self.album, path, ext)
 		else:
 			os.remove(path)
+
+	def check_connection(self):
+		return True
+		try:
+			connection = urllib2.urlopen('http://www.google.com/robots.txt')
+			connection.close()
+			return True
+		except:
+			c.warning(_("No internet connection"))
+			return False
