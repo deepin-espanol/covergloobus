@@ -16,13 +16,11 @@
 
 import gobject
 import os
-import re
-import string
-import sys
 import threading
 import tempfile
 import shutil
 import glob
+import urllib2
 
 import common
 import widgets
@@ -161,7 +159,6 @@ class CoverLoader(threading.Thread):
 			os.remove(path)
 
 	def check_connection(self):
-		return True
 		try:
 			connection = urllib2.urlopen('http://www.google.com/robots.txt')
 			connection.close()
