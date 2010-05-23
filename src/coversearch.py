@@ -81,7 +81,7 @@ class CoverSearch:
 		if cover:
 			return cover
 
-		if self.check_downloading(artist, album):
+		if self.downloading.count((artist, album)) > 0:
 			c.debug("Already downloading this cover")
 		else:
 			self.downloading.append((artist, album))
@@ -113,9 +113,11 @@ class CoverSearch:
 		self.downloading.remove((artist, album))
 
 	def check_downloading(self, artist, album):
-		for (art, alb) in self.downloading:
-			if art == artist and alb == album:
-				return True
+		if self.downloading.count((artist, album)) > 0:
+			return True
+		#for (art, alb) in self.downloading:
+		#	if art == artist and alb == album:
+		#		return True
 		return False
 
 	def set_updater(self, updater):

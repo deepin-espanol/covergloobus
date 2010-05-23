@@ -89,6 +89,8 @@ def config_default(conf=None):
     conf.set('Covers'       ,'download','0')
     conf.set('Covers'       ,'name'    ,'Amazon')
     conf.set('Covers'       ,'try_all' ,'0')
+    conf.set('Covers'       ,'custom_pattern' ,'0')
+    conf.set('Covers'       ,'pattern' ,'')
     #conf.set('Lyrics'       ,'cache_time' ,'0')
     conf.set('Tabs'         ,'name'    ,'ultimateguitar')
     #conf.set('Tabs'         ,'try_all' ,'0')

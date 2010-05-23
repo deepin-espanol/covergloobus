@@ -448,11 +448,12 @@ class Text(gtk.EventBox):
 
         self.surface = None
         self.reflect = None
-        self.wrap = False
         self.size = size
         self.color = (1,1,1,1)
         self.shadowcolor = None
         self.maxchars = 0
+        self.wrap = False
+        self.align = pango.ALIGN_LEFT
         self.layout = self.create_pango_layout(text)
         self.set_font(pango.FontDescription('Liberation 12'))
         self.layout.set_wrap(pango.WRAP_WORD_CHAR)
@@ -478,11 +479,12 @@ class Text(gtk.EventBox):
 
     def set_align(self, align):      
         if align == 'left':
-            self.layout.set_alignment(pango.ALIGN_LEFT)
+            self.align = pango.ALIGN_LEFT
         elif align == 'center':
-            self.layout.set_alignment(pango.ALIGN_CENTER)
+            self.align = pango.ALIGN_CENTER
         elif align == 'right':
-            self.layout.set_alignment(pango.ALIGN_RIGHT)
+            self.align = pango.ALIGN_RIGHT
+        self.layout.set_alignment(self.align)
 
     def set_maxchars(self, maxchars):
         if maxchars >= 0:
@@ -491,7 +493,7 @@ class Text(gtk.EventBox):
     def set_wrap(self, wrap):
         if wrap:
             self.wrap = True
-            self.set_width(self.size.width)
+            self.layout.set_width(self.size.width)
         else:
             self.wrap = False
             self.layout.set_width(-1)
@@ -510,21 +512,24 @@ class Text(gtk.EventBox):
         self.layout.set_text(text)
         ext = self.layout.get_pixel_extents()
         w = ext[1][0] + ext[1][2]
-        if w < self.size.width:
-            w = self.size.width
-            #self.layout.set_width(w*pango.SCALE)
-        #if self.wrap:
-        #    self.layout.set_width(w*pango.SCALE)
-            ext = self.layout.get_pixel_extents()
         h = ext[1][1] + ext[1][3]
+        if self.wrap or self.align == pango.ALIGN_LEFT:
+            x = 0
+        else:
+            if self.align == pango.ALIGN_CENTER:
+                x = (self.size.width - w)/2
+            else:
+                x = self.size.width - w
+        y = 0
         if not self.size.src.height:
             self.size.height = h
-        self.surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
+        self.surface = cairo.ImageSurface(cairo.FORMAT_ARGB32,
+            self.size.width, self.size.height)
         ctx = gtk.gdk.CairoContext(cairo.Context(self.surface))
         if self.shadowcolor:
-            self.draw_text(ctx, self.shadowcolor, self.shadow_x,
-                self.shadow_y, w, h)
-        self.draw_text(ctx, self.color, 0, 0, w, h)
+            self.draw_text(ctx, self.shadowcolor,
+                x + self.shadow_x, y + self.shadow_y)
+        self.draw_text(ctx, self.color, x, y)
         self.queue_draw()
 
     def do_expose_event(self, event):
@@ -535,12 +540,11 @@ class Text(gtk.EventBox):
         ctx.set_source_surface(self.surface,self.size.x, self.size.y)
         ctx.paint()
 
-    def draw_text(self, ctx, color, x, y, width, height):
+    def draw_text(self, ctx, color, x, y):
         ctx.save()
         ctx.translate(x,y)
         ctx.set_source_rgba(color[0], color[1], color[2], color[3])
         ctx.show_layout(self.layout)
-        #ctx.translate(-x,-y)
         ctx.restore()
 
     def resize(self, percent):
