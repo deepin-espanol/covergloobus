@@ -2,11 +2,11 @@
 <!-- http://djdp.deviantart.com/ -->
 <!-- Do not modify or redistibute without written permission-->
 
-<skin name="iSticky" width="200" height="240">
-  <image src="bg.png" x="30" y="44" width="148" height="149"/>
-  <image src="nocover.png" x="36" y="47" width="126" height="126"/>
-  <albumcover x="36" y="47" width="127" height="127"/>
-  <image src="overlay.png" x="7" y="22" width="185" height="168"/>
-  <titlename x="30" y="188" width="170" align="left" maxchars="50" font="Purisa 10" color="#ffffffFF" shadowcolor="#000000BB"/>   
+<skin name="iSticky" width="300" height="200">
+  <image src="bg.png" x="25" y="24" width="148" height="149"/>
+  <image src="nocover.png" x="31" y="27" width="126" height="126"/>
+  <albumcover x="31" y="27" width="127" height="127"/>
+  <image src="overlay.png" x="2" y="2" width="185" height="168"/>
+  <titlename x="25" y="168" width="280" align="left" maxchars="50" font="Purisa 10" color="#ffffffFF" shadowcolor="#000000BB"/>   
 </skin>
 

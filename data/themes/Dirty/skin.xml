@@ -1,0 +1,20 @@
+<skin name="dirty" width="350" height="200">
+
+
+  <rating					x="190" y="100" width="20" height="20" spacing = "3" star="star.png" nostar="nostar.png" />
+  <image src="nocover.png" 	x="32" y="8"  width="140" height="140"/> 
+  <albumcover   		x="32" y="8"  width="140" height="140" reflect="0-50-50"/>
+  <image src="case.png" 	x="32" y="8"  width="150" height="215"/> 
+  
+  <titlename 	x="190" y="47" width="230" maxchars="19" align="left" font="Lucida Grande bold 11" color="#ffffffFF" shadowcolor="#000000ff" />     
+  <artistname 	x="190" y="65" width="230" maxchars="20" align="left" font="Lucida Grande 10"	color="#ffffffFF" shadowcolor="#000000ff" />
+  <albumname 	x="190" y="80" width="230" maxchars="20" align="left" font="Lucida Grande 10" color="#ffffffFF"  shadowcolor="#000000ff"/>
+
+  <playercontrols spacing="0" x="106" y="298">
+     <prev 			x="190"  y="130" src="prev.png"/> 
+     <play		 	x="210" y="130" src="play.png"/> 
+	 <next 			x="230" y="130"	src="next.png"/> 
+  </playercontrols>
+  
+</skin>
+

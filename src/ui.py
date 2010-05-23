@@ -409,6 +409,10 @@ class CoverGloobusUI(gtk.Window):
         align = domitem.getAttribute("align")
         if not align: align = 'left'
         text.set_align(align)
+
+        valign = domitem.getAttribute("valign")
+        if not valign: valign = 'top'
+        text.set_valign(valign)
         
         text.set_wrap(domitem.getAttribute("wrap") == 'yes')
         
@@ -454,6 +458,7 @@ class Text(gtk.EventBox):
         self.maxchars = 0
         self.wrap = False
         self.align = pango.ALIGN_LEFT
+        self.valign = 'top'
         self.layout = self.create_pango_layout(text)
         self.set_font(pango.FontDescription('Liberation 12'))
         self.layout.set_wrap(pango.WRAP_WORD_CHAR)
@@ -485,6 +490,10 @@ class Text(gtk.EventBox):
         elif align == 'right':
             self.align = pango.ALIGN_RIGHT
         self.layout.set_alignment(self.align)
+
+    def set_valign(self, valign):
+        if valign in ['top', 'center', 'bottom']:
+            self.valign = valign
 
     def set_maxchars(self, maxchars):
         if maxchars >= 0:
@@ -520,9 +529,16 @@ class Text(gtk.EventBox):
                 x = (self.size.width - w)/2
             else:
                 x = self.size.width - w
-        y = 0
+        if self.valign == 'top':
+            y = 0
+        elif self.valign == 'center':
+            y = (self.size.height - h)/2
+        elif self.valign == 'bottom':
+            y = self.size.height - h
+        
         if not self.size.src.height:
             self.size.height = h
+            self.set_size_request(self.size.width, self.size.height)
         self.surface = cairo.ImageSurface(cairo.FORMAT_ARGB32,
             self.size.width, self.size.height)
         ctx = gtk.gdk.CairoContext(cairo.Context(self.surface))
