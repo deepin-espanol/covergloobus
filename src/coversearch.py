@@ -45,7 +45,9 @@ class CoverSearch:
 	def __init__(self, config):
 		self.engines = {}
 		self.downloading = []
-		self.covers_path = common.HOME_PATH + "/.covers/"
+		self.COVERS_PATH = common.CACHE_PATH + "covers/"
+		if not os.path.exists(self.COVERS_PATH):
+			os.mkdir(self.COVERS_PATH)
 
 		self._load_engines()
 		self.set_config(config)
@@ -96,7 +98,7 @@ class CoverSearch:
 	def cache_search(self, album, artist):
 		prefix = artist.lower()+"-"+album.lower()
 		prefix = prefix.replace(" ", "_")
-		for path in glob.glob( os.path.join(self.covers_path, prefix+'.*') ):
+		for path in glob.glob( os.path.join(self.COVERS_PATH, prefix+'.*') ):
 			c.debug("Cover found in cache: " + path)
 			return path
 		return None
@@ -104,7 +106,7 @@ class CoverSearch:
 	def set_cover(self, artist, album , temp_path, ext):
 		if temp_path:
 			path = artist.lower()+"-"+album.lower() + '.' + ext
-			path = self.covers_path + path.replace(" ", "_")
+			path = self.COVERS_PATH + path.replace(" ", "_")
 			shutil.move(temp_path, path)
 			self.update_cover(artist, album, path)
 		else:
