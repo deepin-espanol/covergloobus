@@ -68,6 +68,7 @@ class AmazonSearch:
 			os.write(fd, f.read())
 		except:
 			c.warning(_('Failed downloading cover'))
+			return None
 
 		ext = '.jpg'
 		i = path.rfind('.')

@@ -47,7 +47,6 @@ class DiscogsSearch:
 						i = url.rfind('.')
 						if(i is not -1):
 							ext = url[i+1:]
-							print ext
 							return ext
 		return None
 

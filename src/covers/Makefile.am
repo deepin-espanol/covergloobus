@@ -1,4 +1,6 @@
 lyricsdir = $(prefix)/share/covergloobus/covers
 
 lyrics_PYTHON = \
-	Amazon.py 
+	Amazon.py \
+	Discogs.py \
+	Lastfm.py
