@@ -5,6 +5,7 @@ players_PYTHON = \
 	Audacious2.py \
 	Banshee.py \
 	Clementine.py \
+	DeaDBeeF.py \
 	Exaile.py \
 	Exaile3.py \
 	gmusicbrowser.py \
