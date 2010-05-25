@@ -1,6 +1,6 @@
-lyricsdir = $(prefix)/share/covergloobus/covers
+coversdir = $(prefix)/share/covergloobus/covers
 
-lyrics_PYTHON = \
+covers_PYTHON = \
 	Amazon.py \
 	Discogs.py \
 	Lastfm.py
