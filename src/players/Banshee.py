@@ -20,6 +20,7 @@ import urllib
 from GenericPlayer import GenericPlayer
 from common import Track
 from common import c
+from common import _
 
 class BansheePlayer(GenericPlayer):
     """
@@ -28,12 +29,14 @@ class BansheePlayer(GenericPlayer):
     __name__ = 'Banshee'
     __version__ = '0.1'
     __author__ = 'BadChoice <guitarboy000@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
-    __desc__ = 'API to the Banshee Music Player'
+    __desc__ = _('Banshee music player plugin')
     
     DBUS_NAME   = 'org.bansheeproject.Banshee'
     DBUS_OBJECT = '/org/bansheeproject/Banshee/PlayerEngine'
     
     dbus_object = None;
+
+    state = None
 
     def is_active(self):
         """
@@ -243,7 +246,12 @@ class BansheePlayer(GenericPlayer):
             
             @param message: string
         """
-        self.state_handler(state=self.get_state(message))
+        state=self.get_state(message)
+        if state == 'playing' or state == 'paused':
+            self.state = state
+        elif self.state == 'playing' and state == 'stopped':
+            return
+        self.state_handler(state=state)
             
     def song_changed_handler(self, message,b=None,c=None):
         """

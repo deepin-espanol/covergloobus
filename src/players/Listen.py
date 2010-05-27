@@ -17,12 +17,13 @@ import gobject
 from GenericPlayer import GenericPlayer
 from common import Track
 from common import c
+from common import _
 
 class ListenPlayer(GenericPlayer):
     __name__ = 'Listen'
     __version__ = '0.0'
     __author__ = 'Kamencesc <kamencesc@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
-    __desc__ = 'API to the Listen Music Player'
+    __desc__ = _('Listen music player plugin')
     
     DBUS_NAME   = 'org.gnome.Listen'
     DBUS_OBJECT = '/org/gnome/listen'

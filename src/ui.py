@@ -18,10 +18,11 @@
 #   * Listen player improvement
 
 
-import cairo, gobject, gtk, os.path, pango, rsvg, string, sys
+import cairo, gobject, gtk, glib, os.path, pango, rsvg, string, sys
 import common
 from xml.dom import minidom
 from common import c
+from common import _
 
 class CoverGloobusUI(gtk.Window):
     def __init__(self, config):
@@ -46,6 +47,14 @@ class CoverGloobusUI(gtk.Window):
         self.stick()
         self.set_resizable(False)
         self.set_title('CoverGloobus')
+        self.connect("realize", self.realize_event)
+        self.show()
+
+    def realize_event(self, widget):
+        # We need this for metacity to place window at startup at right place
+        # I don't know why, but this works
+        self.move(self.config.getint("StartPosition","x"),
+            self.config.getint("StartPosition","y"))
 
     def load_theme(self, path):
         if path != self.path:
@@ -211,15 +220,15 @@ class CoverGloobusUI(gtk.Window):
     def change_track(self, track):
         self._track = track
         if self._cover:
-            self._cover.set_image(track.cover)
+            if self._cover.set_image(track.cover):
+                self._draw_background()
         for x in ('title', 'album', 'artist', 'genre', 'year', 'tracknumber'):
             if x in self._widgets:
                 self._widgets[x].set_text( str( getattr( track, x ) ) )
         
         if 'rating' in self._widgets:
             self._widgets['rating'].set_rating(track.rating)
-
-        self._draw_background()
+        
 
     def change_state(self, state):
         if 'play' in self._widgets:
@@ -400,6 +409,10 @@ class CoverGloobusUI(gtk.Window):
         align = domitem.getAttribute("align")
         if not align: align = 'left'
         text.set_align(align)
+
+        valign = domitem.getAttribute("valign")
+        if not valign: valign = 'top'
+        text.set_valign(valign)
         
         text.set_wrap(domitem.getAttribute("wrap") == 'yes')
         
@@ -439,11 +452,13 @@ class Text(gtk.EventBox):
 
         self.surface = None
         self.reflect = None
-        self.wrap = False
         self.size = size
         self.color = (1,1,1,1)
         self.shadowcolor = None
         self.maxchars = 0
+        self.wrap = False
+        self.align = pango.ALIGN_LEFT
+        self.valign = 'top'
         self.layout = self.create_pango_layout(text)
         self.set_font(pango.FontDescription('Liberation 12'))
         self.layout.set_wrap(pango.WRAP_WORD_CHAR)
@@ -469,11 +484,16 @@ class Text(gtk.EventBox):
 
     def set_align(self, align):      
         if align == 'left':
-            self.layout.set_alignment(pango.ALIGN_LEFT)
+            self.align = pango.ALIGN_LEFT
         elif align == 'center':
-            self.layout.set_alignment(pango.ALIGN_CENTER)
+            self.align = pango.ALIGN_CENTER
         elif align == 'right':
-            self.layout.set_alignment(pango.ALIGN_RIGHT)
+            self.align = pango.ALIGN_RIGHT
+        self.layout.set_alignment(self.align)
+
+    def set_valign(self, valign):
+        if valign in ['top', 'center', 'bottom']:
+            self.valign = valign
 
     def set_maxchars(self, maxchars):
         if maxchars >= 0:
@@ -482,7 +502,7 @@ class Text(gtk.EventBox):
     def set_wrap(self, wrap):
         if wrap:
             self.wrap = True
-            self.set_width(self.size.width)
+            self.layout.set_width(self.size.width)
         else:
             self.wrap = False
             self.layout.set_width(-1)
@@ -492,26 +512,41 @@ class Text(gtk.EventBox):
         self.src_reflect = reflect
 
     def set_text(self, text):
-        if self.maxchars and len(text) > self.maxchars:
-            text = text[:self.maxchars] + '...'
+        if self.maxchars:
+            text = text.decode('utf-8')
+            if len(text) > self.maxchars:
+                text = text[:self.maxchars] + '...'
+            text = text.encode('utf-8')
+        
         self.layout.set_text(text)
         ext = self.layout.get_pixel_extents()
         w = ext[1][0] + ext[1][2]
-        if w < self.size.width:
-            w = self.size.width
-            self.layout.set_width(w*pango.SCALE)
-        elif self.wrap:
-            self.layout.set_width(w*pango.SCALE)
-            ext = self.layout.get_pixel_extents()
         h = ext[1][1] + ext[1][3]
+        if self.wrap or self.align == pango.ALIGN_LEFT:
+            x = 0
+        else:
+            if self.align == pango.ALIGN_CENTER:
+                x = (self.size.width - w)/2
+            else:
+                x = self.size.width - w
+        if self.valign == 'top':
+            y = 0
+        elif self.valign == 'center':
+            y = (self.size.height - h)/2
+        elif self.valign == 'bottom':
+            y = self.size.height - h
+        
         if not self.size.src.height:
             self.size.height = h
-        self.surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
+            self.set_size_request(self.size.width, self.size.height)
+        self.surface = cairo.ImageSurface(cairo.FORMAT_ARGB32,
+            self.size.width, self.size.height)
         ctx = gtk.gdk.CairoContext(cairo.Context(self.surface))
         if self.shadowcolor:
-            self.draw_text(ctx, self.shadowcolor, self.shadow_x,
-                self.shadow_y, w, h)
-        self.draw_text(ctx, self.color, 0, 0, w, h)
+            self.draw_text(ctx, self.shadowcolor,
+                x + self.shadow_x, y + self.shadow_y)
+        self.draw_text(ctx, self.color, x, y)
+        self.queue_draw()
 
     def do_expose_event(self, event):
         ctx = self.window.cairo_create()
@@ -521,11 +556,12 @@ class Text(gtk.EventBox):
         ctx.set_source_surface(self.surface,self.size.x, self.size.y)
         ctx.paint()
 
-    def draw_text(self, ctx, color, x, y, width, height):
+    def draw_text(self, ctx, color, x, y):
+        ctx.save()
         ctx.translate(x,y)
         ctx.set_source_rgba(color[0], color[1], color[2], color[3])
         ctx.show_layout(self.layout)
-        ctx.translate(-x,-y)
+        ctx.restore()
 
     def resize(self, percent):
         self.size.resize(percent)
@@ -851,9 +887,9 @@ class Image(object):
             self.source = None
             self.surface = None
             self.src = ''
-            return
+            return True
         if src == self.src:
-            return
+            return False
         if not os.path.exists(src):
             print 'file not found'
             sys.exit(1)
@@ -868,11 +904,25 @@ class Image(object):
                 self.size.set_height(height)
                 
         else:
-            self.source = gtk.gdk.pixbuf_new_from_file(src)
+            try:
+                self.source = gtk.gdk.pixbuf_new_from_file(src)
+            except glib.GError as error:
+                c.warning(_("Error loading image file.") + " " + error.message)
+                self.source = None
+                self.surface = None
+                self.src = ''
+                return
+            except:
+                c.warning(_("Error loading image file."))
+                self.source = None
+                self.surface = None
+                self.src = ''
+                return
             if not self.size.width or not self.size.height:
                 self.size.set_width(self.source.get_width())
                 self.size.set_height(self.source.get_height())
         self.paint_surface()
+        return True
 
     def paint_surface(self):
         if not self.source:

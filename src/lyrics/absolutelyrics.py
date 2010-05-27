@@ -28,7 +28,7 @@ class absolutelyrics():
 
     URL = ''
     
-    def get_data(self, artsit, song):
+    def get_data(self, artist, song):
         return self.get_lyrics(artist, song)
     
     def get_data( self , artist, song ):

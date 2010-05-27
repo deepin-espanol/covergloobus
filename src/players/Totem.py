@@ -19,6 +19,7 @@ import dbus
 from GenericPlayer import GenericPlayer
 from common import Track
 from common import c
+from common import _
 
 class TotemPlayer(GenericPlayer):
     """
@@ -27,7 +28,7 @@ class TotemPlayer(GenericPlayer):
     __name__ = 'Totem'
     __version__ = '0.1'
     __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
-    __desc__ = 'API to the Totem'
+    __desc__ = _('Totem movie player plugin')
     
     DBUS_NAME   = 'org.mpris.Totem'
     DBUS_OBJECT = '/Player'

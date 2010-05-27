@@ -21,6 +21,7 @@ from GenericPlayer import GenericPlayer
 import common
 from common import Track
 from common import c
+from common import _
 
 class SongbirdPlayer(GenericPlayer):
     """
@@ -30,7 +31,7 @@ class SongbirdPlayer(GenericPlayer):
     __name__ = 'Songbird'
     __version__ = '0.1'
     __author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
-    __desc__ = 'API to Songbird'
+    __desc__ = _('Songbird music player plugin. Requires MPRIS plugin for Songbird.')
     
     DBUS_NAME   = 'org.mpris.songbird'
     DBUS_OBJECT = '/Player'

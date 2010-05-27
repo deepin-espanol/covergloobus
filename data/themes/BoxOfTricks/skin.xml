@@ -1,23 +1,30 @@
-<skin name="Box Of Tricks by d0od" width="800" height="250">
+<skin name="Box Of Tricks Mod By d0od" width="200" height="290">
 
 <!-- this theme is free to distribute, mod and such as long as you accredit it back to d0od (omgubuntu.co.uk) and Kshegyaj (kshegzyaj.deviantart.com) below --> 
 	
-  	<image src="case.png" x="0" y="0" width="200" height="200"/>
+  	<image src="case.png" x="0" y="22" width="200" height="200"/>
 
-  	<albumcover x="20" y="18" width="160" height="164"/>
+  	<albumcover x="20" y="40" width="160" height="164"/>
 
- 	<image src="overlay.png" x="0" y="0" width="200" height="200"/>
+ 	<image src="overlay.png" x="0" y="22" width="200" height="200"/>
 
-	<titlename  x="189" y="116" font="Droid Sans Bold 20" color="#ffffffff" shadowcolor="#70707070" maxchars="180" scroll="true"/>
+	<titlename 	x="0" y="0" width="200" heigth="40" align="center" valign="bottom" font="Trebuchet MS Bold 10" color="#FFFFFFFF" shadowcolor="#000000BB" wrap="yes"/> 
 
-  	<artistname x="191" y="144" font="Droid Sans 11" color="#000000FF" shadowcolor="#70707070" scroll="true"/>   	
+	<artistname x="0" y="235" width="200" align="center" font="Trebuchet MS 9" color="#FFFFFFFF" shadowcolor="#000000BB" maxchars="43" scroll="true"/> 	
 
-  	<albumname x="191" y="158" font="Droid Sans 11" color="#ffffffFF" shadowcolor="#70707070" maxchars="100" scroll="true"/>
+  	<albumname x="0" y="250" width="200" align="center" font="Trebuchet MS 9" color="#FFFFFFFF" shadowcolor="#000000BB" scroll="true" wrap="yes"/>
+
+<!--
+	This player buttons in this theme were created by Razanajato Harenome, also known as Kshegzyaj on the internet.
+
+	Website : http://kshegzyaj.deviantart.com
+	Contact : kshegzyaj@gmail.com
+-->
 
 <playercontrols spacing="50" x="100" y="200">
-     <prev 			x="20"  y="180" src="prev.png"/> 
-     <play		 	x="70" y="180" src="play.png"/> 
-	 <next 			x="120" y="180"	src="next.png"/> 
+     <prev 			x="20"  y="202" src="prev.png"/> 
+     <play		 	x="70" y="202" src="play.png"/> 
+	 <next 			x="120" y="202"	src="next.png"/> 
   </playercontrols>
 
 	</skin>

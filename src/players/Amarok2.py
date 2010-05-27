@@ -20,6 +20,7 @@ import urllib
 from GenericPlayer import GenericPlayer
 from common import Track
 from common import c
+from common import _
 
 class Amarok2Player(GenericPlayer):
     """
@@ -28,7 +29,7 @@ class Amarok2Player(GenericPlayer):
     __name__ = 'Amarok2'
     __version__ = '0.1'
     __author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
-    __desc__ = 'API to Amarok2'
+    __desc__ = _('Amarok 2.x music player plugin')
     
     DBUS_NAME   = 'org.kde.amarok'
     DBUS_OBJECT = '/Player'

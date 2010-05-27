@@ -19,6 +19,7 @@ import dbus
 from GenericPlayer import GenericPlayer
 from common import Track
 from common import c
+from common import _
 
 class ClementinePlayer(GenericPlayer):
     """
@@ -27,7 +28,7 @@ class ClementinePlayer(GenericPlayer):
     __name__ = 'Clementine'
     __version__ = '0.1'
     __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
-    __desc__ = 'API to the Clementine Media Player'
+    __desc__ = _('Clementine music player plugin')
     
     DBUS_NAME   = 'org.mpris.clementine'
     DBUS_OBJECT = '/Player'

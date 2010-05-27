@@ -20,7 +20,7 @@ import gobject
 from GenericPlayer import GenericPlayer
 from common import Track
 from common import c
-
+from common import _
 
 class ExailePlayer(GenericPlayer):
     """
@@ -29,7 +29,7 @@ class ExailePlayer(GenericPlayer):
     __name__ = 'Exaile'
     __version__ = '0.1'
     __author__ = 'Sterker <s.viilup@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
-    __desc__ = 'API to the Exaile Music Player'
+    __desc__ = _('Exaile 0.2.x music player plugin')
     
     DBUS_NAME   = 'org.exaile.DBusInterface'
     DBUS_OBJECT = '/DBusInterfaceObject'

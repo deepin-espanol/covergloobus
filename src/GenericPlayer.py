@@ -145,6 +145,24 @@ class GenericPlayer:
             Return players name
         """
         return self.__name__
+
+    def get_player_description(self):
+        """
+            Return players description
+        """
+        return self.__desc__
+
+    def get_player_version(self):
+        """
+            Return players version
+        """
+        return self.__version__
+
+    def get_player_authors(self):
+        """
+            Return players authors
+        """
+        return self.__author__
     
 # ============================== ABSTRACT PART =============================== #
     

@@ -19,6 +19,7 @@ import dbus
 from GenericPlayer import GenericPlayer
 from common import Track
 from common import c
+from common import _
 
 class gmusicbrowserPlayer(GenericPlayer):
     """
@@ -27,7 +28,7 @@ class gmusicbrowserPlayer(GenericPlayer):
     __name__ = 'gmusicbrowser'
     __version__ = '0.1'
     __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
-    __desc__ = 'API to the gmusicbrowser'
+    __desc__ = _('gmusicbrowser jukebox plugin')
     
     DBUS_NAME   = 'org.gmusicbrowser'
     DBUS_OBJECT = '/org/gmusicbrowser'

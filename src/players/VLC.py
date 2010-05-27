@@ -20,6 +20,7 @@ import urllib
 from GenericPlayer import GenericPlayer
 from common import Track
 from common import c
+from common import _
 
 class VLCPlayer(GenericPlayer):
     """
@@ -28,7 +29,7 @@ class VLCPlayer(GenericPlayer):
     __name__ = 'VLC'
     __version__ = '0.1'
     __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
-    __desc__ = 'API to the VLC Media Player'
+    __desc__ = _('VLC media player plugin')
     
     DBUS_NAME   = 'org.mpris.vlc'
     DBUS_OBJECT = '/Player'

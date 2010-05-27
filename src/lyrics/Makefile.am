@@ -6,4 +6,5 @@ lyrics_PYTHON = \
 	lyricscom.py \
 	lyricsfly.py \
 	lyricsmirkforce.py \
+	lyricsplugin.py \
 	lyricswikia.py 

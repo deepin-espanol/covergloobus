@@ -124,7 +124,6 @@ class GloobusWindow(gtk.Window):
         cr.set_operator(cairo.OPERATOR_OVER)
         cr.set_source_surface(self._background)
         cr.paint()
-        cr.reset_clip()
         return False
 
     def configure_event(self, widget, event):
@@ -570,13 +569,14 @@ class CoverGloobusConfig(gtk.Window):
             method = getattr(self, 'make_'+name)
             page = method()
             label = gtk.Label(_(name))
-            valign = gtk.Alignment(0, 0, 0, 0)
+            valign = gtk.Alignment(0, 0, 1, 1)
             valign.add(page)
             valign.set_border_width(10)
-            valign.set_size_request(400, 300)
+            #valign.set_size_request(400, 300)
             self.notebook.append_page(valign, label)
             self.pages[name] = page
-        self.container.add(self.notebook)
+        #self.container.add(self.notebook)
+        self.container.pack_start(self.notebook)
 
     def make_buttons(self):
         save = gtk.Button(stock=gtk.STOCK_SAVE)
@@ -595,35 +595,79 @@ class CoverGloobusConfig(gtk.Window):
         
         halign = gtk.Alignment(1, 0, 0, 0)
         halign.add(buttons)
-        self.container.add(halign)
+        #self.container.add(halign)
+        self.container.pack_end(halign,False)
 
     def make_General(self):
         box = gtk.VBox()
+
+        LABEL_WIDTH = 140
+        LABEL_HEIGHT = 30
 
         #============= SHOW STATUS ICON ================ #
         self.check_status_icon = gtk.CheckButton(label=_("Show Status Icon"), use_underline=False)
         c.debug("Show status icon:" + str(bool(self.config.get("StatusIcon","value"))))
         self.check_status_icon.set_active(self.config.getint("StatusIcon","value"))
-        box.add(self.check_status_icon)
-
-        #=============== ENABLE AMAZON ================== #
-        self.check_amazon = gtk.CheckButton(label=_("Enable Amazon Covers"), use_underline=False)
-        c.debug("Amazon Covers:" + str(self.config.getboolean("AmazonCovers","value")))
-        self.check_amazon.set_active(self.config.getboolean("AmazonCovers","value"))
-        box.add(self.check_amazon)
+        box.pack_start(self.check_status_icon,False)
 
         #=============== ENABLE DOCKY ================== #
         self.check_docky = gtk.CheckButton(label=_("Enable Covers on Docky"), use_underline=False)
         c.debug("Docky:" + str(self.config.getboolean("Docky","value")))
         self.check_docky.set_active(self.config.getboolean("Docky","value"))
-        box.add(self.check_docky)
+        box.pack_start(self.check_docky,False)
+
+        #=============== ENABLE CUSTOM COVER SEARCH PATTERN ================== #
+        self.check_custom_pattern = gtk.CheckButton(label=_("Use custom cover search pattern"), use_underline=False)
+        c.debug("Custom pattern:" + str(self.config.getboolean("Covers","custom_pattern")))
+        self.check_custom_pattern.set_active(self.config.getboolean("Covers","custom_pattern"))
+        box.pack_start(self.check_custom_pattern,False)
+
+        box_pattern = gtk.HBox()
+        label_pattern = gtk.Label(_("Pattern:"))
+        label_pattern.set_alignment(0,0.5)
+        label_pattern.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
+        self.entry_pattern = gtk.Entry()
+        self.entry_pattern.set_has_tooltip(True)
+        self.entry_pattern.set_text(self.config.get("Covers","pattern"))
+        box_pattern.pack_start(label_pattern, False)
+        box_pattern.pack_start(self.entry_pattern)
+        box.pack_start(box_pattern,False)
+
+        #=============== ENABLE COVERS DOWNLOADING ================== #
+        self.check_coverload = gtk.CheckButton(label=_("Download missing covers from the internet"), use_underline=False)
+        c.debug("Download covers:" + str(self.config.getboolean("Covers","download")))
+        self.check_coverload.set_active(self.config.getboolean("Covers","Download"))
+        box.pack_start(self.check_coverload, False)
+
+        #=================== COVER SEARCH ENGINES ================== #
+        box_covers = gtk.HBox()
+        label_covers = gtk.Label(_("Cover search:"))
+        label_covers.set_alignment(0,0.5)
+        label_covers.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
+        self.entry_covers = gtk.combo_box_new_text()
+        #self.entry_covers.set_has_tooltip(True)
+        covers = common.get_cover_engines()
+        current = self.config.get("Covers","name")
+        for i in range(len(covers)):
+            self.entry_covers.append_text(covers[i])
+            if covers[i] == current:
+                self.entry_covers.set_active(i)
+                c.debug("Active covers search:" + covers[i])
+        box_covers.pack_start(label_covers,False)
+        box_covers.pack_start(self.entry_covers)
+        box.pack_start(box_covers,False)
+
+        self.check_covers_try_all = gtk.CheckButton(label=_("Try all cover searchers"), use_underline=False)
+        self.check_covers_try_all.set_active(self.config.getboolean("Covers","try_all"))
+        box.pack_start(self.check_covers_try_all,False)
 
         #=================== PLAYER ================== #
         box_player = gtk.HBox()
         label_player = gtk.Label(_("Player:"))
-        label_player.set_size_request(150,30)
+        label_player.set_alignment(0,0.5)
+        label_player.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
         self.entry_player = gtk.combo_box_new_text()
-        self.entry_player.set_size_request(200,30)
+        self.entry_player.set_has_tooltip(True)
         players = common.get_players()
         current = self.config.get("Player","name")
         for i in range(len(players)):
@@ -631,72 +675,102 @@ class CoverGloobusConfig(gtk.Window):
             if players[i] == current:
                 self.entry_player.set_active(i)
                 c.debug("Active:" + players[i])
-        box_player.add(label_player)
-        box_player.add(self.entry_player)
-        box.add(box_player)
+        self.entry_player.connect("changed", self.player_entry_changed)
+        box_player.pack_start(label_player,False)
+        box_player.pack_start(self.entry_player)
+        box.pack_start(box_player,False)
+
+        exec "from "+ current + " import *"
+        exec "p_info = " + current + "Player.__desc__"
+        self.entry_player.set_tooltip_text(p_info)
         
         return box
 
     def make_Window(self):
-        table = gtk.Table(10, 2, True)
-        table.set_col_spacings(10)
+        #table = gtk.Table(10, 2, True)
+        #table.set_col_spacings(10)
+        window_box = gtk.VBox()
+        
+        LABEL_WIDTH = 140
+        LABEL_HEIGHT = 30
 
         #================= X START POS ================= #
+        box = gtk.HBox()
+        label = gtk.Label(_("Start Position x:"))
+        label.set_alignment(0,0.5)
+        label.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
         self.entry_pos_x = gtk.Entry(5)
         self.entry_pos_x.set_text(self.config.get('StartPosition','x'))
-        table.attach(gtk.Label(_("Start Position x:")), 0, 1, 0, 1)
-        table.attach(self.entry_pos_x, 1, 2, 0, 1)
+        box.pack_start(label, False)
+        box.pack_start(self.entry_pos_x)
+        window_box.pack_start(box, False)
 
         #================= Y START POS ================= #
+        box = gtk.HBox()
+        label = gtk.Label(_("Start Position y:"))
+        label.set_alignment(0,0.5)
+        label.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
         self.entry_pos_y = gtk.Entry(5)
         self.entry_pos_y.set_text(self.config.get('StartPosition','y'))
-        table.attach(gtk.Label(_("Start Position y:")), 0, 1, 1, 2)
-        table.attach(self.entry_pos_y, 1, 2, 1, 2)
+        box.pack_start(label, False)
+        box.pack_start(self.entry_pos_y)
+        window_box.pack_start(box, False)
 
         #=============== ALLWAYS ON TOP ================== #
         self.check_ontop = gtk.CheckButton(label=_("Always on top"), use_underline=False)
         c.debug("On Top:" + str(self.config.getboolean("StartPosition","ontop")))
         self.check_ontop.set_active(self.config.getboolean("StartPosition","ontop"))
-        table.attach(self.check_ontop, 0, 2, 2, 3)
+        window_box.pack_start(self.check_ontop, False)
 
         #============= STICK TO DESKTOP ================ #
         self.check_stick = gtk.CheckButton(label=_("Stick to Desktop"), use_underline=False)
         c.debug("Stick to desktop:" + str(self.config.getboolean("DesktopStick","value")))
         self.check_stick.set_active(self.config.getboolean("DesktopStick","value"))
-        table.attach(self.check_stick, 0, 2, 3, 4)
+        window_box.pack_start(self.check_stick, False)
 
         #============= SHOW BACKGROUND ================= #
         self.check_background = gtk.CheckButton(label=_("Show Background"), use_underline=False)
         c.debug("Show background:" + str(bool(self.config.get("Background","show"))))
         self.check_background.set_active(self.config.getint("Background","show"))
-        table.attach(self.check_background, 0, 2, 4, 5)
+        window_box.pack_start(self.check_background, False)
 
         #============== BACKGROUND OPACITY ============== #
-        label_opacity = gtk.Label(_("Background opacity:"))
+        box = gtk.HBox()
+        label = gtk.Label(_("Background opacity:"))
+        label.set_alignment(0,0.5)
+        label.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
         adjustment = gtk.Adjustment(self.config.getfloat("Background","opacity"), 0.1, 1, 0.1, 0.1)
         self.spin_opacity = gtk.SpinButton(adjustment, 0.1, 1)
-        table.attach(label_opacity, 0, 1, 5, 6)
-        table.attach(self.spin_opacity, 1, 2, 5, 6)
+        box.pack_start(label, False)
+        box.pack_start(self.spin_opacity)
+        window_box.pack_start(box, False)
 
         #============== WINDOW RESIZE ============== #
-        label_resize = gtk.Label(_("Resize window:"))
+        box = gtk.HBox()
+        label = gtk.Label(_("Resize window:"))
+        label.set_alignment(0,0.5)
+        label.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
         init = self.config.getint('Window', 'resize')
         adjustment = gtk.Adjustment(init, 1, 500, 5, 1)
         self.spin_resize = gtk.SpinButton(adjustment)
         self.spin_resize.connect('value-changed', self.window_resize)
-        table.attach(label_resize, 0, 1, 6, 7)
-        table.attach(self.spin_resize, 1, 2, 6, 7)
+        box.pack_start(label, False)
+        box.pack_start(self.spin_resize)
+        window_box.pack_start(box, False)
 
-        return table
+        return window_box
 
     def make_Theme(self):
-        box = gtk.VBox()
+        theme_box = gtk.VBox()
 
-        box_theme = gtk.HBox()
-        label_theme = gtk.Label(_("Theme:"))
-        label_theme.set_size_request(125,30)
+        LABEL_WIDTH = 140
+        LABEL_HEIGHT = 30
+
+        box = gtk.HBox()
+        label = gtk.Label(_("Theme:"))
+        label.set_alignment(0,0.5)
+        label.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
         self.entry_theme = gtk.combo_box_new_text()
-        self.entry_theme.set_size_request(250,30)
         for theme in self.themes:
             self.entry_theme.append_text(theme.name)
             if theme.path == self.current_theme.path:
@@ -705,31 +779,30 @@ class CoverGloobusConfig(gtk.Window):
 
         self.entry_theme.connect('changed', self.theme_changed)
             
-        box_theme.add(label_theme)
-        box_theme.add(self.entry_theme)
+        box.pack_start(label,False)
+        box.pack_start(self.entry_theme)
+        theme_box.pack_start(box,False)
 
-        box_image = gtk.HBox()
         self.image = gtk.Image()
         self.change_theme(self)
         self.entry_theme.connect('changed',self.change_theme)
-        align = gtk.Alignment(0.5, 0.5, 0, 0)
-        align.set_size_request(375, 250)
+        align = gtk.Alignment(0.5, 0.5, 1, 1)
         align.add(self.image)
-        box_image.add(align)
-
-        box.add(box_theme)
-        box.add(box_image)
+        theme_box.pack_start(align)
         
-        return box
+        return theme_box
 
     def make_Lyrics(self):
-        box = gtk.VBox()
+        lyrics_box = gtk.VBox()
+
+        LABEL_WIDTH = 140
+        LABEL_HEIGHT = 30
 
         #=================== LYRICS ================== #
-        box_lyrics = gtk.HBox()
-        label_lyrics = gtk.Label(_("Lyric Engine:"))
-        label_lyrics.set_size_request(175,30)
-        label_lyrics.set_alignment(0.0, 0.5)
+        box = gtk.HBox()
+        label = gtk.Label(_("Lyric Engine:"))
+        label.set_alignment(0,0.5)
+        label.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
         self.entry_lyrics = gtk.combo_box_new_text()
         self.entry_lyrics.set_size_request(200,30)
         engines = common.get_lyric_engines()
@@ -739,15 +812,15 @@ class CoverGloobusConfig(gtk.Window):
             if engines[i] == current:
                 self.entry_lyrics.set_active(i)
                 c.debug("Active:" + engines[i])
-        box_lyrics.add(label_lyrics)
-        box_lyrics.add(self.entry_lyrics)
-        box.add(box_lyrics)
+        box.pack_start(label,False)
+        box.pack_start(self.entry_lyrics)
+        lyrics_box.pack_start(box,False)
         
         #=================== TABS ================== #
-        box_tabs = gtk.HBox()
-        label_tabs = gtk.Label(_("Tab Engine:"))
-        label_tabs.set_size_request(175,30)
-        label_tabs.set_alignment(0.0, 0.5)
+        box = gtk.HBox()
+        label = gtk.Label(_("Tab Engine:"))
+        label.set_alignment(0,0.5)
+        label.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
         self.entry_tabs = gtk.combo_box_new_text()
         self.entry_tabs.set_size_request(200,30)
         engines = common.get_tab_engines()
@@ -757,13 +830,13 @@ class CoverGloobusConfig(gtk.Window):
             if engines[i] == current:
                 self.entry_tabs.set_active(i)
                 c.debug("Active:" + engines[i])
-        box_tabs.add(label_tabs)
-        box_tabs.add(self.entry_tabs)
-        box.add(box_tabs)
+        box.pack_start(label,False)
+        box.pack_start(self.entry_tabs)
+        lyrics_box.pack_start(box,False)
 
         self.check_lyrics_try_all = gtk.CheckButton(label=_("Try other engines if nothing found"), use_underline=False)
         self.check_lyrics_try_all.set_active(self.config.getboolean("Lyrics","try_all"))
-        box.add(self.check_lyrics_try_all)
+        lyrics_box.pack_start(self.check_lyrics_try_all,False)
 
         #=================== WINDOW TARGET ================== #
         self.lyric_window_targets = [
@@ -771,10 +844,10 @@ class CoverGloobusConfig(gtk.Window):
             ('separate', 'Separate windows'),
             ('shared'  , 'Same window')
         ]
-        box_window = gtk.HBox()
-        label_window = gtk.Label(_("Open lyrics and tabs in:"))
-        label_window.set_size_request(175,30)
-        label_window.set_alignment(0.0, 0.5)
+        box = gtk.HBox()
+        label = gtk.Label(_("Open lyrics and tabs in:"))
+        label.set_alignment(0,0.5)
+        label.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
         self.entry_lyric_window = gtk.combo_box_new_text()
         self.entry_lyric_window.set_size_request(200,30)
         current = self.config.get("Lyrics","window")
@@ -784,72 +857,71 @@ class CoverGloobusConfig(gtk.Window):
             if entry[0] == current:
                 self.entry_lyric_window.set_active(i)
             i = i + 1
-        box_window.add(label_window)
-        box_window.add(self.entry_lyric_window)
-        box.add(box_window)
+        box.pack_start(label,False)
+        box.pack_start(self.entry_lyric_window)
+        lyrics_box.pack_start(box,False)
 
         self.check_lyrics_widget = gtk.CheckButton(label=_("Show lyrics windows as widget"), use_underline=False)
         self.check_lyrics_widget.set_active(self.config.getboolean("Lyrics","widget"))
-        box.add(self.check_lyrics_widget)
+        lyrics_box.pack_start(self.check_lyrics_widget,False)
 
         self.check_lyrics_refresh = gtk.CheckButton(label=_("Refresh lyrics/tabs when song changes"), use_underline=False)
         self.check_lyrics_refresh.set_active(self.config.getboolean("Lyrics","refresh"))
-        box.add(self.check_lyrics_refresh)
+        lyrics_box.pack_start(self.check_lyrics_refresh,False)
 
         self.check_lyrics_cache = gtk.CheckButton(label=_("Cache lyrics/tabs"), use_underline=False)
         self.check_lyrics_cache.set_active(self.config.getboolean("Lyrics","cache"))
-        box.add(self.check_lyrics_cache)
+        lyrics_box.pack_start(self.check_lyrics_cache,False)
         
-        return box
+        return lyrics_box
 
     def make_MPD(self):
-        box = gtk.VBox()
-        h = 30
-        wlabel = 100
-        wentry = 250
-
-        box_host = gtk.HBox()
-        label_host = gtk.Label(_("Host:"))
-        label_host.set_size_request(wlabel,h)
-        self.entry_mpd_host = gtk.Entry()
-        self.entry_mpd_host.set_size_request(wentry,h)
-        self.entry_mpd_host.set_text(self.config.get('MPD','host'))
-        box_host.add(label_host)
-        box_host.add(self.entry_mpd_host)
-
-        box_port = gtk.HBox()
-        label_port = gtk.Label(_("Port:"))
-        label_port.set_size_request(wlabel,h)
-        self.entry_mpd_port = gtk.Entry()
-        self.entry_mpd_port.set_size_request(wentry,h)
-        self.entry_mpd_port.set_text(self.config.get('MPD','port'))
-        box_port.add(label_port)
-        box_port.add(self.entry_mpd_port)
-
-        box_pass = gtk.HBox()
-        label_pass = gtk.Label(_("Password:"))
-        label_pass.set_size_request(wlabel,h)
-        self.entry_mpd_pass = gtk.Entry()
-        self.entry_mpd_pass.set_size_request(wentry,h)
-        self.entry_mpd_pass.set_text(self.config.get('MPD','password'))
-        box_pass.add(label_pass)
-        box_pass.add(self.entry_mpd_pass)
-
-        box_path = gtk.HBox()
-        label_path = gtk.Label(_("Library:"))
-        label_path.set_size_request(wlabel,h)
-        self.entry_mpd_path = gtk.Entry()
-        self.entry_mpd_path.set_size_request(wentry,h)
-        self.entry_mpd_path.set_text(self.config.get('MPD','path'))
-        box_path.add(label_path)
-        box_path.add(self.entry_mpd_path)
-
-        box.add(box_host)
-        box.add(box_port)
-        box.add(box_pass)
-        box.add(box_path)
+        mpd_box = gtk.VBox()
         
-        return box
+        LABEL_WIDTH = 140
+        LABEL_HEIGHT = 30
+
+        box = gtk.HBox()
+        label = gtk.Label(_("Host:"))
+        label.set_alignment(0,0.5)
+        label.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
+        self.entry_mpd_host = gtk.Entry()
+        self.entry_mpd_host.set_text(self.config.get('MPD','host'))
+        box.pack_start(label,False)
+        box.pack_start(self.entry_mpd_host)
+        mpd_box.pack_start(box,False)
+
+        box = gtk.HBox()
+        label = gtk.Label(_("Port:"))
+        label.set_alignment(0,0.5)
+        label.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
+        self.entry_mpd_port = gtk.Entry()
+        self.entry_mpd_port.set_text(self.config.get('MPD','port'))
+        box.pack_start(label,False)
+        box.pack_start(self.entry_mpd_port)
+        mpd_box.pack_start(box,False)
+
+        box = gtk.HBox()
+        label = gtk.Label(_("Password:"))
+        label.set_alignment(0,0.5)
+        label.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
+        self.entry_mpd_pass = gtk.Entry()
+        self.entry_mpd_pass.set_text(self.config.get('MPD','password'))
+        box.pack_start(label,False)
+        box.pack_start(self.entry_mpd_pass)
+        mpd_box.pack_start(box,False)
+
+        box = gtk.HBox()
+        label = gtk.Label(_("Library:"))
+        label.set_alignment(0,0.5)
+        label.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
+        self.entry_mpd_path = gtk.Entry()
+        self.entry_mpd_path.set_text(self.config.get('MPD','path'))
+        box.pack_start(label,False)
+        box.pack_start(self.entry_mpd_path)
+        mpd_box.pack_start(box,False)
+        
+        return mpd_box
 
     # ====================================================================== #
     def change_theme(self,widget):
@@ -877,6 +949,12 @@ class CoverGloobusConfig(gtk.Window):
             pic = pic.scale_simple(int(w/ratio), int(h/ratio), gtk.gdk.INTERP_BILINEAR)
         self.image.set_from_pixbuf(pic)
 
+    def player_entry_changed(self, widget):
+        p_name = widget.get_active_text()
+        exec "from "+ p_name + " import *"
+        exec "p_info = " + p_name + "Player.__desc__"
+        self.entry_player.set_tooltip_text(p_info)
+
     def save_config(self,button):
         c.info(c.color('brown', _('Saving new configuration')))
         c.debug("x:" + self.entry_pos_x.get_text())
@@ -886,36 +964,50 @@ class CoverGloobusConfig(gtk.Window):
         c.debug("Lyrics:" + self.entry_lyrics.get_active_text())
         c.debug("Tabs:" + self.entry_tabs.get_active_text())
         c.debug("Ontop:" + str(int(self.check_ontop.get_active())))
-        c.debug("Amazon Covers:" + str(int(self.check_amazon.get_active())))
         c.debug("Docky:" + str(int(self.check_docky.get_active())))
         c.debug("Stick to desktop:" + str(int(self.check_stick.get_active())))
         c.debug("Show status icon:" + str(int(self.check_status_icon.get_active())))
         c.debug("Show background:" + str(int(self.check_background.get_active())))
         c.debug("Background opacity:" + str(self.spin_opacity.get_value()))
         
-        self.config.set('StartPosition', 'x', self.entry_pos_x.get_text())
-        self.config.set('StartPosition', 'y', self.entry_pos_y.get_text())
-        self.config.set('StartPosition', 'ontop', str(int(self.check_ontop.get_active())))
+        # Theme
         self.config.set('Theme', 'name', self.themes[self.entry_theme.get_active()].name)
         self.config.set('Theme', 'path', self.themes[self.entry_theme.get_active()].path)
-        self.config.set('Player', 'name', self.entry_player.get_active_text())        
-        self.config.set('Lyrics', 'name', self.entry_lyrics.get_active_text())
-        self.config.set('Tabs', 'name', self.entry_tabs.get_active_text())
-        self.config.set('AmazonCovers', 'value', str(int(self.check_amazon.get_active())))
-        self.config.set('Docky', 'value', str(int(self.check_docky.get_active())))
-        self.config.set('DesktopStick', 'value', str(int(self.check_stick.get_active())))
-        self.config.set('StatusIcon', 'value', str(int(self.check_status_icon.get_active())))
+        self.config.set('Player', 'name', self.entry_player.get_active_text())
         self.config.set('Background', 'show', str(int(self.check_background.get_active())))
         self.config.set('Background', 'opacity', str(self.spin_opacity.get_value()))
+
+        # Covers 
+        self.config.set('Covers', 'download', str(int(self.check_coverload.get_active())))
+        self.config.set('Covers', 'name', self.entry_covers.get_active_text())
+        self.config.set('Covers', 'try_all', str(int(self.check_covers_try_all.get_active())))
+        self.config.set('Covers', 'custom_pattern', str(int(self.check_custom_pattern.get_active())))
+        self.config.set('Covers', 'pattern', self.entry_pattern.get_text())
+
+        # Misc
+        self.config.set('Docky', 'value', str(int(self.check_docky.get_active())))
+        self.config.set('StatusIcon', 'value', str(int(self.check_status_icon.get_active())))
+        
+        # MPD
         self.config.set('MPD', 'host', self.entry_mpd_host.get_text())
         self.config.set('MPD', 'port', self.entry_mpd_port.get_text())
         self.config.set('MPD', 'password', self.entry_mpd_pass.get_text())
         self.config.set('MPD', 'path', self.entry_mpd_path.get_text())
+
+        # Lyrics / tabs
+        self.config.set('Lyrics', 'name', self.entry_lyrics.get_active_text())
+        self.config.set('Tabs', 'name', self.entry_tabs.get_active_text())
         self.config.set('Lyrics', 'try_all', str(int(self.check_lyrics_try_all.get_active())))
         self.config.set('Lyrics', 'window', self.lyric_window_targets[self.entry_lyric_window.get_active()][0])
         self.config.set('Lyrics', 'widget', str(int(self.check_lyrics_widget.get_active())))
         self.config.set('Lyrics', 'refresh', str(int(self.check_lyrics_refresh.get_active())))
         self.config.set('Lyrics', 'cache', str(int(self.check_lyrics_cache.get_active())))
+
+        # Window
+        self.config.set('StartPosition', 'x', self.entry_pos_x.get_text())
+        self.config.set('StartPosition', 'y', self.entry_pos_y.get_text())
+        self.config.set('StartPosition', 'ontop', str(int(self.check_ontop.get_active())))
+        self.config.set('DesktopStick', 'value', str(int(self.check_stick.get_active())))
         self.config.set('Window', 'resize', str(int(self.spin_resize.get_value())))
 
         common.config_save(self.config)

@@ -20,6 +20,7 @@ import urllib
 from GenericPlayer import GenericPlayer
 from common import Track
 from common import c
+from common import _
 
 class Exaile3Player(GenericPlayer):
     """
@@ -28,7 +29,7 @@ class Exaile3Player(GenericPlayer):
     __name__ = 'Exaile3'
     __version__ = '0.1'
     __author__ = 'Rune Svendsen <runesvend@gmail.com>, Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
-    __desc__ = 'API to the Exaile Music Player'
+    __desc__ = _('Exaile 0.3.x music player plugin')
     
     DBUS_NAME   = 'org.exaile.Exaile'
     DBUS_OBJECT = '/org/exaile/Exaile'
@@ -76,12 +77,19 @@ class Exaile3Player(GenericPlayer):
             Disconnects player
         """
         if self.connected:
+            #self.session_bus.remove_signal_receiver(self.playing_changed_handler, 
+            #    "StatusChange", 'org.freedesktop.MediaPlayer', 
+            #    self.DBUS_NAME, '/Player')
+            #self.session_bus.remove_signal_receiver(self.song_changed_handler, 
+            #    "TrackChange", 'org.freedesktop.MediaPlayer', 
+            #    self.DBUS_NAME, '/Player')
+            #self.connected = False
             self.session_bus.remove_signal_receiver(self.playing_changed_handler, 
-                "StatusChange", 'org.freedesktop.MediaPlayer', 
-                self.DBUS_NAME, '/Player')
+                "StatusChange", self.DBUS_NAME, 
+                self.DBUS_NAME, self.DBUS_OBJECT)
             self.session_bus.remove_signal_receiver(self.song_changed_handler, 
-                "TrackChange", 'org.freedesktop.MediaPlayer', 
-                self.DBUS_NAME, '/Player')
+                "TrackChange", self.DBUS_NAME, 
+                self.DBUS_NAME, self.DBUS_OBJECT)
             self.connected = False
 
     def get_title(self):

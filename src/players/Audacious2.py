@@ -20,6 +20,7 @@ import urllib
 from GenericPlayer import GenericPlayer
 from common import Track
 from common import c
+from common import _
 
 class Audacious2Player(GenericPlayer):
     """
@@ -30,7 +31,7 @@ class Audacious2Player(GenericPlayer):
     __name__ = 'Audacious2'
     __version__ = '0.1'
     __author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
-    __desc__ = 'API to the Audacious Media Player'
+    __desc__ = _('Audacious audio player plugin')
     
     DBUS_NAME   = 'org.mpris.audacious'
     DBUS_OBJECT = '/Player'
