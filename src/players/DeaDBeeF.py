@@ -64,6 +64,9 @@ class DeaDBeeFPlayer(GenericPlayer):
         data = data.split(" / ")
         track = Track()
 
+        if data[0] == 'nothing':
+            return track
+
         try:
             track.artist = data[0]
         except:
