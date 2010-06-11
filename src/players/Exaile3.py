@@ -30,10 +30,10 @@ class Exaile3Player(GenericPlayer):
     __version__ = '0.1'
     __author__ = 'Rune Svendsen <runesvend@gmail.com>, Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Exaile 0.3.x music player plugin')
-    
+
     DBUS_NAME   = 'org.exaile.Exaile'
     DBUS_OBJECT = '/org/exaile/Exaile'
-    
+
     dbus_object = None;
 
     def is_active(self):
@@ -52,43 +52,43 @@ class Exaile3Player(GenericPlayer):
             @return: boolean, True if successful, False if not
         """
         self.session_bus = dbus.SessionBus()
-        self.dbus_object = self.session_bus.get_object(self.DBUS_NAME, 
+        self.dbus_object = self.session_bus.get_object(self.DBUS_NAME,
             self.DBUS_OBJECT)
         if not self.connected:
             # this is for MPRIS plugin:
-            #self.session_bus.add_signal_receiver(self.playing_changed_handler, 
-            #    "StatusChange", 'org.freedesktop.MediaPlayer', 
+            #self.session_bus.add_signal_receiver(self.playing_changed_handler,
+            #    "StatusChange", 'org.freedesktop.MediaPlayer',
             #    self.DBUS_NAME, '/Player')
-            #self.session_bus.add_signal_receiver(self.song_changed_handler, 
-            #    "TrackChange", 'org.freedesktop.MediaPlayer', 
+            #self.session_bus.add_signal_receiver(self.song_changed_handler,
+            #    "TrackChange", 'org.freedesktop.MediaPlayer',
             #    self.DBUS_NAME, '/Player')
             # and this is for latest changes in Exaile  dbus:
-            self.session_bus.add_signal_receiver(self.state_changed_handler, 
+            self.session_bus.add_signal_receiver(self.state_changed_handler,
                 "StateChanged", self.DBUS_NAME,
                 self.DBUS_NAME, self.DBUS_OBJECT)
-            self.session_bus.add_signal_receiver(self.track_changed_handler, 
+            self.session_bus.add_signal_receiver(self.track_changed_handler,
                 "TrackChanged", self.DBUS_NAME,
                 self.DBUS_NAME, self.DBUS_OBJECT)
             self.connected = True
         return True
-            
+
     def disconnect(self):
         """
             Disconnects player
         """
         if self.connected:
-            #self.session_bus.remove_signal_receiver(self.playing_changed_handler, 
-            #    "StatusChange", 'org.freedesktop.MediaPlayer', 
+            #self.session_bus.remove_signal_receiver(self.playing_changed_handler,
+            #    "StatusChange", 'org.freedesktop.MediaPlayer',
             #    self.DBUS_NAME, '/Player')
-            #self.session_bus.remove_signal_receiver(self.song_changed_handler, 
-            #    "TrackChange", 'org.freedesktop.MediaPlayer', 
+            #self.session_bus.remove_signal_receiver(self.song_changed_handler,
+            #    "TrackChange", 'org.freedesktop.MediaPlayer',
             #    self.DBUS_NAME, '/Player')
             #self.connected = False
-            self.session_bus.remove_signal_receiver(self.playing_changed_handler, 
-                "StatusChange", self.DBUS_NAME, 
+            self.session_bus.remove_signal_receiver(self.playing_changed_handler,
+                "StatusChange", self.DBUS_NAME,
                 self.DBUS_NAME, self.DBUS_OBJECT)
-            self.session_bus.remove_signal_receiver(self.song_changed_handler, 
-                "TrackChange", self.DBUS_NAME, 
+            self.session_bus.remove_signal_receiver(self.song_changed_handler,
+                "TrackChange", self.DBUS_NAME,
                 self.DBUS_NAME, self.DBUS_OBJECT)
             self.connected = False
 
@@ -109,7 +109,7 @@ class Exaile3Player(GenericPlayer):
             return self.dbus_object.GetTrackAttr('album')
         except:
             return ""
-        
+
     def get_artist(self):
         """
             @return: string, artist name of current playing song
@@ -132,7 +132,7 @@ class Exaile3Player(GenericPlayer):
             return int((float(self.dbus_object.GetTrackAttr('__rating')) * 5) / 100)
         except:
             return 0
-        
+
     def get_cover_path(self, data=None):
         """
             @param data: dictionary, contains info about current playing song.
@@ -140,22 +140,17 @@ class Exaile3Player(GenericPlayer):
             @return: string, path to the album art image of current playing
                 songm, (not URI)
         """
+        return '' #GetCoverData() send real image data and not cover path
         try:
-            if data:
-                cover = self.search_cover(data['location'],data)
-                if cover:
-                    return cover
-            try:
-                cover = str(self.dbus_object.GetCoverData())
-            except:
-                pass
+            cover = str(self.dbus_object.GetCoverData())
             if cover:
                 cover = urllib.unquote(cover.encode('utf-8'))
                 if cover[:7] == "file://":
                     cover = cover[7:]
-                return path
+                return cover
         except:
-            return ''
+            pass
+        return ''
 
     def get_state(self,data=None):
         """
@@ -171,10 +166,10 @@ class Exaile3Player(GenericPlayer):
         #    return 'paused'
         #if data[0] == 2:
         #    return 'stopped'
-        
+
         #this is good uses core dbus methods
         return str(self.dbus_object.GetState())
-        
+
     def is_playing(self):
         """
             @return: boolean, True if player is playing, False if not
@@ -201,11 +196,11 @@ class Exaile3Player(GenericPlayer):
         """
         if self.active:
             self.dbus_object.Next()
-        
+
     def get_track(self, data=None):
         """
             Prepares a Track object with current playing song data
-            
+
             @param data: dictionary, contains info about current playing song.
                 optional
             @return: Track, object with current playing song data
@@ -229,16 +224,17 @@ class Exaile3Player(GenericPlayer):
         #for key in [key for key in vals if key not in data]:
         #    c.warning('EXAILE3: '+ key +' not found in current track')
         #    data[key] = ''
-        
+
         track = Track(
-            title  = data['title'],
-            album  = data['album'],
-            artist = data['artist'],
-            genre  = data['genre'],
-            year   = data['year'],
-            rating = data['rating'],
+            title       = data['title'],
+            album       = data['album'],
+            artist      = data['artist'],
+            genre       = data['genre'],
+            year        = data['year'],
+            rating      = data['rating'],
             tracknumber = data['tracknumber'],
-            cover  = self.get_cover_path(data)
+            location    = urllib.unquote(data['location'].encode('utf-8')),
+            cover       = self.get_cover_path()
         )
         return track
 
@@ -253,23 +249,23 @@ class Exaile3Player(GenericPlayer):
         if 0 <= rating and rating <= 5:
             rating *= 20.0
             self.dbus_object.SetTrackAttr('__rating', rating)
-        
+
 # ================================= HANDLERS ================================= #
 
     def playing_changed_handler(self, message):
         """
             for MPRIS plugin
             Handles StatusChanged dbus signal, calls state_handler()
-            
+
             @param message: list
         """
         self.state_handler(state=self.get_state(message))
-            
+
     def song_changed_handler(self, message):
         """
             for MPRIS plugin
             Handles TrackChanged dbus signal, calls state_handler()
-            
+
             @param message: dictionary with current playing song stats
         """
         track = self.get_track(message)

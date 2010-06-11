@@ -30,7 +30,7 @@ class RhythmboxPlayer(GenericPlayer):
     __version__ = '0.1'
     __author__ = 'BadChoice <guitarboy000@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Rythmbox music player plugin')
-    
+
     DBUS_NAME   = 'org.gnome.Rhythmbox'
     DBUS_OBJECT = '/org/gnome/Rhythmbox/Player'
     playerAPI = None
@@ -51,35 +51,35 @@ class RhythmboxPlayer(GenericPlayer):
             Connects player
             @return: boolean, True if successful, False if not
         """
-        proxy_obj1 = dbus.SessionBus().get_object(self.DBUS_NAME, 
+        proxy_obj1 = dbus.SessionBus().get_object(self.DBUS_NAME,
             '/org/gnome/Rhythmbox/Player')
-        proxy_obj2 = dbus.SessionBus().get_object(self.DBUS_NAME, 
+        proxy_obj2 = dbus.SessionBus().get_object(self.DBUS_NAME,
             '/org/gnome/Rhythmbox/Shell')
         self.playerAPI = dbus.Interface(proxy_obj1, self.DBUS_NAME+".Player")
         self.shellAPI = dbus.Interface(proxy_obj2, self.DBUS_NAME+".Shell")
         if not self.connected:
-            dbus.SessionBus().add_signal_receiver(self.playing_changed_handler, 
-                "playingChanged", 'org.gnome.Rhythmbox.Player', 
+            dbus.SessionBus().add_signal_receiver(self.playing_changed_handler,
+                "playingChanged", 'org.gnome.Rhythmbox.Player',
                 'org.gnome.Rhythmbox', '/org/gnome/Rhythmbox/Player')
-            dbus.SessionBus().add_signal_receiver(self.song_changed_handler, 
-                "playingUriChanged", 'org.gnome.Rhythmbox.Player', 
+            dbus.SessionBus().add_signal_receiver(self.song_changed_handler,
+                "playingUriChanged", 'org.gnome.Rhythmbox.Player',
                 'org.gnome.Rhythmbox', '/org/gnome/Rhythmbox/Player')
             self.connected = True
         return True
-            
+
     def disconnect(self):
         """
             Disconnects player
         """
         if self.connected:
-            dbus.SessionBus().remove_signal_receiver(self.playing_changed_handler, 
-                "playingChanged", 'org.gnome.Rhythmbox.Player', 
+            dbus.SessionBus().remove_signal_receiver(self.playing_changed_handler,
+                "playingChanged", 'org.gnome.Rhythmbox.Player',
                 'org.gnome.Rhythmbox', '/org/gnome/Rhythmbox/Player')
-            dbus.SessionBus().remove_signal_receiver(self.song_changed_handler, 
-                "playingUriChanged", 'org.gnome.Rhythmbox.Player', 
+            dbus.SessionBus().remove_signal_receiver(self.song_changed_handler,
+                "playingUriChanged", 'org.gnome.Rhythmbox.Player',
                 'org.gnome.Rhythmbox', '/org/gnome/Rhythmbox/Player')
             self.connected = False
-    
+
     def get_title(self):
         """
             @return: string, title of current playing song
@@ -88,7 +88,7 @@ class RhythmboxPlayer(GenericPlayer):
             return self.getProperty('title')
         except:
             return ""
-    
+
     def get_album(self):
         """
             @return: string, album name of current playing song
@@ -97,7 +97,7 @@ class RhythmboxPlayer(GenericPlayer):
             return self.getProperty('album')
         except:
             return ""
-        
+
     def get_artist(self):
         """
             @return: string, artist name of current playing song
@@ -106,7 +106,7 @@ class RhythmboxPlayer(GenericPlayer):
             return self.getProperty('artist')
         except:
             return ""
-        
+
     def get_rating(self):
         """
             @return: integer, [0-5] value, representing rating of current
@@ -125,11 +125,11 @@ class RhythmboxPlayer(GenericPlayer):
                 songm, (not URI)
         """
         try:
-            if not data:
-                data = self.shellAPI.getSongProperties(self.playerAPI.getPlayingUri())
-            cover = self.search_cover(data['location'],data)
-            if cover:
-                return cover
+            #if not data:
+            #    data = self.shellAPI.getSongProperties(self.playerAPI.getPlayingUri())
+            #cover = self.search_cover(data['location'],data)
+            #if cover:
+            #    return cover
             filename = os.path.expanduser('~/.cache/rhythmbox/covers/{0} - {1}.jpg'.format(data['artist'],data['album']))
             if os.path.exists(filename):
                 return filename
@@ -169,7 +169,7 @@ class RhythmboxPlayer(GenericPlayer):
         """
         if self.active:
             self.playerAPI.playPause(True)
- 
+
 
     def next(self ,widget, event):
         """
@@ -177,18 +177,18 @@ class RhythmboxPlayer(GenericPlayer):
         """
         if self.active:
             self.playerAPI.next()
-    
+
     def getProperty(self, name):
         try:
             val = self.shellAPI.getSongProperties(self.playerAPI.getPlayingUri())[name]
             return val
         except:
             return None
-    
+
     def get_track(self, data=None):
         """
             Prepares a Track object with current playing song data
-            
+
             @param data: dictionary, contains info about current playing song.
                 optional
             @return: Track, object with current playing song data
@@ -211,7 +211,7 @@ class RhythmboxPlayer(GenericPlayer):
         for key in [key for key in vals if key not in data]:
             c.warning('RHYTHMBOX: '+ key +' not found in current track')
             data[key] = ''
-        
+
         track = Track(
             title  = data['title'],
             album  = data['album'],
@@ -220,7 +220,8 @@ class RhythmboxPlayer(GenericPlayer):
             genre  = data['genre'],
             year   = data['year'],
             tracknumber = data['track-number'],
-            cover  = self.get_cover_path(data))
+            location    = urllib.unquote(data['location'].encode('utf-8')),
+            cover       = self.get_cover_path(data))
         return track
 
     def can_set_rating(self):
@@ -234,24 +235,24 @@ class RhythmboxPlayer(GenericPlayer):
         if 0 <= rating and rating <= 5:
             self.shellAPI.setSongProperty(self.playerAPI.getPlayingUri(),
                 "rating", dbus.Double(float(rating)))
-            
+
 # ================================= HANDLERS ================================= #
 
     def playing_changed_handler(self, message):
         """
             Handles StatusChanged dbus signal, calls state_handler()
-            
+
             @param message: boolean
         """
         if message:
             self.state_handler(state='playing')
         else:
             self.state_handler(state='paused')
-            
+
     def song_changed_handler(self, message):
         """
             Handles TrackChanged dbus signal, calls state_handler()
-            
+
             @param message: string, URI of current playing song
         """
         track = self.get_track()

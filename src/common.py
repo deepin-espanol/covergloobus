@@ -30,8 +30,8 @@ def config_load():
         conf.read(CONFIG_PATH)
     else:
         c.warning(_("Using default Configuration"))
-        
-    c.debug("CONF: Start position: "    + conf.get('StartPosition','x') + "," 
+
+    c.debug("CONF: Start position: "    + conf.get('StartPosition','x') + ","
         + conf.get ("StartPosition",'y'))
     c.debug("CONF: Theme Name:"         + conf.get("Theme","name"))
     c.debug("CONF: Player Name:"        + conf.get("Player","name"))
@@ -42,7 +42,7 @@ def config_load():
     c.debug("CONF: Docky:"              + conf.get("Docky","value"))
     c.debug("CONF: Stick to desktop:"   + conf.get("DesktopStick","value"))
     c.debug("CONF: Show status icon:"   + conf.get("StatusIcon","value"))
-    
+
     return conf
 
 def config_save(conf):
@@ -52,7 +52,7 @@ def config_save(conf):
         if not os.path.exists(d):
             c.warning(_("Creating configuration directory"))
             os.makedirs(d)
-    
+
     f = open(CONFIG_PATH, 'wb')
     conf.write(f)
     f.close()
@@ -73,24 +73,25 @@ def config_default(conf=None):
     conf.add_section('Background')
     conf.add_section('MPD')
     conf.add_section('Window')
-    
+
     conf.set('StartPosition','x'       ,'20')
     conf.set('StartPosition','y'       ,'20')
     conf.set('StartPosition','ontop'   ,'0')
     conf.set('Theme'        ,'name'    ,'BadChoice')
     conf.set('Theme'        ,'path'    ,ABS_PATH + '/themes/BadChoice')
-    conf.set('Player'       ,'name'    ,'Rhythmbox')        
+    conf.set('Player'       ,'name'    ,'Rhythmbox')
     conf.set('Lyrics'       ,'name'    ,'lyricswikia')
     conf.set('Lyrics'       ,'widget'  ,'0')
     conf.set('Lyrics'       ,'window'  ,'new')
     conf.set('Lyrics'       ,'refresh' ,'0')
     conf.set('Lyrics'       ,'try_all' ,'0')
     conf.set('Lyrics'       ,'cache'   ,'0')
+    conf.set('Covers'       ,'search_location' ,'1')
+    conf.set('Covers'       ,'search_custom' ,'0')
+    conf.set('Covers'       ,'search_pattern' ,'')
     conf.set('Covers'       ,'download','0')
-    conf.set('Covers'       ,'name'    ,'Amazon')
+    conf.set('Covers'       ,'search_engine', 'Amazon')
     conf.set('Covers'       ,'try_all' ,'0')
-    conf.set('Covers'       ,'custom_pattern' ,'0')
-    conf.set('Covers'       ,'pattern' ,'')
     #conf.set('Lyrics'       ,'cache_time' ,'0')
     conf.set('Tabs'         ,'name'    ,'ultimateguitar')
     #conf.set('Tabs'         ,'try_all' ,'0')
@@ -104,20 +105,20 @@ def config_default(conf=None):
     conf.set('MPD'          ,'password','')
     conf.set('MPD'          ,'path'    ,HOME_PATH + '/Music')
     conf.set('Window'       ,'resize','100')
-    
+
     return conf
-    
+
 class Theme:
     def __init__(self, name, path):
         self.name = name
         self.path = path
-        
+
     def __str__(self):
         return self.name
-        
+
     def __cmp__(self, other):
         return cmp(self.name.lower(), other.name.lower())
-        
+
 def get_themes():
     themes = []
     for path in (ABS_PATH+'/themes/' , HOME_PATH+'/.CoverGloobus/themes/'):
@@ -158,39 +159,38 @@ def get_tab_engines():
         if infile[len(path):]!="tabs.py":
             tabs.append(infile[len(path):-3])
     return sorted(tabs)
-    
-class Track:
-    def __init__(self, title='', album='',artist='',rating='0',cover='', 
-        genre='', year='0', tracknumber='0'):
+
+class Track(object):
+    def __init__(self, title='', album='',artist='',rating='0',cover='',
+        genre='', year='0', tracknumber='0', location=''):
         self.title = title
         self.album = album
         self.artist = artist
+
+        self.cover = cover
+        self.genre = genre
+        self.location = location
+
         try:
             self.rating = int(rating)
         except:
             self.rating = 0
-        if os.path.exists(cover):
-            self.cover = cover
-        else:
-            self.cover = ''
-        self.genre = genre
         try:
             self.year = int(year)
         except:
             self.year = 0
-            
         try:
             self.tracknumber = int(tracknumber)
         except:
             self.tracknumber = 0
-        
+
     def __str__(self):
         return self.artist + ', ' + self.title + ', ' + self.album + ', ' + str(self.rating) + ', ' + self.cover + ', ' + self.genre
 
 def draw_background(context, width, height, opacity=0.8, r=12):
     """
         This function draws a nice semiblack background using cairo.
-        
+
         @param context: Cairo context
         @param width: width of the rectangle to draw
         @param height: height of the rectangle to draw
@@ -200,7 +200,7 @@ def draw_background(context, width, height, opacity=0.8, r=12):
     """
     context.set_operator(cairo.OPERATOR_OVER);
     context.set_source_rgba (0, 0, 0, opacity)
-        
+
     context.move_to (r, 0)
     context.line_to (width - r, 0)
     context.curve_to(width - r, 0, width, 0, width, r )
@@ -247,7 +247,7 @@ def html_unescape(text):
         Removes HTML or XML character references and entities from a text string.
         from Fredrik Lundh
         http://effbot.org/zone/re-sub.htm#unescape-html
-        
+
         @param text The HTML (or XML) source text.
         @return The plain text, as a Unicode string, if necessary.
     """
@@ -270,7 +270,7 @@ def html_unescape(text):
                 pass
         return text # leave as is
     return re.sub("&#?\w+;", fixup, text)
-   
+
 # ============================================================================ #
 
 ABS_PATH = os.path.abspath(os.path.dirname(sys.argv[0]))

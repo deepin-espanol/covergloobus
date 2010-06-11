@@ -29,23 +29,13 @@ class gmusicbrowserPlayer(GenericPlayer):
     __version__ = '0.1'
     __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('gmusicbrowser jukebox plugin')
-    
+
     DBUS_NAME   = 'org.gmusicbrowser'
     DBUS_OBJECT = '/org/gmusicbrowser'
-    
+
     dbus_object = None
 
     current_id = None
-
-    def is_active(self):
-        """
-            Initializes class, begins dbus listening if DBUS_NAME is provided
-            @param d: dbus.Interface
-        """
-        if self.DBUS_NAME in self.dbus.ListNames():
-            return True
-        else:
-            return False
 
     def connect(self):
         """
@@ -53,29 +43,29 @@ class gmusicbrowserPlayer(GenericPlayer):
             @return: boolean, True if successful, False if not
         """
         session_bus = dbus.SessionBus()
-        self.dbus_object = session_bus.get_object(self.DBUS_NAME, 
+        self.dbus_object = session_bus.get_object(self.DBUS_NAME,
             self.DBUS_OBJECT)
         if not self.connected:
-            #session_bus.add_signal_receiver(self.playing_changed_handler, 
-            #    "StatusChange", 'org.gmusicbrowser', 
+            #session_bus.add_signal_receiver(self.playing_changed_handler,
+            #    "StatusChange", 'org.gmusicbrowser',
             #    self.DBUS_NAME, self.DBUS_OBJECT)
-            session_bus.add_signal_receiver(self.song_changed_handler, 
-                "SongChanged", 'org.gmusicbrowser', 
+            session_bus.add_signal_receiver(self.song_changed_handler,
+                "SongChanged", 'org.gmusicbrowser',
                 self.DBUS_NAME, self.DBUS_OBJECT)
             self.connected = True
         return True
-            
+
     def disconnect(self):
         """
             Disconnects player
         """
         if self.connected:
             session_bus = dbus.SessionBus()
-            #session_bus.remove_signal_receiver(self.playing_changed_handler, 
-            #    "StatusChange", 'org.freedesktop.MediaPlayer', 
+            #session_bus.remove_signal_receiver(self.playing_changed_handler,
+            #    "StatusChange", 'org.freedesktop.MediaPlayer',
             #    self.DBUS_NAME, self.DBUS_OBJECT)
-            session_bus.remove_signal_receiver(self.song_changed_handler, 
-                "SongChanged", 'org.gmusicbrowser', 
+            session_bus.remove_signal_receiver(self.song_changed_handler,
+                "SongChanged", 'org.gmusicbrowser',
                 self.DBUS_NAME, self.DBUS_OBJECT)
             self.connected = False
 
@@ -83,7 +73,7 @@ class gmusicbrowserPlayer(GenericPlayer):
         """
             @return: string, title of current playing song
         """
-        try: 
+        try:
             return self.dbus_object.CurrentSong()['title']
         except:
             return ""
@@ -92,16 +82,16 @@ class gmusicbrowserPlayer(GenericPlayer):
         """
             @return: string, album name of current playing song
         """
-        try: 
+        try:
             return self.dbus_object.CurrentSong()['album']
         except:
             return ""
-        
+
     def get_artist(self):
         """
             @return: string, artist name of current playing song
         """
-        try: 
+        try:
             return self.dbus_object.CurrentSong()['artist']
         except:
             return ""
@@ -116,7 +106,7 @@ class gmusicbrowserPlayer(GenericPlayer):
             return (int(rating)/20)
         except:
             return 0
-    
+
     def get_cover_path(self, data=None):
         """
             @param data: dictionary, contains info about current playing song.
@@ -127,9 +117,6 @@ class gmusicbrowserPlayer(GenericPlayer):
         try:
             if not data:
                 data = self.dbus_object.CurrentSong()
-            cover = self.search_cover(data['path'], data, False)
-            if cover:
-                return cover
             if 'album_picture' in data:
                 cover = data['album_picture']
                 if cover[-4:] in ('.jpg', 'jpeg','.png','.gif'):
@@ -181,11 +168,11 @@ class gmusicbrowserPlayer(GenericPlayer):
         """
         if self.active:
             self.dbus_object.RunCommand('NextSong')
-        
+
     def get_track(self):
         """
             Prepares a Track object with current playing song data
-            
+
             @param data: dictionary, contains info about current playing song.
                 optional
             @return: Track, object with current playing song data
@@ -198,7 +185,7 @@ class gmusicbrowserPlayer(GenericPlayer):
         for key in [key for key in vals if key not in data]:
             c.warning('gmusicbrowser: '+ key +' not found in current track')
             data[key] = ''
-        
+
         track = Track(
             title  = data['title'],
             album  = data['album'],
@@ -206,8 +193,9 @@ class gmusicbrowserPlayer(GenericPlayer):
             genre  = self.get_tag('genre'),
             year   = self.get_tag('date'),
             tracknumber = data['track'],
+            location = data['path'],
             rating = self.get_rating(),
-            cover  = self.get_cover_path(data)
+            cover  = self.get_cover_path()
         )
         return track
 
@@ -222,21 +210,21 @@ class gmusicbrowserPlayer(GenericPlayer):
         if 0 <= rating and rating <= 5:
             rating = rating*20;
             self.set_tag('rating',str(rating))
-        
+
 # ================================= HANDLERS ================================= #
 
     #def playing_changed_handler(self, message):
     #    """
     #        Handles StatusChanged dbus signal, calls state_handler()
-    #        
+    #
     #        @param message: list
     #    """
     #    self.state_handler(state=self.get_state(message))
-            
+
     def song_changed_handler(self, message):
         """
             Handles TrackChanged dbus signal, calls state_handler()
-            
+
             @param message: dictionary with current playing song stats
         """
         try:
@@ -245,7 +233,7 @@ class gmusicbrowserPlayer(GenericPlayer):
             self.current_id = None
         track = self.get_track()
         self.state_handler(track=track)
-        
+
 # ================================= HELPERS ================================== #
 
     def get_tag(self, name):

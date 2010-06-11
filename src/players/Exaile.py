@@ -30,22 +30,12 @@ class ExailePlayer(GenericPlayer):
     __version__ = '0.1'
     __author__ = 'Sterker <s.viilup@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Exaile 0.2.x music player plugin')
-    
+
     DBUS_NAME   = 'org.exaile.DBusInterface'
     DBUS_OBJECT = '/DBusInterfaceObject'
-    
+
     dbus_object = None
     timeout_id = None
-
-    def is_active(self):
-        """
-            Initializes class, begins dbus listening if DBUS_NAME is provided
-            @param d: dbus.Interface
-        """
-        if self.DBUS_NAME in self.dbus.ListNames():
-            return True
-        else:
-            return False
 
     def connect(self):
         """
@@ -86,7 +76,7 @@ class ExailePlayer(GenericPlayer):
             return self.dbus_object.get_album()
         except:
             return ""
-        
+
     def get_artist(self):
         """
             @return: string, artist name of current playing song
@@ -106,7 +96,7 @@ class ExailePlayer(GenericPlayer):
             return rating.count('*')
         except:
             return 0
-        
+
     def get_cover_path(self,data=None):
         """
             @param data: dictionary, contains info about current playing song.
@@ -114,14 +104,6 @@ class ExailePlayer(GenericPlayer):
             @return: string, path to the album art image of current playing
                 songm, (not URI)
         """
-        if not data:
-            data = {}
-            data['album'] = self.get_album()
-            data['artist'] = self.get_artist()
-        location = self.dbus_object.get_track_attr('loc')
-        cover = self.search_cover(location,data,False)
-        if cover:
-            return cover
         try:
             cover = self.dbus_object.get_cover_path()
             if not "nocover.png" in cover:
@@ -136,7 +118,7 @@ class ExailePlayer(GenericPlayer):
             @return: string - playing, paused, stopped
         """
         return self.dbus_object.status()
-        
+
     def is_playing(self):
         """
             @return: boolean, True if player is playing, False if not
@@ -180,8 +162,9 @@ class ExailePlayer(GenericPlayer):
         data['genre'] = self.dbus_object.get_track_attr('genre')
         data['tracknumber'] = self.dbus_object.get_track_attr('track')
         data['year'] = self.dbus_object.get_track_attr('year')
-        data['cover'] = self.get_cover_path(data)
-        
+        data['cover'] = self.get_cover_path()
+        data['location'] = self.dbus_object.get_track_attr('loc')
+
         track = Track(
             title  = data['title'],
             album  = data['album'],
@@ -190,6 +173,7 @@ class ExailePlayer(GenericPlayer):
             year   = data['year'],
             tracknumber = data['tracknumber'],
             rating = data['rating'],
-            cover  = data['cover']
+            cover  = data['cover'],
+            location = data['location']
         )
         return track

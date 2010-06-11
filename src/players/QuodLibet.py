@@ -30,10 +30,10 @@ class QuodLibetPlayer(GenericPlayer):
     __version__ = '0.1'
     __author__ = 'Daniel Ribeiro <danielrmt@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('QuodLibet music player plugin')
-    
+
     DBUS_NAME   = 'net.sacredchao.QuodLibet'
     DBUS_OBJECT = '/net/sacredchao/QuodLibet'
-    
+
     dbus_object = None
 
     def is_active(self):
@@ -51,34 +51,34 @@ class QuodLibetPlayer(GenericPlayer):
             Connects player
             @return: boolean, True if successful, False if not
         """
-        self.dbus_object = dbus.SessionBus().get_object(self.DBUS_NAME, 
+        self.dbus_object = dbus.SessionBus().get_object(self.DBUS_NAME,
             self.DBUS_OBJECT)
         if not self.connected:
-            dbus.SessionBus().add_signal_receiver(self.playing_handler, 
-                "Unpaused", self.DBUS_NAME, 
+            dbus.SessionBus().add_signal_receiver(self.playing_handler,
+                "Unpaused", self.DBUS_NAME,
                 self.DBUS_NAME, self.DBUS_OBJECT)
-            dbus.SessionBus().add_signal_receiver(self.paused_handler, 
-                "Paused", self.DBUS_NAME, 
+            dbus.SessionBus().add_signal_receiver(self.paused_handler,
+                "Paused", self.DBUS_NAME,
                 self.DBUS_NAME, self.DBUS_OBJECT)
-            dbus.SessionBus().add_signal_receiver(self.song_changed_handler, 
-                "SongStarted", self.DBUS_NAME, 
+            dbus.SessionBus().add_signal_receiver(self.song_changed_handler,
+                "SongStarted", self.DBUS_NAME,
                 self.DBUS_NAME, self.DBUS_OBJECT)
             self.connected = True
         return True
-            
+
     def disconnect(self):
         """
             Disconnects player
         """
         if self.connected:
-            dbus.SessionBus().remove_signal_receiver(self.playing_handler, 
-                "Unpaused", self.DBUS_NAME, 
+            dbus.SessionBus().remove_signal_receiver(self.playing_handler,
+                "Unpaused", self.DBUS_NAME,
                 self.DBUS_NAME, self.DBUS_OBJECT)
-            dbus.SessionBus().remove_signal_receiver(self.paused_handler, 
-                "Paused", self.DBUS_NAME, 
+            dbus.SessionBus().remove_signal_receiver(self.paused_handler,
+                "Paused", self.DBUS_NAME,
                 self.DBUS_NAME, self.DBUS_OBJECT)
-            dbus.SessionBus().remove_signal_receiver(self.song_changed_handler, 
-                "SongStarted", self.DBUS_NAME, 
+            dbus.SessionBus().remove_signal_receiver(self.song_changed_handler,
+                "SongStarted", self.DBUS_NAME,
                 self.DBUS_NAME, self.DBUS_OBJECT)
             self.connected = False
 
@@ -99,7 +99,7 @@ class QuodLibetPlayer(GenericPlayer):
             return self.dbus_object.CurrentSong()['album']
         except:
             return ""
-        
+
     def get_artist(self):
         """
             @return: string, artist name of current playing song
@@ -127,6 +127,7 @@ class QuodLibetPlayer(GenericPlayer):
             @return: string, path to the album art image of current playing
                 songm, (not URI)
         """
+        return ''
         try:
             # QuodLibet uses a picture in the file directory as the cover
             filename = self.getProperty('~filename')
@@ -158,7 +159,7 @@ class QuodLibetPlayer(GenericPlayer):
     def get_track(self, data=None):
         """
             Prepares a Track object with current playing song data
-            
+
             @param data: dictionary, contains info about current playing song.
                 optional
             @return: Track, object with current playing song data
@@ -171,7 +172,7 @@ class QuodLibetPlayer(GenericPlayer):
         for key in [key for key in vals if key not in data]:
             c.warning('QUODLIBET: '+ key +' not found in current track')
             data[key] = ''
-        
+
         track = Track(
             title = data['title'],
             album = data['album'],
@@ -180,7 +181,7 @@ class QuodLibetPlayer(GenericPlayer):
             genre = data['genre'],
             year  = data['date'],
             tracknumber = data['tracknumber'],
-            cover = self.get_cover_path()
+            location = self.getProperty('~filename')
         )
         return track
 
@@ -204,7 +205,7 @@ class QuodLibetPlayer(GenericPlayer):
         """
         if self.active:
             os.system('quodlibet --play-pause')
- 
+
 
     def next(self ,widget, event):
         """
@@ -239,7 +240,7 @@ class QuodLibetPlayer(GenericPlayer):
             return self.systemOutput('quodlibet --print-playing "<%s>"' % name)
         except:
             return ''
-    
+
     def systemOutput(self, command):
         """
             Get output from subprocess
@@ -247,25 +248,25 @@ class QuodLibetPlayer(GenericPlayer):
         process = subprocess.Popen(command, stdout=subprocess.PIPE, shell=True)
         os.waitpid(process.pid, 0)
         return process.stdout.read().strip()
-        
+
 # ================================= HANDLERS ================================= #
-    
+
     def playing_handler(self):
         """
             Handles Unpaused dbus signal, calls state_handler()
         """
         self.state_handler(state='playing')
-    
+
     def paused_handler(self):
         """
             Handles Paused dbus signal, calls state_handler()
         """
         self.state_handler(state='paused')
-            
+
     def song_changed_handler(self, message):
         """
             Handles TrackChanged dbus signal, calls state_handler()
-            
+
             @param message: dictionary with current playing song stats
         """
         track = self.get_track(message)

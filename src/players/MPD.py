@@ -23,7 +23,7 @@ class MPDPlayer(GenericPlayer):
     __version__ = '0.0'
     __author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>'
     __desc__ = _('Music Player Daemon plugin')
-    
+
     client = mpd.MPDClient()
     timeout_id = None
 
@@ -60,7 +60,7 @@ class MPDPlayer(GenericPlayer):
             common.c.debug('MPD: connection failed')
             self.connected = False
             return False
-   
+
     def disconnect(self):
         if self.connected:
             try:
@@ -73,11 +73,11 @@ class MPDPlayer(GenericPlayer):
             self.state_handler(state='stopped')
             common.c.debug('MPD: removing timeout')
             gobject.source_remove(self.timeout_id)
-            
+
     def check_new_song(self):
         self.state_handler(state=self.get_state(), track=True)
         return True
-        
+
     def get_track(self):
         #common.c.debug('MPD: preparing track')
         data = self.client.currentsong()
@@ -98,9 +98,10 @@ class MPDPlayer(GenericPlayer):
             genre  = data['genre'],
             year   = data['date'],
             tracknumber = data['track'],
-            cover = self.search_cover(data['file'],data))
+            location = data['file']
+        )
         return self.last_track
-        
+
     def is_active(self):
         try:
             self.client.status()
@@ -114,7 +115,7 @@ class MPDPlayer(GenericPlayer):
             except:
                 pass
         return False
-    
+
     def get_title(self):
         # Get title
         var = self.client.currentsong()
@@ -123,7 +124,7 @@ class MPDPlayer(GenericPlayer):
             return title
         else:
             return ""
-    
+
     def get_album(self):
         # Get Album
         var = self.client.currentsong()
@@ -132,7 +133,7 @@ class MPDPlayer(GenericPlayer):
             return album
         else:
             return ""
-        
+
     def get_artist(self):
         # Get Artist
         var = self.client.currentsong()
@@ -157,7 +158,7 @@ class MPDPlayer(GenericPlayer):
             return 'paused'
         if status['state'] == 'stop':
             return 'stopped'
-        
+
     def is_playing(self):
         # Is the player playing?
         status = self.client.status()
@@ -165,17 +166,17 @@ class MPDPlayer(GenericPlayer):
             return True
         else:
             return False
-            
+
     def previous(self,widget,event):
         # Previous song
         if self.active:
             self.client.previous()
-        
+
     def next(self,widget,event):
         # Next song
         if self.active:
             self.client.next()
-        
+
     def play(self,widget,event):
         # Toggle play/pause
         if self.active:
