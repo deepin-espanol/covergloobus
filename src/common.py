@@ -38,7 +38,6 @@ def config_load():
     c.debug("CONF: Lyrics Name:"        + conf.get("Lyrics","name"))
     c.debug("CONF: Tabs Name:"          + conf.get("Tabs","name"))
     c.debug("CONF: On top?:"            + conf.get("StartPosition","ontop"))
-    c.debug("CONF: Amazon Covers:"      + conf.get("AmazonCovers","value"))
     c.debug("CONF: Docky:"              + conf.get("Docky","value"))
     c.debug("CONF: Stick to desktop:"   + conf.get("DesktopStick","value"))
     c.debug("CONF: Show status icon:"   + conf.get("StatusIcon","value"))
