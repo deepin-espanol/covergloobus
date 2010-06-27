@@ -30,3 +30,4 @@ class Audacious2Player(MPRISPlayer):
     __desc__ = _('Audacious audio player plugin')
 
     DBUS_NAME   = 'org.mpris.audacious'
+

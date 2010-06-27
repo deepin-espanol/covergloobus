@@ -164,12 +164,12 @@ class CoverGloobus:
                     gobject.timeout_add (2000, self.docky_connect)
                 else:
                     self.dockyManager = None
-            self.win.set_property("skip-taskbar-hint", False)
+            #self.win.set_property("skip-taskbar-hint", False)
         else:
             if self.dockyManager:
                 self.dockyManager.disconnect()
                 self.dockyManager = None
-            self.win.set_property("skip-taskbar-hint", True)
+            #self.win.set_property("skip-taskbar-hint", True)
 
     # ============================== INIT LYRICS ============================ #
     def init_lyrics(self):
@@ -204,10 +204,10 @@ class CoverGloobus:
             self.win.add_events (gtk.gdk.BUTTON_PRESS_MASK)
             self.win.connect('button-press-event', self.clicked)
             self.win.connect('key-press-event', self.keypressed)
-            self.win.resize(self.config.getint('Window', 'resize'))
+            self.win.scale(self.config.getint('Window', 'resize'))
         else:
             self.win.load_theme(theme)
-            self.win.resize(self.config.getint('Window', 'resize'))
+            self.win.scale(self.config.getint('Window', 'resize'))
         return
 
 
@@ -300,15 +300,15 @@ class CoverGloobus:
     def clicked(self, widget, event):
         c.debug("Button Pressed: " + str(event.button))
         if event.button == 1:
-            if event.type == gtk.gdk.BUTTON_PRESS:
-                stick = self.config.getboolean("DesktopStick", "value")
-                if not stick:
-                    c.debug("Moving")
-                    self.win.begin_move_drag(event.button, int(event.x_root),
-                        int(event.y_root), event.time)
-                else:
-                    c.debug("Sticked to desktop, can't move!")
-            elif event.type == gtk.gdk._2BUTTON_PRESS:
+            #if event.type == gtk.gdk.BUTTON_PRESS:
+                #stick = self.config.getboolean("DesktopStick", "value")
+                #if not stick:
+                    #c.debug("Moving")
+                    #self.win.begin_move_drag(event.button, int(event.x_root),
+                        #int(event.y_root), event.time)
+                #else:
+                #    c.debug("Sticked to desktop, can't move!")
+            if event.type == gtk.gdk._2BUTTON_PRESS:
                 if self.track.cover:
                     widgets.CoverWindow(self.track)
         elif event.button == 2:

@@ -17,7 +17,7 @@
 import dbus
 import cairo
 import gtk
-import gtk.gdk
+#import gtk.gdk
 import gettext
 import config
 import sys
@@ -32,7 +32,7 @@ class docky:
 
     launcher_dbus = None
     connected = False
-    
+
     #Menu Items
     playpause = 0
     next = 0
@@ -41,7 +41,7 @@ class docky:
     lyrics = 0
     tabs = 0
     about = 0
-    
+
     #Main Items
     cg = None                #The main object to launch common functions such as next prev pause stop...
     g = None
@@ -65,9 +65,19 @@ class docky:
             self.dbus_iface = dbus.Interface (dbus_object, self.DBUS_NAME)
             self.launcher_path = None
             c = 0
+            print self.cg.win.window.xid
+            return
             while not self.launcher_path:
                 #self.launcher_path  = self.dbus_iface.DockItemPathForDesktopFile(self.FILE_PATH)
-                self.launcher_path  = self.dbus_iface.DockItemPathForWindowXID(self.cg.win.window.xid)
+                try:
+                    print 'try for older docky version'
+                    self.launcher_path = self.dbus_iface.DockItemPathForWindowXID(self.cg.win.window.xid)
+                except:
+                    try:
+                        print 'try for newer docky version'
+                        self.launcher_path = self.dbus_iface.GetItemByXID(self.cg.win.window.xid)
+                    except:
+                        print 'failed'
                 c = c+1
                 if c == 10:
                     self.g.error("Docky: something gone wrong with docky :(")
@@ -123,7 +133,7 @@ class docky:
         self.g.debug("Docky: Set Waiting")
         if self.connected:
             self.launcher_dbus.SetWaiting()
-        
+
     def unset_waiting(self):
         self.g.debug("Docky: Unset Waiting")
         if self.connected:
@@ -139,7 +149,7 @@ class docky:
                 self.launcher_dbus.SetIcon(config.prefix + "/share/covergloobus/images/nocover.png")
         else:
             self.g.warning("DOCKY: Docky Not connected")
-        
+
     def round_image(self,filename):
         pixbuf = gtk.gdk.pixbuf_new_from_file(filename)
         w = pixbuf.get_width()
@@ -157,7 +167,7 @@ class docky:
         ct2 = gtk.gdk.CairoContext(ct)            #Create GDK formated cairo contex
         ct2.set_source_pixbuf(pixbuf,0,0)        #Draw pixbuf to the new surface
         ct2.paint()                                #Paint
-    
+
         ct2.new_path()
         ct2.set_source_rgba(1,1,1,1)
         ct2.set_line_width(10)
@@ -221,3 +231,17 @@ class docky:
         self.launcher_dbus.ConfirmItem(self.tabs)
         self.launcher_dbus.ConfirmItem(self.about)
 
+class DockyWindow(gtk.Window):
+    '''
+        A fake invisible window only for docky
+    '''
+    def __init__(self):
+        super(DockyWindow,self).__init__()
+        self.set_title("CoverGloobus")
+        self.connect("expose-event", self.expose)
+
+    def expose(self, widget, event):
+        cr = self.window.cairo_create()
+        cr.set_operator(cairo.OPERATOR_CLEAR)
+        cr.paint()
+        return False
