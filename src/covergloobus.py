@@ -39,7 +39,8 @@ from dbus.mainloop.glib import DBusGMainLoop
 import config
 import WEBServices
 
-from docky import *
+import docky
+#from docky import *
 from about import *
 from lyricsearch import LyricSearch
 from coversearch import CoverSearch
@@ -87,7 +88,8 @@ class CoverGloobus:
     def main(self):
         self.set_pid()
         self.init_dbus() # Start dbus
-        self.init() #Init configurations
+        #self.init() #Init configurations
+        gobject.idle_add(self.async_init)
 
         return gtk.main()
 
@@ -98,6 +100,10 @@ class CoverGloobus:
         f.close()
 
     # =============================== INIT  ================================ #
+    def async_init(self):
+        self.init()
+        return False
+
     def init(self):
         if not self.config:
             self.config = common.config_load()
@@ -159,11 +165,14 @@ class CoverGloobus:
         # If docky, show in taskbar
         if self.config.getboolean("Docky","value"):
             if not self.dockyManager:
-                self.dockyManager = docky(self, c)
-                if self.dockyManager.is_active():
-                    gobject.timeout_add (2000, self.docky_connect)
-                else:
-                    self.dockyManager = None
+                self.dockyManager = docky.get_item(self)
+                if self.dockyManager:
+                    self.dockyManager.connect()
+                #self.dockyManager = docky(self, c)
+                #if self.dockyManager.is_active():
+                #    gobject.timeout_add (2000, self.docky_connect)
+                #else:
+                #    self.dockyManager = None
             #self.win.set_property("skip-taskbar-hint", False)
         else:
             if self.dockyManager:
@@ -208,67 +217,6 @@ class CoverGloobus:
         else:
             self.win.load_theme(theme)
             self.win.scale(self.config.getint('Window', 'resize'))
-        return
-
-
-
-
-        if self.docky_show == None:
-            self.docky_show = self.config.getboolean("Docky","value")
-        elif self.docky_show != self.config.getboolean("Docky","value"):
-            self.docky_show = self.config.getboolean("Docky","value")
-            new_window = True
-        else:
-            new_window = False
-        theme = self.config.get("Theme","path")
-        c.debug("Theme: " + theme)
-        if self.win == None or self.UIManager == None or self.UIManager.theme_path != theme or new_window:
-            if self.win != None:
-                c.debug("Removing old window")
-                self.win.disconnect(self.win.gloobus_expose_id)
-                self.win.destroy()
-            c.debug("Drawing window")
-            self.win = gtk.Window()
-            #self.win.set_type_hint(gtk.gdk.WINDOW_TYPE_HINT_DOCK)
-            self.win.set_icon_from_file(common.ICON_PATH)
-            self.win.set_property   ("skip-taskbar-hint", True)
-            self.win.set_property   ("skip-pager-hint", True)
-            self.win.set_keep_below(True)
-            self.win.set_decorated(False)
-            self.win.stick()
-
-            self.UIManager = UI(self.win,c)
-            if not os.path.exists(theme + "/skin.xml"):
-                c.warning(_('Theme not found, setting default theme'))
-                c.debug('Theme not found: ' + theme)
-                default_conf = common.config_default()
-                theme = default_conf.get("Theme","path")
-                self.config.set('Theme', 'name', default_conf.get('Theme','name'))
-                self.config.set('Theme', 'path', theme)
-            self.UIManager.load_xml(theme + "/skin.xml")
-            c.debug("Theme name: "+ self.config.get("Theme","name"))
-            c.debug("Theme path: "+ self.config.get("Theme","path"))
-
-            self.win.set_title('CoverGloobus')
-            self.win.set_position(gtk.WIN_POS_CENTER)
-            self.win.set_default_size(self.UIManager.get_width(),
-                self.UIManager.get_height()) #Window Size
-
-
-            #self.win.connect           ('delete-event', gtk.main_quit)
-            self.win.set_app_paintable  (True)
-            self.win.gloobus_expose_id = self.win.connect           ('expose-event', self.expose)
-            self.win.add_events         ( gtk.gdk.BUTTON_PRESS_MASK )
-            self.win.connect            ('button-press-event', self.clicked)
-            self.win.add_events         ( gtk.gdk.KEY_PRESS_MASK )
-            self.win.connect            ('key-press-event', self.keypressed)
-
-            self.win.set_colormap   (self.win.get_screen().get_rgba_colormap()) #Set Alpha Screen
-            #self.win.set_keep_above(int(self.config.get("StartPosition","ontop"))) #Always on top
-
-            self.win.show_all()
-        self.win.move(int(self.config.get("StartPosition","x")),
-            self.config.getint("StartPosition","y"))
 
     # ========================= SHOW STATUS ICON ============================ #
     # Show icon in notification area
@@ -320,33 +268,15 @@ class CoverGloobus:
         if not self.ontop:
             self.win.set_keep_below(True)
 
-    #======================== STATUS ICON MENU ============================== #
     def status_icon_menu(self, icon, button, time):
         c.debug("Status icon right-clicked")
         if button == 3:
             self.menu.popup(None,None,gtk.status_icon_position_menu,3,time,
                 self.statusIcon)
 
-    # ========================== PRESSED ==================================== #
-    ##
-    ## @param widget Main Application window
-    ## @param event Pressed Event
-    ## @return None
-    ##
-    ## This function mask the key pressed by keyboard
     def keypressed(self, widget, event):
-            #if event.keyval == 65507:
-            #   c.debug("Keypress: CONTROL")
-            #   self.k_ctrl=True
             if event.keyval == 65307:
                 self.menu_option_quit(None,None)
-            #elif event.keyval == 116 or event.keyval == 84:
-                #t or T
-            #   c.debug("Keypress: t or T")
-            #   self.ontop=not self.ontop
-            #   self.config.set('StartPosition', 'ontop', str(int(self.ontop)))
-            #   self.win.set_keep_above(self.ontop)
-            #   self.k_ctrl=False
 
     # ============================== MENU =================================== #
     ## @return None
@@ -448,6 +378,8 @@ class CoverGloobus:
 
     def menu_option_quit(self,widget,event):
         c.debug("MENU OPTION: quit")
+        if self.dockyManager:
+            self.dockyManager.disconnect()
         self.update_config()
         common.config_save(self.config)
         os.remove('/tmp/covergloobus.pid')
@@ -457,8 +389,8 @@ class CoverGloobus:
         if self.track.title != self.player.last_song:
             self.player.last_song = self.track.title
             self.lyrics.song_changed(self.track)
-            if self.dockyManager:
-                self.dockyManager.set_waiting()
+            #if self.dockyManager:
+            #    self.dockyManager.set_waiting()
             c.debug("COVER PATH:"+ self.track.cover)
             if self.track.cover == '' and self.player.active:
                 c.debug("No cover given")
@@ -469,9 +401,9 @@ class CoverGloobus:
             if self.dockyManager:
                 #self.dockyManager.connect() #If its still not connected :D
                 self.dockyManager.set_cover(self.track.cover)
-                self.dockyManager.set_title(self.track.artist,
-                    self.track.title)
-                self.dockyManager.unset_waiting()
+                title = self.track.artist + ' - ' + self.track.title
+                self.dockyManager.set_title(title)
+            #    self.dockyManager.unset_waiting()
             c.info(_("Song Changed") + ': ' + self.track.title)
 
     def check_song(self):

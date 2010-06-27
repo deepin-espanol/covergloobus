@@ -1030,7 +1030,7 @@ class CoverGloobusConfig(gtk.Window):
             gtk.main_quit()
         else:
             self._parent.win.load_theme(self.src_theme)
-            self._parent.win.resize(self.src_resize)
+            self._parent.win.scale(self.src_resize)
             self.destroy()
 
     def window_resize(self, widget):

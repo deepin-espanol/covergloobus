@@ -17,20 +17,311 @@
 import dbus
 import cairo
 import gtk
-#import gtk.gdk
-import gettext
+import gobject
 import config
 import sys
+import os
 
-_ = gettext.gettext
+import common
+from common import c
+from common import _
+
+INSTALL_MESSAGE = 'Remember to pin dock icon and restart CoverGloobus if you intend to use it on dock in future'
+# TODO: write this message in normal english :D
+
+def get_item(cg):
+    names = cg.dbus_iface.ListNames()
+    if 'org.freedesktop.DockManager' in names:
+        path = None
+        win = None
+        bus = dbus.SessionBus()
+        obj = bus.get_object('org.freedesktop.DockManager',
+            '/org/freedesktop/DockManager')
+        iface = dbus.Interface(obj, 'org.freedesktop.DockManager')
+        try:
+            path = iface.GetItemsByName('CoverGloobus')[0]
+        except:
+            pass
+        if path:
+            return DockItem(path, cg)
+        else:
+            win = DockWindow()
+            gobject.timeout_add(2000,dock_get_async, cg, iface, win)
+    elif 'org.gnome.Docky' in names:
+        path = None
+        win = None
+        bus = dbus.SessionBus()
+        obj = bus.get_object('org.gnome.Docky', '/org/gnome/Docky')
+        iface = dbus.Interface(obj, 'org.gnome.Docky')
+        try:
+            paths = iface.DockItemPaths()
+            for p in paths:
+                o = bus.get_object('org.gnome.Docky', p)
+                if o.GetName() == 'CoverGloobus':
+                    path = p
+                    break
+        except:
+            pass
+        if path:
+            return DockyItemOld(path, cg)
+        else:
+            win = DockWindow()
+            gobject.timeout_add(2000,docky_old_get_async, cg, iface, win)
+    return None
+
+def dock_get_async(cg, iface, win):
+    path = None
+
+    try:
+        path = iface.GetItemByXid(win.window.xid)
+    except:
+        pass
+    if path:
+        item = DockItem(path, cg)
+        item.win = win
+        item.connect()
+        cg.dockyManager = item
+        os.system('notify-send --icon="%s" "%s"' % (common.ICON_PATH,
+            _(INSTALL_MESSAGE)))
+    else:
+        c.error("Docky: something gone wrong with docky :(")
+    return False
+
+def docky_old_get_async(cg, iface, win):
+    path = None
+
+    try:
+        path = iface.DockItemPathForWindowXID(win.window.xid)
+    except:
+        pass
+    if path:
+        item = DockyItemOld(path, cg)
+        item.win = win
+        item.connect()
+        cg.dockyManager = item
+        os.system('notify-send --icon="%s" "%s"' % (common.ICON_PATH,
+            _(INSTALL_MESSAGE)))
+    else:
+        c.error("Docky: something gone wrong with docky :(")
+    return False
+
+class DockItem(object):
+    dbus_name = 'org.freedesktop.DockManager'
+    dbus_iface = 'org.freedesktop.DockItem'
+    dbus_path = None
+
+    nocover = config.prefix + "/share/covergloobus/images/nocover.png"
+    cover = "/tmp/cover.png"
+    last = None
+    ids = {}
+
+    connected = False
+    win = None
+    cg = None
+
+    def __init__(self, path, cg):
+        self.dbus_path = path
+        self.cg = cg
+
+        bus = dbus.SessionBus()
+        obj = bus.get_object(self.dbus_name, path)
+        self.iface = dbus.Interface(obj, self.dbus_iface)
+
+    def connect(self):
+        if self.connected:
+            return
+        bus = dbus.SessionBus()
+
+        bus.add_signal_receiver(self.menu_item_activated, "MenuItemActivated",
+            self.dbus_iface, self.dbus_name, self.dbus_path)
+        bus.add_signal_receiver(self.item_confirmation_needed, "ItemConfirmationNeeded",
+            self.dbus_iface, self.dbus_name, self.dbus_path)
+
+        self.playpause = self.add_menu_item(_("Play/Pause"), container=_("Controls"))
+        self.next = self.add_menu_item(_("Next"), container=_("Controls"))
+        self.prev = self.add_menu_item(_("Previous"), container=_("Controls"))
+        self.lyrics = self.add_menu_item(_("Show Lyrics"), container=_("Song"))
+        self.tabs = self.add_menu_item(_("Show Tabs"), container=_("Song"))
+        self.config = self.add_menu_item(_("Settings"))
+        self.about = self.add_menu_item(_("About"))
+
+        self.connected = True
+
+    def disconnect(self):
+        if not self.connected:
+            return
+
+        self.reset()
+
+        bus = dbus.SessionBus()
+
+        bus.remove_signal_receiver(self.menu_item_activated, "MenuItemActivated",
+            self.dbus_iface, self.dbus_name, self.dbus_path)
+        bus.remove_signal_receiver(self.item_confirmation_needed, "ItemConfirmationNeeded",
+            self.dbus_iface, self.dbus_name, self.dbus_path)
+
+        if self.win:
+            self.win.destroy()
+
+        self.connected = False
+
+    def reset(self):
+        self.iface.UpdateDockItem({'icon-file': ''})
+        self.iface.UpdateDockItem({'tooltip': ''})
+        for k,v in self.ids.iteritems():
+            self.iface.RemoveMenuItem(k)
+
+    def set_title(self, title):
+        try:
+            self.iface.UpdateDockItem({'tooltip': title})
+        except:
+            pass #TODO: check if docky is active a reconnect
+
+    def set_cover(self, cover):
+        if cover == self.last:
+            return
+        if cover:
+            try:
+                self.load_image(cover)
+                self.iface.UpdateDockItem({'icon-file': self.cover})
+                self.last = cover
+                return
+            except:
+                pass
+        try:
+            self.iface.UpdateDockItem({'icon-file': self.nocover})
+            self.last = ""
+        except:
+            pass #TODO: check if docky is active a reconnect
+
+    def load_image(self,path):
+        pixbuf = gtk.gdk.pixbuf_new_from_file_at_size(path, 128, 128)
+        pixbuf.save(self.cover, 'png')
+        return
+
+    def add_menu_item(self, name, icon_file=None, icon_name=None, container=None):
+        data = {'label':name}
+        if icon_file:
+            data['icon-file'] = icon_file
+        if icon_name:
+            data['icon-file'] = icon_name
+        if container:
+            data['container-title'] = container
+
+        menu_id = self.iface.AddMenuItem(data)
+        self.ids[menu_id] = name
+        return menu_id
+
+    def menu_item_activated(self, args):
+        if args == self.playpause:
+            self.cg.player.play(None,None)
+        if args == self.next:
+            self.cg.player.next(None,None)
+        if args == self.prev:
+            self.cg.player.previous(None,None)
+        if args == self.config:
+            self.cg.menu_option_config(None,None)
+        if args == self.lyrics:
+            self.cg.menu_option_lyrics(None,None)
+        if args == self.tabs:
+            self.cg.menu_option_tabs(None,None)
+        if args == self.about:
+            self.cg.menu_option_about(None,None)
+
+    def item_confirmation_needed(self):
+        for k,v in self.ids.iteritems():
+            self.iface.ConfirmMenuItem(k)
+
+
+class DockyItemOld(DockItem):
+    dbus_name = 'org.gnome.Docky'
+    dbus_iface = 'org.gnome.Docky.Item'
+
+    def set_title(self, title):
+        self.iface.SetText(title)
+
+    def set_cover(self, cover):
+        if cover == self.last:
+            return
+        if cover:
+            #try:
+                self.load_image(cover)
+                self.iface.SetIcon(self.cover)
+                self.last = cover
+                return
+            #except:
+            #    pass
+        self.iface.SetIcon(self.nocover)
+        self.last = ""
+
+    def add_menu_item(self, name, icon_file=None, icon_name=None, container=''):
+        if icon_file:
+            icon = icon_file
+        elif icon_name:
+            icon = icon_name
+        else:
+            icon = ''
+
+        menu_id = self.iface.AddMenuItem(name, icon, container)
+        self.ids[menu_id] = name
+        return menu_id
+
+    def reset(self):
+        self.iface.ResetIcon()
+        self.iface.ResetText()
+        for k,v in self.ids.iteritems():
+            self.iface.RemoveItem(k)
+
+    def item_confirmation_needed (self):
+        for k,v in self.ids.iteritems():
+            self.iface.ConfirmItem(k)
+
+
+class DockWindow(gtk.Window):
+    '''
+        A fake invisible window only for docky
+    '''
+    def __init__(self):
+        super(DockWindow,self).__init__()
+        self.set_title("CoverGloobus")
+        self.set_icon_from_file(common.ICON_PATH)
+        self.set_app_paintable(True)
+        self.set_colormap( self.get_screen().get_rgba_colormap())
+        self.set_decorated(False)
+        self.set_keep_below(True)
+        self.set_size_request(1,1)
+        #self.connect("destroy", gtk.main_quit)
+        self.connect("expose-event", self.expose)
+        self.show_all()
+        self.iconify()
+
+    def expose(self, widget, event):
+        cr = self.window.cairo_create()
+        cr.set_operator(cairo.OPERATOR_CLEAR)
+        cr.paint()
+        return False
+
+
+
+
+
+# ============================================================================ #
+# TODO: REMOVE ALL THIS AFTER TESTING:
+# ============================================================================ #
+
+#_ = gettext.gettext
+
+DBUS_NAME = 'org.gnome.Docky'
+DBUS_OBJECT = '/org/gnome/Docky'
+
+OLD_PATH = '/org/gnome/Docky' #TODO: remove this when Docky 2.1.0 is released
+NEW_PATH = '/org/freedesktop/DockManager'
+new = False
+
+FILE_PATH = "/usr/share/applications/covergloobus.desktop"
 
 class docky:
-
-    DBUS_NAME = 'org.gnome.Docky'
-    DBUS_OBJECT = '/org/gnome/Docky'
-    FILE_PATH = "/usr/share/applications/covergloobus.desktop"
-
-    launcher_dbus = None
+    #launcher_dbus = None
     connected = False
 
     #Menu Items
@@ -61,9 +352,15 @@ class docky:
         self.g.debug("Docky: Connect DBUS")
         if not self.connected:
             session_bus = dbus.SessionBus()
-            dbus_object = session_bus.get_object(self.DBUS_NAME, self.DBUS_OBJECT)
-            self.dbus_iface = dbus.Interface (dbus_object, self.DBUS_NAME)
-            self.launcher_path = None
+            try:
+                dbus_object = session_bus.get_object(DBUS_NAME, NEW_PATH)
+                self.new = True
+            except:
+                dbus_object = session_bus.get_object(DBUS_NAME, OLD_PATH)
+                self.new = False
+
+            dbus_iface = dbus.Interface(dbus_object, DBUS_NAME)
+            launcher_path = None
             c = 0
             print self.cg.win.window.xid
             return
@@ -71,18 +368,19 @@ class docky:
                 #self.launcher_path  = self.dbus_iface.DockItemPathForDesktopFile(self.FILE_PATH)
                 try:
                     print 'try for older docky version'
-                    self.launcher_path = self.dbus_iface.DockItemPathForWindowXID(self.cg.win.window.xid)
+                    self.launcher_path = dbus_iface.DockItemPathForWindowXID(self.cg.win.window.xid)
                 except:
                     try:
                         print 'try for newer docky version'
-                        self.launcher_path = self.dbus_iface.GetItemByXID(self.cg.win.window.xid)
+                        self.launcher_path = dbus_iface.GetItemByXID(self.cg.win.window.xid)
                     except:
                         print 'failed'
                 c = c+1
                 if c == 10:
                     self.g.error("Docky: something gone wrong with docky :(")
                     sys.exit(1)
-            self.launcher_dbus = session_bus.get_object(self.DBUS_NAME, self.launcher_path)
+            launcher_dbus = session_bus.get_object(DBUS_NAME, launcher_path)
+            #self.iface =
             self.connected = True
         self.g.debug("Docky: Connection to DBUS done")
 
@@ -230,18 +528,3 @@ class docky:
         self.launcher_dbus.ConfirmItem(self.lyrics)
         self.launcher_dbus.ConfirmItem(self.tabs)
         self.launcher_dbus.ConfirmItem(self.about)
-
-class DockyWindow(gtk.Window):
-    '''
-        A fake invisible window only for docky
-    '''
-    def __init__(self):
-        super(DockyWindow,self).__init__()
-        self.set_title("CoverGloobus")
-        self.connect("expose-event", self.expose)
-
-    def expose(self, widget, event):
-        cr = self.window.cairo_create()
-        cr.set_operator(cairo.OPERATOR_CLEAR)
-        cr.paint()
-        return False
