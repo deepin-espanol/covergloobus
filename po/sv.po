@@ -8,13 +8,13 @@ msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-01-26 20:10+0100\n"
-"PO-Revision-Date: 2010-06-26 20:04+0000\n"
+"PO-Revision-Date: 2010-06-29 16:46+0000\n"
 "Last-Translator: David Bengtsson <Unknown>\n"
 "Language-Team: Swedish <sv@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-06-27 03:48+0000\n"
+"X-Launchpad-Export-Date: 2010-06-30 03:35+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:370 src/docky.py:99
@@ -59,7 +59,7 @@ msgstr "Gå till webbplats"
 
 #: src/lyrics/lyrics.py:71
 msgid "Lyrics"
-msgstr "Låttext"
+msgstr "Låttexter"
 
 #: src/docky.py:94
 msgid "Next"
@@ -75,7 +75,7 @@ msgstr "Ingen låt spelas"
 
 #: src/tabs/tabs.py:64
 msgid "No tabs found"
-msgstr "Inga tabulaturer hittades"
+msgstr "Ingen tabulatur hittades"
 
 #: src/docky.py:93
 msgid "Play/Pause"
@@ -103,7 +103,7 @@ msgstr "Visa låttext"
 
 #: src/covergloobus.py:356 src/docky.py:97
 msgid "Show Tabs"
-msgstr "Visa tabulaturer"
+msgstr "Visa tabulatur"
 
 #: src/docky.py:96 src/docky.py:97
 msgid "Song"
@@ -115,7 +115,7 @@ msgstr "Låt bytt"
 
 #: src/covergloobus.py:360
 msgid "Stick to desktop"
-msgstr "Klistra på skrivbord"
+msgstr "Fäst på skrivbordet"
 
 #: src/tabs/tabs.py:72
 msgid "Tabs"
