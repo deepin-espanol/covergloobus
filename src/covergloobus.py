@@ -51,11 +51,6 @@ from common import _
 import widgets
 import ui
 
-sys.path.append(common.ABS_PATH + "/covers")
-sys.path.append(common.ABS_PATH + "/lyrics")
-sys.path.append(common.ABS_PATH + "/players")
-sys.path.append(common.ABS_PATH + "/tabs")
-
 if gtk.pygtk_version < (2,10,0):
     c.error("PyGtk 2.10.0 or later required")
     raise SystemExit

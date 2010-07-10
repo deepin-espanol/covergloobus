@@ -166,6 +166,7 @@ class GenericLyric(object):
     @staticmethod
     def load():
         if not GenericLyric._loaded:
+            sys.path.insert(0, os.path.join(ABS_PATH, 'lyrics'))
             for infile in glob(os.path.join(ABS_PATH, 'lyrics', '*.py')):
                 __import__(os.path.basename(infile)[:-3])
                 GenericLyric.loaded = True
@@ -176,6 +177,7 @@ class GenericTab(object):
     @staticmethod
     def load():
         if not GenericLyric._loaded:
+            sys.path.insert(0, os.path.join(ABS_PATH, 'tabs'))
             for infile in glob(os.path.join(ABS_PATH, 'tabs', '*.py')):
                 __import__(os.path.basename(infile)[:-3])
         return GenericTab.__subclasses__()
@@ -185,6 +187,7 @@ class GenericCover(object):
     @staticmethod
     def load():
         if not GenericCover._loaded:
+            sys.path.insert(0, os.path.join(ABS_PATH, 'covers'))
             for infile in glob(os.path.join(ABS_PATH, 'covers', '*.py')):
                 __import__(os.path.basename(infile)[:-3])
         return GenericCover.__subclasses__()
@@ -285,6 +288,8 @@ if not os.path.exists(CACHE_PATH):
     os.mkdir(CACHE_PATH)
 
 THREAD_COUNTER = 0
+
+sys.path.insert(0,ABS_PATH + "/players")
 
 gettext.bindtextdomain('covergloobus', config.prefix+'/share/locale/')
 gettext.textdomain('covergloobus')

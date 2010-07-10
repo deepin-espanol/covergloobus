@@ -1038,9 +1038,10 @@ class CoverGloobusConfig(gtk.Window):
         self._parent.win.resize(percent)
 
     def theme_changed(self, widget):
-        self._parent.win.load_theme(self.themes[widget.get_active()].path)
-        self._parent.win.move(
-            int(self.entry_pos_x.get_text()),
-            int(self.entry_pos_y.get_text())
-        )
+        if self._parent:
+            self._parent.win.load_theme(self.themes[widget.get_active()].path)
+            self._parent.win.move(
+                int(self.entry_pos_x.get_text()),
+                int(self.entry_pos_y.get_text())
+            )
         self.spin_resize.set_value(100)
