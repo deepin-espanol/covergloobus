@@ -18,8 +18,9 @@ import cStringIO, gzip, os, urllib2
 from xml.dom import minidom
 from common import c
 from common import _
+from common import GenericCover
 
-class LastfmSearch:
+class Lastfm(GenericCover):
 	__name__ = 'Lastfm'
 	__version__ = '0.1'
 	__author__ = 'Alexandr Grigorcea <cahr.gr000@gmail.com>'
@@ -53,7 +54,7 @@ class LastfmSearch:
 				if(i is not -1):
 					ext = url[i+1:]
 				return ext
-		
+
 		except:
 			c.warning(_('Unable to download cover from Last.fm'))
 		return None

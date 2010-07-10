@@ -56,9 +56,6 @@ sys.path.append(common.ABS_PATH + "/lyrics")
 sys.path.append(common.ABS_PATH + "/players")
 sys.path.append(common.ABS_PATH + "/tabs")
 
-from lyrics import *
-from tabs import *
-
 if gtk.pygtk_version < (2,10,0):
     c.error("PyGtk 2.10.0 or later required")
     raise SystemExit
@@ -142,10 +139,8 @@ class CoverGloobus:
                 c.debug("Removing old player")
                 self.player.close()
             c.debug("Loading player")
-            #Import player
-            exec "from "+ p_name + " import *"
-            #Create the player
-            exec "self.player = " + p_name + "Player(self.dbus_iface)"
+            c_name = '%sPlayer' % (p_name,)
+            self.player = __import__(p_name).__dict__[c_name](self.dbus_iface)
             self.player.set_handler(self.state_handler)
             c.debug("Player loaded: " + p_name)
         self.player.last_song = None
@@ -162,23 +157,15 @@ class CoverGloobus:
 
     # ============================== INIT DOCKY ============================= #
     def init_docky(self):
-        # If docky, show in taskbar
         if self.config.getboolean("Docky","value"):
             if not self.dockyManager:
                 self.dockyManager = docky.get_item(self)
                 if self.dockyManager:
                     self.dockyManager.connect()
-                #self.dockyManager = docky(self, c)
-                #if self.dockyManager.is_active():
-                #    gobject.timeout_add (2000, self.docky_connect)
-                #else:
-                #    self.dockyManager = None
-            #self.win.set_property("skip-taskbar-hint", False)
         else:
             if self.dockyManager:
                 self.dockyManager.disconnect()
                 self.dockyManager = None
-            #self.win.set_property("skip-taskbar-hint", True)
 
     # ============================== INIT LYRICS ============================ #
     def init_lyrics(self):
@@ -193,15 +180,6 @@ class CoverGloobus:
             self.covers.set_updater(self.update_cover)
         else:
             self.covers.set_config(self.config)
-
-    # ============================== Connect with Docky ==================== #
-    def docky_connect(self):
-        self.dockyManager.connect()
-        self.dockyManager.create_menu()
-        self.dockyManager.bind_signals()
-        self.player.last_song = ''
-        self.change_song()
-        return False
 
     # ============================== DRAW WINDOW =========================== #
     def draw_window(self):
@@ -247,18 +225,9 @@ class CoverGloobus:
     ## This function mask the buttons from mouse
     def clicked(self, widget, event):
         c.debug("Button Pressed: " + str(event.button))
-        if event.button == 1:
-            #if event.type == gtk.gdk.BUTTON_PRESS:
-                #stick = self.config.getboolean("DesktopStick", "value")
-                #if not stick:
-                    #c.debug("Moving")
-                    #self.win.begin_move_drag(event.button, int(event.x_root),
-                        #int(event.y_root), event.time)
-                #else:
-                #    c.debug("Sticked to desktop, can't move!")
-            if event.type == gtk.gdk._2BUTTON_PRESS:
-                if self.track.cover:
-                    widgets.CoverWindow(self.track)
+        if event.button == 1 and event.type == gtk.gdk._2BUTTON_PRESS:
+            if self.track.cover:
+                widgets.CoverWindow(self.track)
         elif event.button == 2:
             self.lyrics.load_lyrics(self.track)
         elif event.button == 3:

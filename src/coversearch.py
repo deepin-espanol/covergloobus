@@ -28,6 +28,7 @@ import widgets
 
 from common import c
 from common import _
+from common import GenericCover
 
 class CoverSearch:
     """
@@ -59,11 +60,8 @@ class CoverSearch:
             Loads all installed cover engines
         """
         c.debug('COVER SEARCH: loading engines')
-        engines = common.get_cover_engines()
-        for name in engines:
-            exec "from " + name + " import *"
-            exec "engine = " + name + "Search()"
-            self.engines[name] = engine
+        for klass in GenericCover.load():
+            self.engines[klass.__name__] = klass()
 
     def set_config(self, config):
         self.config = config

@@ -18,31 +18,31 @@ import urllib
 import re
 
 from common import c
+from common import GenericLyric
 
-
-class lyricscom():
+class lyricscom(GenericLyric):
 
     __name__ = 'Lyrics.com'
     __version__ = '0.1.1'
     __author__ = 'BadChoice <guitarboy000@gmail.com>'
     __desc__ = 'API to load Lyrics.com lyrics'
-    
+
     URL = ""
-    
+
     def get_data( self , artist, song ):
-    
+
         artist_name = artist.replace(" ","-")
         artist_name = artist_name.replace("\'","")
         artist_name = urllib.quote(artist_name.encode('utf-8'))
         song_name = song.replace(" ","-")
         song_name = song_name.replace("\'","")
         song_name = urllib.quote(song_name.encode('utf-8'))
-        
+
         self.URL = "http://lyrics.com/lyrics/" + artist_name + "/" + song_name +".html"
         c.debug('Lyrics.com URL: ' + self.URL)
         web = urllib.urlopen(self.URL)
         webcode = web.read()
-        
+
         #the *? is non greedy so it takes just one <div
         #<div id="lyric_space"> ===> Start of the div where the song is located
         #(?:\s*?<.*?>)?                ===> Take out all the leading spaces and one <*>  (Non greedy!!!!)
@@ -50,7 +50,7 @@ class lyricscom():
         #    \s*?         ==> leading whitespaces (Non greddy)
         #    <.*?>        ==> the <*> (Non greedy)
         #    )?           ==> one time or zero
-               
+
         #(.*)         ===> The lyric
         #---<br />    ===> Match the end of the lyric
 
@@ -64,7 +64,7 @@ class lyricscom():
             return lyric
         else:
             return None
-                
+
     #==================== GET WEBPAGE ============================= #
     def get_webpage(self):
         return self.URL

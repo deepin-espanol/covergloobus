@@ -1,10 +1,7 @@
 lyricsdir = $(prefix)/share/covergloobus/lyrics
 
-lyrics_PYTHON = \
-	lyrics.py \
-	absolutelyrics.py \
+lyrics_PYTHON = absolutelyrics.py \
 	lyricscom.py \
-	lyricsfly.py \
 	lyricsmirkforce.py \
 	lyricsplugin.py \
-	lyricswikia.py 
+	lyricswikia.py

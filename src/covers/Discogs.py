@@ -18,8 +18,9 @@ import cStringIO, gzip, os, urllib2
 from xml.dom import minidom
 from common import c
 from common import _
+from common import GenericCover
 
-class DiscogsSearch:
+class Discogs(GenericCover):
 	__name__ = 'Discogs'
 	__version__ = '0.1'
 	__author__ = 'Alexandr Grigorcea <cahr.gr000@gmail.com>'
@@ -28,7 +29,7 @@ class DiscogsSearch:
 	api_key = 'ef17965f90'
 	artist_url = 'http://www.discogs.com/artist/{artist}?f=xml&api_key={api_key}'
 	release_url = 'http://www.discogs.com/release/{id}?f=xml&api_key={api_key}'
-	
+
 	def get_cover(self, artist, album, fd):
 		releases = self.get_releases(artist, album)
 		for id in releases:

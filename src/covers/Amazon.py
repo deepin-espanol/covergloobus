@@ -17,19 +17,20 @@
 import os, re, urllib2
 from common import c
 from common import _
+from common import GenericCover
 
-class AmazonSearch:
+class Amazon(GenericCover):
 	__name__ = 'Amazon'
 	__version__ = '0.1'
 	__author__ = 'Alexandr Grigorcea <cahr.gr000@gmail.com>'
 	__desc__ = _('Download covers from Amazon.com')
 
 	def get_cover(self, artist, album, fd):
-		c.debug("Amazon cover downloader started") 
-		
+		c.debug("Amazon cover downloader started")
+
 		if not isinstance(artist, basestring) or not isinstance(album, basestring):
 			return None
-	
+
 		if artist == None:
 			c.warning(_("No Artist"))
 		else:
@@ -38,16 +39,16 @@ class AmazonSearch:
 			c.warning(_("No Album"))
 		else:
 			album = urllib2.quote(album.lower().encode('utf-8'))
-	
+
 		url = "http://www.albumart.org/index.php?srchkey="+artist+"+"+album+"&searchindex=Music"
 
 		c.debug("Amazon url: "+url)
-	
+
 		web = urllib2.urlopen(url)
 		content = web.read()
 
 		regex = re.compile("<img src=\"(.*)\" border=\"0\" class=\"image_border\"")
-	
+
 		search = re.search(regex, content)
 		if search is None:
 			c.warning(_("Cover not found on Amazon"))
@@ -59,7 +60,7 @@ class AmazonSearch:
 		# try to find bigger cover
 		if path.find('._SL160_') != -1:
 			path = path.replace('._SL160_','')
-	
+
 		# actually download it
 		#try:
 			#urllib.urlretrieve(path, temp_path)
@@ -74,5 +75,5 @@ class AmazonSearch:
 		i = path.rfind('.')
 		if(i is not -1):
 			ext = path[i+1:]
-		
+
 		return ext

@@ -17,7 +17,8 @@
 import cairo
 import ConfigParser
 import gettext
-import glob
+#import glob
+from glob import glob
 import os
 import sys
 import re
@@ -121,43 +122,17 @@ class Theme:
 def get_themes():
     themes = []
     for path in (ABS_PATH+'/themes/' , HOME_PATH+'/.CoverGloobus/themes/'):
-        if os.path.exists(path)    :
-            for infile in glob.glob( os.path.join(path, '*') ):
-                if os.path.exists(infile + "/skin.xml"):
-                    themes.append(Theme(infile[len(path):], infile))
-    return sorted(themes)
+        for infile in glob( os.path.join(path, '*') ):
+            if os.path.exists(infile + "/skin.xml"):
+                themes.append(Theme(infile[len(path):], infile))
+    themes.sort()
+    return themes
 
 def get_players():
-    path = ABS_PATH +'/players/'
-    players = []
-
-    for infile in glob.glob( os.path.join(path, '*.py') ):
-        players.append(infile[len(path):-3])
-    return sorted(players)
-
-def get_lyric_engines():
-    path = ABS_PATH + '/lyrics/'
-    lyrics = []
-    for infile in glob.glob( os.path.join(path, '*.py') ):
-        name = infile[len(path):-3]
-        if name != "lyrics" and name != "lyricsfly":
-            lyrics.append(name)
-    return sorted(lyrics)
-
-def get_cover_engines():
-    path = ABS_PATH + '/covers/'
-    covers = []
-    for infile in glob.glob( os.path.join(path, '*.py') ):
-        covers.append(infile[len(path):-3])
-    return sorted(covers)
-
-def get_tab_engines():
-    path = ABS_PATH + '/tabs/'
-    tabs = []
-    for infile in glob.glob( os.path.join(path, '*.py') ):
-        if infile[len(path):]!="tabs.py":
-            tabs.append(infile[len(path):-3])
-    return sorted(tabs)
+    players = [os.path.basename(f)[:-3]
+        for f in glob( os.path.join(ABS_PATH, 'players', '*.py') )]
+    players.sort()
+    return players
 
 class Track(object):
     def __init__(self, title='', album='',artist='',rating='0',cover='',
@@ -185,6 +160,34 @@ class Track(object):
 
     def __str__(self):
         return self.artist + ', ' + self.title + ', ' + self.album + ', ' + str(self.rating) + ', ' + self.cover + ', ' + self.genre
+
+class GenericLyric(object):
+    _loaded = False
+    @staticmethod
+    def load():
+        if not GenericLyric._loaded:
+            for infile in glob(os.path.join(ABS_PATH, 'lyrics', '*.py')):
+                __import__(os.path.basename(infile)[:-3])
+                GenericLyric.loaded = True
+        return GenericLyric.__subclasses__()
+
+class GenericTab(object):
+    _loaded = False
+    @staticmethod
+    def load():
+        if not GenericLyric._loaded:
+            for infile in glob(os.path.join(ABS_PATH, 'tabs', '*.py')):
+                __import__(os.path.basename(infile)[:-3])
+        return GenericTab.__subclasses__()
+
+class GenericCover(object):
+    _loaded = False
+    @staticmethod
+    def load():
+        if not GenericCover._loaded:
+            for infile in glob(os.path.join(ABS_PATH, 'covers', '*.py')):
+                __import__(os.path.basename(infile)[:-3])
+        return GenericCover.__subclasses__()
 
 def draw_background(context, width, height, opacity=0.8, r=12):
     """

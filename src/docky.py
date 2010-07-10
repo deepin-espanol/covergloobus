@@ -42,6 +42,17 @@ def get_item(cg):
             path = iface.GetItemsByName('CoverGloobus')[0]
         except:
             pass
+            #try:
+            #    paths = iface.GetItems()
+            #    for p in paths:
+            #        o = bus.get_object('org.freedesktop.DockManager', p)
+            #        f = dbus.Interface(o,'org.freedesktop.DBus.Properties')
+            #        dfile = f.Get('org.freedesktop.DockItem', 'DesktopFile')
+            #        if dfile.endswith('covergloobus.desktop'):
+            #            path = p
+            #            break
+            #except:
+            #    pass
         if path:
             return DockItem(path, cg)
         else:
@@ -166,10 +177,13 @@ class DockItem(object):
         self.connected = False
 
     def reset(self):
-        self.iface.UpdateDockItem({'icon-file': ''})
-        self.iface.UpdateDockItem({'tooltip': ''})
-        for k,v in self.ids.iteritems():
-            self.iface.RemoveMenuItem(k)
+        try:
+            self.iface.UpdateDockItem({'icon-file': ''})
+            self.iface.UpdateDockItem({'tooltip': ''})
+            for k,v in self.ids.iteritems():
+                self.iface.RemoveMenuItem(k)
+        except:
+            pass
 
     def set_title(self, title):
         try:

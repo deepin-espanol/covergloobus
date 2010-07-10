@@ -652,7 +652,7 @@ class CoverGloobusConfig(gtk.Window):
         label_covers.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
         self.entry_covers = gtk.combo_box_new_text()
         #self.entry_covers.set_has_tooltip(True)
-        covers = common.get_cover_engines()
+        covers = sorted([k.__name__ for k in common.GenericCover.load()])
         current = self.config.get("Covers","search_engine")
         for i in range(len(covers)):
             self.entry_covers.append_text(covers[i])
@@ -811,7 +811,7 @@ class CoverGloobusConfig(gtk.Window):
         label.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
         self.entry_lyrics = gtk.combo_box_new_text()
         self.entry_lyrics.set_size_request(200,30)
-        engines = common.get_lyric_engines()
+        engines = sorted([k.__name__ for k in common.GenericLyric.load()])
         current = self.config.get("Lyrics","name")
         for i in range(len(engines)):
             self.entry_lyrics.append_text(engines[i])
@@ -829,7 +829,7 @@ class CoverGloobusConfig(gtk.Window):
         label.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
         self.entry_tabs = gtk.combo_box_new_text()
         self.entry_tabs.set_size_request(200,30)
-        engines = common.get_tab_engines()
+        engines = sorted([k.__name__ for k in common.GenericTab.load()])
         current = self.config.get("Tabs","name")
         for i in range(len(engines)):
             self.entry_tabs.append_text(engines[i])
