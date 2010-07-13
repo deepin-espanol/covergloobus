@@ -17,7 +17,8 @@
 import cairo
 import ConfigParser
 import gettext
-import glob
+#import glob
+from glob import glob
 import os
 import sys
 import re
@@ -30,19 +31,18 @@ def config_load():
         conf.read(CONFIG_PATH)
     else:
         c.warning(_("Using default Configuration"))
-        
-    c.debug("CONF: Start position: "    + conf.get('StartPosition','x') + "," 
+
+    c.debug("CONF: Start position: "    + conf.get('StartPosition','x') + ","
         + conf.get ("StartPosition",'y'))
     c.debug("CONF: Theme Name:"         + conf.get("Theme","name"))
     c.debug("CONF: Player Name:"        + conf.get("Player","name"))
     c.debug("CONF: Lyrics Name:"        + conf.get("Lyrics","name"))
     c.debug("CONF: Tabs Name:"          + conf.get("Tabs","name"))
     c.debug("CONF: On top?:"            + conf.get("StartPosition","ontop"))
-    c.debug("CONF: Amazon Covers:"      + conf.get("AmazonCovers","value"))
     c.debug("CONF: Docky:"              + conf.get("Docky","value"))
     c.debug("CONF: Stick to desktop:"   + conf.get("DesktopStick","value"))
     c.debug("CONF: Show status icon:"   + conf.get("StatusIcon","value"))
-    
+
     return conf
 
 def config_save(conf):
@@ -52,7 +52,7 @@ def config_save(conf):
         if not os.path.exists(d):
             c.warning(_("Creating configuration directory"))
             os.makedirs(d)
-    
+
     f = open(CONFIG_PATH, 'wb')
     conf.write(f)
     f.close()
@@ -73,24 +73,25 @@ def config_default(conf=None):
     conf.add_section('Background')
     conf.add_section('MPD')
     conf.add_section('Window')
-    
+
     conf.set('StartPosition','x'       ,'20')
     conf.set('StartPosition','y'       ,'20')
     conf.set('StartPosition','ontop'   ,'0')
     conf.set('Theme'        ,'name'    ,'BadChoice')
     conf.set('Theme'        ,'path'    ,ABS_PATH + '/themes/BadChoice')
-    conf.set('Player'       ,'name'    ,'Rhythmbox')        
+    conf.set('Player'       ,'name'    ,'Rhythmbox')
     conf.set('Lyrics'       ,'name'    ,'lyricswikia')
     conf.set('Lyrics'       ,'widget'  ,'0')
     conf.set('Lyrics'       ,'window'  ,'new')
     conf.set('Lyrics'       ,'refresh' ,'0')
     conf.set('Lyrics'       ,'try_all' ,'0')
     conf.set('Lyrics'       ,'cache'   ,'0')
+    conf.set('Covers'       ,'search_location' ,'1')
+    conf.set('Covers'       ,'search_custom' ,'0')
+    conf.set('Covers'       ,'search_pattern' ,'')
     conf.set('Covers'       ,'download','0')
-    conf.set('Covers'       ,'name'    ,'Amazon')
+    conf.set('Covers'       ,'search_engine', 'Amazon')
     conf.set('Covers'       ,'try_all' ,'0')
-    conf.set('Covers'       ,'custom_pattern' ,'0')
-    conf.set('Covers'       ,'pattern' ,'')
     #conf.set('Lyrics'       ,'cache_time' ,'0')
     conf.set('Tabs'         ,'name'    ,'ultimateguitar')
     #conf.set('Tabs'         ,'try_all' ,'0')
@@ -104,93 +105,97 @@ def config_default(conf=None):
     conf.set('MPD'          ,'password','')
     conf.set('MPD'          ,'path'    ,HOME_PATH + '/Music')
     conf.set('Window'       ,'resize','100')
-    
+
     return conf
-    
+
 class Theme:
     def __init__(self, name, path):
         self.name = name
         self.path = path
-        
+
     def __str__(self):
         return self.name
-        
+
     def __cmp__(self, other):
         return cmp(self.name.lower(), other.name.lower())
-        
+
 def get_themes():
     themes = []
     for path in (ABS_PATH+'/themes/' , HOME_PATH+'/.CoverGloobus/themes/'):
-        if os.path.exists(path)    :
-            for infile in glob.glob( os.path.join(path, '*') ):
-                if os.path.exists(infile + "/skin.xml"):
-                    themes.append(Theme(infile[len(path):], infile))
-    return sorted(themes)
+        for infile in glob( os.path.join(path, '*') ):
+            if os.path.exists(infile + "/skin.xml"):
+                themes.append(Theme(infile[len(path):], infile))
+    themes.sort()
+    return themes
 
 def get_players():
-    path = ABS_PATH +'/players/'
-    players = []
+    players = [os.path.basename(f)[:-3]
+        for f in glob( os.path.join(ABS_PATH, 'players', '*.py') )]
+    players.sort()
+    return players
 
-    for infile in glob.glob( os.path.join(path, '*.py') ):
-        players.append(infile[len(path):-3])
-    return sorted(players)
-
-def get_lyric_engines():
-    path = ABS_PATH + '/lyrics/'
-    lyrics = []
-    for infile in glob.glob( os.path.join(path, '*.py') ):
-        name = infile[len(path):-3]
-        if name != "lyrics" and name != "lyricsfly":
-            lyrics.append(name)
-    return sorted(lyrics)
-
-def get_cover_engines():
-    path = ABS_PATH + '/covers/'
-    covers = []
-    for infile in glob.glob( os.path.join(path, '*.py') ):
-        covers.append(infile[len(path):-3])
-    return sorted(covers)
-
-def get_tab_engines():
-    path = ABS_PATH + '/tabs/'
-    tabs = []
-    for infile in glob.glob( os.path.join(path, '*.py') ):
-        if infile[len(path):]!="tabs.py":
-            tabs.append(infile[len(path):-3])
-    return sorted(tabs)
-    
-class Track:
-    def __init__(self, title='', album='',artist='',rating='0',cover='', 
-        genre='', year='0', tracknumber='0'):
+class Track(object):
+    def __init__(self, title='', album='',artist='',rating='0',cover='',
+        genre='', year='0', tracknumber='0', location=''):
         self.title = title
         self.album = album
         self.artist = artist
+
+        self.cover = cover
+        self.genre = genre
+        self.location = location
+
         try:
             self.rating = int(rating)
         except:
             self.rating = 0
-        if os.path.exists(cover):
-            self.cover = cover
-        else:
-            self.cover = ''
-        self.genre = genre
         try:
             self.year = int(year)
         except:
             self.year = 0
-            
         try:
             self.tracknumber = int(tracknumber)
         except:
             self.tracknumber = 0
-        
+
     def __str__(self):
         return self.artist + ', ' + self.title + ', ' + self.album + ', ' + str(self.rating) + ', ' + self.cover + ', ' + self.genre
+
+class GenericLyric(object):
+    _loaded = False
+    @staticmethod
+    def load():
+        if not GenericLyric._loaded:
+            sys.path.insert(0, os.path.join(ABS_PATH, 'lyrics'))
+            for infile in glob(os.path.join(ABS_PATH, 'lyrics', '*.py')):
+                __import__(os.path.basename(infile)[:-3])
+                GenericLyric.loaded = True
+        return GenericLyric.__subclasses__()
+
+class GenericTab(object):
+    _loaded = False
+    @staticmethod
+    def load():
+        if not GenericLyric._loaded:
+            sys.path.insert(0, os.path.join(ABS_PATH, 'tabs'))
+            for infile in glob(os.path.join(ABS_PATH, 'tabs', '*.py')):
+                __import__(os.path.basename(infile)[:-3])
+        return GenericTab.__subclasses__()
+
+class GenericCover(object):
+    _loaded = False
+    @staticmethod
+    def load():
+        if not GenericCover._loaded:
+            sys.path.insert(0, os.path.join(ABS_PATH, 'covers'))
+            for infile in glob(os.path.join(ABS_PATH, 'covers', '*.py')):
+                __import__(os.path.basename(infile)[:-3])
+        return GenericCover.__subclasses__()
 
 def draw_background(context, width, height, opacity=0.8, r=12):
     """
         This function draws a nice semiblack background using cairo.
-        
+
         @param context: Cairo context
         @param width: width of the rectangle to draw
         @param height: height of the rectangle to draw
@@ -200,7 +205,7 @@ def draw_background(context, width, height, opacity=0.8, r=12):
     """
     context.set_operator(cairo.OPERATOR_OVER);
     context.set_source_rgba (0, 0, 0, opacity)
-        
+
     context.move_to (r, 0)
     context.line_to (width - r, 0)
     context.curve_to(width - r, 0, width, 0, width, r )
@@ -247,7 +252,7 @@ def html_unescape(text):
         Removes HTML or XML character references and entities from a text string.
         from Fredrik Lundh
         http://effbot.org/zone/re-sub.htm#unescape-html
-        
+
         @param text The HTML (or XML) source text.
         @return The plain text, as a Unicode string, if necessary.
     """
@@ -270,7 +275,7 @@ def html_unescape(text):
                 pass
         return text # leave as is
     return re.sub("&#?\w+;", fixup, text)
-   
+
 # ============================================================================ #
 
 ABS_PATH = os.path.abspath(os.path.dirname(sys.argv[0]))
@@ -283,6 +288,8 @@ if not os.path.exists(CACHE_PATH):
     os.mkdir(CACHE_PATH)
 
 THREAD_COUNTER = 0
+
+sys.path.insert(0,ABS_PATH + "/players")
 
 gettext.bindtextdomain('covergloobus', config.prefix+'/share/locale/')
 gettext.textdomain('covergloobus')

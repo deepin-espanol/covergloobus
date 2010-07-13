@@ -30,7 +30,7 @@ from common import _
 class GloobusWindow(gtk.Window):
     def __init__(self):
         gtk.rc_parse(common.ABS_PATH + '/gloobusgtk.rc')
-        
+
         # initilizing propertries
         self._to_resize_id = None
         self._resize_show = False
@@ -113,7 +113,7 @@ class GloobusWindow(gtk.Window):
             height-self._gap_bottom)
 
     # =============================== EVENTS ================================ #
-    
+
     def expose_event(self, widget, event):
         cr = self.window.cairo_create()
         cr.rectangle(event.area.x, event.area.y,
@@ -143,12 +143,12 @@ class GloobusWindow(gtk.Window):
         #elif event.button == 3:
             #if self.menu:
                 #self.menu.popup(None,None,None,event.button,event.get_time())
-    
+
     def draw_background(self, cr, w, h):
         r = self._roundness
         x = 0
         y = 0
-    
+
         cr.set_operator(cairo.OPERATOR_CLEAR)
         cr.move_to    ( x+r,y )                       # Move to A
         cr.line_to    ( x+w-r,y )                        # Straight line to B
@@ -160,7 +160,7 @@ class GloobusWindow(gtk.Window):
         cr.line_to    ( x,y+r )                          # Line to H
         cr.curve_to   ( x,y+r,x,y,x+r,y)              # Curve to G
         cr.fill_preserve()
-        
+
         cr.set_operator(cairo.OPERATOR_OVER)
         cr.set_source_rgba (0, 0, 0, self._opacity)
         cr.fill()
@@ -172,7 +172,7 @@ class GloobusWindow(gtk.Window):
 
     def menu_add(self, item):
         if not self.menu:
-            self.menu 	= gtk.Menu()
+            self.menu   = gtk.Menu()
             menu_img = gtk.Image()
             menu_img.set_from_file(common.ABS_PATH + '/images/menu_button.png')
             self.btn_menu = gtk.EventBox()
@@ -197,7 +197,7 @@ class GloobusWindow(gtk.Window):
                 self._gap_bottom = self._gap_bottom + 16
                 width, height = self.get_size()
                 if not self.btn_resize:
-                    
+
                     self.fixed.put(self.btn_resize, width-20, height-self._gap_bottom)
                 else:
                     self.btn_resize.show()
@@ -274,7 +274,7 @@ class CoverWindow(GloobusWindow):
         self.set_icon_from_file(common.ICON_PATH)
 
         self.connect('button_press_event', self.clicked)
-        self.add_events	(gtk.gdk.KEY_PRESS_MASK )
+        self.add_events (gtk.gdk.KEY_PRESS_MASK )
         self.connect('key-press-event', self.keypressed)
         self.set_position(gtk.WIN_POS_CENTER)
 
@@ -314,7 +314,7 @@ class CoverWindow(GloobusWindow):
     def keypressed(self, widget, event):
         if event.keyval == gtk.keysyms.Escape:
             self.destroy()
-            
+
 # =============================== LYRIC WINDOW =============================== #
 
 class LyricWindow(GloobusWindow):
@@ -365,17 +365,17 @@ class LyricWindow(GloobusWindow):
         self.menu_add(save)
 
         self.menu_add(gtk.SeparatorMenuItem())
-        
+
         ontop = gtk.CheckMenuItem(_("Always on top"))
         ontop.connect('activate', self.set_ontop)
         self.menu_add(ontop)
 
         self.menu_add(gtk.SeparatorMenuItem())
-        
+
         close = gtk.MenuItem(_("Close"))
         close.connect('activate', lambda w: self.destroy())
         self.menu_add(close)
-        
+
 
     def set_widget(self, widget):
         if widget != self._widget:
@@ -419,7 +419,7 @@ class LyricWindow(GloobusWindow):
             self.height = th
         else:
             self.height = sh
-        
+
         #self.smooth_resize(self.width,self.height)
         self.resize(self.width,self.height)
 
@@ -436,7 +436,7 @@ class LyricWindow(GloobusWindow):
             filename = None
         chooser.destroy()
         if filename and os.path.exists(filename):
-            md = gtk.Dialog('', self, gtk.DIALOG_DESTROY_WITH_PARENT, 
+            md = gtk.Dialog('', self, gtk.DIALOG_DESTROY_WITH_PARENT,
                 (gtk.STOCK_CANCEL,gtk.RESPONSE_CANCEL,gtk.STOCK_OK,gtk.RESPONSE_OK))
             label = gtk.Label(_('A file named "{0}" already exists.  Do you want to replace it?').format(os.path.basename(filename)))
             md.vbox.pack_start(label)
@@ -526,9 +526,9 @@ class LyricLabel(gtk.Label):
 # ======================= COVERGLOOBUS CONFIGURATION ========================= #
 
 class CoverGloobusConfig(gtk.Window):
-    
+
     config_names = ['General', 'Window', 'Theme', 'Lyrics', 'MPD']
-    
+
     def __init__(self, parent = None):
         gtk.Window.__init__(self)
 
@@ -539,7 +539,7 @@ class CoverGloobusConfig(gtk.Window):
         else:
             self.config = common.config_load()
         self.themes = common.get_themes()
-        self.current_theme = common.Theme(self.config.get("Theme","name"), 
+        self.current_theme = common.Theme(self.config.get("Theme","name"),
             self.config.get("Theme","path"))
         c.debug('Current theme: ' + self.current_theme.path)
 
@@ -548,9 +548,9 @@ class CoverGloobusConfig(gtk.Window):
 
         self.set_title(_('CoverGloobus Configuration'))
         self.set_icon_from_file(common.ICON_PATH)
-        
+
         self.set_position(gtk.WIN_POS_CENTER)
-        
+
         self.notebook = gtk.Notebook()
         self.notebook.set_border_width(5)
         self.notebook.set_tab_pos(gtk.POS_LEFT)
@@ -559,7 +559,7 @@ class CoverGloobusConfig(gtk.Window):
 
         self.make_pages()
         self.make_buttons()
-        
+
         self.add(self.container)
         self.show_all()
 
@@ -586,13 +586,13 @@ class CoverGloobusConfig(gtk.Window):
         save.connect('clicked', self.save_config)
         #cancel.connect("clicked", gtk.main_quit)
         cancel.connect("clicked", self.cancel)
-        
+
         buttons = gtk.HBox()
         buttons.set_border_width(5)
         buttons.set_spacing(10)
         buttons.add(cancel)
         buttons.add(save)
-        
+
         halign = gtk.Alignment(1, 0, 0, 0)
         halign.add(buttons)
         #self.container.add(halign)
@@ -616,11 +616,17 @@ class CoverGloobusConfig(gtk.Window):
         self.check_docky.set_active(self.config.getboolean("Docky","value"))
         box.pack_start(self.check_docky,False)
 
+        #=============== ENABLE CUSTOM TRACK LOCATION SEARCH ================== #
+        self.check_search_location = gtk.CheckButton(label=_("Search covers in tracks folder"), use_underline=False)
+        c.debug("Search location:" + str(self.config.getboolean("Covers","search_location")))
+        self.check_search_location.set_active(self.config.getboolean("Covers","search_location"))
+        box.pack_start(self.check_search_location,False)
+
         #=============== ENABLE CUSTOM COVER SEARCH PATTERN ================== #
-        self.check_custom_pattern = gtk.CheckButton(label=_("Use custom cover search pattern"), use_underline=False)
-        c.debug("Custom pattern:" + str(self.config.getboolean("Covers","custom_pattern")))
-        self.check_custom_pattern.set_active(self.config.getboolean("Covers","custom_pattern"))
-        box.pack_start(self.check_custom_pattern,False)
+        self.check_search_custom = gtk.CheckButton(label=_("Use custom cover search pattern"), use_underline=False)
+        c.debug("Search custom:" + str(self.config.getboolean("Covers","search_custom")))
+        self.check_search_custom.set_active(self.config.getboolean("Covers","search_custom"))
+        box.pack_start(self.check_search_custom,False)
 
         box_pattern = gtk.HBox()
         label_pattern = gtk.Label(_("Pattern:"))
@@ -628,7 +634,7 @@ class CoverGloobusConfig(gtk.Window):
         label_pattern.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
         self.entry_pattern = gtk.Entry()
         self.entry_pattern.set_has_tooltip(True)
-        self.entry_pattern.set_text(self.config.get("Covers","pattern"))
+        self.entry_pattern.set_text(self.config.get("Covers","search_pattern"))
         box_pattern.pack_start(label_pattern, False)
         box_pattern.pack_start(self.entry_pattern)
         box.pack_start(box_pattern,False)
@@ -646,8 +652,8 @@ class CoverGloobusConfig(gtk.Window):
         label_covers.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
         self.entry_covers = gtk.combo_box_new_text()
         #self.entry_covers.set_has_tooltip(True)
-        covers = common.get_cover_engines()
-        current = self.config.get("Covers","name")
+        covers = sorted([k.__name__ for k in common.GenericCover.load()])
+        current = self.config.get("Covers","search_engine")
         for i in range(len(covers)):
             self.entry_covers.append_text(covers[i])
             if covers[i] == current:
@@ -683,14 +689,14 @@ class CoverGloobusConfig(gtk.Window):
         exec "from "+ current + " import *"
         exec "p_info = " + current + "Player.__desc__"
         self.entry_player.set_tooltip_text(p_info)
-        
+
         return box
 
     def make_Window(self):
         #table = gtk.Table(10, 2, True)
         #table.set_col_spacings(10)
         window_box = gtk.VBox()
-        
+
         LABEL_WIDTH = 140
         LABEL_HEIGHT = 30
 
@@ -778,7 +784,7 @@ class CoverGloobusConfig(gtk.Window):
                 c.debug("Active: " + theme.name)
 
         self.entry_theme.connect('changed', self.theme_changed)
-            
+
         box.pack_start(label,False)
         box.pack_start(self.entry_theme)
         theme_box.pack_start(box,False)
@@ -789,7 +795,7 @@ class CoverGloobusConfig(gtk.Window):
         align = gtk.Alignment(0.5, 0.5, 1, 1)
         align.add(self.image)
         theme_box.pack_start(align)
-        
+
         return theme_box
 
     def make_Lyrics(self):
@@ -805,7 +811,7 @@ class CoverGloobusConfig(gtk.Window):
         label.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
         self.entry_lyrics = gtk.combo_box_new_text()
         self.entry_lyrics.set_size_request(200,30)
-        engines = common.get_lyric_engines()
+        engines = sorted([k.__name__ for k in common.GenericLyric.load()])
         current = self.config.get("Lyrics","name")
         for i in range(len(engines)):
             self.entry_lyrics.append_text(engines[i])
@@ -815,7 +821,7 @@ class CoverGloobusConfig(gtk.Window):
         box.pack_start(label,False)
         box.pack_start(self.entry_lyrics)
         lyrics_box.pack_start(box,False)
-        
+
         #=================== TABS ================== #
         box = gtk.HBox()
         label = gtk.Label(_("Tab Engine:"))
@@ -823,7 +829,7 @@ class CoverGloobusConfig(gtk.Window):
         label.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
         self.entry_tabs = gtk.combo_box_new_text()
         self.entry_tabs.set_size_request(200,30)
-        engines = common.get_tab_engines()
+        engines = sorted([k.__name__ for k in common.GenericTab.load()])
         current = self.config.get("Tabs","name")
         for i in range(len(engines)):
             self.entry_tabs.append_text(engines[i])
@@ -872,12 +878,12 @@ class CoverGloobusConfig(gtk.Window):
         self.check_lyrics_cache = gtk.CheckButton(label=_("Cache lyrics/tabs"), use_underline=False)
         self.check_lyrics_cache.set_active(self.config.getboolean("Lyrics","cache"))
         lyrics_box.pack_start(self.check_lyrics_cache,False)
-        
+
         return lyrics_box
 
     def make_MPD(self):
         mpd_box = gtk.VBox()
-        
+
         LABEL_WIDTH = 140
         LABEL_HEIGHT = 30
 
@@ -920,7 +926,7 @@ class CoverGloobusConfig(gtk.Window):
         box.pack_start(label,False)
         box.pack_start(self.entry_mpd_path)
         mpd_box.pack_start(box,False)
-        
+
         return mpd_box
 
     # ====================================================================== #
@@ -929,10 +935,10 @@ class CoverGloobusConfig(gtk.Window):
         height = 250
         try:
             pic = gtk.gdk.pixbuf_new_from_file(
-                self.themes[self.entry_theme.get_active()].path + 
+                self.themes[self.entry_theme.get_active()].path +
                 "/screenshot.png")
         except:
-            pic = gtk.gdk.pixbuf_new_from_file(common.ABS_PATH + 
+            pic = gtk.gdk.pixbuf_new_from_file(common.ABS_PATH +
                 "/themes/noscreenshot.png")
 
         resize = False
@@ -969,7 +975,7 @@ class CoverGloobusConfig(gtk.Window):
         c.debug("Show status icon:" + str(int(self.check_status_icon.get_active())))
         c.debug("Show background:" + str(int(self.check_background.get_active())))
         c.debug("Background opacity:" + str(self.spin_opacity.get_value()))
-        
+
         # Theme
         self.config.set('Theme', 'name', self.themes[self.entry_theme.get_active()].name)
         self.config.set('Theme', 'path', self.themes[self.entry_theme.get_active()].path)
@@ -977,17 +983,18 @@ class CoverGloobusConfig(gtk.Window):
         self.config.set('Background', 'show', str(int(self.check_background.get_active())))
         self.config.set('Background', 'opacity', str(self.spin_opacity.get_value()))
 
-        # Covers 
+        # Covers
+        self.config.set('Covers', 'search_location', str(int(self.check_search_location.get_active())))
+        self.config.set('Covers', 'search_custom', str(int(self.check_search_custom.get_active())))
+        self.config.set('Covers', 'search_pattern', self.entry_pattern.get_text())
         self.config.set('Covers', 'download', str(int(self.check_coverload.get_active())))
-        self.config.set('Covers', 'name', self.entry_covers.get_active_text())
+        self.config.set('Covers', 'search_engine', self.entry_covers.get_active_text())
         self.config.set('Covers', 'try_all', str(int(self.check_covers_try_all.get_active())))
-        self.config.set('Covers', 'custom_pattern', str(int(self.check_custom_pattern.get_active())))
-        self.config.set('Covers', 'pattern', self.entry_pattern.get_text())
 
         # Misc
         self.config.set('Docky', 'value', str(int(self.check_docky.get_active())))
         self.config.set('StatusIcon', 'value', str(int(self.check_status_icon.get_active())))
-        
+
         # MPD
         self.config.set('MPD', 'host', self.entry_mpd_host.get_text())
         self.config.set('MPD', 'port', self.entry_mpd_port.get_text())
@@ -1011,7 +1018,7 @@ class CoverGloobusConfig(gtk.Window):
         self.config.set('Window', 'resize', str(int(self.spin_resize.get_value())))
 
         common.config_save(self.config)
-        
+
         if self._parent:
             self._parent.init()
             self.destroy()
@@ -1023,7 +1030,7 @@ class CoverGloobusConfig(gtk.Window):
             gtk.main_quit()
         else:
             self._parent.win.load_theme(self.src_theme)
-            self._parent.win.resize(self.src_resize)
+            self._parent.win.scale(self.src_resize)
             self.destroy()
 
     def window_resize(self, widget):
@@ -1031,9 +1038,10 @@ class CoverGloobusConfig(gtk.Window):
         self._parent.win.resize(percent)
 
     def theme_changed(self, widget):
-        self._parent.win.load_theme(self.themes[widget.get_active()].path)
-        self._parent.win.move(
-            int(self.entry_pos_x.get_text()),
-            int(self.entry_pos_y.get_text())
-        )
+        if self._parent:
+            self._parent.win.load_theme(self.themes[widget.get_active()].path)
+            self._parent.win.move(
+                int(self.entry_pos_x.get_text()),
+                int(self.entry_pos_y.get_text())
+            )
         self.spin_resize.set_value(100)

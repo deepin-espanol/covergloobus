@@ -18,21 +18,22 @@ import urllib
 import urllib2
 import re
 import string
+
 from common import c
+from common import GenericLyric
 
-
-class lyricsmirkforce():
+class lyricsmirkforce(GenericLyric):
     __name__ = 'lyrics.mirkforce'
     __version__ = '0.1.1'
     __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = 'API to load lyrics.mirkforce.net lyrics'
-    
+
     URL = ""
 
     def get_data( self , artist, song ):
         artist_name = self.prepare(artist, True)
         song_name = self.prepare(song)
-           
+
         self.URL = "http://lyrics.mirkforce.net/" + artist_name + "/" + song_name + ".txt"
         c.debug('lyrics.mirkforce URL: ' + self.URL)
         try:
@@ -40,8 +41,8 @@ class lyricsmirkforce():
             return web.read()
         except:
             return None
-        
-    
+
+
     #====================== PREPARE ================================#
     def prepare(self, str, artist=False):
         s = str.decode('utf-8')
@@ -53,8 +54,8 @@ class lyricsmirkforce():
         s = s.translate(string.maketrans('',''), string.punctuation + ' -')
         s = urllib.quote(s)
         return s
-        
-        
+
+
     #==================== GET WEBPAGE ============================= #
     def get_webpage(self):
         return self.URL

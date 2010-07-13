@@ -14,10 +14,17 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import dbus, gtk, os, urllib, re
-from gtk import gdk
+import dbus
+import gtk
+import os
+import urllib
+import re
 
-class GenericPlayer:
+from common import Track
+from common import c
+from common import _
+
+class GenericPlayer(object):
     """
     This class has the basic functions for the player,
     There are some of them that must be implemented for each SpecificPlayer,
@@ -28,29 +35,29 @@ class GenericPlayer:
     __version__     = '0.1'
     __author__         = 'BadChoice (guitarboy000@gmail.com), Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__         = 'A Generic API to a Music Player. All Players must extend this'
-    
-    ## This variable will be used to store the name of the playing song 
+
+    ## This variable will be used to store the name of the playing song
     ## <br><b>It has to be updated in the specificPlayer class </b>
     last_song = ""
-    
+
     active = False
     connected = False
-    
+
     # State handler callback, called when player is started, closed,
     # playing, paused or stopped.
     state_handler = None
 
     config = None
-    
+
     # main D-Bus interface object
     dbus = None
-    
+
     DBUS_NAME = None
     DBUS_OBJECT = None
 
     _last_cover = None
     _last_dirname = None
-    
+
     def __init__(self, d=None):
         """
             Initializes class, begins dbus listening if DBUS_NAME is provided
@@ -59,10 +66,10 @@ class GenericPlayer:
         if d:
             self.dbus = d
         if self.DBUS_NAME:
-            dbus.SessionBus().add_signal_receiver(self._dbus_handler, 
-                "NameOwnerChanged", 'org.freedesktop.DBus', 
+            dbus.SessionBus().add_signal_receiver(self._dbus_handler,
+                "NameOwnerChanged", 'org.freedesktop.DBus',
                 None, '/org/freedesktop/DBus')
-                
+
     def _dbus_handler(self, name, a=None, b=None):
         """
             Callback recieves dbus signal NameOwnerChanged, controls senders
@@ -73,7 +80,7 @@ class GenericPlayer:
                 self.state_handler(state='started')
             else:
                 self.state_handler(state='closed')
-    
+
     def close(self):
         """
             Disconnects player and stops listening dbus for NameOwnerChanged
@@ -81,10 +88,10 @@ class GenericPlayer:
         """
         self.disconnect()
         if self.DBUS_NAME:
-            dbus.SessionBus().remove_signal_receiver(self._dbus_handler, 
-                "NameOwnerChanged", 'org.freedesktop.DBus', 
+            dbus.SessionBus().remove_signal_receiver(self._dbus_handler,
+                "NameOwnerChanged", 'org.freedesktop.DBus',
                 None, '/org/freedesktop/DBus')
-    
+
     def set_handler(self, handler):
         """
             Sets state_handler callback, called by CoverGloobus class when
@@ -97,13 +104,13 @@ class GenericPlayer:
             Sets pointer to current CoverGloobus configuration
         """
         self.config = config
-        
+
     def search_cover(self, filename=False, data=False,unquote=True):
         """
             Generic cover searcher
-            
+
             @param filename: string, path of current playing song.
-            @param data: dictionary, info about current playing song, 
+            @param data: dictionary, info about current playing song,
                 should contain 'artist' and 'album' keys.
             @param unquote: boolean, True if filename is in percent_encoded
                 format.
@@ -131,15 +138,6 @@ class GenericPlayer:
             pass
         return ''
 
-    #def web_search_cover(self, data):
-    #    if self.config.getboolean("AmazonCovers", "value"):
-    #        g.debug("Try to download cover")
-    #        cover = WEBServices.amazon_download_cover(data['artist'],
-    #                self.track.album, g)
-	#			else:
-	#				g.debug("No download (in config)")
-	#				self.track.cover = ""
-        
     def get_player_name(self):
         """
             Return players name
@@ -163,56 +161,59 @@ class GenericPlayer:
             Return players authors
         """
         return self.__author__
-    
+
 # ============================== ABSTRACT PART =============================== #
-    
+
     def get_track(self, data=None):
         """
             Prepares a Track object with current playing song data
-            
+
             @param data: dictionary, contains info about current playing song.
                 optional
             @return: Track, object with current playing song data
         """
         pass
-    
+
     def is_active(self):
         """
             @return: boolean, True if player is running, False if not
         """
-        pass
-    
+        if self.DBUS_NAME in self.dbus.ListNames():
+            return True
+        else:
+            return False
+
     def connect(self):
         """
             Connects player
             @return: boolean, True if successful, False if not
         """
         pass
-        
+
     def disconnect(self):
         """
             Disconnects player
         """
         pass
-    
+
     def get_title(self):
         """
             @return: string, title of current playing song
         """
         pass
-    
+
     def get_album(self):
         """
             @return: string, album name of current playing song
         """
         pass
-    
+
     def get_artist(self):
         """
             @return: string, artist name of current playing song
         """
         pass
-    
+
     def get_rating(self):
         """
             @return: integer, [0-5] value, representing rating of current
@@ -250,7 +251,7 @@ class GenericPlayer:
         """
             Plays or pauses the player
         """
-        pass  
+        pass
 
     def next(self ,widget, event):
         """
@@ -267,4 +268,132 @@ class GenericPlayer:
 
     def set_rating(self, rating):
         pass
-    
+
+
+
+#=========================== MPRIS PLAYER =====================================#
+
+class MPRISPlayer(GenericPlayer):
+    DBUS_OBJECT = '/Player'
+
+    iface = None
+
+    def connect(self):
+        """
+            Connects player
+            @return: boolean, True if successful, False if not
+        """
+        session_bus = dbus.SessionBus()
+        obj = session_bus.get_object(self.DBUS_NAME, self.DBUS_OBJECT)
+        self.iface = dbus.Interface(obj,'org.freedesktop.MediaPlayer')
+        if not self.connected:
+            session_bus.add_signal_receiver(self.playing_changed_handler,
+                "StatusChange", 'org.freedesktop.MediaPlayer',
+                self.DBUS_NAME, self.DBUS_OBJECT)
+            session_bus.add_signal_receiver(self.song_changed_handler,
+                "TrackChange", 'org.freedesktop.MediaPlayer',
+                self.DBUS_NAME, self.DBUS_OBJECT)
+            self.connected = True
+        return True
+
+    def disconnect(self):
+        """
+            Disconnects player
+        """
+        if self.connected:
+            session_bus = dbus.SessionBus()
+            session_bus.remove_signal_receiver(self.playing_changed_handler,
+                "StatusChange", 'org.freedesktop.MediaPlayer',
+                self.DBUS_NAME, self.DBUS_OBJECT)
+            session_bus.remove_signal_receiver(self.song_changed_handler,
+                "TrackChange", 'org.freedesktop.MediaPlayer',
+                self.DBUS_NAME, self.DBUS_OBJECT)
+            self.connected = False
+
+    def get_state(self, data=None):
+        """
+            Returns players actual state.
+            @return: string - playing, paused, stopped
+        """
+        if not data:
+            data = self.iface.GetStatus()
+        return ('playing', 'paused', 'stopped')[data[0]]
+
+    def is_playing(self):
+        """
+            @return: boolean, True if player is playing, False if not
+        """
+        return self.iface.GetStatus()[0] == 0
+
+    def get_track(self, data=None):
+        """
+            Prepares a Track object with current playing song data
+
+            @param data: dictionary, contains info about current playing song.
+                optional
+            @return: Track, object with current playing song data
+        """
+        if not data:
+            data = self.iface.GetMetadata()
+
+        vals = ('title','album','artist', 'genre', 'year', 'tracknumber',
+            'location', 'arturl')
+        for key in [key for key in vals if key not in data]:
+            c.warning(self.__name__ + ': '+ key +' not found in current track')
+            data[key] = ''
+
+        track = Track(
+            title       = data['title'],
+            album       = data['album'],
+            artist      = data['artist'],
+            genre       = data['genre'],
+            year        = data['year'],
+            tracknumber = data['tracknumber'],
+            cover       = urllib.unquote(data['arturl'].encode('utf-8')),
+            location    = urllib.unquote(data['location'].encode('utf-8'))
+        )
+        if track.cover.startswith('file://'):
+            track.cover = track.cover[7:]
+        return track
+
+# ================================= CONTROLS ================================= #
+
+    def previous(self, widget, event):
+        """
+            Changes song to previous
+        """
+        if self.active:
+            self.iface.Prev()
+
+    def play(self, widget, event):
+        """
+            Plays or pauses the player
+        """
+        if self.active:
+            self.iface.Pause()
+
+    def next(self, widget, event):
+        """
+            Changes song to next
+        """
+        if self.active:
+            self.iface.Next()
+
+# ================================= HANDLERS ================================= #
+
+    def playing_changed_handler(self, message):
+        """
+            Handles StatusChanged dbus signal, calls state_handler()
+
+            @param message: list
+        """
+        self.state_handler(state=self.get_state(message))
+
+    def song_changed_handler(self, message):
+        """
+            Handles TrackChanged dbus signal, calls state_handler()
+
+            @param message: dictionary with current playing song stats
+        """
+        track = self.get_track(message)
+        self.state_handler(track=track)

@@ -14,10 +14,6 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-#todo:
-#   * Listen player improvement
-
-
 import cairo, gobject, gtk, glib, os.path, pango, rsvg, string, sys
 import common
 from xml.dom import minidom
@@ -25,36 +21,63 @@ from common import c
 from common import _
 
 class CoverGloobusUI(gtk.Window):
+    player = None
+    config = None
+
+    _pt = False
+    _px = 0
+    _py = 0
+
+    _images = []
+    _widgets = {}
+    _cover = None
+    _background = None
+    _loaded = False
+    _track = False
+
     def __init__(self, config):
         super(CoverGloobusUI,self).__init__()
         self.config = config
-        self.player = None
-        self._images = []
-        self._widgets = {}
-        self._cover = None
-        self._background = None
-        self._loaded = False
-        self._track = False
-        
-        self.connect("expose_event", self.expose_event)
+
         self.set_app_paintable(True)
         self.set_colormap( self.get_screen().get_rgba_colormap())
         self.set_icon_from_file(common.ICON_PATH)
-        self.set_property    ("skip-taskbar-hint", True)
-        self.set_property    ("skip-pager-hint", True)
         self.set_keep_below(True)
-        self.set_decorated(False)
         self.stick()
-        self.set_resizable(False)
         self.set_title('CoverGloobus')
-        self.connect("realize", self.realize_event)
-        self.show()
+        self.set_size_request(1,1)
 
-    def realize_event(self, widget):
-        # We need this for metacity to place window at startup at right place
-        # I don't know why, but this works
+        self.set_type_hint(gtk.gdk.WINDOW_TYPE_HINT_DOCK)
+
         self.move(self.config.getint("StartPosition","x"),
             self.config.getint("StartPosition","y"))
+
+        self.add_events(gtk.gdk.BUTTON_PRESS_MASK)
+        self.add_events(gtk.gdk.BUTTON_RELEASE_MASK)
+        self.add_events(gtk.gdk.POINTER_MOTION_MASK)
+
+        self.connect('button-press-event', self.button_press)
+        self.connect('button-release-event', self.button_release)
+        self.connect('motion-notify-event', self.motion_notify)
+        self.connect("expose_event", self.expose_event)
+
+        self.show()
+
+    def button_press(self, widget, event):
+        if event.button == 1 and not self.config.getboolean("DesktopStick", "value"):
+            self._pt = True
+            self._px, self._py = event.x, event.y
+        return False
+
+    def button_release(self, widget, event):
+        if event.button == 1:
+            self._pt = False
+        return False
+
+    def motion_notify(self, widget, event):
+        if self._pt:
+            self.move(int(event.x_root-self._px),int(event.y_root-self._py))
+        return False
 
     def load_theme(self, path):
         if path != self.path:
@@ -73,7 +96,7 @@ class CoverGloobusUI(gtk.Window):
                 self.load_xml(path + "/skin.xml")
         self.move(self.config.getint("StartPosition","x"),
             self.config.getint("StartPosition","y"))
-        
+
 
     def load_xml(self, filename):
         if self._loaded:
@@ -99,7 +122,7 @@ class CoverGloobusUI(gtk.Window):
             sys.exit(1)
         for domitem in skinobj.childNodes:
             if domitem.nodeType == 1:
-                type = domitem.nodeName                 
+                type = domitem.nodeName
                 item = False
                 if type == "image":
                     self.add_image(domitem)
@@ -132,7 +155,9 @@ class CoverGloobusUI(gtk.Window):
         self._loaded = False
 
     def _new_background(self):
-        self.set_size_request(self.width, self.height)
+        #self.set_size_request(self.width, self.height)
+        super(CoverGloobusUI,self).resize(self.width, self.height)
+        #self.resize(self.width, self.height)
         self._background = cairo.ImageSurface(cairo.FORMAT_ARGB32,
             self.width, self.height)
         self._draw_background()
@@ -146,7 +171,7 @@ class CoverGloobusUI(gtk.Window):
             self.draw_nice_background(cr,self.width,self.height)
         for i in self._images: i.draw(cr)
         self.queue_draw()
-    
+
 
     def expose_event(self, widget, event):
         cr = self.window.cairo_create()
@@ -164,11 +189,11 @@ class CoverGloobusUI(gtk.Window):
         x = 0
         y = 0
         r = 15
-        
+
         alpha = self.config.getfloat('Background', 'opacity')
         cr.set_operator(cairo.OPERATOR_OVER)
         cr.set_source_rgba (0, 0, 0, alpha)
-        
+
         cr.move_to  ( x+r,y )
         cr.line_to  ( x+w-r,y )
         cr.curve_to ( x+w-r,y,x+w,y,x+w,y+r )
@@ -180,13 +205,13 @@ class CoverGloobusUI(gtk.Window):
         cr.curve_to ( x,y+r,x,y,x+r,y)
         cr.fill     ( )
 
-    def resize(self, percent):
+    def scale(self, percent):
         if percent < 1:
             print 'too little percent'
             return
 
         min = 50
-            
+
         self.width  = int( self.src_width  / 100.0 * percent )
         self.height = int( self.src_height / 100.0 * percent )
         if self.width < min:
@@ -206,15 +231,16 @@ class CoverGloobusUI(gtk.Window):
             percent = float(self.height) / (self.src_height / 100.0)
             self.width = int( self.src_width / 100.0 * percent )
 
-        self.set_size_request(self.width, self.height)
-        
+        #self.set_size_request(self.width, self.height)
+        self.resize(self.width, self.height)
+
         for i in self._images:
             i.resize(percent)
 
         for w in self._widgets.itervalues():
             w.resize(percent)
             self.fixed.move(w, w.size.x, w.size.y)
-        
+
         self._new_background()
 
     def change_track(self, track):
@@ -225,10 +251,10 @@ class CoverGloobusUI(gtk.Window):
         for x in ('title', 'album', 'artist', 'genre', 'year', 'tracknumber'):
             if x in self._widgets:
                 self._widgets[x].set_text( str( getattr( track, x ) ) )
-        
+
         if 'rating' in self._widgets:
             self._widgets['rating'].set_rating(track.rating)
-        
+
 
     def change_state(self, state):
         if 'play' in self._widgets:
@@ -253,7 +279,7 @@ class CoverGloobusUI(gtk.Window):
             c.error('UI: bad button size values:'+str(x)+' '+str(y)+' '+str(w)+' '+str(h))
             sys.exit(1)
         size = Rectangle(x,y,w,h)
-        
+
         normal = self.path + "/" + domitem.getAttribute("src")
         hover = domitem.getAttribute("hover")
         if hover: hover = self.path + "/" + hover
@@ -296,17 +322,17 @@ class CoverGloobusUI(gtk.Window):
             print 'UI: images sizes are wrong'
 
         size = Rectangle(x,y,w,h)
-        
+
         if cover: src = None
         else: src  = self.path + '/' + domitem.getAttribute("src")
         img = Image(size, src)
 
         round = domitem.getAttribute("round")
         if round: img.set_round(int(round))
-        
+
         reflect = domitem.getAttribute("reflect")
         if reflect: img.set_reflection( Reflection( reflect ) )
-        
+
         mask = domitem.getAttribute("mask")
         if mask:
             mask = self.path + '/' + mask
@@ -382,13 +408,13 @@ class CoverGloobusUI(gtk.Window):
             sys.exit(1)
         size = Rectangle(x,y,w,h)
         text = Text(size)
-        
+
         font = domitem.getAttribute("font")
         if font: text.set_font(pango.FontDescription(font))
-        
+
         color = domitem.getAttribute("color")
         if color: text.set_color(self.get_rgba(color))
-        
+
         shadowcolor = domitem.getAttribute("shadowcolor")
         if shadowcolor:
             shadowcolor = self.get_rgba(shadowcolor)
@@ -413,9 +439,9 @@ class CoverGloobusUI(gtk.Window):
         valign = domitem.getAttribute("valign")
         if not valign: valign = 'top'
         text.set_valign(valign)
-        
+
         text.set_wrap(domitem.getAttribute("wrap") == 'yes')
-        
+
         self._widgets[type] = text
 
     def get_rgba(self, color):
@@ -482,7 +508,7 @@ class Text(gtk.EventBox):
         self.shadow_x = x
         self.shadow_y = y
 
-    def set_align(self, align):      
+    def set_align(self, align):
         if align == 'left':
             self.align = pango.ALIGN_LEFT
         elif align == 'center':
@@ -517,7 +543,7 @@ class Text(gtk.EventBox):
             if len(text) > self.maxchars:
                 text = text[:self.maxchars] + '...'
             text = text.encode('utf-8')
-        
+
         self.layout.set_text(text)
         ext = self.layout.get_pixel_extents()
         w = ext[1][0] + ext[1][2]
@@ -535,7 +561,7 @@ class Text(gtk.EventBox):
             y = (self.size.height - h)/2
         elif self.valign == 'bottom':
             y = self.size.height - h
-        
+
         if not self.size.src.height:
             self.size.height = h
             self.set_size_request(self.size.width, self.size.height)
@@ -669,7 +695,7 @@ class PlayButton(PlayerButton):
         self.set_size_request(self.size.width, self.size.height)
         for e in self.imgs:
             if e: e.resize(percent, False)
-        
+
 # =============================== RATING WIDGET ============================== #
 
 class Rating(gtk.EventBox):
@@ -687,20 +713,20 @@ class Rating(gtk.EventBox):
         self.number = number
         self.rating = rating
         self.src_rating = rating
-        
+
         self.star = Image(size, src_star)
         self.nostar = Image(size, src_nostar)
-        
+
         if src_hover:
             self.hover = Image(size, src_hover)
         else:
             self.hover = None
-        
+
         if src_pressed:
             self.pressed = Image(size, src_pressed)
         else:
             self.pressed = None
-            
+
         self.current = self.star
 
         self.hovered = False
@@ -763,7 +789,7 @@ class Rating(gtk.EventBox):
 
     def get_width(self):
         pass
-        
+
     def get_height(self):
         pass
 
@@ -778,7 +804,7 @@ class Rating(gtk.EventBox):
         self.nostar.resize(percent, False)
         if self.hover: self.hover.resize(percent, False)
         if self.pressed: self.pressed.resize(percent, False)
-        
+
         self.w = self.get_width()
         self.h = self.get_height()
         self.set_size_request(self.w, self.h)
@@ -801,7 +827,7 @@ class RatingH(Rating):
     def get_width(self):
         return (self.size.width * self.number) + (self.spacing * (
             self.number-1))
-        
+
     def get_height(self):
         if self.reflect:
             return self.size.height + self.reflect.gap + self.reflect.height
@@ -843,7 +869,7 @@ class RatingV(Rating):
 
     def get_width(self):
         return self.size.width
-        
+
     def get_height(self):
         if self.reflect:
             return (self.size.height * self.number) + (self.spacing * (
@@ -902,7 +928,7 @@ class Image(object):
                 width, height = self.source.get_dimension_data()[:2]
                 self.size.set_width(width)
                 self.size.set_height(height)
-                
+
         else:
             try:
                 self.source = gtk.gdk.pixbuf_new_from_file(src)
@@ -961,14 +987,14 @@ class Image(object):
     def draw(self,ctx, x=None, y=None, ref=True):
         if not self.surface:
             return
-    
+
         if x is None:
             x = self.size.x
         if y is None:
             y = self.size.y
         if not self.surface:
             return
-        
+
         ctx.save()
         ctx.translate(float(x), float(y))
         if self.round:
@@ -976,7 +1002,7 @@ class Image(object):
         ctx.set_source_surface(self.surface)
         ctx.paint_with_alpha(self.opacity)
         ctx.restore()
-        
+
         if ref and self.reflect:
             ctx.save()
             x = float(x)
@@ -1057,7 +1083,7 @@ class Rectangle(gtk.gdk.Rectangle):
     def set_y(self, y):
         self.y = y
         self.src.y = y
-    
+
     def set_width(self, width):
         self.width = width
         self.src.width = width

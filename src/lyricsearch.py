@@ -30,6 +30,8 @@ import widgets
 
 from common import c
 from common import _
+from common import GenericLyric
+from common import GenericTab
 from widgets import LyricWindow
 
 gobject.threads_init()
@@ -58,17 +60,12 @@ class LyricSearch:
             Loads all installed lyrics and tabs engines
         """
         c.debug('LYRICS: loading engines')
-        lyric_engines = common.get_lyric_engines()
-        for name in lyric_engines:
-            exec "from " + name + " import *"
-            exec "engine = " + name + "()"
-            self.lyric_engines[name] = engine
 
-        tab_engines = common.get_tab_engines()
-        for name in tab_engines:
-            exec "from " + name + " import *"
-            exec "engine = " + name + "()"
-            self.tab_engines[name] = engine
+        for klass in GenericLyric.load():
+            self.lyric_engines[klass.__name__] = klass()
+
+        for klass in GenericTab.load():
+            self.tab_engines[klass.__name__] = klass()
 
     # ============================ PUBLIC METHODS =========================== #
 
@@ -153,7 +150,7 @@ class LyricSearch:
             window.set_title(_('CoverGloobus Tabs'))
             engines = self.tab_engines
             source = self.tabs_source
-        
+
         if track.title != '' and track.artist != '':
             window.set_text(_('Searching ...'), common.GLOOBUS_URL)
             loader = LyricLoader(track,window, engines,
@@ -223,8 +220,8 @@ class LyricLoader(threading.Thread):
                 c.debug('LYRICS: got an exception - ' + str(type(e)) + ', '
                     + str(e))
                 url = self.engines[self.source].get_webpage()
-                
-        
+
+
         if not text and self.try_all:
             self.check_load()
             for name, engine in self.engines.items():
@@ -247,7 +244,7 @@ class LyricLoader(threading.Thread):
             text = self.not_found
         elif not self._cached:
             self.save_cache(text, url, self.source)
-        
+
         self.check_load()
         gobject.idle_add(self.window.set_text, text, url)
         c.debug('LYRIC: thread ' + str(self._num) + ' end')

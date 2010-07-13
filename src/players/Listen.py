@@ -24,33 +24,27 @@ class ListenPlayer(GenericPlayer):
     __version__ = '0.0'
     __author__ = 'Kamencesc <kamencesc@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Listen music player plugin')
-    
+
     DBUS_NAME   = 'org.gnome.Listen'
     DBUS_OBJECT = '/org/gnome/listen'
-    
+
     dbus_object = None
     timeout_id = None
-
-    def is_active(self):
-        if self.DBUS_NAME in self.dbus.ListNames():
-            return True
-        else:
-            return False
 
     def connect(self):                        #Connect with dbus
         self.session_bus = dbus.SessionBus()
         self.dbus_object = self.session_bus.get_object(self.DBUS_NAME, self.DBUS_OBJECT)
         self.timeout_id = gobject.timeout_add(2000, self.check_new_song)
         return True
-        
+
     def disconnect(self):
         if self.timeout_id:
             gobject.source_remove(self.timeout_id)
-            
+
     def check_new_song(self):
         self.state_handler(track=True)
         return True
-    
+
     def get_title(self):
         try:
             title = self.dbus_object.get_title()
@@ -59,7 +53,7 @@ class ListenPlayer(GenericPlayer):
         except:
             pass
         return ""
-    
+
     def get_album(self):
         try:
             album = self.dbus_object.get_album()
@@ -68,7 +62,7 @@ class ListenPlayer(GenericPlayer):
         except:
             pass
         return ""
-        
+
     def get_artist(self):
         try:
             artist = self.dbus_object.get_artist()
@@ -80,10 +74,6 @@ class ListenPlayer(GenericPlayer):
 
     def get_cover_path(self,data=None):
         try:
-            uri = self.dbus_object.get_uri()
-            cover = self.search_cover(uri, data)
-            if cover:
-                return cover
             return self.dbus_object.get_cover_path()
         except:
             return ''
@@ -97,7 +87,7 @@ class ListenPlayer(GenericPlayer):
             return 'playing'
         else:
             return 'paused'
-    
+
     def is_playing(self):
         try:
             return self.dbus_object.playing()
@@ -106,16 +96,16 @@ class ListenPlayer(GenericPlayer):
 
     def previous(self, widget, event):
         if self.active:
-            self.dbus_object.previous()    
+            self.dbus_object.previous()
 
     def play(self, widget, event):
         if self.active:
             self.dbus_object.play_pause()
-        
+
     def next(self, widget, event):
         if self.active:
             self.dbus_object.next()
-    
+
     def get_track(self):
         data = {
             'title' : self.get_title(),

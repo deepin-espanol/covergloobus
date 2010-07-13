@@ -18,20 +18,22 @@ import urllib
 import urllib2
 import re
 import string
-from common import c
 
-class lyricsplugin():
+from common import c
+from common import GenericLyric
+
+class lyricsplugin(GenericLyric):
     __name__ = 'lyricsplugin.com'
     __version__ = '0.1'
     __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = 'API to load lyrics.mirkforce.net lyrics'
-    
+
     URL = ""
 
     def get_data( self , artist, song ):
         artist_name = self.prepare(artist,True)
         song_name = self.prepare(song)
-           
+
         self.URL = "http://www.lyricsplugin.com/wmplayer03/plugin/?artist=" + artist_name + "&title=" + song_name
         c.debug('lyricsplugin URL: ' + self.URL)
         try:
@@ -51,9 +53,9 @@ class lyricsplugin():
         except:
             pass
         return None
-        
-        
-    
+
+
+
     #====================== PREPARE ================================#
     def prepare(self, str, artist=False):
         s = str.decode('utf-8')
@@ -62,8 +64,8 @@ class lyricsplugin():
         s = s.encode('utf-8')
         s = urllib.quote(s)
         return s
-        
-        
+
+
     #==================== GET WEBPAGE ============================= #
     def get_webpage(self):
         return self.URL

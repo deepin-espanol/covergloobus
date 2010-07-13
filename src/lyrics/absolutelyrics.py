@@ -17,9 +17,9 @@
 import urllib
 import re
 from common import c
+from common import GenericLyric
 
-
-class absolutelyrics():
+class absolutelyrics(GenericLyric):
 
     __name__ = 'AbsoluteLyrics'
     __version__ = '0.1.1'
@@ -27,10 +27,10 @@ class absolutelyrics():
     __desc__ = 'API to load AbsoluteLyrics.com lyrics'
 
     URL = ''
-    
+
     def get_data(self, artist, song):
         return self.get_lyrics(artist, song)
-    
+
     def get_data( self , artist, song ):
         artist_name = artist.replace(" ","_")
         artist_name = urllib.quote(artist_name.encode('utf-8'))
@@ -40,19 +40,19 @@ class absolutelyrics():
         c.debug('AbsoluteLyrics URL: ' + self.URL)
         web = urllib.urlopen(self.URL)
         web_code = web.read()
-        
+
         #print web_code
-        
+
         regexp = re.compile ('<div id="realText">(.*)</p></div>',re.DOTALL)
         m = re.search(regexp, web_code)
-        
+
         #print "===================================\n\n\n"
         #print m
-        
-        if m:        
+
+        if m:
             lyric = m.group(1).replace("<br />", "\n")
             lyric = re.sub('</p>\s?<p.+?>','\n\n', lyric)
-            #print lyric        
+            #print lyric
             self.song = unicode.encode(song) +"\n" + unicode.encode(artist) + "\n\n" + lyric
             lyric = re.sub('</?.+?>', '', lyric)
             return lyric
