@@ -136,7 +136,7 @@ def get_players():
 
 class Track(object):
     def __init__(self, title='', album='',artist='',rating='0',cover='',
-        genre='', year='0', tracknumber='0', location=''):
+        genre='', year='0', tracknumber='0', location='', lenght=''):
         self.title = title
         self.album = album
         self.artist = artist
@@ -157,6 +157,10 @@ class Track(object):
             self.tracknumber = int(tracknumber)
         except:
             self.tracknumber = 0
+        try:
+            self.length = int(length)
+        except:
+            self.length = 0
 
     def __str__(self):
         return self.artist + ', ' + self.title + ', ' + self.album + ', ' + str(self.rating) + ', ' + self.cover + ', ' + self.genre

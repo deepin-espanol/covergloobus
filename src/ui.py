@@ -29,11 +29,15 @@ class CoverGloobusUI(gtk.Window):
     _py = 0
 
     _images = []
+    _timers = []
     _widgets = {}
     _cover = None
     _background = None
     _loaded = False
     _track = False
+
+    _time = -1
+    _timer_id = 0
 
     def __init__(self, config):
         super(CoverGloobusUI,self).__init__()
@@ -132,7 +136,7 @@ class CoverGloobusUI(gtk.Window):
                     self.add_rating(domitem)
                 elif type in ('titlename', 'artistname', 'albumname'):
                     self.add_text(domitem,type[:-4])
-                elif type in ('genre', 'tracknumber', 'year'):
+                elif type in ('genre', 'tracknumber', 'year', 'length', 'time'):
                     self.add_text(domitem,type)
                 elif type == "playercontrols":
                     for item in domitem.childNodes:
@@ -150,9 +154,13 @@ class CoverGloobusUI(gtk.Window):
     def _unload(self):
         self.fixed.destroy()
         self._images = []
+        self._timers = []
         self._widgets = {}
         self._cover = None
         self._loaded = False
+        if self._timer_id:
+            gobject.source_remove(self._timer_id)
+            self._timer_id = 0
 
     def _new_background(self):
         #self.set_size_request(self.width, self.height)
@@ -251,6 +259,8 @@ class CoverGloobusUI(gtk.Window):
         for x in ('title', 'album', 'artist', 'genre', 'year', 'tracknumber'):
             if x in self._widgets:
                 self._widgets[x].set_text( str( getattr( track, x ) ) )
+        if 'length' in self._widgets:
+            self._widgets['length'].set_time(track.length)
 
         if 'rating' in self._widgets:
             self._widgets['rating'].set_rating(track.rating)
@@ -407,7 +417,19 @@ class CoverGloobusUI(gtk.Window):
             c.error('UI: bad text size values:'+str(x)+' '+str(y)+' '+str(w)+' '+str(h))
             sys.exit(1)
         size = Rectangle(x,y,w,h)
-        text = Text(size)
+
+        if type == 'time':
+            text = Timer(size)
+            self._timers.append(text)
+            if not self._timer_id and self.player:
+                if 'time' in self.player.capabilities:
+                    self._timer_id = gobject.timeout_add(500, self.update_timers)
+        elif type == 'length':
+            text = Timer(size)
+            #self._widgets['length'] = text
+        else:
+            text = Text(size)
+        self._widgets[type] = text
 
         font = domitem.getAttribute("font")
         if font: text.set_font(pango.FontDescription(font))
@@ -442,8 +464,6 @@ class CoverGloobusUI(gtk.Window):
 
         text.set_wrap(domitem.getAttribute("wrap") == 'yes')
 
-        self._widgets[type] = text
-
     def get_rgba(self, color):
         if not color: return (1,1,1,1)
         return (
@@ -455,6 +475,14 @@ class CoverGloobusUI(gtk.Window):
 
     def set_player(self, player):
         self.player = player
+        if len(self._timers) > 0:
+            if not self._timer_id and 'time' in player.capabilities:
+                self._timer_id = gobject.timeout_add(500, self.update_timers)
+            elif self._timer_id and 'time' not in player.capabilities:
+                gobject.source_remove(self._timer_id)
+                self._timer_id = 0
+                for timer in self._timers:
+                    timer.set_time(0)
 
     def button_clicked(self, widget, event, button):
         if self.player:
@@ -470,6 +498,15 @@ class CoverGloobusUI(gtk.Window):
         if self.player and self.player.can_set_rating():
             c.debug('UI: setting rating to ' + str(rating))
             self.player.set_rating(rating)
+
+    def update_timers(self):
+        time = self.player.get_position()
+        if self._time != time:
+            print 'time: %d' %(time,)
+            for timer in self._timers:
+                timer.set_time(time)
+            self._time = time
+        return True
 
 class Text(gtk.EventBox):
     def __init__(self, size, text=''):
@@ -598,6 +635,10 @@ class Text(gtk.EventBox):
             self.layout.set_width(self.size.width * pango.SCALE)
         self.set_text(self.layout.get_text())
         self.set_size_request(self.size.width, self.size.height)
+
+class Timer(Text):
+    def set_time(self, time):
+        self.set_text('%02d:%02d' % (time/60, time%60))
 
 class PlayerButton(gtk.EventBox):
     def __init__(self,size,normal,hover=None,pressed=None):

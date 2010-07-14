@@ -55,6 +55,8 @@ class GenericPlayer(object):
     DBUS_NAME = None
     DBUS_OBJECT = None
 
+    capabilities = ()
+
     _last_cover = None
     _last_dirname = None
 
@@ -269,12 +271,20 @@ class GenericPlayer(object):
     def set_rating(self, rating):
         pass
 
+    def get_position(self):
+        pass
+
+    def set_position(self, time):
+        pass
+
 
 
 #=========================== MPRIS PLAYER =====================================#
 
 class MPRISPlayer(GenericPlayer):
     DBUS_OBJECT = '/Player'
+
+    capabilities = ('rating', 'time', 'seek')
 
     iface = None
 
@@ -352,9 +362,29 @@ class MPRISPlayer(GenericPlayer):
             cover       = urllib.unquote(data['arturl'].encode('utf-8')),
             location    = urllib.unquote(data['location'].encode('utf-8'))
         )
+        try:
+            track.length = int(data['time'])
+        except:
+            try:
+                track.length = int(data['mtime']) / 1000
+            except:
+                pass
+
         if track.cover.startswith('file://'):
             track.cover = track.cover[7:]
         return track
+
+    def get_position(self):
+        try:
+            return self.iface.PositionGet() / 1000
+        except:
+            return 0
+
+    def set_position(self, time):
+        try:
+            self.iface.PositionSet(time*1000)
+        except:
+            pass
 
 # ================================= CONTROLS ================================= #
 
