@@ -89,7 +89,6 @@ class CoverSearch:
             if cover:
                 return cover
             if self._engine:
-                print self._engine
                 if self.downloading.count((track.artist, track.album)) > 0:
                     c.debug("Already downloading this cover")
                 else:
@@ -104,9 +103,11 @@ class CoverSearch:
             path = path[7:]
         path = os.path.dirname(path)
         if track.artist and track.album:
-            pattern = '^(folder|cover|front|album|albumart|{0} - {1})\.(jpg|jpeg|png|gif)$'.format(track.artist, track.album)
+            pattern = '^(folder|cover|front|album|albumart|{0} - {1})\.'\
+                '(jpg|jpeg|png|gif)$'.format(re.escape(track.artist),
+                                             re.escape(track.album))
         else:
-            pattern = '^(folder|cover|front|album|albumart\.(jpg|jpeg|png|gif)$'
+            pattern ='^(folder|cover|front|album|albumart)\.(jpg|jpeg|png|gif)$'
         reg = re.compile(pattern, re.I)
         for file in os.listdir(path):
             if reg.match(file):

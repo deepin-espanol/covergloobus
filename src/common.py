@@ -306,13 +306,9 @@ for a in sys.argv:
         c.debug('Installed themes:')
         for theme in get_themes():
             print theme, ',',
-        print '\n',
+        print '\n'
         c.debug('Installed players:')
         print get_players()
-        c.debug('Installed lyrics search engines:')
-        print get_lyric_engines()
-        c.debug('Installed tabs search engines:')
-        print get_tab_engines()
 
 c.debug("Prefix: " + config.prefix)
 #c.debug(config.prefix+'/share/locale/')

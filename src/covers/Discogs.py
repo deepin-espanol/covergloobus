@@ -42,7 +42,7 @@ class Discogs(GenericCover):
 					except:
 						cover = None
 					if cover:
-						print url
+						#print url
 						os.write(fd, cover)
 						ext = '.jpg'
 						i = url.rfind('.')
