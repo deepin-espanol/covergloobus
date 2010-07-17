@@ -34,6 +34,7 @@ AC_CONFIG_FILES([ po/Makefile.in
 	src/lyrics/Makefile
 	src/covers/Makefile
 	src/tabs/Makefile
+	src/widgets/Makefile
 	data/Makefile
 	data/themes/Makefile
 	data/themes/45Controls/Makefile
