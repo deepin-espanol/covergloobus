@@ -26,13 +26,12 @@ import sys
 import threading
 
 import common
-import widgets
 
 from common import c
 from common import _
 from common import GenericLyric
 from common import GenericTab
-from widgets import LyricWindow
+from widgets.window import LyricWindow
 
 gobject.threads_init()
 

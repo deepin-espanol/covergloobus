@@ -24,32 +24,34 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
+import ConfigParser
+import dbus
+import os
 import sys
-import gobject
-import pango
+
 import pygtk
 pygtk.require('2.0')
-import gtk
+
 import cairo
-import ConfigParser
-import os
-import dbus
+import gobject
+import gtk
+import pango
+
 from dbus.mainloop.glib import DBusGMainLoop
 
+import common
 import config
+import docky
+import ui
 import WEBServices
 
-import docky
-#from docky import *
-from about import *
-from lyricsearch import LyricSearch
-from coversearch import CoverSearch
-
-import common
 from common import c
 from common import _
-import widgets
-import ui
+from coversearch import CoverSearch
+from lyricsearch import LyricSearch
+from widgets.configuration import CoverGloobusConfig
+from widgets.about import AboutGloobus
+from widgets.window import CoverWindow
 
 if gtk.pygtk_version < (2,10,0):
     c.error("PyGtk 2.10.0 or later required")
@@ -222,7 +224,7 @@ class CoverGloobus:
         c.debug("Button Pressed: " + str(event.button))
         if event.button == 1 and event.type == gtk.gdk._2BUTTON_PRESS:
             if self.track.cover:
-                widgets.CoverWindow(self.track)
+                CoverWindow(self.track)
         elif event.button == 2:
             self.lyrics.load_lyrics(self.track)
         elif event.button == 3:
@@ -300,7 +302,7 @@ class CoverGloobus:
         c.debug("MENU OPTION: configure")
         if not self.conf_window:
             self.update_config()
-            self.conf_window = widgets.CoverGloobusConfig(self)
+            self.conf_window = CoverGloobusConfig(self)
             self.conf_window.connect('destroy', self.clear_conf_window)
         else:
             c.warning(_('Configuration already running'))
@@ -337,8 +339,9 @@ class CoverGloobus:
 
     def menu_option_about(self,widget,event):
         c.debug("MENU OPTION: about")
-        a = about()
-        a.create()
+        a = AboutGloobus()
+        a.run()
+        a.destroy()
 
     def menu_option_quit(self,widget,event):
         c.debug("MENU OPTION: quit")

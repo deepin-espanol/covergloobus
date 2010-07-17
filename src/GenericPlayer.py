@@ -65,6 +65,7 @@ class GenericPlayer(object):
             Initializes class, begins dbus listening if DBUS_NAME is provided
             @param d: dbus.Interface
         """
+        super(GenericPlayer, self).__init__()
         if d:
             self.dbus = d
         if self.DBUS_NAME:

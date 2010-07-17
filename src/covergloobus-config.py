@@ -8,7 +8,7 @@
 # - Webpage: http://launchpad.net/covergloobus
 # - Blog:     http://gloobus.wordpress.com
 # - Donate:  guitarboy000@gmail.com via PayPal
-# 
+#
 # TODO:
 #This program is free software; you can redistribute it and/or
 #modify it under the terms of the GNU General Public License
@@ -26,8 +26,8 @@
 
 import gtk
 import common
-import widgets
+from widgets.configuration import CoverGloobusConfig
 
 if __name__ == "__main__":
-    widgets.CoverGloobusConfig()
+    CoverGloobusConfig()
     gtk.main()

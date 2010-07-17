@@ -24,7 +24,6 @@ import urllib2
 import re
 
 import common
-import widgets
 
 from common import c
 from common import _
