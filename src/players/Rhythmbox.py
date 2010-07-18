@@ -31,10 +31,13 @@ class RhythmboxPlayer(GenericPlayer):
     __author__ = 'BadChoice <guitarboy000@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Rythmbox music player plugin')
 
+    capabilities = ('rating', 'time')
+
     DBUS_NAME   = 'org.gnome.Rhythmbox'
     DBUS_OBJECT = '/org/gnome/Rhythmbox/Player'
     playerAPI = None
     shellAPI  = None
+    time = 0
 
     def is_active(self):
         """
@@ -57,12 +60,16 @@ class RhythmboxPlayer(GenericPlayer):
             '/org/gnome/Rhythmbox/Shell')
         self.playerAPI = dbus.Interface(proxy_obj1, self.DBUS_NAME+".Player")
         self.shellAPI = dbus.Interface(proxy_obj2, self.DBUS_NAME+".Shell")
+        self.time = self.playerAPI.getElapsed()
         if not self.connected:
             dbus.SessionBus().add_signal_receiver(self.playing_changed_handler,
                 "playingChanged", 'org.gnome.Rhythmbox.Player',
                 'org.gnome.Rhythmbox', '/org/gnome/Rhythmbox/Player')
             dbus.SessionBus().add_signal_receiver(self.song_changed_handler,
                 "playingUriChanged", 'org.gnome.Rhythmbox.Player',
+                'org.gnome.Rhythmbox', '/org/gnome/Rhythmbox/Player')
+            dbus.SessionBus().add_signal_receiver(self.time_changed_handler,
+                "elapsedChanged", 'org.gnome.Rhythmbox.Player',
                 'org.gnome.Rhythmbox', '/org/gnome/Rhythmbox/Player')
             self.connected = True
         return True
@@ -77,6 +84,9 @@ class RhythmboxPlayer(GenericPlayer):
                 'org.gnome.Rhythmbox', '/org/gnome/Rhythmbox/Player')
             dbus.SessionBus().remove_signal_receiver(self.song_changed_handler,
                 "playingUriChanged", 'org.gnome.Rhythmbox.Player',
+                'org.gnome.Rhythmbox', '/org/gnome/Rhythmbox/Player')
+            dbus.SessionBus().remove_signal_receiver(self.time_changed_handler,
+                "elapsedChanged", 'org.gnome.Rhythmbox.Player',
                 'org.gnome.Rhythmbox', '/org/gnome/Rhythmbox/Player')
             self.connected = False
 
@@ -221,7 +231,8 @@ class RhythmboxPlayer(GenericPlayer):
             year   = data['year'],
             tracknumber = data['track-number'],
             location    = urllib.unquote(data['location'].encode('utf-8')),
-            cover       = self.get_cover_path(data))
+            cover       = self.get_cover_path(data),
+            length = data['duration'])
         return track
 
     def can_set_rating(self):
@@ -235,6 +246,12 @@ class RhythmboxPlayer(GenericPlayer):
         if 0 <= rating and rating <= 5:
             self.shellAPI.setSongProperty(self.playerAPI.getPlayingUri(),
                 "rating", dbus.Double(float(rating)))
+
+    def get_position(self):
+        return self.time
+
+    def set_position(self, time):
+        self.playerAPI.setElapsed(time)
 
 # ================================= HANDLERS ================================= #
 
@@ -257,3 +274,6 @@ class RhythmboxPlayer(GenericPlayer):
         """
         track = self.get_track()
         self.state_handler(track=track)
+
+    def time_changed_handler(self, time):
+        self.time = int(time)

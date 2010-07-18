@@ -57,9 +57,6 @@ if gtk.pygtk_version < (2,10,0):
     c.error("PyGtk 2.10.0 or later required")
     raise SystemExit
 
-#=============================================================================#
-#=                       COVER GLOOBUS MAIN CLASS                           ==#
-#=============================================================================#
 class CoverGloobus:
     config       = None
     conf_window  = None
@@ -72,6 +69,9 @@ class CoverGloobus:
     statusIcon   = None
     track        = None
     win          = None
+    time         = 0
+    timer_id     = None
+    timers       = []
 
     #docky_show = None
 
@@ -115,6 +115,13 @@ class CoverGloobus:
         self.show_status_icon()
         #self.win.queue_draw()
         c.debug('Init done')
+        if 'time' in self.player.capabilities and len(self.timers) > 0:
+            if not self.timer_id:
+                self.timer_id = gobject.timeout_add(500, self.update_time)
+                self.update_time
+        elif self.timer_id:
+                gobject.source_remove(self.timer_id)
+                self.timer_id = None
 
     # ============================== INIT DBUS ============================== #
     def init_dbus(self):
@@ -159,10 +166,13 @@ class CoverGloobus:
                 self.dockyManager = docky.get_item(self)
                 if self.dockyManager:
                     self.dockyManager.connect()
+                    if self.config.getboolean("Docky","show_time"):
+                        self.add_timer(self.dockyManager.set_time)
         else:
             if self.dockyManager:
                 self.dockyManager.disconnect()
                 self.dockyManager = None
+                self.remove_timer(self.dockyManager.set_time)
 
     # ============================== INIT LYRICS ============================ #
     def init_lyrics(self):
@@ -414,6 +424,8 @@ class CoverGloobus:
                 if self.player.active:
                     gobject.timeout_add(200, self.check_song)
                     self.player.active = False
+                    if self.dockyManager:
+                        self.dockyManager.reset()
             elif state == 'playing':
                 if self.track.title == '':
                     self.check_song()
@@ -432,10 +444,27 @@ class CoverGloobus:
             else:
                 self.check_song()
 
+    def add_timer(self, timer):
+        if self.timers.count(timer) == 0:
+            self.timers.append(timer)
+
+    def remove_timer(self, timer):
+        if self.timers.count(timer) > 0:
+            self.timers.remove(timer)
+
+    def update_time(self):
+        time = self.player.get_position()
+        if self.time != time:
+            print 'time: %d' %(time,)
+            for timer in self.timers:
+                timer(time)
+            self.time = time
+        return True
+
 if __name__ == '__main__':
     pid = common.get_pid()
     if pid:
         c.warning('CoverGloobus already running.')
         sys.exit(1)
-    cg = CoverGloobus()
-    sys.exit(cg.main())
+    common.cg = CoverGloobus()
+    sys.exit(common.cg.main())

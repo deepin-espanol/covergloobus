@@ -110,6 +110,7 @@ def docky_old_get_async(cg, iface, win):
         item.win = win
         item.connect()
         cg.dockyManager = item
+        cg.add_timer(item.set_time)
         os.system('notify-send --icon="%s" "%s"' % (common.ICON_PATH,
             _(INSTALL_MESSAGE)))
     else:
@@ -180,6 +181,7 @@ class DockItem(object):
         try:
             self.iface.UpdateDockItem({'icon-file': ''})
             self.iface.UpdateDockItem({'tooltip': ''})
+            self.iface.UpdateDockItem({'badge': ''})
             for k,v in self.ids.iteritems():
                 self.iface.RemoveMenuItem(k)
         except:
@@ -188,6 +190,13 @@ class DockItem(object):
     def set_title(self, title):
         try:
             self.iface.UpdateDockItem({'tooltip': title})
+        except:
+            pass #TODO: check if docky is active a reconnect
+
+    def set_time(self, time):
+        try:
+            self.iface.UpdateDockItem(
+                { 'badge': '%02d:%02d' % (time/60, time%60) })
         except:
             pass #TODO: check if docky is active a reconnect
 

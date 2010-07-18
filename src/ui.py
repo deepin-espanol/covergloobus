@@ -15,14 +15,17 @@
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 import cairo, gobject, gtk, glib, os.path, pango, rsvg, string, sys
-import common
+
 from xml.dom import minidom
+
+import common
+
 from common import c
 from common import _
-
 from widgets.button import PlayerButton, PlayButton
 from widgets.image import Image
 from widgets.rating import RatingH, RatingV
+from widgets.seekbar import Seekbar
 from widgets.text import Text, Timer
 from widgets import Rectangle, Reflection
 
@@ -41,9 +44,6 @@ class CoverGloobusUI(gtk.Window):
     _background = None
     _loaded = False
     _track = False
-
-    _time = -1
-    _timer_id = 0
 
     def __init__(self, config):
         super(CoverGloobusUI,self).__init__()
@@ -148,6 +148,8 @@ class CoverGloobusUI(gtk.Window):
                     for item in domitem.childNodes:
                         if item.nodeType == 1:
                             self.add_button(item)
+                elif type == 'seekbar':
+                    self.add_seekbar(domitem)
         if self._track:
             self.change_track(self._track)
         self._new_background()
@@ -160,13 +162,12 @@ class CoverGloobusUI(gtk.Window):
     def _unload(self):
         self.fixed.destroy()
         self._images = []
+        for timer in self._timers:
+            common.cg.remove_timer(timer.set_time)
         self._timers = []
         self._widgets = {}
         self._cover = None
         self._loaded = False
-        if self._timer_id:
-            gobject.source_remove(self._timer_id)
-            self._timer_id = 0
 
     def _new_background(self):
         #self.set_size_request(self.width, self.height)
@@ -267,6 +268,8 @@ class CoverGloobusUI(gtk.Window):
                 self._widgets[x].set_text( str( getattr( track, x ) ) )
         if 'length' in self._widgets:
             self._widgets['length'].set_time(track.length)
+        if 'seekbar' in self._widgets:
+            self._widgets['seekbar'].set_length(track.length)
 
         if 'rating' in self._widgets:
             self._widgets['rating'].set_rating(track.rating)
@@ -353,7 +356,7 @@ class CoverGloobusUI(gtk.Window):
         if mask:
             mask = self.path + '/' + mask
             if os.path.exists(mask):
-                img.set_mask(Image(size, mask))
+                img.set_mask(mask)
         opacity = domitem.getAttribute("opacity")
         if opacity:
             try:
@@ -407,6 +410,15 @@ class CoverGloobusUI(gtk.Window):
         if reflect:
             self._widgets['rating'].set_reflection(Reflection(reflect))
 
+    def add_seekbar(self, domitem):
+        size = self.read_size(domitem)
+        back  = self.path + '/' + domitem.getAttribute("back")
+        top  = self.path + '/' + domitem.getAttribute("top")
+        seekbar = Seekbar(size, back, top)
+        self._timers.append(seekbar)
+        self._widgets['seekbar'] = seekbar
+        common.cg.add_timer(seekbar.set_time)
+
     def add_text(self, domitem, type):
         x = domitem.getAttribute("x")
         y = domitem.getAttribute("y")
@@ -427,9 +439,7 @@ class CoverGloobusUI(gtk.Window):
         if type == 'time':
             text = Timer(size)
             self._timers.append(text)
-            if not self._timer_id and self.player:
-                if 'time' in self.player.capabilities:
-                    self._timer_id = gobject.timeout_add(500, self.update_timers)
+            common.cg.add_timer(text.set_time)
         elif type == 'length':
             text = Timer(size)
             #self._widgets['length'] = text
@@ -479,16 +489,25 @@ class CoverGloobusUI(gtk.Window):
             int(color[7:9], 16)/255.0
         )
 
+    def read_size(self, domitem):
+        x = domitem.getAttribute("x")
+        y = domitem.getAttribute("y")
+        w = domitem.getAttribute("width")
+        h = domitem.getAttribute("height")
+        try:
+            x = int(x)
+            y = int(y)
+            if w: w = int(w)
+            else: w = 0
+            if h: h = int(h)
+            else: h = 0
+        except:
+            print 'UI: images sizes are wrong'
+
+        return Rectangle(x,y,w,h)
+
     def set_player(self, player):
         self.player = player
-        if len(self._timers) > 0:
-            if not self._timer_id and 'time' in player.capabilities:
-                self._timer_id = gobject.timeout_add(500, self.update_timers)
-            elif self._timer_id and 'time' not in player.capabilities:
-                gobject.source_remove(self._timer_id)
-                self._timer_id = 0
-                for timer in self._timers:
-                    timer.set_time(0)
 
     def button_clicked(self, widget, event, button):
         if self.player:
@@ -504,12 +523,3 @@ class CoverGloobusUI(gtk.Window):
         if self.player and self.player.can_set_rating():
             c.debug('UI: setting rating to ' + str(rating))
             self.player.set_rating(rating)
-
-    def update_timers(self):
-        time = self.player.get_position()
-        if self._time != time:
-            print 'time: %d' %(time,)
-            for timer in self._timers:
-                timer.set_time(time)
-            self._time = time
-        return True

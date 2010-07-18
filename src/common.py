@@ -136,6 +136,7 @@ def config_default(conf=None):
     conf.set('Tabs'         ,'name'    ,'ultimateguitar')
     #conf.set('Tabs'         ,'try_all' ,'0')
     conf.set('Docky'        ,'value'   ,'0')
+    conf.set('Docky'        ,'show_time','1')
     conf.set('DesktopStick' ,'value'   ,'1')
     conf.set('StatusIcon'   ,'value'   ,'1')
     conf.set('Background'   ,'show'    ,'0')
@@ -176,7 +177,7 @@ def get_players():
 
 class Track(object):
     def __init__(self, title='', album='',artist='',rating='0',cover='',
-        genre='', year='0', tracknumber='0', location='', lenght=''):
+        genre='', year='0', tracknumber='0', location='', length=''):
         self.title = title
         self.album = album
         self.artist = artist
@@ -355,3 +356,5 @@ c.debug("Prefix: " + config.prefix)
 #c.debug(config.prefix+'/share/locale/')
 #c.debug(config.sysconfdir)
 c.debug("ABS_PATH: " + ABS_PATH)
+
+cg = None
