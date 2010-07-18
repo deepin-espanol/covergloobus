@@ -455,7 +455,7 @@ class CoverGloobus:
     def update_time(self):
         time = self.player.get_position()
         if self.time != time:
-            print 'time: %d' %(time,)
+            #print 'time: %d' %(time,)
             for timer in self.timers:
                 timer(time)
             self.time = time

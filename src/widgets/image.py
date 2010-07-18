@@ -43,8 +43,8 @@ class Image(object):
             if not self.size.height:
                 self.size.set_height(h)
 
-            self.pixbuf = gtk.gdk.pixbuf_new_from_file_at_size(path,
-                self.size.width, self.size.height)
+            self.pixbuf = gtk.gdk.pixbuf_new_from_file_at_scale(path,
+                self.size.width, self.size.height, False)
         except glib.GError as error:
             c.warning(_("Error loading image file.") + " " + error.message)
             return False
@@ -61,8 +61,8 @@ class Image(object):
             #if self.reflect: self.reflect.resize(percent)
         #if self.round: self.round = self.src_round / 100.0 * percent
         if self.path:
-            self.pixbuf = gtk.gdk.pixbuf_new_from_file_at_size(self.path,
-                self.size.width, self.size.height)
+            self.pixbuf = gtk.gdk.pixbuf_new_from_file_at_scale(self.path,
+                self.size.width, self.size.height, False)
         if self.crop:
             self.crop.resize(percent)
         if self.mask_path:
@@ -103,8 +103,8 @@ class Image(object):
             self.draw_mask()
 
     def draw_mask(self):
-        mask = gtk.gdk.pixbuf_new_from_file_at_size(self.mask_path,
-            self.size.width, self.size.height)
+        mask = gtk.gdk.pixbuf_new_from_file_at_scale(self.mask_path,
+            self.size.width, self.size.height, False)
         self.mask = cairo.ImageSurface(cairo.FORMAT_ARGB32,
             self.size.width, self.size.height)
         cr = gtk.gdk.CairoContext(cairo.Context(self.mask))
