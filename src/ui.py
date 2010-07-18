@@ -76,7 +76,10 @@ class CoverGloobusUI(gtk.Window):
     def button_press(self, widget, event):
         if event.button == 1 and not self.config.getboolean("DesktopStick", "value"):
             self._pt = True
-            self._px, self._py = event.x, event.y
+            #self._px, self._py = event.x, event.y
+            self._px, self._py = self.get_position()
+            self._px = event.x_root - self._px
+            self._py = event.y_root - self._py
         return False
 
     def button_release(self, widget, event):
