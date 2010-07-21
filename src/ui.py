@@ -25,7 +25,7 @@ from common import _
 from widgets.button import PlayerButton, PlayButton
 from widgets.image import Image
 from widgets.rating import RatingH, RatingV
-from widgets.seekbar import Seekbar
+from widgets.seekbar import Seekbar, HSlider, VSlider
 from widgets.text import Text, Timer
 from widgets import Rectangle, Reflection
 
@@ -272,7 +272,7 @@ class CoverGloobusUI(gtk.Window):
         if 'length' in self._widgets:
             self._widgets['length'].set_time(track.length)
         if 'seekbar' in self._widgets:
-            self._widgets['seekbar'].set_length(track.length)
+            self._widgets['seekbar'].set_max(track.length)
 
         if 'rating' in self._widgets:
             self._widgets['rating'].set_rating(track.rating)
@@ -415,12 +415,21 @@ class CoverGloobusUI(gtk.Window):
 
     def add_seekbar(self, domitem):
         size = self.read_size(domitem)
-        back  = self.path + '/' + domitem.getAttribute("back")
-        top  = self.path + '/' + domitem.getAttribute("top")
-        seekbar = Seekbar(size, back, top)
-        self._timers.append(seekbar)
+        back = domitem.getAttribute("back")
+        top  = domitem.getAttribute("top")
+
+        seekbar = HSlider(size)
+        if back:
+            seekbar.set_background(self.path + '/' + back)
+        if top:
+            seekbar.set_progress(self.path + '/' + top)
+        #seekbar = Seekbar(size, back, top)
+        #self._timers.append(seekbar)
         self._widgets['seekbar'] = seekbar
-        common.cg.add_timer(seekbar.set_time)
+        #common.cg.add_timer(seekbar.set_time)
+        common.cg.add_timer(seekbar.set_value)
+        seekbar.connect('value-changed',
+            lambda w, v: common.cg.player.set_position(v))
 
     def add_text(self, domitem, type):
         x = domitem.getAttribute("x")

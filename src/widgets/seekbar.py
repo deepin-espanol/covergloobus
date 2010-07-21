@@ -9,6 +9,8 @@ class Seekbar(gtk.EventBox):
     length = 0
     time = 0
     size = None
+    pressed = False
+    pressed_time = 0.0
 
     def __init__(self, size, back, top):
         super(Seekbar, self).__init__()
@@ -33,6 +35,26 @@ class Seekbar(gtk.EventBox):
         self.top.set_crop(0,0, int(width), self.size.height)
         self.top.draw(cr)
 
+    def do_button_press_event(self, event):
+        if event.button == 1:
+            self.pressed = True
+        return True
+
+    def do_button_release_event(self, event):
+        if event.button == 1:
+            self.pressed = False
+        return True
+
+    def do_enter_notify_event(self, event):
+        if self.pressed:
+            pass
+        return True
+
+    def do_leave_notify_event(self, event):
+        if self.pressed:
+            self.pressed_time = 0.0
+        return True
+
     def resize(self, percent):
         self.size.resize(percent)
         self.set_size_request(self.size.width, self.size.height)
@@ -40,3 +62,108 @@ class Seekbar(gtk.EventBox):
         self.top.resize(percent)
 
 gobject.type_register(Seekbar)
+
+# ============================================================================ #
+
+class AbstractSlider(gtk.EventBox):
+    __gsignals__ = {
+        'value-changed' : (gobject.SIGNAL_RUN_LAST,
+                           gobject.TYPE_NONE, (int,)),
+    }
+    _val = 0
+    _max = 1
+    _background = None
+    _progress = None
+    _slider = None
+
+    size = None
+
+    def __init__(self, size):
+        super(AbstractSlider, self).__init__()
+        self.set_visible_window(False)
+        self.size = size
+        self.set_size_request(size.width, size.height)
+
+    def set_max(self, m):
+        if m > 1:
+            self._max = float(m)
+            self._val = 0.0
+            self.queue_draw()
+        else:
+            self._max = 1
+
+    def set_value(self, val):
+        if 0 <= val <= self._max:
+            self._val = float(val)
+            self.queue_draw()
+        else:
+            self._val = self._max
+
+    def set_background(self, path):
+        self._background = Image(self.size, path)
+
+    def set_progress(self, path):
+        self._progress = Image(self.size, path)
+
+    def set_slider(self, size, path):
+        self._slider = Image(size, path)
+
+    def resize(self, percent):
+        self.size.resize(percent)
+        self.set_size_request(self.size.width, self.size.height)
+        for obj in (self._background, self._progress, self._slider):
+            if obj:
+                obj.resize(percent)
+
+    def do_expose_event(self, event):
+        raise NotImplementedError
+
+    def do_button_release_event(self, event):
+        raise NotImplementedError
+
+class HSlider(AbstractSlider):
+    def do_expose_event(self, event):
+        cr = self.window.cairo_create()
+        width = int(self._val * (float(self.size.width) / self._max))
+        if self._background:
+            self._background.draw(cr)
+        if self._progress:
+            self._progress.set_crop(0,0, width, self.size.height)
+            self._progress.draw(cr)
+        if self._slider:
+            x = self.size.x+width - (self._slider.size.width/2)
+            self._slider.draw(cr, x=x)
+
+    def do_button_release_event(self, event):
+        if event.button == 1:
+            if 0 <= event.x <= self.size.width:
+                val = float(event.x) / (float(self.size.width) / self._max)
+                self.emit('value-changed', val)
+        return True
+
+gobject.type_register(HSlider)
+
+class VSlider(AbstractSlider):
+    def do_expose_event(self, event):
+        cr = self.window.cairo_create()
+        height = int(self._val * (float(self.size.height) / self._max))
+        if self._background:
+            self._background.draw(cr)
+        if self._progress:
+            self._progress.set_crop(0, self.size.height - height,
+                                    self.size.width, height)
+            self._progress.draw(cr)
+        if self._slider:
+            y = self.size.y + self.size.height - height
+            y -= (self._slider.size.height/2)
+            self._slider.draw(cr, y=y)
+
+    def do_button_release_event(self, event):
+        if event.button == 1:
+            if 0 <= event.y <= self.size.height:
+                val = float(self.size.height-event.x) / (
+                    float(self.size.height) / self._max)
+                self.emit('value-changed', val)
+        return True
+
+gobject.type_register(VSlider)
