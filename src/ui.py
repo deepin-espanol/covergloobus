@@ -22,10 +22,10 @@ import common
 
 from common import c
 from common import _
-from widgets.button import PlayerButton, PlayButton
+from widgets.button import Button, MultiStateButton
 from widgets.image import Image
 from widgets.rating import RatingH, RatingV
-from widgets.seekbar import Seekbar, HSlider, VSlider
+from widgets.seekbar import HSlider, VSlider
 from widgets.text import Text, Timer
 from widgets import Rectangle, Reflection
 
@@ -281,69 +281,112 @@ class CoverGloobusUI(gtk.Window):
     def change_state(self, state):
         if 'play' in self._widgets:
             if state == 'playing':
-                self._widgets['play'].set_playing(True)
+                self._widgets['play'].set_state('playing')
             else:
-                self._widgets['play'].set_playing(False)
+                self._widgets['play'].set_state('paused')
 
     def add_button(self, domitem):
-        x = domitem.getAttribute("x")
-        y = domitem.getAttribute("y")
-        w = domitem.getAttribute("width")
-        h = domitem.getAttribute("height")
-        try:
-            x = int(x)
-            y = int(y)
-            if w: w = int(w)
-            else: w = 0
-            if h: h = int(h)
-            else: h = 0
-        except:
-            c.error('UI: bad button size values:'+str(x)+' '+str(y)+' '+str(w)+' '+str(h))
-            sys.exit(1)
-        size = Rectangle(x,y,w,h)
-
-        normal = self.path + "/" + domitem.getAttribute("src")
-        hover = domitem.getAttribute("hover")
-        if hover: hover = self.path + "/" + hover
-        pressed = domitem.getAttribute("pressed")
-        if pressed: pressed = self.path + "/" + pressed
-        pause = domitem.getAttribute("pause")
-        if pause: pause = self.path + "/" + pause
-        pause_hover = domitem.getAttribute("pause_hover")
-        if pause_hover: pause_hover = self.path + "/" + pause_hover
-        pause_pressed = domitem.getAttribute("pause_pressed")
-        if pause_pressed: pause_pressed = self.path + "/" + pause_pressed
         type = domitem.nodeName
-        if type == 'prev' and 'prev' not in self._widgets:
-            self._widgets['prev'] = PlayerButton(size, normal, hover, pressed)
-            self._widgets['prev'].connect("button_press_event",
-                self.button_clicked, 'prev')
-        elif type == 'play' and 'play' not in self._widgets:
-            self._widgets['play'] = PlayButton(size, normal, hover, pressed,
-                pause, pause_hover, pause_pressed)
-            self._widgets['play'].connect("button_press_event",
-                self.button_clicked, 'play')
-        elif type == 'next' and 'next' not in self._widgets:
-            self._widgets['next'] = PlayerButton(size, normal,hover,pressed)
-            self._widgets['next'].connect("button_press_event",
-                self.button_clicked, 'next')
+
+        #x = domitem.getAttribute("x")
+        #y = domitem.getAttribute("y")
+        #w = domitem.getAttribute("width")
+        #h = domitem.getAttribute("height")
+        #try:
+        #    x = int(x)
+        #    y = int(y)
+        #    if w: w = int(w)
+        #    else: w = 0
+        #    if h: h = int(h)
+        #    else: h = 0
+        #except:
+        #    c.error('UI: bad button size values:'+str(x)+' '+str(y)+' '+str(w)+' '+str(h))
+        #    sys.exit(1)
+        #size = Rectangle(x,y,w,h)
+        size = self.read_size(domitem)
+
+        normal = domitem.getAttribute("src")
+        if normal:
+            normal = "%s/%s" % (self.path, normal)
+        hover = domitem.getAttribute("hover")
+        if hover:
+            hover = "%s/%s" % (self.path, hover)
+        pressed = domitem.getAttribute("pressed")
+        if pressed:
+            pressed = "%s/%s" % (self.path, pressed)
+
+        if type == 'play':
+            pause = domitem.getAttribute("pause")
+            if pause:
+                pause = "%s/%s" % (self.path, pause)
+            pause_hover = domitem.getAttribute("pause_hover")
+            if pause_hover:
+                pause_hover = "%s/%s" % (self.path, pause_hover)
+            pause_pressed = domitem.getAttribute("pause_pressed")
+            if pause_pressed:
+                pause_pressed = "%s/%s" % (self.path, pause_pressed)
+
+            button = MultiStateButton(size)
+            button.add_state('paused', normal, hover, pressed)
+            if pause or pause_hover or pause_pressed:
+                button.add_state('playing', pause, pause_hover, pause_pressed)
+        else:
+            button = Button(size)
+            if normal:
+                button.set_normal(normal)
+            if hover:
+                button.set_hover(hover)
+            if pressed:
+                button.set_pressed(pressed)
+
+        if type in ('prev', 'play', 'next'):
+            button.connect('clicked', self.button_clicked, type)
+            self._widgets[type] = button
+
+
+
+        #hover = domitem.getAttribute("hover")
+        #if hover: hover = self.path + "/" + hover
+        #pressed = domitem.getAttribute("pressed")
+        #if pressed: pressed = self.path + "/" + pressed
+        #pause = domitem.getAttribute("pause")
+        #if pause: pause = self.path + "/" + pause
+        #pause_hover = domitem.getAttribute("pause_hover")
+        #if pause_hover: pause_hover = self.path + "/" + pause_hover
+        #pause_pressed = domitem.getAttribute("pause_pressed")
+        #if pause_pressed: pause_pressed = self.path + "/" + pause_pressed
+
+        #if type == 'prev' and 'prev' not in self._widgets:
+        #    self._widgets['prev'] = PlayerButton(size, normal, hover, pressed)
+        #    self._widgets['prev'].connect("button_press_event",
+        #        self.button_clicked, 'prev')
+        #elif type == 'play' and 'play' not in self._widgets:
+        #    self._widgets['play'] = PlayButton(size, normal, hover, pressed,
+        #        pause, pause_hover, pause_pressed)
+        #    self._widgets['play'].connect("button_press_event",
+        #        self.button_clicked, 'play')
+        #elif type == 'next' and 'next' not in self._widgets:
+        #    self._widgets['next'] = PlayerButton(size, normal,hover,pressed)
+        #    self._widgets['next'].connect("button_press_event",
+        #       self.button_clicked, 'next')
 
     def add_image(self, domitem, cover=False):
-        x = domitem.getAttribute("x")
-        y = domitem.getAttribute("y")
-        w = domitem.getAttribute("width")
-        h = domitem.getAttribute("height")
-        try:
-            x = int(x)
-            y = int(y)
-            if w: w = int(w)
-            else: w = 0
-            if h: h = int(h)
-            else: h = 0
-        except:
-            print 'UI: images sizes are wrong'
+        #x = domitem.getAttribute("x")
+        #y = domitem.getAttribute("y")
+        #w = domitem.getAttribute("width")
+        #h = domitem.getAttribute("height")
+        #try:
+        #    x = int(x)
+        #    y = int(y)
+        #    if w: w = int(w)
+        #    else: w = 0
+        #    if h: h = int(h)
+        #    else: h = 0
+        #except:
+        #    print 'UI: images sizes are wrong'
 
-        size = Rectangle(x,y,w,h)
+        #size = Rectangle(x,y,w,h)
+        size = self.read_size(domitem)
 
         if cover: src = None
         else: src  = self.path + '/' + domitem.getAttribute("src")
@@ -521,13 +564,13 @@ class CoverGloobusUI(gtk.Window):
     def set_player(self, player):
         self.player = player
 
-    def button_clicked(self, widget, event, button):
+    def button_clicked(self, widget, button):
         if self.player:
-            if button is 'prev':
+            if button == 'prev':
                 self.player.previous(None,None)
-            elif button is 'play':
+            elif button == 'play':
                 self.player.play(None,None)
-            elif button is 'next':
+            elif button == 'next':
                 self.player.next(None,None)
         return True
 

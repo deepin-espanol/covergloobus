@@ -106,3 +106,97 @@ class PlayButton(PlayerButton):
 
 gobject.type_register(PlayButton)
 gobject.type_register(PlayerButton)
+
+# ============================================================================ #
+
+class Button(gtk.EventBox):
+    __gsignals__ = {
+        'clicked' : (gobject.SIGNAL_RUN_LAST,
+                      gobject.TYPE_NONE, [])
+    }
+
+    _normal = None
+    _hover = None
+    _pressed = None
+    _current = None
+
+    size = None
+
+    def __init__(self, size):
+        super(Button, self).__init__()
+        self.set_visible_window(False)
+        self.size = size
+        self.set_size_request(self.size.width, self.size.height)
+
+    def set_normal(self, path):
+        self._normal = Image(self.size, path)
+        self._current = self._normal
+
+    def set_hover(self, path):
+        self._hover = Image(self.size, path)
+
+    def set_pressed(self, path):
+        self._pressed = Image(self.size, path)
+
+    def do_expose_event(self, event):
+        cr = self.window.cairo_create()
+        if self._current:
+            self._current.draw(cr)
+
+    def do_button_press_event(self, event):
+        if event.button == 1 and self._pressed:
+            self._current = self._pressed
+            self.queue_draw()
+        return True
+
+    def do_button_release_event(self, event):
+        if event.button == 1:
+            if self._pressed:
+                self._current = self._normal
+                self.queue_draw()
+            if event.x <= self.size.width and event.y <= self.size.height:
+                self.emit('clicked')
+        return True
+
+    def do_enter_notify_event(self, event):
+        if self._hover:
+            self._current = self._hover
+            self.queue_draw()
+        return True
+
+    def do_leave_notify_event(self, event):
+        if self._hover:
+            self._current = self._normal
+            self.queue_draw()
+        return True
+
+    def resize(self, percent):
+        self.size.resize(percent)
+        self.set_size_request(self.size.width, self.size.height)
+        for i in (self._normal, self._hover, self._pressed):
+            if i: i.resize(percent, False)
+
+gobject.type_register(Button)
+
+class MultiStateButton(Button):
+    _states = {}
+
+    def add_state(self, state, normal=None, hover=None, pressed=None):
+        if normal:
+            normal = Image(self.size, normal)
+        if hover:
+            hover = Image(self.size, hover)
+        if pressed:
+            pressed = Image(self.size, pressed)
+        self._states[state] = (normal, hover, pressed)
+        if len(self._states) == 1:
+            self._normal, self._hover, self._pressed = normal, hover, pressed
+            self._current = normal
+
+    def set_state(self, state):
+        if state in self._states:
+            self._normal, self._hover, self._pressed = self._states[state]
+            self._current = self._normal
+            self.queue_draw()
+
+gobject.type_register(MultiStateButton)

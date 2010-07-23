@@ -49,7 +49,6 @@ from common import c
 from common import _
 from coversearch import CoverSearch
 from lyricsearch import LyricSearch
-from widgets.configuration import CoverGloobusConfig
 from widgets.about import AboutGloobus
 from widgets.window import CoverWindow
 
@@ -311,6 +310,7 @@ class CoverGloobus:
     def menu_option_config(self,widget,event):
         c.debug("MENU OPTION: configure")
         if not self.conf_window:
+            from widgets.configuration import CoverGloobusConfig
             self.update_config()
             self.conf_window = CoverGloobusConfig(self)
             self.conf_window.connect('destroy', self.clear_conf_window)
