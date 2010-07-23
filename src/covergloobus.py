@@ -144,11 +144,13 @@ class CoverGloobus:
             c.debug("Loading player")
             c_name = '%sPlayer' % (p_name,)
             self.player = __import__(p_name).__dict__[c_name](self.dbus_iface)
-            self.player.set_handler(self.state_handler)
+            #self.player.set_handler(self.state_handler)
+            self.player.connect('state-changed', self.state_changed_cb)
+            self.player.connect('track-changed', self.track_changed_cb)
             c.debug("Player loaded: " + p_name)
         self.player.last_song = None
         if self.player.is_active():
-            self.player.active = self.player.connect()
+            self.player.active = self.player.player_connect()
             state = self.player.get_state()
             if state != 'stopped':
                 self.track = self.player.get_track()
@@ -392,7 +394,7 @@ class CoverGloobus:
         if active:
             if not self.player.active:
                 c.info("Player Active")
-                self.player.active = self.player.connect()
+                self.player.active = self.player.player_connect()
 
             track = self.player.get_track()
             if self.track.title != track.title:
@@ -413,13 +415,41 @@ class CoverGloobus:
             if self.dockyManager:
                 self.dockyManager.set_cover(self.track.cover)
 
+    def state_changed_cb(self, widget, state):
+        self.player_state = state
+        c.debug('STATE: ' + state)
+        if state == 'started':
+            self.player.active = self.player.player_connect()
+        elif state == 'closed':
+            if self.player.active:
+                gobject.timeout_add(200, self.check_song)
+                self.player.active = False
+                if self.dockyManager:
+                    self.dockyManager.reset()
+        elif state == 'playing':
+            if self.track.title == '':
+                self.check_song()
+            self.win.change_state(state)
+        elif state == 'paused':
+            self.win.change_state(state)
+        elif state == 'stopped':
+            self.track = common.Track()
+            self.change_song()
+
+    def track_changed_cb(self, widget, track):
+        if track:
+            self.track = track
+            self.change_song()
+        else:
+            self.check_song()
+
     def state_handler(self, state=None, track=None, time=None):
         #states: started, closed, playing, paused, stopped
         if state:
             self.player_state = state
             c.debug('STATE: ' + state)
             if state == 'started':
-                self.player.active = self.player.connect()
+                self.player.active = self.player.player_connect()
             elif state == 'closed':
                 if self.player.active:
                     gobject.timeout_add(200, self.check_song)

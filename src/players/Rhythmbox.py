@@ -39,17 +39,7 @@ class RhythmboxPlayer(GenericPlayer):
     shellAPI  = None
     time = 0
 
-    def is_active(self):
-        """
-            Initializes class, begins dbus listening if DBUS_NAME is provided
-            @param d: dbus.Interface
-        """
-        if self.DBUS_NAME in self.dbus.ListNames():
-            return True
-        else:
-            return False
-
-    def connect(self):
+    def player_connect(self):
         """
             Connects player
             @return: boolean, True if successful, False if not
@@ -74,7 +64,7 @@ class RhythmboxPlayer(GenericPlayer):
             self.connected = True
         return True
 
-    def disconnect(self):
+    def player_disconnect(self):
         """
             Disconnects player
         """
@@ -90,44 +80,7 @@ class RhythmboxPlayer(GenericPlayer):
                 'org.gnome.Rhythmbox', '/org/gnome/Rhythmbox/Player')
             self.connected = False
 
-    def get_title(self):
-        """
-            @return: string, title of current playing song
-        """
-        try:
-            return self.getProperty('title')
-        except:
-            return ""
-
-    def get_album(self):
-        """
-            @return: string, album name of current playing song
-        """
-        try:
-            return self.getProperty('album')
-        except:
-            return ""
-
-    def get_artist(self):
-        """
-            @return: string, artist name of current playing song
-        """
-        try:
-            return self.getProperty('artist')
-        except:
-            return ""
-
-    def get_rating(self):
-        """
-            @return: integer, [0-5] value, representing rating of current
-                playing song
-        """
-        try:
-            return int(self.getProperty('rating'))
-        except:
-            return ""
-
-    def get_cover_path(self, data=None):
+    def get_cover_path(self, data):
         """
             @param data: dictionary, contains info about current playing song.
                 optional
@@ -135,11 +88,6 @@ class RhythmboxPlayer(GenericPlayer):
                 songm, (not URI)
         """
         try:
-            #if not data:
-            #    data = self.shellAPI.getSongProperties(self.playerAPI.getPlayingUri())
-            #cover = self.search_cover(data['location'],data)
-            #if cover:
-            #    return cover
             filename = os.path.expanduser('~/.cache/rhythmbox/covers/{0} - {1}.jpg'.format(data['artist'],data['album']))
             if os.path.exists(filename):
                 return filename
@@ -213,7 +161,8 @@ class RhythmboxPlayer(GenericPlayer):
                     path = self.playerAPI.getPlayingUri()
                     data = self.shellAPI.getSongProperties(path)
                 else:
-                    self.state_handler(state='closed')
+                    #self.state_handler(state='closed')
+                    self.emit('state-changed', 'closed')
                     return
 
         vals = ('title','album','artist', 'genre', 'year', 'track-number',
@@ -262,9 +211,11 @@ class RhythmboxPlayer(GenericPlayer):
             @param message: boolean
         """
         if message:
-            self.state_handler(state='playing')
+            #self.state_handler(state='playing')
+            self.emit('state-changed', 'playing')
         else:
-            self.state_handler(state='paused')
+            #self.state_handler(state='paused')
+            self.emit('state-changed', 'paused')
 
     def song_changed_handler(self, message):
         """
@@ -272,8 +223,9 @@ class RhythmboxPlayer(GenericPlayer):
 
             @param message: string, URI of current playing song
         """
-        track = self.get_track()
-        self.state_handler(track=track)
+        #track = self.get_track()
+        #self.state_handler(track=track)
+        self.emit('track-changed', self.get_track())
 
     def time_changed_handler(self, time):
         self.time = int(time)
