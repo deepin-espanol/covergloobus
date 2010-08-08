@@ -56,11 +56,23 @@ if gtk.pygtk_version < (2,10,0):
     c.error("PyGtk 2.10.0 or later required")
     raise SystemExit
 
-class CoverGloobus:
+class CoverGloobus(gobject.GObject):
+    __gsignals__ = {
+        'track-changed'  : (gobject.SIGNAL_RUN_LAST,
+                            gobject.TYPE_NONE, (gobject.TYPE_PYOBJECT,)),
+        'state-changed'  : (gobject.SIGNAL_RUN_LAST,
+                            gobject.TYPE_NONE, (str,)),
+        'cover-changed'  : (gobject.SIGNAL_RUN_LAST,
+                            gobject.TYPE_NONE, (str,)),
+        'time-changed'   : (gobject.SIGNAL_RUN_LAST,
+                            gobject.TYPE_NONE, (int,)),
+        'player-changed' : (gobject.SIGNAL_RUN_LAST,
+                            gobject.TYPE_NONE, (gobject.TYPE_PYOBJECT,)),
+    }
     config       = None
     conf_window  = None
     dbus_iface   = None
-    dockyManager = None
+    dock         = None
     lyrics       = None
     covers       = None
     menu         = None
@@ -71,13 +83,10 @@ class CoverGloobus:
     time         = 0
     timer_id     = None
     timers       = []
+    cover = None
 
-    #docky_show = None
+    _timers      = 0
 
-    # ================================ MAIN ================================ #
-    ## Main function
-    ## Runs initialization methods,
-    ## and then runs the main gtk bucle.
     def main(self):
         self.set_pid()
         self.init_dbus() # Start dbus
@@ -102,13 +111,16 @@ class CoverGloobus:
             self.config = common.config_load()
         self.k_ctrl = False
         self.ontop = self.config.getboolean("StartPosition","ontop")
+        self.cover = None
+
         self.track = common.Track()
         self.draw_window()
         self.init_lyrics()
         self.init_covers()
         self.init_player()
-        self.init_docky()
-        self.change_song()
+        self.init_dock()
+        #self.change_song()
+        self.check_song()
         self.win.set_keep_above(self.ontop)
         self.create_menu()
         self.show_status_icon()
@@ -117,10 +129,10 @@ class CoverGloobus:
         if 'time' in self.player.capabilities and len(self.timers) > 0:
             if not self.timer_id:
                 self.timer_id = gobject.timeout_add(500, self.update_time)
-                self.update_time
+                self.update_time()
         elif self.timer_id:
-                gobject.source_remove(self.timer_id)
-                self.timer_id = None
+            gobject.source_remove(self.timer_id)
+            self.timer_id = None
 
     # ============================== INIT DBUS ============================== #
     def init_dbus(self):
@@ -143,37 +155,24 @@ class CoverGloobus:
                 self.player.close()
             c.debug("Loading player")
             c_name = '%sPlayer' % (p_name,)
-            self.player = __import__(p_name).__dict__[c_name](self.dbus_iface)
-            #self.player.set_handler(self.state_handler)
-            self.player.connect('state-changed', self.state_changed_cb)
-            self.player.connect('track-changed', self.track_changed_cb)
+            self.player = __import__(p_name).__dict__[c_name]()
             c.debug("Player loaded: " + p_name)
-        self.player.last_song = None
-        if self.player.is_active():
-            self.player.active = self.player.player_connect()
-            state = self.player.get_state()
-            if state != 'stopped':
-                self.track = self.player.get_track()
-                if state == 'playing':
-                    self.win.change_state('playing')
-            #self.change_song()
+            #self.emit('player-changed', self.player)
+        #self.player.last_song = None
+            #if self.player.is_active():
+            #    self.player.connect()
         self.player.set_config(self.config)
         self.win.set_player(self.player)
 
-    # ============================== INIT DOCKY ============================= #
-    def init_docky(self):
+    # ============================== INIT DOCK ============================= #
+    def init_dock(self):
         if self.config.getboolean("Docky","value"):
-            if not self.dockyManager:
-                self.dockyManager = docky.get_item(self)
-                if self.dockyManager:
-                    self.dockyManager.connect()
-                    if self.config.getboolean("Docky","show_time"):
-                        self.add_timer(self.dockyManager.set_time)
+            if not self.dock:
+                self.dock = docky.get_item(self)
         else:
-            if self.dockyManager:
-                self.dockyManager.disconnect()
-                self.dockyManager = None
-                self.remove_timer(self.dockyManager.set_time)
+            if self.dock:
+                self.dock.disconnect()
+                self.dock = None
 
     # ============================== INIT LYRICS ============================ #
     def init_lyrics(self):
@@ -357,139 +356,83 @@ class CoverGloobus:
 
     def menu_option_quit(self,widget,event):
         c.debug("MENU OPTION: quit")
-        if self.dockyManager:
-            self.dockyManager.disconnect()
+        if self.dock:
+            self.dock.disconnect()
         self.update_config()
         common.config_save(self.config)
         os.remove('/tmp/covergloobus.pid')
         gtk.main_quit()
-
-    def change_song(self):
-        if self.track.title != self.player.last_song:
-            self.player.last_song = self.track.title
-            self.lyrics.song_changed(self.track)
-            #if self.dockyManager:
-            #    self.dockyManager.set_waiting()
-            c.debug("COVER PATH:"+ self.track.cover)
-            if self.track.cover == '' and self.player.active:
-                c.debug("No cover given")
-                cover = self.covers.search(self.track)
-                if cover:
-                    self.track.cover = cover
-            self.win.change_track(self.track)
-            if self.dockyManager:
-                #self.dockyManager.connect() #If its still not connected :D
-                self.dockyManager.set_cover(self.track.cover)
-                title = self.track.artist + ' - ' + self.track.title
-                self.dockyManager.set_title(title)
-            #    self.dockyManager.unset_waiting()
-            c.info(_("Song Changed") + ': ' + self.track.title)
 
     def check_song(self):
         """
             Checks if player is active or not
             if active load current song, controlls if it is different...
         """
-        active = self.player.is_active()
-        if active:
-            if not self.player.active:
-                c.info("Player Active")
-                self.player.active = self.player.player_connect()
-
+        state = self.player.get_state()
+        if state == 'playing' or state == 'paused':
             track = self.player.get_track()
-            if self.track.title != track.title:
-                self.track = track
         else:
-            c.debug("Player not active")
-            self.player.active = False
-            self.track = common.Track()
-            #self.win.window.invalidate_rect((0,0,self.UIManager.get_width(),self.UIManager.get_height()),False)
-        self.change_song()
+            track = common.Track()
+        self.emit('track-changed', track)
+        self.emit('state-changed', state)
+
+    def reset_song(self):
+        self.emit('track-changed', common.Track())
+        self.emit('state-changed', 'paused')
         return False
 
     def update_cover(self, artist, album, cover):
         if self.track.artist == artist and self.track.album == album:
             c.debug("Updating cover")
-            self.track.cover = cover
-            self.win.change_track(self.track)
-            if self.dockyManager:
-                self.dockyManager.set_cover(self.track.cover)
+            if self.cover != cover:
+                self.emit('cover-changed', cover)
+                self.cover = cover
 
-    def state_changed_cb(self, widget, state):
+    def do_state_changed(self, state):
         self.player_state = state
         c.debug('STATE: ' + state)
         if state == 'started':
             self.player.active = self.player.player_connect()
         elif state == 'closed':
             if self.player.active:
-                gobject.timeout_add(200, self.check_song)
-                self.player.active = False
-                if self.dockyManager:
-                    self.dockyManager.reset()
+                self.reset_song()
+                if self.dock:
+                    self.dock.reset()
         elif state == 'playing':
             if self.track.title == '':
                 self.check_song()
-            self.win.change_state(state)
-        elif state == 'paused':
-            self.win.change_state(state)
         elif state == 'stopped':
-            self.track = common.Track()
-            self.change_song()
+            self.reset_song()
 
-    def track_changed_cb(self, widget, track):
-        if track:
-            self.track = track
-            self.change_song()
-        else:
-            self.check_song()
-
-    def state_handler(self, state=None, track=None, time=None):
-        #states: started, closed, playing, paused, stopped
-        if state:
-            self.player_state = state
-            c.debug('STATE: ' + state)
-            if state == 'started':
-                self.player.active = self.player.player_connect()
-            elif state == 'closed':
-                if self.player.active:
-                    gobject.timeout_add(200, self.check_song)
-                    self.player.active = False
-                    if self.dockyManager:
-                        self.dockyManager.reset()
-            elif state == 'playing':
-                if self.track.title == '':
-                    self.check_song()
-                self.win.change_state(state)
-            elif state == 'paused':
-                self.win.change_state(state)
-            elif state == 'stopped':
-                self.track = common.Track()
-                self.change_song()
-            #else:
-            #   c.warning('UNKNOWN STATE: ' + state)
-        if track:
-            if track != True:
-                self.track = track
-                self.change_song()
-            else:
-                self.check_song()
-
-    def add_timer(self, timer):
-        if self.timers.count(timer) == 0:
-            self.timers.append(timer)
-
-    def remove_timer(self, timer):
-        if self.timers.count(timer) > 0:
-            self.timers.remove(timer)
+    def do_track_changed(self, track):
+        if not track.cover:
+            track.cover = self.covers.search(track)
+        if track.cover:
+            if self.cover != track.cover:
+                self.emit('cover-changed', track.cover)
+                self.cover = track.cover
+        self.track = track
 
     def update_time(self):
         time = self.player.get_position()
         if self.time != time:
             #print 'time: %d' %(time,)
-            for timer in self.timers:
-                timer(time)
             self.time = time
+            self.emit('time-changed', time)
         return True
+
+    def connect(self, signal, handler, *args):
+        handler_id = super(CoverGloobus, self).connect(signal, handler, *args)
+        if signal == 'time-changed':
+            self.timers.append(handler_id)
+        return handler_id
+
+    def disconnect(self, handler_id):
+        if handler_id in self.timers:
+            self.timers.remove(handler_id)
+        super(CoverGloobus, self).disconnect(handler_id)
+
+gobject.type_register(CoverGloobus)
 
 if __name__ == '__main__':
     pid = common.get_pid()

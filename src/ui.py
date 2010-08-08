@@ -38,12 +38,12 @@ class CoverGloobusUI(gtk.Window):
     _py = 0
 
     _images = []
-    _timers = []
-    _widgets = {}
-    _cover = None
+    _widgets = []
     _background = None
     _loaded = False
     _track = False
+    _handler_ids = []
+    _updated = False
 
     def __init__(self, config):
         super(CoverGloobusUI,self).__init__()
@@ -114,12 +114,10 @@ class CoverGloobusUI(gtk.Window):
     def load_xml(self, filename):
         if self._loaded:
             self._unload()
-        #if not os.path.exists(filename):
-        #    c.error('UI: skin.xml not found in ' + filename)
-        #    sys.exit(1)
+
         self.fixed = gtk.Fixed()
         self.add(self.fixed)
-        #self.path = os.path.expanduser(os.path.dirname(filename))
+
         c.debug("UI: Theme path: " + self.path)
         dom = minidom.parse(filename)
         skinobj = dom.getElementsByTagName("skin")[0]
@@ -156,26 +154,23 @@ class CoverGloobusUI(gtk.Window):
         if self._track:
             self.change_track(self._track)
         self._new_background()
-        for w in self._widgets.itervalues():
+
+        for w in self._widgets:
             self.fixed.put(w, w.size.x, w.size.y)
 
         self._loaded = True
         self.show_all()
 
     def _unload(self):
+        for i in range(len(self._handler_ids)):
+            common.cg.disconnect(self._handler_ids.pop())
         self.fixed.destroy()
         self._images = []
-        for timer in self._timers:
-            common.cg.remove_timer(timer.set_time)
-        self._timers = []
-        self._widgets = {}
-        self._cover = None
+        self._widgets = []
         self._loaded = False
 
     def _new_background(self):
-        #self.set_size_request(self.width, self.height)
         super(CoverGloobusUI,self).resize(self.width, self.height)
-        #self.resize(self.width, self.height)
         self._background = cairo.ImageSurface(cairo.FORMAT_ARGB32,
             self.width, self.height)
         self._draw_background()
@@ -192,6 +187,9 @@ class CoverGloobusUI(gtk.Window):
 
 
     def expose_event(self, widget, event):
+        if self._updated:
+            self._draw_background()
+            self._updated = False
         cr = self.window.cairo_create()
         cr.rectangle(event.area.x, event.area.y,
             event.area.width, event.area.height)
@@ -249,60 +247,20 @@ class CoverGloobusUI(gtk.Window):
             percent = float(self.height) / (self.src_height / 100.0)
             self.width = int( self.src_width / 100.0 * percent )
 
-        #self.set_size_request(self.width, self.height)
         self.resize(self.width, self.height)
 
         for i in self._images:
             i.resize(percent)
 
-        for w in self._widgets.itervalues():
+        for w in self._widgets:
             w.resize(percent)
             self.fixed.move(w, w.size.x, w.size.y)
 
         self._new_background()
 
-    def change_track(self, track):
-        self._track = track
-        if self._cover:
-            if self._cover.set_image(track.cover):
-                self._draw_background()
-        for x in ('title', 'album', 'artist', 'genre', 'year', 'tracknumber'):
-            if x in self._widgets:
-                self._widgets[x].set_text( str( getattr( track, x ) ) )
-        if 'length' in self._widgets:
-            self._widgets['length'].set_time(track.length)
-        if 'seekbar' in self._widgets:
-            self._widgets['seekbar'].set_max(track.length)
-
-        if 'rating' in self._widgets:
-            self._widgets['rating'].set_rating(track.rating)
-
-
-    def change_state(self, state):
-        if 'play' in self._widgets:
-            if state == 'playing':
-                self._widgets['play'].set_state('playing')
-            else:
-                self._widgets['play'].set_state('paused')
-
     def add_button(self, domitem):
         type = domitem.nodeName
 
-        #x = domitem.getAttribute("x")
-        #y = domitem.getAttribute("y")
-        #w = domitem.getAttribute("width")
-        #h = domitem.getAttribute("height")
-        #try:
-        #    x = int(x)
-        #    y = int(y)
-        #    if w: w = int(w)
-        #    else: w = 0
-        #    if h: h = int(h)
-        #    else: h = 0
-        #except:
-        #    c.error('UI: bad button size values:'+str(x)+' '+str(y)+' '+str(w)+' '+str(h))
-        #    sys.exit(1)
-        #size = Rectangle(x,y,w,h)
         size = self.read_size(domitem)
 
         normal = domitem.getAttribute("src")
@@ -330,6 +288,8 @@ class CoverGloobusUI(gtk.Window):
             button.add_state('paused', normal, hover, pressed)
             if pause or pause_hover or pause_pressed:
                 button.add_state('playing', pause, pause_hover, pause_pressed)
+            self._handler_ids.append(
+                common.cg.connect('state-changed', self.change_state, button))
         else:
             button = Button(size)
             if normal:
@@ -341,51 +301,9 @@ class CoverGloobusUI(gtk.Window):
 
         if type in ('prev', 'play', 'next'):
             button.connect('clicked', self.button_clicked, type)
-            self._widgets[type] = button
-
-
-
-        #hover = domitem.getAttribute("hover")
-        #if hover: hover = self.path + "/" + hover
-        #pressed = domitem.getAttribute("pressed")
-        #if pressed: pressed = self.path + "/" + pressed
-        #pause = domitem.getAttribute("pause")
-        #if pause: pause = self.path + "/" + pause
-        #pause_hover = domitem.getAttribute("pause_hover")
-        #if pause_hover: pause_hover = self.path + "/" + pause_hover
-        #pause_pressed = domitem.getAttribute("pause_pressed")
-        #if pause_pressed: pause_pressed = self.path + "/" + pause_pressed
-
-        #if type == 'prev' and 'prev' not in self._widgets:
-        #    self._widgets['prev'] = PlayerButton(size, normal, hover, pressed)
-        #    self._widgets['prev'].connect("button_press_event",
-        #        self.button_clicked, 'prev')
-        #elif type == 'play' and 'play' not in self._widgets:
-        #    self._widgets['play'] = PlayButton(size, normal, hover, pressed,
-        #        pause, pause_hover, pause_pressed)
-        #    self._widgets['play'].connect("button_press_event",
-        #        self.button_clicked, 'play')
-        #elif type == 'next' and 'next' not in self._widgets:
-        #    self._widgets['next'] = PlayerButton(size, normal,hover,pressed)
-        #    self._widgets['next'].connect("button_press_event",
-        #       self.button_clicked, 'next')
+            self._widgets.append(button)
 
     def add_image(self, domitem, cover=False):
-        #x = domitem.getAttribute("x")
-        #y = domitem.getAttribute("y")
-        #w = domitem.getAttribute("width")
-        #h = domitem.getAttribute("height")
-        #try:
-        #    x = int(x)
-        #    y = int(y)
-        #    if w: w = int(w)
-        #    else: w = 0
-        #    if h: h = int(h)
-        #    else: h = 0
-        #except:
-        #    print 'UI: images sizes are wrong'
-
-        #size = Rectangle(x,y,w,h)
         size = self.read_size(domitem)
 
         if cover: src = None
@@ -411,24 +329,12 @@ class CoverGloobusUI(gtk.Window):
                 print 'UI: wrong opacity value'
 
         self._images.append(img)
-        if cover: self._cover = img
+        if cover:
+            self._handler_ids.append(common.cg.connect('cover-changed',
+                self.change_cover, img))
 
     def add_rating(self, domitem):
-        x = domitem.getAttribute("x")
-        y = domitem.getAttribute("y")
-        w = domitem.getAttribute("width")
-        h = domitem.getAttribute("height")
-        try:
-            x = int(x)
-            y = int(y)
-            if w: w = int(w)
-            else: w = 0
-            if h: h = int(h)
-            else: h = 0
-        except:
-            c.error('UI: bad rating size values:'+str(x)+' '+str(y)+' '+str(w)+' '+str(h))
-            sys.exit(1)
-        size = Rectangle(x,y,w,h)
+        size = self.read_size(domitem)
 
         try:
             spacing = int(domitem.getAttribute("spacing"))
@@ -444,17 +350,21 @@ class CoverGloobusUI(gtk.Window):
 
         direction = domitem.getAttribute("direction")
         if direction and direction == 'vertical':
-            self._widgets['rating'] = RatingV(size,spacing,
+            rating = RatingV(size,spacing,
                 src_star, src_nostar, src_hover, src_pressed)
         else:
-            self._widgets['rating'] = RatingH(size,spacing,
+            rating = RatingH(size,spacing,
                 src_star, src_nostar, src_hover, src_pressed)
 
-        self._widgets['rating'].connect('set_rating', self.rating_clicked)
+        rating.connect('set_rating', self.rating_clicked)
 
         reflect = domitem.getAttribute("reflect")
         if reflect:
-            self._widgets['rating'].set_reflection(Reflection(reflect))
+            rating.set_reflection(Reflection(reflect))
+
+        self._handler_ids.append(common.cg.connect('track-changed',
+            lambda w,t: rating.set_rating(t.rating)))
+        self._widgets.append(rating)
 
     def add_seekbar(self, domitem):
         size = self.read_size(domitem)
@@ -466,41 +376,33 @@ class CoverGloobusUI(gtk.Window):
             seekbar.set_background(self.path + '/' + back)
         if top:
             seekbar.set_progress(self.path + '/' + top)
-        #seekbar = Seekbar(size, back, top)
-        #self._timers.append(seekbar)
-        self._widgets['seekbar'] = seekbar
-        #common.cg.add_timer(seekbar.set_time)
-        common.cg.add_timer(seekbar.set_value)
+
+        self._handler_ids.append(common.cg.connect('time-changed',
+            lambda w,t: seekbar.set_value(t)))
+        self._handler_ids.append(common.cg.connect('track-changed',
+            lambda w,t: seekbar.set_max(t.length)))
         seekbar.connect('value-changed',
             lambda w, v: common.cg.player.set_position(v))
+        self._widgets.append(seekbar)
 
     def add_text(self, domitem, type):
-        x = domitem.getAttribute("x")
-        y = domitem.getAttribute("y")
-        w = domitem.getAttribute("width")
-        h = domitem.getAttribute("height")
-        try:
-            x = int(x)
-            y = int(y)
-            if w: w = int(w)
-            else: w = self.width - x
-            if h: h = int(h)
-            else: h = 0
-        except:
-            c.error('UI: bad text size values:'+str(x)+' '+str(y)+' '+str(w)+' '+str(h))
-            sys.exit(1)
-        size = Rectangle(x,y,w,h)
+        size = self.read_size(domitem)
+        if size.width == 0:
+            size.set_width(self.width - size.x)
 
         if type == 'time':
             text = Timer(size)
-            self._timers.append(text)
-            common.cg.add_timer(text.set_time)
+            self._handler_ids.append(common.cg.connect('time-changed',
+                lambda w,t: text.set_time(t)))
         elif type == 'length':
             text = Timer(size)
-            #self._widgets['length'] = text
+            self._handler_ids.append(common.cg.connect('track-changed',
+                lambda w, t: text.set_time(t.length)))
         else:
             text = Text(size)
-        self._widgets[type] = text
+            self._handler_ids.append(common.cg.connect('track-changed',
+                self.change_text, text, type))
+        self._widgets.append(text)
 
         font = domitem.getAttribute("font")
         if font: text.set_font(pango.FontDescription(font))
@@ -578,3 +480,17 @@ class CoverGloobusUI(gtk.Window):
         if self.player and self.player.can_set_rating():
             c.debug('UI: setting rating to ' + str(rating))
             self.player.set_rating(rating)
+
+    def change_state(self, widget, state, button):
+        if state == 'playing':
+            button.set_state('playing')
+        elif state in ('paused', 'stopped', 'closed'):
+            button.set_state('paused')
+
+    def change_text(self, widget, track, text, info):
+        if hasattr(track, info):
+            text.set_text(str(getattr(track, info)))
+
+    def change_cover(self, widget, cover, image):
+        image.set_image(cover)
+        self._updated = True

@@ -91,7 +91,7 @@ def dock_get_async(cg, iface, win):
         item = DockItem(path, cg)
         item.win = win
         item.connect()
-        cg.dockyManager = item
+        cg.dock = item
         os.system('notify-send --icon="%s" "%s"' % (common.ICON_PATH,
             _(INSTALL_MESSAGE)))
     else:
@@ -109,7 +109,7 @@ def docky_old_get_async(cg, iface, win):
         item = DockyItemOld(path, cg)
         item.win = win
         item.connect()
-        cg.dockyManager = item
+        cg.dock = item
         cg.add_timer(item.set_time)
         os.system('notify-send --icon="%s" "%s"' % (common.ICON_PATH,
             _(INSTALL_MESSAGE)))
@@ -122,7 +122,8 @@ class DockItem(object):
     dbus_iface = 'org.freedesktop.DockItem'
     dbus_path = None
 
-    nocover = config.prefix + "/share/covergloobus/images/nocover.png"
+    #nocover = config.prefix + "/share/covergloobus/images/nocover.png"
+    nocover = common.ABS_PATH + '/images/nocover.png'
     cover = "/tmp/cover.png"
     last = None
     ids = {}
@@ -131,6 +132,10 @@ class DockItem(object):
     win = None
     cg = None
 
+    track_id = None
+    cover_id = None
+    timer_id = None
+
     def __init__(self, path, cg):
         self.dbus_path = path
         self.cg = cg
@@ -138,6 +143,14 @@ class DockItem(object):
         bus = dbus.SessionBus()
         obj = bus.get_object(self.dbus_name, path)
         self.iface = dbus.Interface(obj, self.dbus_iface)
+        self.track_id = common.cg.connect('track-changed',
+                lambda w, t: self.set_title(t.artist+' - '+t.title))
+        self.cover_id = common.cg.connect('cover-changed',
+                lambda w, c: self.set_cover(c))
+        if common.cg.config.getboolean('Docky', 'show_time'):
+            self.timer_id = common.cg.connect('time-changed',
+                lambda w, t: self.set_time(t))
+        self.connect()
 
     def connect(self):
         if self.connected:
@@ -174,6 +187,12 @@ class DockItem(object):
 
         if self.win:
             self.win.destroy()
+
+        common.cg.disconnect(self.track_id)
+        common.cg.disconnect(self.cover_id)
+        if self.timer_id:
+            common.cg.disconnect(self.timer_id)
+            self.timer_id = None
 
         self.connected = False
 

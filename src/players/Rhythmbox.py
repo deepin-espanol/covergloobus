@@ -21,6 +21,7 @@ from GenericPlayer import GenericPlayer
 from common import Track
 from common import c
 from common import _
+from common import cg
 
 class RhythmboxPlayer(GenericPlayer):
     """
@@ -39,7 +40,7 @@ class RhythmboxPlayer(GenericPlayer):
     shellAPI  = None
     time = 0
 
-    def player_connect(self):
+    def connect(self):
         """
             Connects player
             @return: boolean, True if successful, False if not
@@ -50,7 +51,10 @@ class RhythmboxPlayer(GenericPlayer):
             '/org/gnome/Rhythmbox/Shell')
         self.playerAPI = dbus.Interface(proxy_obj1, self.DBUS_NAME+".Player")
         self.shellAPI = dbus.Interface(proxy_obj2, self.DBUS_NAME+".Shell")
-        self.time = self.playerAPI.getElapsed()
+        if self.get_state() in ('playing', 'paused'):
+            self.time = self.playerAPI.getElapsed()
+        else:
+            self.time = 0
         if not self.connected:
             dbus.SessionBus().add_signal_receiver(self.playing_changed_handler,
                 "playingChanged", 'org.gnome.Rhythmbox.Player',
@@ -64,7 +68,7 @@ class RhythmboxPlayer(GenericPlayer):
             self.connected = True
         return True
 
-    def player_disconnect(self):
+    def disconnect(self):
         """
             Disconnects player
         """
@@ -100,6 +104,8 @@ class RhythmboxPlayer(GenericPlayer):
             Returns players actual state.
             @return: string - playing, paused, stopped
         """
+        if not self.active:
+            return 'closed'
         if self.playerAPI.getPlaying():
             return 'playing'
         else:
@@ -212,10 +218,10 @@ class RhythmboxPlayer(GenericPlayer):
         """
         if message:
             #self.state_handler(state='playing')
-            self.emit('state-changed', 'playing')
+            cg.emit('state-changed', 'playing')
         else:
             #self.state_handler(state='paused')
-            self.emit('state-changed', 'paused')
+            cg.emit('state-changed', 'paused')
 
     def song_changed_handler(self, message):
         """
@@ -225,7 +231,7 @@ class RhythmboxPlayer(GenericPlayer):
         """
         #track = self.get_track()
         #self.state_handler(track=track)
-        self.emit('track-changed', self.get_track())
+        cg.emit('track-changed', self.get_track())
 
     def time_changed_handler(self, time):
         self.time = int(time)

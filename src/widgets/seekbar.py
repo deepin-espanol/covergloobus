@@ -115,6 +115,9 @@ class AbstractSlider(gtk.EventBox):
             if obj:
                 obj.resize(percent)
 
+    def do_button_press_event(self, event):
+        return True
+
     def do_expose_event(self, event):
         raise NotImplementedError
 

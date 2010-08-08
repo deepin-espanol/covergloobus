@@ -17,6 +17,8 @@ class PlayerButton(gtk.EventBox):
         self.pressed = None
         self.current = None
 
+        self._hovered = False
+
         if normal and os.path.exists(normal):
             self.normal = Image(size, normal)
         else:
@@ -51,12 +53,14 @@ class PlayerButton(gtk.EventBox):
     def do_enter_notify_event(self, event):
         if self.hover:
             self.current = self.hover
+            self._hovered = True
             self.queue_draw()
         return True
 
     def do_leave_notify_event(self, event):
         if self.hover:
             self.current = self.normal
+            self._hovered = False
             self.queue_draw()
         return True
 
@@ -120,6 +124,8 @@ class Button(gtk.EventBox):
     _pressed = None
     _current = None
 
+    _hovered = False
+
     size = None
 
     def __init__(self, size):
@@ -161,10 +167,12 @@ class Button(gtk.EventBox):
     def do_enter_notify_event(self, event):
         if self._hover:
             self._current = self._hover
+            self._hovered = True
             self.queue_draw()
         return True
 
     def do_leave_notify_event(self, event):
+        self._hovered = False
         if self._hover:
             self._current = self._normal
             self.queue_draw()
@@ -195,8 +203,12 @@ class MultiStateButton(Button):
 
     def set_state(self, state):
         if state in self._states:
+            print state
             self._normal, self._hover, self._pressed = self._states[state]
-            self._current = self._normal
+            if self._hovered and self._hover:
+                self._current = self._hover
+            else:
+                self._current = self._normal
             self.queue_draw()
 
 gobject.type_register(MultiStateButton)

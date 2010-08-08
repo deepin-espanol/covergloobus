@@ -26,19 +26,13 @@ from common import c
 from common import _
 from common import cg
 
-class GenericPlayer(gobject.GObject):
+class GenericPlayer(object):
     """
     This class has the basic functions for the player,
     There are some of them that must be implemented for each SpecificPlayer,
     Please, take a look at BansheePlayer.py for an example.
     All Players must extend this class.
     """
-    __gsignals__ = {
-        'track-changed' : (gobject.SIGNAL_RUN_LAST,
-                           gobject.TYPE_NONE, (gobject.TYPE_PYOBJECT,)),
-        'state-changed' : (gobject.SIGNAL_RUN_LAST,
-                           gobject.TYPE_NONE, (str,))
-    }
 
     __name__    = 'GenericPlayer'
     __version__  = '0.3'
@@ -58,9 +52,6 @@ class GenericPlayer(gobject.GObject):
 
     config = None
 
-    # main D-Bus interface object
-    dbus = None
-
     DBUS_NAME = None
     DBUS_OBJECT = None
 
@@ -69,18 +60,19 @@ class GenericPlayer(gobject.GObject):
     _last_cover = None
     _last_dirname = None
 
-    def __init__(self, d=None):
+    def __init__(self):
         """
             Initializes class, begins dbus listening if DBUS_NAME is provided
             @param d: dbus.Interface
         """
         super(GenericPlayer, self).__init__()
-        if d:
-            self.dbus = d
         if self.DBUS_NAME:
             dbus.SessionBus().add_signal_receiver(self._dbus_handler,
                 "NameOwnerChanged", 'org.freedesktop.DBus',
                 None, '/org/freedesktop/DBus')
+        self.active = self.is_active()
+        if self.active:
+            self.connect()
 
     def _dbus_handler(self, name, a=None, b=None):
         """
@@ -90,9 +82,11 @@ class GenericPlayer(gobject.GObject):
         if name == self.DBUS_NAME and self.state_handler:
             if self.is_active():
                 self.emit('state-changed', 'started')
+                self.active = True
                 #self.state_handler(state='started')
             else:
                 self.emit('state-changed', 'closed')
+                self.active = False
                 #self.state_handler(state='closed')
 
     def close(self):
@@ -192,7 +186,7 @@ class GenericPlayer(gobject.GObject):
         """
             @return: boolean, True if player is running, False if not
         """
-        if self.DBUS_NAME in self.dbus.ListNames():
+        if self.DBUS_NAME in cg.dbus_iface.ListNames():
             return True
         else:
             return False
@@ -289,8 +283,6 @@ class GenericPlayer(gobject.GObject):
     def set_position(self, time):
         pass
 
-gobject.type_register(GenericPlayer)
-
 #=========================== MPRIS PLAYER =====================================#
 
 class MPRISPlayer(GenericPlayer):
@@ -300,7 +292,7 @@ class MPRISPlayer(GenericPlayer):
 
     iface = None
 
-    def player_connect(self):
+    def connect(self):
         """
             Connects player
             @return: boolean, True if successful, False if not
@@ -318,7 +310,7 @@ class MPRISPlayer(GenericPlayer):
             self.connected = True
         return True
 
-    def player_disconnect(self):
+    def disconnect(self):
         """
             Disconnects player
         """
@@ -337,6 +329,8 @@ class MPRISPlayer(GenericPlayer):
             Returns players actual state.
             @return: string - playing, paused, stopped
         """
+        if not self.active:
+            return 'closed'
         if not data:
             data = self.iface.GetStatus()
         return ('playing', 'paused', 'stopped')[data[0]]
@@ -430,7 +424,7 @@ class MPRISPlayer(GenericPlayer):
             @param message: list
         """
         #self.state_handler(state=self.get_state(message))
-        self.emit('state-changed', self.get_state(message))
+        cg.emit('state-changed', self.get_state(message))
 
     def song_changed_handler(self, message):
         """
@@ -440,4 +434,4 @@ class MPRISPlayer(GenericPlayer):
         """
         #track = self.get_track(message)
         #self.state_handler(track=track)
-        self.emit('track-changed', self.get_track(message))
+        cg.emit('track-changed', self.get_track(message))
