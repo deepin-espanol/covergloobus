@@ -24,6 +24,9 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
+# TODO: stop time update when player was closed
+
+import fcntl
 import ConfigParser
 import dbus
 import os
@@ -88,44 +91,36 @@ class CoverGloobus(gobject.GObject):
     _timers      = 0
 
     def main(self):
-        self.set_pid()
-        self.init_dbus() # Start dbus
-        #self.init() #Init configurations
-        gobject.idle_add(self.async_init)
+        try:
+            self.lock = open(common.LOCK_PATH, 'w')
+            fcntl.lockf(self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except:
+            c.warning(_('CoverGloobus is already running'))
+            return -1
+        self.init_dbus()
+
+        self.config = common.config_load()
+
+        gobject.idle_add(self.init)
 
         return gtk.main()
 
-    def set_pid(self):
-        f = open('/tmp/covergloobus.pid', 'w')
-        f.truncate()
-        f.write(str(os.getpid()))
-        f.close()
-
-    # =============================== INIT  ================================ #
-    def async_init(self):
-        self.init()
-        return False
-
     def init(self):
-        if not self.config:
-            self.config = common.config_load()
         self.k_ctrl = False
         self.ontop = self.config.getboolean("StartPosition","ontop")
         self.cover = None
 
-        self.track = common.Track()
-        self.draw_window()
+        self.init_ui()
         self.init_lyrics()
         self.init_covers()
         self.init_player()
         self.init_dock()
-        #self.change_song()
+        self.init_menu()
+
         self.check_song()
-        self.win.set_keep_above(self.ontop)
-        self.create_menu()
+
         self.show_status_icon()
-        #self.win.queue_draw()
-        c.debug('Init done')
+
         if 'time' in self.player.capabilities and len(self.timers) > 0:
             if not self.timer_id:
                 self.timer_id = gobject.timeout_add(500, self.update_time)
@@ -134,7 +129,9 @@ class CoverGloobus(gobject.GObject):
             gobject.source_remove(self.timer_id)
             self.timer_id = None
 
-    # ============================== INIT DBUS ============================== #
+        c.debug('Init done')
+        return False
+
     def init_dbus(self):
         c.debug("Initializing dbus")
         DBUS_NAME = "org.freedesktop.DBus"
@@ -146,7 +143,6 @@ class CoverGloobus(gobject.GObject):
         dbus_object = session_bus.get_object(DBUS_NAME, DBUS_OBJECT)
         self.dbus_iface = dbus.Interface(dbus_object, DBUS_NAME)
 
-    # ============================== INIT PLAYER ============================ #
     def init_player(self):
         p_name = self.config.get("Player","name")
         if self.player == None or p_name != self.player.get_player_name():
@@ -164,7 +160,6 @@ class CoverGloobus(gobject.GObject):
         self.player.set_config(self.config)
         self.win.set_player(self.player)
 
-    # ============================== INIT DOCK ============================= #
     def init_dock(self):
         if self.config.getboolean("Docky","value"):
             if not self.dock:
@@ -174,7 +169,6 @@ class CoverGloobus(gobject.GObject):
                 self.dock.disconnect()
                 self.dock = None
 
-    # ============================== INIT LYRICS ============================ #
     def init_lyrics(self):
         if not self.lyrics:
             self.lyrics = LyricSearch(self.config)
@@ -184,12 +178,11 @@ class CoverGloobus(gobject.GObject):
     def init_covers(self):
         if not self.covers:
             self.covers = CoverSearch(self.config)
-            self.covers.set_updater(self.update_cover)
+            #self.covers.set_updater(self.update_cover)
         else:
             self.covers.set_config(self.config)
 
-    # ============================== DRAW WINDOW =========================== #
-    def draw_window(self):
+    def init_ui(self):
         theme = self.config.get("Theme","path")
         if not self.win:
             self.win = ui.CoverGloobusUI(self.config)
@@ -199,6 +192,7 @@ class CoverGloobus(gobject.GObject):
             self.win.connect('button-press-event', self.clicked)
             self.win.connect('key-press-event', self.keypressed)
             self.win.scale(self.config.getint('Window', 'resize'))
+            self.win.set_keep_above(self.ontop)
         else:
             self.win.load_theme(theme)
             self.win.scale(self.config.getint('Window', 'resize'))
@@ -258,7 +252,7 @@ class CoverGloobus(gobject.GObject):
     ## @return None
     ##
     ## This function creates and shows the menu
-    def create_menu(self):
+    def init_menu(self):
         if self.menu:
             self.menu.destroy()
         self.menu   = gtk.Menu();
@@ -360,7 +354,6 @@ class CoverGloobus(gobject.GObject):
             self.dock.disconnect()
         self.update_config()
         common.config_save(self.config)
-        os.remove('/tmp/covergloobus.pid')
         gtk.main_quit()
 
     def check_song(self):
@@ -378,6 +371,8 @@ class CoverGloobus(gobject.GObject):
 
     def reset_song(self):
         self.emit('track-changed', common.Track())
+        self.emit('cover-changed', None)
+        self.cover = None
         self.emit('state-changed', 'paused')
         return False
 
@@ -392,7 +387,7 @@ class CoverGloobus(gobject.GObject):
         self.player_state = state
         c.debug('STATE: ' + state)
         if state == 'started':
-            self.player.active = self.player.player_connect()
+            self.player.active = self.player.connect()
         elif state == 'closed':
             if self.player.active:
                 self.reset_song()
@@ -435,9 +430,5 @@ class CoverGloobus(gobject.GObject):
 gobject.type_register(CoverGloobus)
 
 if __name__ == '__main__':
-    pid = common.get_pid()
-    if pid:
-        c.warning('CoverGloobus already running.')
-        sys.exit(1)
     common.cg = CoverGloobus()
     sys.exit(common.cg.main())

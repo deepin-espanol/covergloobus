@@ -262,34 +262,6 @@ def draw_background(context, width, height, opacity=0.8, r=12):
     context.curve_to(0, r, 0, 0, r, 0)
     context.fill    ()
 
-def get_pid():
-    """
-        Checks if covergloobus.pid,
-        if exists checks in /proc if it is really covergllobus,
-        if it is covergloobus returns its pid, None otherwise
-    """
-    try:
-        if os.path.exists('/tmp/covergloobus.pid'):
-            f = open('/tmp/covergloobus.pid', 'r')
-            pid = f.read()
-            f.close()
-            if os.path.exists('/proc/' + pid + '/cmdline'):
-                f = open('/proc/' + pid + '/cmdline')
-                cmd = f.read()
-                f.close()
-                if cmd.find('covergloobus.py') == -1:
-                    os.remove('/tmp/covergloobus.pid')
-                    pid = None
-                else:
-                    pid = int(pid)
-            else:
-                pid = None
-        else:
-            pid = None
-    except:
-        pid = None
-    return pid
-
 # ============================= HTML_UNESCAPE ================================ #
 
 def html_unescape(text):
@@ -331,6 +303,8 @@ GLOOBUS_URL = 'http://gloobus.net/'
 CACHE_PATH = HOME_PATH + '/.cache/covergloobus/'
 if not os.path.exists(CACHE_PATH):
     os.mkdir(CACHE_PATH)
+
+LOCK_PATH = HOME_PATH + '/.CoverGloobus/covergloobus.lock'
 
 THREAD_COUNTER = 0
 

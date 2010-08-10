@@ -79,13 +79,13 @@ class GenericPlayer(object):
             Callback recieves dbus signal NameOwnerChanged, controls senders
             name and if required calls state_handler with opropriate state.
         """
-        if name == self.DBUS_NAME and self.state_handler:
+        if name == self.DBUS_NAME:
             if self.is_active():
-                self.emit('state-changed', 'started')
+                cg.emit('state-changed', 'started')
                 self.active = True
                 #self.state_handler(state='started')
             else:
-                self.emit('state-changed', 'closed')
+                cg.emit('state-changed', 'closed')
                 self.active = False
                 #self.state_handler(state='closed')
 
@@ -191,14 +191,14 @@ class GenericPlayer(object):
         else:
             return False
 
-    def player_connect(self):
+    def connect(self):
         """
             Connects player
             @return: boolean, True if successful, False if not
         """
         raise NotImplementedError
 
-    def player_disconnect(self):
+    def disconnect(self):
         """
             Disconnects player
         """

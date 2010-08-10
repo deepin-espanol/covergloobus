@@ -52,6 +52,9 @@ class LyricSearch:
         }
         self.set_config(config)
         self._load_engines()
+
+        common.cg.connect('track-changed', self.track_changed)
+
         c.debug('LYRICS: init done')
 
     def _load_engines(self):
@@ -96,7 +99,7 @@ class LyricSearch:
         self.cache = config.getboolean('Lyrics', 'cache')
         #self.cache_time = config.getint('Lyrics', 'cache_time')
 
-    def song_changed(self, track):
+    def track_changed(self, widget, track):
         """
             If windows are open load new lyrics/tabs
         """

@@ -143,7 +143,7 @@ class CoverSearch:
             path = artist.lower()+"-"+album.lower() + '.' + ext
             path = self.COVERS_PATH + path.replace(" ", "_")
             shutil.move(temp_path, path)
-            self.update_cover(artist, album, path)
+            common.cg.update_cover(artist, album, path)
         else:
             c.debug("Failed to load cover")
             # add search to failed list to prevent other download tryes ?
@@ -154,8 +154,8 @@ class CoverSearch:
             return True
         return False
 
-    def set_updater(self, updater):
-        self.update_cover = updater
+    #def set_updater(self, updater):
+    #    self.update_cover = updater
 
 
 class CoverLoader(threading.Thread):
