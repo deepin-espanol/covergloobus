@@ -146,6 +146,7 @@ class CoverGloobus(gobject.GObject):
     def init_player(self):
         p_name = self.config.get("Player","name")
         if self.player == None or p_name != self.player.get_player_name():
+            self.reset_track()
             if self.player != None:
                 c.debug("Removing old player")
                 self.player.close()
@@ -369,7 +370,7 @@ class CoverGloobus(gobject.GObject):
         self.emit('track-changed', track)
         self.emit('state-changed', state)
 
-    def reset_song(self):
+    def reset_track(self):
         self.emit('track-changed', common.Track())
         self.emit('cover-changed', None)
         self.cover = None
@@ -390,14 +391,14 @@ class CoverGloobus(gobject.GObject):
             self.player.active = self.player.connect()
         elif state == 'closed':
             if self.player.active:
-                self.reset_song()
+                self.reset_track()
                 if self.dock:
                     self.dock.reset()
         elif state == 'playing':
             if self.track.title == '':
                 self.check_song()
         elif state == 'stopped':
-            self.reset_song()
+            self.reset_track()
 
     def do_track_changed(self, track):
         if not track.cover:
