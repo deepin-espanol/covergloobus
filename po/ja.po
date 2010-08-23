@@ -8,26 +8,26 @@ msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-01-26 20:10+0100\n"
-"PO-Revision-Date: 2009-12-10 18:17+0000\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"PO-Revision-Date: 2010-08-23 02:52+0000\n"
+"Last-Translator: Hiroshi Tagawa <Unknown>\n"
 "Language-Team: Japanese <ja@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-05-15 05:04+0000\n"
+"X-Launchpad-Export-Date: 2010-08-23 04:03+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:370 src/docky.py:99
 msgid "About"
-msgstr ""
+msgstr "このソフトウェアについて"
 
 #: src/covergloobus.py:362
 msgid "Always on top"
-msgstr ""
+msgstr "常に最前面に表示"
 
 #: src/covergloobus.py:364
 msgid "Blog"
-msgstr ""
+msgstr "ブログ"
 
 #: src/covergloobus.py:421
 msgid "Configuration already running"
@@ -35,7 +35,7 @@ msgstr ""
 
 #: src/covergloobus.py:358
 msgid "Configure"
-msgstr ""
+msgstr "設定"
 
 #: src/docky.py:93 src/docky.py:94 src/docky.py:95
 msgid "Controls"
@@ -49,27 +49,27 @@ msgstr ""
 
 #: src/covergloobus.py:366
 msgid "Donate"
-msgstr ""
+msgstr "寄付"
 
 #: src/lyrics/lyrics.py:193 src/tabs/tabs.py:187
 msgid "Go to webpage"
-msgstr ""
+msgstr "ウェブページに移動"
 
 #: src/lyrics/lyrics.py:71
 msgid "Lyrics"
-msgstr ""
+msgstr "歌詞"
 
 #: src/docky.py:94
 msgid "Next"
-msgstr ""
+msgstr "次へ"
 
 #: src/lyrics/lyrics.py:63
 msgid "No lyrics found"
-msgstr ""
+msgstr "歌詞が見つかりませんでした"
 
 #: src/lyrics/lyrics.py:66 src/tabs/tabs.py:67
 msgid "No song playing"
-msgstr ""
+msgstr "演奏中の曲はありません"
 
 #: src/tabs/tabs.py:64
 msgid "No tabs found"
@@ -77,27 +77,27 @@ msgstr ""
 
 #: src/docky.py:93
 msgid "Play/Pause"
-msgstr ""
+msgstr "再生/一時停止"
 
 #: src/docky.py:95
 msgid "Previous"
-msgstr ""
+msgstr "前へ"
 
 #: src/covergloobus.py:372
 msgid "Quit"
-msgstr ""
+msgstr "終了"
 
 #: src/covergloobus.py:368
 msgid "Report a Bug"
-msgstr ""
+msgstr "バグを報告"
 
 #: src/docky.py:98
 msgid "Settings"
-msgstr ""
+msgstr "設定"
 
 #: src/covergloobus.py:354 src/docky.py:96
 msgid "Show Lyrics"
-msgstr ""
+msgstr "歌詞を表示"
 
 #: src/covergloobus.py:356 src/docky.py:97
 msgid "Show Tabs"

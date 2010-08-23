@@ -7,19 +7,19 @@ msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
-"POT-Creation-Date: 2010-07-27 18:13+0000\n"
-"PO-Revision-Date: 2010-07-30 02:18+0000\n"
-"Last-Translator: spaceflower <Unknown>\n"
+"POT-Creation-Date: 2010-08-12 07:06+0000\n"
+"PO-Revision-Date: 2010-08-22 19:10+0000\n"
+"Last-Translator: Dav <Unknown>\n"
 "Language-Team: German <de@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-07-31 03:42+0000\n"
+"X-Launchpad-Export-Date: 2010-08-23 04:03+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: ../src/covergloobus.py:269 ../src/docky.py:157 ../src/docky.py:422
 msgid "About"
-msgstr "Info"
+msgstr "Über"
 
 #: ../src/covergloobus.py:261
 msgid "Always on top"
@@ -62,15 +62,15 @@ msgstr "Liedtext"
 
 #: ../src/docky.py:152 ../src/docky.py:417
 msgid "Next"
-msgstr ""
+msgstr "Weiter"
 
 #: ../src/lyrics/lyrics.py:63
 msgid "No lyrics found"
-msgstr ""
+msgstr "Es wurden keine Liedtexte gefunden."
 
 #: ../src/lyrics/lyrics.py:66 ../src/tabs/tabs.py:67
 msgid "No song playing"
-msgstr ""
+msgstr "Kein Lied läuft"
 
 #: ../src/tabs/tabs.py:64
 msgid "No tabs found"
@@ -78,7 +78,7 @@ msgstr ""
 
 #: ../src/docky.py:151 ../src/docky.py:416
 msgid "Play/Pause"
-msgstr ""
+msgstr "Wiedergabe/Pause"
 
 #: ../src/docky.py:153 ../src/docky.py:418
 msgid "Previous"
@@ -86,19 +86,19 @@ msgstr ""
 
 #: ../src/covergloobus.py:271
 msgid "Quit"
-msgstr ""
+msgstr "Beenden"
 
 #: ../src/covergloobus.py:267
 msgid "Report a Bug"
-msgstr ""
+msgstr "Einen Fehler melden"
 
 #: ../src/docky.py:156 ../src/docky.py:421
 msgid "Settings"
-msgstr ""
+msgstr "Einstellungen"
 
 #: ../src/covergloobus.py:253 ../src/docky.py:154 ../src/docky.py:419
 msgid "Show Lyrics"
-msgstr ""
+msgstr "Liedtext anzeigen"
 
 #: ../src/covergloobus.py:255 ../src/docky.py:155 ../src/docky.py:420
 msgid "Show Tabs"
@@ -107,12 +107,12 @@ msgstr ""
 #: ../src/docky.py:154 ../src/docky.py:155 ../src/docky.py:419
 #: ../src/docky.py:420
 msgid "Song"
-msgstr ""
+msgstr "Lied"
 
 #. self.dockyManager.unset_waiting()
 #: ../src/covergloobus.py:371
 msgid "Song Changed"
-msgstr ""
+msgstr "Lied geändert"
 
 #: ../src/covergloobus.py:259
 msgid "Stick to desktop"
@@ -120,4 +120,4 @@ msgstr ""
 
 #: ../src/tabs/tabs.py:72
 msgid "Tabs"
-msgstr ""
+msgstr "Tabs"
