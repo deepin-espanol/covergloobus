@@ -8,13 +8,13 @@ msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-01-26 20:10+0100\n"
-"PO-Revision-Date: 2010-01-27 08:48+0000\n"
+"PO-Revision-Date: 2010-09-08 12:28+0000\n"
 "Last-Translator: Richard Somlói <level@somloirichard.hu>\n"
 "Language-Team: Hungarian <hu@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-05-15 05:04+0000\n"
+"X-Launchpad-Export-Date: 2010-09-09 04:51+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:370 src/docky.py:99
@@ -119,7 +119,7 @@ msgstr "Asztalhoz ragad"
 
 #: src/tabs/tabs.py:72
 msgid "Tabs"
-msgstr "Tabok"
+msgstr "Lapok"
 
 #: src/covergloobus.py:237
 msgid "Theme not found, setting default theme"

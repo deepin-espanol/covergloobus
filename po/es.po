@@ -1,47 +1,47 @@
 # Spanish translation for covergloobus
-# Copyright (c) 2010 Rosetta Contributors and Canonical Ltd 2010
+# Copyright (c) 2009 Rosetta Contributors and Canonical Ltd 2009
 # This file is distributed under the same license as the covergloobus package.
-# FIRST AUTHOR <EMAIL@ADDRESS>, 2010.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2009.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
-"POT-Creation-Date: 2010-05-28 10:11+0000\n"
-"PO-Revision-Date: 2010-06-01 05:49+0000\n"
-"Last-Translator: Jorge Rubio <jorgerc85@gmail.com>\n"
+"POT-Creation-Date: 2010-01-26 20:10+0100\n"
+"PO-Revision-Date: 2010-09-08 20:10+0000\n"
+"Last-Translator: Guillermo_Cristancho <gacd08@gmail.com>\n"
 "Language-Team: Spanish <es@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-06-02 03:34+0000\n"
+"X-Launchpad-Export-Date: 2010-09-09 04:51+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
-#: ../src/covergloobus.py:375 ../src/docky.py:100
+#: src/covergloobus.py:370 src/docky.py:99
 msgid "About"
-msgstr "Acerca de..."
+msgstr "Acerca de"
 
-#: ../src/covergloobus.py:367
+#: src/covergloobus.py:362
 msgid "Always on top"
-msgstr "Simpre visible"
+msgstr "Siempre encima"
 
-#: ../src/covergloobus.py:369
+#: src/covergloobus.py:364
 msgid "Blog"
 msgstr "Blog"
 
-#: ../src/covergloobus.py:412
+#: src/covergloobus.py:421
 msgid "Configuration already running"
 msgstr "La configuración ya está activa"
 
-#: ../src/covergloobus.py:363
+#: src/covergloobus.py:358
 msgid "Configure"
 msgstr "Configurar"
 
-#: ../src/docky.py:94 ../src/docky.py:95 ../src/docky.py:96
+#: src/docky.py:93 src/docky.py:94 src/docky.py:95
 msgid "Controls"
 msgstr "Controles"
 
-#: ../src/about.py:18
+#: src/about.py:18
 msgid ""
 "CoverGloobus. See what you're listening to\n"
 " from another point of view"
@@ -49,78 +49,78 @@ msgstr ""
 "CoverGloobus. Vea lo que está eschuchando\n"
 " desde otro punto de vista"
 
-#: ../src/covergloobus.py:371
+#: src/covergloobus.py:366
 msgid "Donate"
-msgstr "Donar"
+msgstr "Contribuir con una donación"
 
-#: ../src/lyrics/lyrics.py:193 ../src/tabs/tabs.py:187
+#: src/lyrics/lyrics.py:193 src/tabs/tabs.py:187
 msgid "Go to webpage"
 msgstr "Ir a la página web"
 
-#: ../src/lyrics/lyrics.py:71
+#: src/lyrics/lyrics.py:71
 msgid "Lyrics"
 msgstr "Letras"
 
-#: ../src/docky.py:95
+#: src/docky.py:94
 msgid "Next"
 msgstr "Siguiente"
 
-#: ../src/lyrics/lyrics.py:63
+#: src/lyrics/lyrics.py:63
 msgid "No lyrics found"
 msgstr "No se encontraron letras"
 
-#: ../src/lyrics/lyrics.py:66 ../src/tabs/tabs.py:67
+#: src/lyrics/lyrics.py:66 src/tabs/tabs.py:67
 msgid "No song playing"
 msgstr "No se está reproduciendo ninguna canción"
 
-#: ../src/tabs/tabs.py:64
+#: src/tabs/tabs.py:64
 msgid "No tabs found"
 msgstr "No se encontraron tablaturas"
 
-#: ../src/docky.py:94
+#: src/docky.py:93
 msgid "Play/Pause"
-msgstr "Reproducir/Pausa"
+msgstr "Reproducir/Pausar"
 
-#: ../src/docky.py:96
+#: src/docky.py:95
 msgid "Previous"
 msgstr "Anterior"
 
-#: ../src/covergloobus.py:377
+#: src/covergloobus.py:372
 msgid "Quit"
 msgstr "Salir"
 
-#: ../src/covergloobus.py:373
+#: src/covergloobus.py:368
 msgid "Report a Bug"
-msgstr "Reportar un error"
+msgstr "Informar de un error"
 
-#: ../src/docky.py:99
+#: src/docky.py:98
 msgid "Settings"
-msgstr "Ajustes"
+msgstr "Configuración"
 
-#: ../src/covergloobus.py:359 ../src/docky.py:97
+#: src/covergloobus.py:354 src/docky.py:96
 msgid "Show Lyrics"
 msgstr "Mostrar letras"
 
-#: ../src/covergloobus.py:361 ../src/docky.py:98
+#: src/covergloobus.py:356 src/docky.py:97
 msgid "Show Tabs"
 msgstr "Mostrar Tablaturas"
 
-#: ../src/docky.py:97 ../src/docky.py:98
+#: src/docky.py:96 src/docky.py:97
 msgid "Song"
 msgstr "Canción"
 
-#: ../src/covergloobus.py:477
+#: src/covergloobus.py:564
 msgid "Song Changed"
 msgstr "Ha cambiado la canción"
 
-#: ../src/covergloobus.py:365
+#: src/covergloobus.py:360
 msgid "Stick to desktop"
 msgstr "Pegar al escritorio"
 
-#: ../src/tabs/tabs.py:72
+#: src/tabs/tabs.py:72
 msgid "Tabs"
 msgstr "Tablaturas"
 
-#: ../src/covergloobus.py:242
+#: src/covergloobus.py:237
 msgid "Theme not found, setting default theme"
 msgstr "Tema no encontrado, usando el tema predeterminado"
