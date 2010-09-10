@@ -6,8 +6,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
-"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
-"POT-Creation-Date: 2010-08-06 06:25+0000\n"
+"Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
+"POT-Creation-Date: 2010-09-10 16:09+0200\n"
 "PO-Revision-Date: 2010-08-11 12:28+0000\n"
 "Last-Translator: Maxim Strukov <unbelll@gmail.com>\n"
 "Language-Team: Russian <ru@li.org>\n"
@@ -17,32 +17,32 @@ msgstr ""
 "X-Launchpad-Export-Date: 2010-08-12 04:10+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
-#: ../src/covergloobus.py:269 ../src/docky.py:157 ../src/docky.py:422
+#: src/covergloobus.py:269 src/docky.py:157 src/docky.py:422
 msgid "About"
 msgstr "О программе"
 
-#: ../src/covergloobus.py:261
+#: src/covergloobus.py:261
 msgid "Always on top"
 msgstr "Поверх всех окон"
 
-#: ../src/covergloobus.py:263
+#: src/covergloobus.py:263
 msgid "Blog"
 msgstr "Блог"
 
-#: ../src/covergloobus.py:306
+#: src/covergloobus.py:306
 msgid "Configuration already running"
 msgstr "Окно конфигурации уже открыто"
 
-#: ../src/covergloobus.py:257
+#: src/covergloobus.py:257
 msgid "Configure"
 msgstr "Настройка"
 
-#: ../src/docky.py:151 ../src/docky.py:152 ../src/docky.py:153
-#: ../src/docky.py:416 ../src/docky.py:417 ../src/docky.py:418
+#: src/docky.py:151 src/docky.py:152 src/docky.py:153 src/docky.py:416
+#: src/docky.py:417 src/docky.py:418
 msgid "Controls"
 msgstr "Элементы управления"
 
-#: ../src/about.py:18
+#: src/about.py:18
 msgid ""
 "CoverGloobus. See what you're listening to\n"
 " from another point of view"
@@ -50,76 +50,74 @@ msgstr ""
 "CoverGloobus. Взгляни по-другому на то,\n"
 " что ты слушаешь"
 
-#: ../src/covergloobus.py:265
+#: src/covergloobus.py:265
 msgid "Donate"
 msgstr "Пожертвовать"
 
-#: ../src/lyrics/lyrics.py:193 ../src/tabs/tabs.py:187
+#: src/lyrics/lyrics.py:193 src/tabs/tabs.py:187
 msgid "Go to webpage"
 msgstr "Перейти на сайт"
 
-#: ../src/lyrics/lyrics.py:71
+#: src/lyrics/lyrics.py:71
 msgid "Lyrics"
 msgstr "Текст песни"
 
-#: ../src/docky.py:152 ../src/docky.py:417
+#: src/docky.py:152 src/docky.py:417
 msgid "Next"
 msgstr "Далее"
 
-#: ../src/lyrics/lyrics.py:63
+#: src/lyrics/lyrics.py:63
 msgid "No lyrics found"
 msgstr "Текст песни не найден"
 
-#: ../src/lyrics/lyrics.py:66 ../src/tabs/tabs.py:67
+#: src/lyrics/lyrics.py:66 src/tabs/tabs.py:67
 msgid "No song playing"
 msgstr "Ничего не воспроизводится"
 
-#: ../src/tabs/tabs.py:64
+#: src/tabs/tabs.py:64
 msgid "No tabs found"
 msgstr "Аккорды песни не найдены"
 
-#: ../src/docky.py:151 ../src/docky.py:416
+#: src/docky.py:151 src/docky.py:416
 msgid "Play/Pause"
 msgstr "Воспроизведение/Пауза"
 
-#: ../src/docky.py:153 ../src/docky.py:418
+#: src/docky.py:153 src/docky.py:418
 msgid "Previous"
 msgstr "Предыдущее"
 
-#: ../src/covergloobus.py:271
+#: src/covergloobus.py:271
 msgid "Quit"
 msgstr "Выход"
 
-#: ../src/covergloobus.py:267
+#: src/covergloobus.py:267
 msgid "Report a Bug"
 msgstr "Сообщить об ошибке"
 
-#: ../src/docky.py:156 ../src/docky.py:421
+#: src/docky.py:156 src/docky.py:421
 msgid "Settings"
 msgstr "Параметры"
 
-#: ../src/covergloobus.py:253 ../src/docky.py:154 ../src/docky.py:419
+#: src/covergloobus.py:253 src/docky.py:154 src/docky.py:419
 msgid "Show Lyrics"
 msgstr "Показать текст песни"
 
-#: ../src/covergloobus.py:255 ../src/docky.py:155 ../src/docky.py:420
+#: src/covergloobus.py:255 src/docky.py:155 src/docky.py:420
 msgid "Show Tabs"
 msgstr "Показать аккорды песни"
 
-#: ../src/docky.py:154 ../src/docky.py:155 ../src/docky.py:419
-#: ../src/docky.py:420
+#: src/docky.py:154 src/docky.py:155 src/docky.py:419 src/docky.py:420
 msgid "Song"
 msgstr "Песня"
 
-#. self.dockyManager.unset_waiting()
-#: ../src/covergloobus.py:371
+#: src/covergloobus.py:371
 msgid "Song Changed"
 msgstr "Трек изменен"
 
-#: ../src/covergloobus.py:259
+#: src/covergloobus.py:259
 msgid "Stick to desktop"
 msgstr "Прикрепить к рабочему столу"
 
-#: ../src/tabs/tabs.py:72
+#: src/tabs/tabs.py:72
 msgid "Tabs"
 msgstr "Аккорды"

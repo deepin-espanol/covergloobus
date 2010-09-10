@@ -6,8 +6,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
-"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
-"POT-Creation-Date: 2010-01-26 20:10+0100\n"
+"Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
+"POT-Creation-Date: 2010-09-10 16:09+0200\n"
 "PO-Revision-Date: 2010-08-28 16:48+0000\n"
 "Last-Translator: Aldamar <Unknown>\n"
 "Language-Team: Italian <it@li.org>\n"
@@ -17,27 +17,28 @@ msgstr ""
 "X-Launchpad-Export-Date: 2010-08-29 03:49+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
-#: src/covergloobus.py:370 src/docky.py:99
+#: src/covergloobus.py:269 src/docky.py:157 src/docky.py:422
 msgid "About"
 msgstr "Informazioni"
 
-#: src/covergloobus.py:362
+#: src/covergloobus.py:261
 msgid "Always on top"
 msgstr "Sempre in primo piano"
 
-#: src/covergloobus.py:364
+#: src/covergloobus.py:263
 msgid "Blog"
 msgstr "Blog"
 
-#: src/covergloobus.py:421
+#: src/covergloobus.py:306
 msgid "Configuration already running"
 msgstr "Configurazione attualmente in esecuzione"
 
-#: src/covergloobus.py:358
+#: src/covergloobus.py:257
 msgid "Configure"
 msgstr "Configura"
 
-#: src/docky.py:93 src/docky.py:94 src/docky.py:95
+#: src/docky.py:151 src/docky.py:152 src/docky.py:153 src/docky.py:416
+#: src/docky.py:417 src/docky.py:418
 msgid "Controls"
 msgstr "Controlli"
 
@@ -49,7 +50,7 @@ msgstr ""
 "CoverGloobus. Guarda cosa stai ascoltando\n"
 " da un diverso punto di vista"
 
-#: src/covergloobus.py:366
+#: src/covergloobus.py:265
 msgid "Donate"
 msgstr "Effettua una donazione"
 
@@ -61,7 +62,7 @@ msgstr "Vai al sito web"
 msgid "Lyrics"
 msgstr "Testi"
 
-#: src/docky.py:94
+#: src/docky.py:152 src/docky.py:417
 msgid "Next"
 msgstr "Successivo"
 
@@ -77,43 +78,43 @@ msgstr "Nessuna canzone in riproduzione"
 msgid "No tabs found"
 msgstr "Nessuna scheda trovata"
 
-#: src/docky.py:93
+#: src/docky.py:151 src/docky.py:416
 msgid "Play/Pause"
 msgstr "Riproduci/Pausa"
 
-#: src/docky.py:95
+#: src/docky.py:153 src/docky.py:418
 msgid "Previous"
 msgstr "Precedente"
 
-#: src/covergloobus.py:372
+#: src/covergloobus.py:271
 msgid "Quit"
 msgstr "Esci"
 
-#: src/covergloobus.py:368
+#: src/covergloobus.py:267
 msgid "Report a Bug"
 msgstr "Segnala un Bug"
 
-#: src/docky.py:98
+#: src/docky.py:156 src/docky.py:421
 msgid "Settings"
 msgstr "Impostazioni"
 
-#: src/covergloobus.py:354 src/docky.py:96
+#: src/covergloobus.py:253 src/docky.py:154 src/docky.py:419
 msgid "Show Lyrics"
 msgstr "Mostra testi"
 
-#: src/covergloobus.py:356 src/docky.py:97
+#: src/covergloobus.py:255 src/docky.py:155 src/docky.py:420
 msgid "Show Tabs"
 msgstr "Mostra Schede"
 
-#: src/docky.py:96 src/docky.py:97
+#: src/docky.py:154 src/docky.py:155 src/docky.py:419 src/docky.py:420
 msgid "Song"
 msgstr "Brano"
 
-#: src/covergloobus.py:564
+#: src/covergloobus.py:371
 msgid "Song Changed"
 msgstr "Il Brano è cambiato"
 
-#: src/covergloobus.py:360
+#: src/covergloobus.py:259
 msgid "Stick to desktop"
 msgstr "Blocca sulla scrivania"
 
@@ -121,6 +122,5 @@ msgstr "Blocca sulla scrivania"
 msgid "Tabs"
 msgstr "Schede"
 
-#: src/covergloobus.py:237
-msgid "Theme not found, setting default theme"
-msgstr "Tema non trovato, imposto il tema predefinito"
+#~ msgid "Theme not found, setting default theme"
+#~ msgstr "Tema non trovato, imposto il tema predefinito"

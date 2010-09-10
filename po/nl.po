@@ -6,8 +6,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
-"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
-"POT-Creation-Date: 2010-06-10 02:18+0000\n"
+"Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
+"POT-Creation-Date: 2010-09-10 16:09+0200\n"
 "PO-Revision-Date: 2010-06-22 21:12+0000\n"
 "Last-Translator: Ivo Reumkens <Unknown>\n"
 "Language-Team: Dutch <nl@li.org>\n"
@@ -17,31 +17,32 @@ msgstr ""
 "X-Launchpad-Export-Date: 2010-06-23 03:53+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
-#: ../src/covergloobus.py:375 ../src/docky.py:100
+#: src/covergloobus.py:269 src/docky.py:157 src/docky.py:422
 msgid "About"
 msgstr "Over"
 
-#: ../src/covergloobus.py:367
+#: src/covergloobus.py:261
 msgid "Always on top"
 msgstr "Altijd bovenop"
 
-#: ../src/covergloobus.py:369
+#: src/covergloobus.py:263
 msgid "Blog"
 msgstr "Weblog"
 
-#: ../src/covergloobus.py:412
+#: src/covergloobus.py:306
 msgid "Configuration already running"
 msgstr "Voorkeurscherm draait al"
 
-#: ../src/covergloobus.py:363
+#: src/covergloobus.py:257
 msgid "Configure"
 msgstr "Instellen"
 
-#: ../src/docky.py:94 ../src/docky.py:95 ../src/docky.py:96
+#: src/docky.py:151 src/docky.py:152 src/docky.py:153 src/docky.py:416
+#: src/docky.py:417 src/docky.py:418
 msgid "Controls"
 msgstr "Besturing"
 
-#: ../src/about.py:18
+#: src/about.py:18
 msgid ""
 "CoverGloobus. See what you're listening to\n"
 " from another point of view"
@@ -49,78 +50,77 @@ msgstr ""
 "CoverGloobus. Zie waar je naar luistert\n"
 " vanuit een andere oogpunt"
 
-#: ../src/covergloobus.py:371
+#: src/covergloobus.py:265
 msgid "Donate"
 msgstr "Doneer"
 
-#: ../src/lyrics/lyrics.py:193 ../src/tabs/tabs.py:187
+#: src/lyrics/lyrics.py:193 src/tabs/tabs.py:187
 msgid "Go to webpage"
 msgstr "Ga naar de website"
 
-#: ../src/lyrics/lyrics.py:71
+#: src/lyrics/lyrics.py:71
 msgid "Lyrics"
 msgstr "Songteksten"
 
-#: ../src/docky.py:95
+#: src/docky.py:152 src/docky.py:417
 msgid "Next"
 msgstr "Volgende"
 
-#: ../src/lyrics/lyrics.py:63
+#: src/lyrics/lyrics.py:63
 msgid "No lyrics found"
 msgstr "Geen songteksten gevonden"
 
-#: ../src/lyrics/lyrics.py:66 ../src/tabs/tabs.py:67
+#: src/lyrics/lyrics.py:66 src/tabs/tabs.py:67
 msgid "No song playing"
 msgstr "Geen nummer aan het spelen"
 
-#: ../src/tabs/tabs.py:64
+#: src/tabs/tabs.py:64
 msgid "No tabs found"
 msgstr "Geen tabs gevonden"
 
-#: ../src/docky.py:94
+#: src/docky.py:151 src/docky.py:416
 msgid "Play/Pause"
 msgstr "Afspelen/Pauzeren"
 
-#: ../src/docky.py:96
+#: src/docky.py:153 src/docky.py:418
 msgid "Previous"
 msgstr "Vorige"
 
-#: ../src/covergloobus.py:377
+#: src/covergloobus.py:271
 msgid "Quit"
 msgstr "Afsluiten"
 
-#: ../src/covergloobus.py:373
+#: src/covergloobus.py:267
 msgid "Report a Bug"
 msgstr "Meld een Bug"
 
-#: ../src/docky.py:99
+#: src/docky.py:156 src/docky.py:421
 msgid "Settings"
 msgstr "Instellingen"
 
-#: ../src/covergloobus.py:359 ../src/docky.py:97
+#: src/covergloobus.py:253 src/docky.py:154 src/docky.py:419
 msgid "Show Lyrics"
 msgstr "Toon Songteksten"
 
-#: ../src/covergloobus.py:361 ../src/docky.py:98
+#: src/covergloobus.py:255 src/docky.py:155 src/docky.py:420
 msgid "Show Tabs"
 msgstr "Tabbladen weergeven"
 
-#: ../src/docky.py:97 ../src/docky.py:98
+#: src/docky.py:154 src/docky.py:155 src/docky.py:419 src/docky.py:420
 msgid "Song"
 msgstr "Nummer"
 
-#: ../src/covergloobus.py:477
+#: src/covergloobus.py:371
 msgid "Song Changed"
 msgstr "Nummer Veranderd"
 
-#: ../src/covergloobus.py:365
+#: src/covergloobus.py:259
 msgid "Stick to desktop"
 msgstr "Plak aan bureaublad"
 
-#: ../src/tabs/tabs.py:72
+#: src/tabs/tabs.py:72
 msgid "Tabs"
 msgstr "Tabbladen"
 
-#: ../src/covergloobus.py:242
-msgid "Theme not found, setting default theme"
-msgstr "Thema niet gevonden, gebruik het standaard thema"
+#~ msgid "Theme not found, setting default theme"
+#~ msgstr "Thema niet gevonden, gebruik het standaard thema"
