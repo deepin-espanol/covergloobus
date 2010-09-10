@@ -982,6 +982,8 @@ class Image(object):
             self.size.resize(percent)
             if self.reflect: self.reflect.resize(percent)
         if self.round: self.round = self.src_round / 100.0 * percent
+        if self.mask:
+            self.mask.resize(percent)
         self.paint_surface()
 
     def draw(self,ctx, x=None, y=None, ref=True):

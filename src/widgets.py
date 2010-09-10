@@ -1035,7 +1035,7 @@ class CoverGloobusConfig(gtk.Window):
 
     def window_resize(self, widget):
         percent = int(widget.get_value())
-        self._parent.win.resize(percent)
+        self._parent.win.scale(percent)
 
     def theme_changed(self, widget):
         if self._parent:
