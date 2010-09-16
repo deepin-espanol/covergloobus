@@ -8,13 +8,13 @@ msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-09-10 16:09+0200\n"
-"PO-Revision-Date: 2010-09-14 18:38+0000\n"
+"PO-Revision-Date: 2010-09-15 19:48+0000\n"
 "Last-Translator: olavi tohver <Unknown>\n"
 "Language-Team: Estonian <et@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-09-15 05:08+0000\n"
+"X-Launchpad-Export-Date: 2010-09-16 05:09+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:269 src/docky.py:157 src/docky.py:422
@@ -31,7 +31,7 @@ msgstr "Blogi"
 
 #: src/covergloobus.py:306
 msgid "Configuration already running"
-msgstr ""
+msgstr "Seadistus juba töötab"
 
 #: src/covergloobus.py:257
 msgid "Configure"
@@ -40,13 +40,15 @@ msgstr "Seadista"
 #: src/docky.py:151 src/docky.py:152 src/docky.py:153 src/docky.py:416
 #: src/docky.py:417 src/docky.py:418
 msgid "Controls"
-msgstr ""
+msgstr "Klaviatuur"
 
 #: src/about.py:18
 msgid ""
 "CoverGloobus. See what you're listening to\n"
 " from another point of view"
 msgstr ""
+"CoverGloobus. Vaata mida kuulad \n"
+"teisest vaatenurgast"
 
 #: src/covergloobus.py:265
 msgid "Donate"
@@ -54,7 +56,7 @@ msgstr "Anneta"
 
 #: src/lyrics/lyrics.py:193 src/tabs/tabs.py:187
 msgid "Go to webpage"
-msgstr ""
+msgstr "Mine kodulehele"
 
 #: src/lyrics/lyrics.py:71
 msgid "Lyrics"
@@ -70,11 +72,11 @@ msgstr "Laulusõnu ei leitud"
 
 #: src/lyrics/lyrics.py:66 src/tabs/tabs.py:67
 msgid "No song playing"
-msgstr ""
+msgstr "Laul ei mängi"
 
 #: src/tabs/tabs.py:64
 msgid "No tabs found"
-msgstr ""
+msgstr "Kaarti ei leitud"
 
 #: src/docky.py:151 src/docky.py:416
 msgid "Play/Pause"
@@ -98,7 +100,7 @@ msgstr "Seaded"
 
 #: src/covergloobus.py:253 src/docky.py:154 src/docky.py:419
 msgid "Show Lyrics"
-msgstr ""
+msgstr "Näita sõnu"
 
 #: src/covergloobus.py:255 src/docky.py:155 src/docky.py:420
 msgid "Show Tabs"
