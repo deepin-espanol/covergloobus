@@ -8,13 +8,13 @@ msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-09-10 16:09+0200\n"
-"PO-Revision-Date: 2010-09-15 19:48+0000\n"
+"PO-Revision-Date: 2010-09-16 16:58+0000\n"
 "Last-Translator: olavi tohver <Unknown>\n"
 "Language-Team: Estonian <et@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-09-16 05:09+0000\n"
+"X-Launchpad-Export-Date: 2010-09-17 05:29+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:269 src/docky.py:157 src/docky.py:422
@@ -76,7 +76,7 @@ msgstr "Laul ei mängi"
 
 #: src/tabs/tabs.py:64
 msgid "No tabs found"
-msgstr "Kaarti ei leitud"
+msgstr "Kitarrinoote ei leitud"
 
 #: src/docky.py:151 src/docky.py:416
 msgid "Play/Pause"
@@ -104,7 +104,7 @@ msgstr "Näita sõnu"
 
 #: src/covergloobus.py:255 src/docky.py:155 src/docky.py:420
 msgid "Show Tabs"
-msgstr ""
+msgstr "Näita kitarrinoote"
 
 #: src/docky.py:154 src/docky.py:155 src/docky.py:419 src/docky.py:420
 msgid "Song"
@@ -116,7 +116,7 @@ msgstr "Lugu vahetus"
 
 #: src/covergloobus.py:259
 msgid "Stick to desktop"
-msgstr ""
+msgstr "Kleebi töölauale"
 
 #: src/tabs/tabs.py:72
 msgid "Tabs"
