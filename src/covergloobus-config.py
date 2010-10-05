@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python2
 
 #  CoverGloobus by BadChoice <guitarboy000@gmail.com>
 #  - Reused a lot of code from NowPlaying Screenlet done by Magicrobomonkey and modified by Vrunner
@@ -8,7 +8,7 @@
 # - Webpage: http://launchpad.net/covergloobus
 # - Blog:     http://gloobus.wordpress.com
 # - Donate:  guitarboy000@gmail.com via PayPal
-# 
+#
 # TODO:
 #This program is free software; you can redistribute it and/or
 #modify it under the terms of the GNU General Public License
