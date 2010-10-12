@@ -41,7 +41,7 @@ class LyricSearch:
     """
         Lyrics/tabs searching and dispalying class
     """
-    def __init__(self, config):
+    def __init__(self, cg):
         self.last_loaded = None
         self.lyric_engines = {}
         self.tab_engines = {}
@@ -50,10 +50,10 @@ class LyricSearch:
             'tabs'   : None,
             'shared' : None
         }
-        self.set_config(config)
+        self.config = cg.config
         self._load_engines()
 
-        common.cg.connect('track-changed', self.track_changed)
+        cg.attach(common.TRACK, self.set_track)
 
         c.debug('LYRICS: init done')
 
@@ -71,15 +71,12 @@ class LyricSearch:
 
     # ============================ PUBLIC METHODS =========================== #
 
-    def set_config(self, config):
+    def init(self):
+        """Parses configuration and applys required changes to windows
         """
-            Parses configuration and applys required changes to windows
-        """
-        c.debug('LYRICS: setting configuration')
-        self.config = config
-        self.lyrics_source = config.get("Lyrics","name")
-        self.tabs_source = config.get("Tabs","name")
-        self.conf_window = config.get("Lyrics","window")
+        self.lyrics_source = self.config.get("Lyrics","name")
+        self.tabs_source = self.config.get("Tabs","name")
+        self.conf_window = self.config.get("Lyrics","window")
         if self.conf_window == 'new':
             for n, w in self.windows.items():
                 if w: w.destroy()
@@ -91,15 +88,15 @@ class LyricSearch:
                 self.windows['lyrics'].destroy()
             if self.windows['tabs']:
                 self.windows['tabs'].destroy()
-        self.try_all = config.getboolean("Lyrics","try_all")
-        self.widget = config.getboolean('Lyrics', 'widget')
+        self.try_all = self.config.getboolean("Lyrics","try_all")
+        self.widget = self.config.getboolean('Lyrics', 'widget')
         for n, w in self.windows.items():
             if w: w.set_widget(self.widget)
-        self.refresh = config.getboolean('Lyrics', 'refresh')
-        self.cache = config.getboolean('Lyrics', 'cache')
-        #self.cache_time = config.getint('Lyrics', 'cache_time')
+        self.refresh = self.config.getboolean('Lyrics', 'refresh')
+        self.cache = self.config.getboolean('Lyrics', 'cache')
+        #self.cache_time = self.config.getint('Lyrics', 'cache_time')
 
-    def track_changed(self, widget, track):
+    def set_track(self, track):
         """
             If windows are open load new lyrics/tabs
         """
@@ -168,7 +165,8 @@ class LyricSearch:
             When window is closed stops its thread
             and assigns its pointer to None
         """
-        widget.loader.stop()
+        if widget.loader:
+            widget.loader.stop()
         if target:
             self.windows[target] = None
 

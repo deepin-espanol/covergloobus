@@ -5,11 +5,28 @@ import common
 from common import c
 from common import _
 
-class CoverGloobusConfig(gtk.Window):
+class Configuration(gtk.Window):
+
+    __instance = None
 
     config_names = ['General', 'Window', 'Theme', 'Lyrics', 'MPD']
 
+    @staticmethod
+    def run(cg):
+        if Configuration.__instance is None:
+            cg.update_config()
+            Configuration.__instance = Configuration(cg)
+            Configuration.__instance.connect('destroy', Configuration.__clean)
+        else:
+            c.warning(_('Configuration is already running'))
+            Configuration.__instance.present()
+
+    @staticmethod
+    def __clean(widget):
+        Configuration.__instance = None
+
     def __init__(self, parent = None):
+
         gtk.Window.__init__(self)
 
         self._parent = parent
@@ -186,7 +203,7 @@ class CoverGloobusConfig(gtk.Window):
         label.set_alignment(0,0.5)
         label.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
         self.entry_pos_x = gtk.Entry(5)
-        self.entry_pos_x.set_text(self.config.get('StartPosition','x'))
+        self.entry_pos_x.set_text(self.config.get('Window','x'))
         box.pack_start(label, False)
         box.pack_start(self.entry_pos_x)
         window_box.pack_start(box, False)
@@ -197,21 +214,21 @@ class CoverGloobusConfig(gtk.Window):
         label.set_alignment(0,0.5)
         label.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
         self.entry_pos_y = gtk.Entry(5)
-        self.entry_pos_y.set_text(self.config.get('StartPosition','y'))
+        self.entry_pos_y.set_text(self.config.get('Window','y'))
         box.pack_start(label, False)
         box.pack_start(self.entry_pos_y)
         window_box.pack_start(box, False)
 
         #=============== ALLWAYS ON TOP ================== #
         self.check_ontop = gtk.CheckButton(label=_("Always on top"), use_underline=False)
-        c.debug("On Top:" + str(self.config.getboolean("StartPosition","ontop")))
-        self.check_ontop.set_active(self.config.getboolean("StartPosition","ontop"))
+        c.debug("On Top:" + str(self.config.getboolean("Window","ontop")))
+        self.check_ontop.set_active(self.config.getboolean("Window","ontop"))
         window_box.pack_start(self.check_ontop, False)
 
         #============= STICK TO DESKTOP ================ #
         self.check_stick = gtk.CheckButton(label=_("Stick to Desktop"), use_underline=False)
-        c.debug("Stick to desktop:" + str(self.config.getboolean("DesktopStick","value")))
-        self.check_stick.set_active(self.config.getboolean("DesktopStick","value"))
+        c.debug("Stick to desktop:" + str(self.config.getboolean("Window","stick")))
+        self.check_stick.set_active(self.config.getboolean("Window","stick"))
         window_box.pack_start(self.check_stick, False)
 
         #============= SHOW BACKGROUND ================= #
@@ -491,10 +508,10 @@ class CoverGloobusConfig(gtk.Window):
         self.config.set('Lyrics', 'cache', str(int(self.check_lyrics_cache.get_active())))
 
         # Window
-        self.config.set('StartPosition', 'x', self.entry_pos_x.get_text())
-        self.config.set('StartPosition', 'y', self.entry_pos_y.get_text())
-        self.config.set('StartPosition', 'ontop', str(int(self.check_ontop.get_active())))
-        self.config.set('DesktopStick', 'value', str(int(self.check_stick.get_active())))
+        self.config.set('Window', 'x', self.entry_pos_x.get_text())
+        self.config.set('Window', 'y', self.entry_pos_y.get_text())
+        self.config.set('Window', 'ontop', str(int(self.check_ontop.get_active())))
+        self.config.set('Window', 'stick', str(int(self.check_stick.get_active())))
         self.config.set('Window', 'resize', str(int(self.spin_resize.get_value())))
 
         common.config_save(self.config)
@@ -509,17 +526,17 @@ class CoverGloobusConfig(gtk.Window):
         if not self._parent:
             gtk.main_quit()
         else:
-            self._parent.win.load_theme(self.src_theme)
+            self._parent.win.init(self.src_theme)
             self._parent.win.scale(self.src_resize)
             self.destroy()
 
     def window_resize(self, widget):
         percent = int(widget.get_value())
-        self._parent.win.resize(percent)
+        self._parent.win.scale(percent)
 
     def theme_changed(self, widget):
         if self._parent:
-            self._parent.win.load_theme(self.themes[widget.get_active()].path)
+            self._parent.win.init(self.themes[widget.get_active()].path)
             self._parent.win.move(
                 int(self.entry_pos_x.get_text()),
                 int(self.entry_pos_y.get_text())

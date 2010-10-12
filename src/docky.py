@@ -147,7 +147,7 @@ class DockItem(object):
                 lambda w, t: self.set_title(t.artist+' - '+t.title))
         self.cover_id = common.cg.connect('cover-changed',
                 lambda w, c: self.set_cover(c))
-        if common.cg.config.getboolean('Docky', 'show_time'):
+        if common.cg.config.getboolean('Docky', 'time'):
             self.timer_id = common.cg.connect('time-changed',
                 lambda w, t: self.set_time(t))
         self.connect()
@@ -237,7 +237,7 @@ class DockItem(object):
             pass #TODO: check if docky is active a reconnect
 
     def load_image(self,path):
-        pixbuf = gtk.gdk.pixbuf_new_from_file_at_size(path, 128, 128)
+        pixbuf = gtk.gdk.pixbuf_new_from_file_at_size(path, 256, 256)
         pixbuf.save(self.cover, 'png')
         return
 

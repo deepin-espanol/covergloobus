@@ -114,6 +114,12 @@ class Text(gtk.EventBox):
         ctx.set_source_surface(self.surface,self.size.x, self.size.y)
         ctx.paint()
 
+    def draw(self, cr):
+        cr.rectangle(self.size.x,self.size.y, self.size.width,self.size.height)
+        cr.clip()
+        cr.set_source_surface(self.surface, self.size.x, self.size.y)
+        cr.paint()
+
     def draw_text(self, ctx, color, x, y):
         ctx.save()
         ctx.translate(x,y)

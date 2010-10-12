@@ -11,6 +11,7 @@ class Seekbar(gtk.EventBox):
     size = None
     pressed = False
     pressed_time = 0.0
+    fixed = None
 
     def __init__(self, size, back, top):
         super(Seekbar, self).__init__()
@@ -74,7 +75,8 @@ class AbstractSlider(gtk.EventBox):
     _max = 1
     _background = None
     _progress = None
-    _slider = None
+    _thumb = None
+    _fixed = None
 
     size = None
 
@@ -83,6 +85,8 @@ class AbstractSlider(gtk.EventBox):
         self.set_visible_window(False)
         self.size = size
         self.set_size_request(size.width, size.height)
+        self._fixed = gtk.Fixed()
+        self.add(self._fixed)
 
     def set_max(self, m):
         if m > 1:
@@ -95,9 +99,12 @@ class AbstractSlider(gtk.EventBox):
     def set_value(self, val):
         if 0 <= val <= self._max:
             self._val = float(val)
-            self.queue_draw()
+        elif val < 0:
+            self._val = 0
         else:
             self._val = self._max
+        self.queue_draw()
+        self.move_thumb()
 
     def set_background(self, path):
         self._background = Image(self.size, path)
@@ -105,13 +112,17 @@ class AbstractSlider(gtk.EventBox):
     def set_progress(self, path):
         self._progress = Image(self.size, path)
 
-    def set_slider(self, size, path):
-        self._slider = Image(size, path)
+    def set_thumb(self, thumb):
+        if self._thumb:
+            self._thumb.destroy()
+        self._thumb = thumb
+        self._fixed.put(thumb,0,0)
+        self.move_thumb()
 
     def resize(self, percent):
         self.size.resize(percent)
         self.set_size_request(self.size.width, self.size.height)
-        for obj in (self._background, self._progress, self._slider):
+        for obj in (self._background, self._progress, self._thumb):
             if obj:
                 obj.resize(percent)
 
@@ -124,6 +135,9 @@ class AbstractSlider(gtk.EventBox):
     def do_button_release_event(self, event):
         raise NotImplementedError
 
+    def move_thumb(self):
+        raise NotImplementedError
+
 class HSlider(AbstractSlider):
     def do_expose_event(self, event):
         cr = self.window.cairo_create()
@@ -133,9 +147,9 @@ class HSlider(AbstractSlider):
         if self._progress:
             self._progress.set_crop(0,0, width, self.size.height)
             self._progress.draw(cr)
-        if self._slider:
-            x = self.size.x+width - (self._slider.size.width/2)
-            self._slider.draw(cr, x=x)
+        #if self._slider:
+        #    x = self.size.x+width - (self._slider.size.width/2)
+        #    self._slider.draw(cr, x=x)
 
     def do_button_release_event(self, event):
         if event.button == 1:
@@ -143,6 +157,12 @@ class HSlider(AbstractSlider):
                 val = float(event.x) / (float(self.size.width) / self._max)
                 self.emit('value-changed', val)
         return True
+
+    def move_thumb(self):
+        if self._thumb:
+            width = int(self._val * (float(self.size.width) / self._max))
+            x = width - (self._thumb.size.width/2)
+            self._fixed.move(self._thumb, x, 0)
 
 gobject.type_register(HSlider)
 

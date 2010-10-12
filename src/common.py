@@ -20,50 +20,56 @@ import gettext
 import os
 import sys
 import re
+import weakref
+
 import config
 
 from glob import glob
 
-class colors:
-	debugMode = False
-	colors = {
-		"reset"     : "\x1b[0m",
-		"bold"      : "\x1b[01m",
-		"teal"      : "\x1b[36;06m",
-		"turquoise" : "\x1b[36;01m",
-		"fucsia"    : "\x1b[35;01m",
-		"purple"    : "\x1b[35;06m",
-		"blue"      : "\x1b[34;01m",
-		"darkblue"  : "\x1b[34;06m",
-		"green"     : "\x1b[32;01m",
-		"darkgreen" : "\x1b[32;06m",
-		"yellow"    : "\x1b[33;01m",
-		"brown"     : "\x1b[33;06m",
-		"red"       : "\x1b[31;01m",
-		"darkred"   : "\x1b[31;06m"
-	}
+class Notifier:
+    debug = False
+    colors = {
+        "reset"     : "\x1b[0m",
+        "bold"      : "\x1b[01m",
+        "teal"      : "\x1b[36;06m",
+        "turquoise" : "\x1b[36;01m",
+        "fucsia"    : "\x1b[35;01m",
+        "purple"    : "\x1b[35;06m",
+        "blue"      : "\x1b[34;01m",
+        "darkblue"  : "\x1b[34;06m",
+        "green"     : "\x1b[32;01m",
+        "darkgreen" : "\x1b[32;06m",
+        "yellow"    : "\x1b[33;01m",
+        "brown"     : "\x1b[33;06m",
+        "red"       : "\x1b[31;01m",
+        "darkred"   : "\x1b[31;06m"
+    }
 
-	#====================== SET DEBUG =======================#
-	def set_debug(self,debug):
-		self.debugMode = debug
+    def set_debug(self, debug):
+        self.debug = debug
 
-	#====================== COLOR TEXT ======================#
-	def color(self, color, text):
-		return self.colors[color] + text + self.colors['reset']
+    def color(self, color, text):
+        return self.colors[color] + text + self.colors['reset']
 
-	#================= PREDEFINED MACROS ====================#
-	def debug(self,string):
-		if self.debugMode:
-			print self.color('blue', '[DEBUG] ') + string
+    def debug(self, message):
+        if self.debug:
+            print self.color('blue', '[DEBUG] ') + message
 
-	def info(self,string):
-		print self.color('bold', '[INFO] ') + string
+    def info(self, message, notify=False):
+        print self.color('bold', '[INFO] ') + message
+        if notify:
+            notify(message)
 
-	def warning(self,string):
-		print self.color('red', '[WARNING] ') + string
+    def warning(self, message, notify=False):
+        print self.color('red', '[WARNING] ') + message
+        if notify:
+            notify(message)
 
-	def error(self,string):
-		print self.color('darkred', '[ERROR] ') + string
+    def error(self, message):
+        print self.color('darkred', '[ERROR] ') + message
+
+    def notify(self, message):
+        os.system('notify-send --icon=covergloobus CoverGloobus "' + message + '"')
 
 def config_load():
     conf = config_default()
@@ -101,22 +107,22 @@ def config_save(conf):
 def config_default(conf=None):
     if not conf:
         conf = ConfigParser.SafeConfigParser()
-    conf.add_section('StartPosition')
+    #conf.add_section('StartPosition')
     conf.add_section('Theme')
     conf.add_section('Player')
     conf.add_section('Lyrics')
     conf.add_section('Tabs')
     conf.add_section('Covers')
     conf.add_section('Docky')
-    conf.add_section('DesktopStick')
+    #conf.add_section('DesktopStick')
     conf.add_section('StatusIcon')
     conf.add_section('Background')
     conf.add_section('MPD')
     conf.add_section('Window')
 
-    conf.set('StartPosition','x'       ,'20')
-    conf.set('StartPosition','y'       ,'20')
-    conf.set('StartPosition','ontop'   ,'0')
+    #conf.set('StartPosition','x'       ,'20')
+    #conf.set('StartPosition','y'       ,'20')
+    #conf.set('StartPosition','ontop'   ,'0')
     conf.set('Theme'        ,'name'    ,'BadChoice')
     conf.set('Theme'        ,'path'    ,ABS_PATH + '/themes/BadChoice')
     conf.set('Player'       ,'name'    ,'Rhythmbox')
@@ -136,8 +142,8 @@ def config_default(conf=None):
     conf.set('Tabs'         ,'name'    ,'ultimateguitar')
     #conf.set('Tabs'         ,'try_all' ,'0')
     conf.set('Docky'        ,'value'   ,'0')
-    conf.set('Docky'        ,'show_time','1')
-    conf.set('DesktopStick' ,'value'   ,'1')
+    conf.set('Docky'        ,'time','1')
+    #conf.set('DesktopStick' ,'value'   ,'1')
     conf.set('StatusIcon'   ,'value'   ,'1')
     conf.set('Background'   ,'show'    ,'0')
     conf.set('Background'   ,'opacity' ,'0.5')
@@ -145,7 +151,11 @@ def config_default(conf=None):
     conf.set('MPD'          ,'port'    ,'6600')
     conf.set('MPD'          ,'password','')
     conf.set('MPD'          ,'path'    ,HOME_PATH + '/Music')
-    conf.set('Window'       ,'resize','100')
+    conf.set('Window'       ,'resize'  ,'100')
+    conf.set('Window'       ,'stick'   ,'0')
+    conf.set('Window'       ,'ontop'   ,'0')
+    conf.set('Window'       ,'x'       ,'20')
+    conf.set('Window'       ,'y'       ,'20')
 
     return conf
 
@@ -162,7 +172,7 @@ class Theme:
 
 def get_themes():
     themes = []
-    for path in (ABS_PATH+'/themes/' , HOME_PATH+'/.CoverGloobus/themes/'):
+    for path in (ABS_PATH+'/themes/' , THEME_PATH):
         for infile in glob( os.path.join(path, '*') ):
             if os.path.exists(infile + "/skin.xml"):
                 themes.append(Theme(infile[len(path):], infile))
@@ -206,6 +216,13 @@ class Track(object):
     def __str__(self):
         return self.artist + ', ' + self.title + ', ' + self.album + ', ' + str(self.rating) + ', ' + self.cover + ', ' + self.genre
 
+class State:
+    PLAYING = 1
+    PAUSED = 2
+    STOPPED = 3
+    STARTED = 3
+    CLOSED = 3
+
 class GenericLyric(object):
     _loaded = False
     @staticmethod
@@ -236,6 +253,30 @@ class GenericCover(object):
             for infile in glob(os.path.join(ABS_PATH, 'covers', '*.py')):
                 __import__(os.path.basename(infile)[:-3])
         return GenericCover.__subclasses__()
+
+class ObserverRef(object):
+    #def __init__(self, ob, call, lst, *args):
+    def __init__(self, call, lst, *args):
+        super(ObserverRef, self).__init__()
+        #self.__ref = weakref.ref(ob, self.detach)
+        self.__call = call
+        self.__args = args
+        self.__list = lst
+        self.__list.append(self)
+
+    def __call__(self, *args):
+        if not self.__call is None:
+            args += self.__args
+            self.__call(*args)
+
+    def detach(self, ref=None):
+        if self in self.__list:
+            self.__list.remove(self)
+        self.__call = None
+
+class ObserversList(list):
+    def attach(self, call, *args):
+        return ObserverRef(call, self, *args)
 
 def draw_background(context, width, height, opacity=0.8, r=12):
     """
@@ -295,18 +336,29 @@ def html_unescape(text):
 
 # ============================================================================ #
 
-ABS_PATH = os.path.abspath(os.path.dirname(sys.argv[0]))
-HOME_PATH = os.path.expanduser("~")
-CONFIG_PATH = HOME_PATH + '/.config/CoverGloobus/CoverGloobus.cfg'
-ICON_PATH = ABS_PATH + '/images/covergloobus.png'
 GLOOBUS_URL = 'http://gloobus.net/'
-CACHE_PATH = HOME_PATH + '/.cache/covergloobus/'
+
+ABS_PATH = os.path.abspath(os.path.dirname(sys.argv[0]))
+ICON_PATH = ABS_PATH + '/images/covergloobus.png'
+HOME_PATH = os.path.expanduser("~")
+
+if not os.path.exists(HOME_PATH + '/.CoverGloobus/'):
+    os.mkdir(HOME_PATH+'/.CoverGloobus/')
+
+LOCK_PATH = HOME_PATH + '/.CoverGloobus/CoverGloobus.lock'
+CONFIG_PATH = HOME_PATH + '/.config/CoverGloobus/CoverGloobus.cfg'
+
+CACHE_PATH = HOME_PATH + '/.cache/CoverGloobus/'
 if not os.path.exists(CACHE_PATH):
     os.mkdir(CACHE_PATH)
 
-LOCK_PATH = HOME_PATH + '/.CoverGloobus/covergloobus.lock'
+THEME_PATH = HOME_PATH+'/.CoverGloobus/themes/'
+if not os.path.exists(THEME_PATH):
+    os.mkdir(THEME_PATH)
 
 THREAD_COUNTER = 0
+
+TRACK, COVER, STATE, TIME = range(4)
 
 sys.path.insert(0,ABS_PATH + "/players")
 sys.path.insert(0,ABS_PATH + "/widgets")
@@ -315,7 +367,8 @@ gettext.bindtextdomain('covergloobus', config.prefix+'/share/locale/')
 gettext.textdomain('covergloobus')
 _ = gettext.gettext
 
-c = colors()
+c = Notifier()
+
 for a in sys.argv:
     if a == '--debug':
         c.set_debug(True)

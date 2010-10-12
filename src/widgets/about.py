@@ -18,3 +18,9 @@ class AboutGloobus(gtk.AboutDialog):
             ["Jordi Puigdellivol Hernandez <guitarboy000@gmail.com>",
              "Jaap Broekhuizen",
              "Alexandr Grigorcea <cahr.gr@gmail.com>"])
+
+    @staticmethod
+    def run():
+        about = AboutGloobus()
+        super(AboutGloobus, about).run()
+        about.destroy()

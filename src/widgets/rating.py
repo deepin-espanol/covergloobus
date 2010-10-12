@@ -86,7 +86,7 @@ class Rating(gtk.EventBox):
     def motion_notify_event(self, widget, event):
         self.set_rating(self.check_rating(event), True)
 
-    def set_rating(self, rating,tmp=False):
+    def set_rating(self, rating, tmp=False):
         if not tmp:
             self.src_rating = rating
         self.rating = rating

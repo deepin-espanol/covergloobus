@@ -43,7 +43,7 @@ class CoverSearch:
     _engine = None
     _try_all = False
 
-    def __init__(self, config):
+    def __init__(self, cg):
         self.engines = {}
         self.downloading = []
         self.COVERS_PATH = common.CACHE_PATH + "covers/"
@@ -51,7 +51,7 @@ class CoverSearch:
             os.mkdir(self.COVERS_PATH)
 
         self._load_engines()
-        self.set_config(config)
+        self.cg = cg
         c.debug('COVERS SEARCH: init done')
 
     def _load_engines(self):
@@ -62,17 +62,17 @@ class CoverSearch:
         for klass in GenericCover.load():
             self.engines[klass.__name__] = klass()
 
-    def set_config(self, config):
-        self.config = config
-
-        self._location = config.getboolean("Covers","search_location")
-        if config.getboolean("Covers","search_custom"):
-            self._pattern = config.getboolean("Covers","search_pattern")
-        if config.getboolean("Covers","download"):
-            self._engine = config.get("Covers","search_engine")
-            self._try_all = config.getboolean("Covers","try_all")
+    def init(self):
+        self._location = self.cg.config.getboolean("Covers","search_location")
+        if self.cg.config.getboolean("Covers","search_custom"):
+            self._pattern = self.cg.config.getboolean("Covers","search_pattern")
+        if self.cg.config.getboolean("Covers","download"):
+            self._engine = self.cg.config.get("Covers","search_engine")
+            self._try_all = self.cg.config.getboolean("Covers","try_all")
 
     def search(self, track):
+        if not track.artist and not track.album:
+            return None
         if self._location and track.location != '':
             cover = self.location_search(track)
             if cover:
@@ -83,17 +83,17 @@ class CoverSearch:
             if cover:
                 return cover
 
-        if track.artist and track.album:
-            cover = self.cache_search(track.album, track.artist)
-            if cover:
-                return cover
-            if self._engine:
-                if self.downloading.count((track.artist, track.album)) > 0:
-                    c.debug("Already downloading this cover")
-                else:
-                    self.downloading.append((track.artist, track.album))
-                    loader = CoverLoader(track.artist, track.album, self)
-                    loader.start()
+
+        cover = self.cache_search(track.album, track.artist)
+        if cover:
+            return cover
+        if self._engine:
+            if self.downloading.count((track.artist, track.album)) > 0:
+                c.debug("Already downloading this cover")
+            else:
+                self.downloading.append((track.artist, track.album))
+                loader = CoverLoader(track.artist, track.album, self)
+                loader.start()
         return None
 
     def location_search(self, track):
@@ -143,7 +143,7 @@ class CoverSearch:
             path = artist.lower()+"-"+album.lower() + '.' + ext
             path = self.COVERS_PATH + path.replace(" ", "_")
             shutil.move(temp_path, path)
-            common.cg.update_cover(artist, album, path)
+            self.cg.update_cover(artist, album, path)
         else:
             c.debug("Failed to load cover")
             # add search to failed list to prevent other download tryes ?

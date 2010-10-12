@@ -187,7 +187,9 @@ class Button(gtk.EventBox):
 gobject.type_register(Button)
 
 class MultiStateButton(Button):
-    _states = {}
+    def __init__(self, size):
+        super(MultiStateButton, self).__init__(size)
+        self._states = {}
 
     def add_state(self, state, normal=None, hover=None, pressed=None):
         if normal:
@@ -203,7 +205,6 @@ class MultiStateButton(Button):
 
     def set_state(self, state):
         if state in self._states:
-            print state
             self._normal, self._hover, self._pressed = self._states[state]
             if self._hovered and self._hover:
                 self._current = self._hover
