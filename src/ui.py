@@ -123,7 +123,7 @@ class CoverGloobusUI(gtk.Window):
                 c.debug('UI: Theme not found: ' + path)
                 if not self._loaded:
                     c.warning('UI: ' + _('Setting default theme'))
-                    conf = self.cg.config_default()
+                    conf = common.config_default()
                     path = conf.get("Theme","path")
             c.debug("UI: Theme path: " + path)
             self.path = path
