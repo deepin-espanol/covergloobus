@@ -20,8 +20,6 @@ import gtk
 import glib
 import os.path
 import pango
-#import rsvg
-#import string
 import sys
 
 from xml.dom import minidom
@@ -79,7 +77,7 @@ class CoverGloobusUI(gtk.Window):
 
         self.add_events(gtk.gdk.BUTTON_PRESS_MASK)
         self.add_events(gtk.gdk.BUTTON_RELEASE_MASK)
-        self.add_events(gtk.gdk.KEY_PRESS_MASK)
+        #self.add_events(gtk.gdk.KEY_PRESS_MASK)
         self.add_events(gtk.gdk.POINTER_MOTION_MASK)
 
         self.set_property('accept-focus', False)

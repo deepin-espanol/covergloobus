@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python2
 
 #  CoverGloobus by BadChoice <guitarboy000@gmail.com>
 #  - Reused a lot of code from NowPlaying Screenlet done by Magicrobomonkey and modified by Vrunner
@@ -26,8 +26,8 @@
 
 import gtk
 import common
-from widgets.configuration import CoverGloobusConfig
+from widgets.configuration import Configuration
 
 if __name__ == "__main__":
-    CoverGloobusConfig()
+    Configuration.run()
     gtk.main()

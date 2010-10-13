@@ -8,13 +8,13 @@ msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-01-26 20:10+0100\n"
-"PO-Revision-Date: 2010-02-20 19:41+0000\n"
-"Last-Translator: Linus Sjögren <thelinx@unreliablepollution.net>\n"
+"PO-Revision-Date: 2010-08-21 08:39+0000\n"
+"Last-Translator: David Bengtsson <Unknown>\n"
 "Language-Team: Swedish <sv@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-05-15 05:04+0000\n"
+"X-Launchpad-Export-Date: 2010-08-22 03:53+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:370 src/docky.py:99
@@ -35,7 +35,7 @@ msgstr "Konfigureringen körs redan"
 
 #: src/covergloobus.py:358
 msgid "Configure"
-msgstr "Anpassa"
+msgstr "Konfigurera"
 
 #: src/docky.py:93 src/docky.py:94 src/docky.py:95
 msgid "Controls"
@@ -55,11 +55,11 @@ msgstr "Donera"
 
 #: src/lyrics/lyrics.py:193 src/tabs/tabs.py:187
 msgid "Go to webpage"
-msgstr "Gå till webbsida"
+msgstr "Gå till webbplats"
 
 #: src/lyrics/lyrics.py:71
 msgid "Lyrics"
-msgstr "Sångtext"
+msgstr "Låttexter"
 
 #: src/docky.py:94
 msgid "Next"
@@ -67,19 +67,19 @@ msgstr "Nästa"
 
 #: src/lyrics/lyrics.py:63
 msgid "No lyrics found"
-msgstr "Inga sångtexter hittades"
+msgstr "Ingen låttext hittades"
 
 #: src/lyrics/lyrics.py:66 src/tabs/tabs.py:67
 msgid "No song playing"
-msgstr "Ingen sång spelas"
+msgstr "Ingen låt spelas upp"
 
 #: src/tabs/tabs.py:64
 msgid "No tabs found"
-msgstr "Inga ackord funna"
+msgstr "Ingen tabulatur hittades"
 
 #: src/docky.py:93
 msgid "Play/Pause"
-msgstr "Spela/Pausa"
+msgstr "Spela upp/gör paus"
 
 #: src/docky.py:95
 msgid "Previous"
@@ -91,7 +91,7 @@ msgstr "Avsluta"
 
 #: src/covergloobus.py:368
 msgid "Report a Bug"
-msgstr "Felanmälan"
+msgstr "Rapportera ett fel"
 
 #: src/docky.py:98
 msgid "Settings"
@@ -99,28 +99,28 @@ msgstr "Inställningar"
 
 #: src/covergloobus.py:354 src/docky.py:96
 msgid "Show Lyrics"
-msgstr "Visa sångtexter"
+msgstr "Visa låttext"
 
 #: src/covergloobus.py:356 src/docky.py:97
 msgid "Show Tabs"
-msgstr "Visa noter"
+msgstr "Visa tabulatur"
 
 #: src/docky.py:96 src/docky.py:97
 msgid "Song"
-msgstr "Sång"
+msgstr "Låt"
 
 #: src/covergloobus.py:564
 msgid "Song Changed"
-msgstr "Bytt låt"
+msgstr "Låt bytt"
 
 #: src/covergloobus.py:360
 msgid "Stick to desktop"
-msgstr "Klistra på skrivbord"
+msgstr "Fäst på skrivbordet"
 
 #: src/tabs/tabs.py:72
 msgid "Tabs"
-msgstr "Noter"
+msgstr "Tabulaturer"
 
 #: src/covergloobus.py:237
 msgid "Theme not found, setting default theme"
-msgstr "Hittade inte temat, använder standard istället"
+msgstr "Temat hittades inte, ställer in standardtemat"

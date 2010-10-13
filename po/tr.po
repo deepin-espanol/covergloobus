@@ -1,0 +1,126 @@
+# Turkish translation for covergloobus
+# Copyright (c) 2010 Rosetta Contributors and Canonical Ltd 2010
+# This file is distributed under the same license as the covergloobus package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2010.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: covergloobus\n"
+"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
+"POT-Creation-Date: 2010-01-26 20:10+0100\n"
+"PO-Revision-Date: 2010-07-24 15:51+0000\n"
+"Last-Translator: Atilla Öntaş <Unknown>\n"
+"Language-Team: Turkish <tr@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Launchpad-Export-Date: 2010-07-25 04:09+0000\n"
+"X-Generator: Launchpad (build Unknown)\n"
+
+#: src/covergloobus.py:370 src/docky.py:99
+msgid "About"
+msgstr "Hakkında"
+
+#: src/covergloobus.py:362
+msgid "Always on top"
+msgstr "Her zaman üstte"
+
+#: src/covergloobus.py:364
+msgid "Blog"
+msgstr "Web Günlüğü"
+
+#: src/covergloobus.py:421
+msgid "Configuration already running"
+msgstr "Yapılandırma zaten çalışıyor"
+
+#: src/covergloobus.py:358
+msgid "Configure"
+msgstr "Yapılandır"
+
+#: src/docky.py:93 src/docky.py:94 src/docky.py:95
+msgid "Controls"
+msgstr "Denetimler"
+
+#: src/about.py:18
+msgid ""
+"CoverGloobus. See what you're listening to\n"
+" from another point of view"
+msgstr ""
+"CoverGloobus. Bir başka açıdan ne\n"
+" dinlediğinizi görün"
+
+#: src/covergloobus.py:366
+msgid "Donate"
+msgstr "Bağışta Bulunun"
+
+#: src/lyrics/lyrics.py:193 src/tabs/tabs.py:187
+msgid "Go to webpage"
+msgstr "Anasayfaya git"
+
+#: src/lyrics/lyrics.py:71
+msgid "Lyrics"
+msgstr "Şarkı sözleri"
+
+#: src/docky.py:94
+msgid "Next"
+msgstr "İleri"
+
+#: src/lyrics/lyrics.py:63
+msgid "No lyrics found"
+msgstr "Şarkı sözü bulunamadı"
+
+#: src/lyrics/lyrics.py:66 src/tabs/tabs.py:67
+msgid "No song playing"
+msgstr "Herhangi bir şarkı çalmıyor"
+
+#: src/tabs/tabs.py:64
+msgid "No tabs found"
+msgstr "Sekme bulunamadı"
+
+#: src/docky.py:93
+msgid "Play/Pause"
+msgstr "Oynat/Beklet"
+
+#: src/docky.py:95
+msgid "Previous"
+msgstr "Geri"
+
+#: src/covergloobus.py:372
+msgid "Quit"
+msgstr "Çık"
+
+#: src/covergloobus.py:368
+msgid "Report a Bug"
+msgstr "Hata Bildir"
+
+#: src/docky.py:98
+msgid "Settings"
+msgstr "Ayarlar"
+
+#: src/covergloobus.py:354 src/docky.py:96
+msgid "Show Lyrics"
+msgstr "Şarkı sözlerini göster"
+
+#: src/covergloobus.py:356 src/docky.py:97
+msgid "Show Tabs"
+msgstr "Sekmeleri Göster"
+
+#: src/docky.py:96 src/docky.py:97
+msgid "Song"
+msgstr "Şarkı"
+
+#: src/covergloobus.py:564
+msgid "Song Changed"
+msgstr "Şarkı değişti"
+
+#: src/covergloobus.py:360
+msgid "Stick to desktop"
+msgstr "Masaüstüne takılı kal"
+
+#: src/tabs/tabs.py:72
+msgid "Tabs"
+msgstr "Sekmeler"
+
+#: src/covergloobus.py:237
+msgid "Theme not found, setting default theme"
+msgstr "Tema bulunamadı, öntanımlı tema kullanılıyor"

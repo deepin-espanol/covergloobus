@@ -6,38 +6,39 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
-"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
-"POT-Creation-Date: 2010-01-26 20:10+0100\n"
-"PO-Revision-Date: 2010-03-31 22:33+0000\n"
-"Last-Translator: Jan-Christoph Borchardt <inquata@gmail.com>\n"
+"Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
+"POT-Creation-Date: 2010-09-10 16:09+0200\n"
+"PO-Revision-Date: 2010-08-23 14:30+0000\n"
+"Last-Translator: Dav <Unknown>\n"
 "Language-Team: German <de@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-05-15 05:04+0000\n"
+"X-Launchpad-Export-Date: 2010-08-24 03:42+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
-#: src/covergloobus.py:370 src/docky.py:99
+#: src/covergloobus.py:269 src/docky.py:157 src/docky.py:422
 msgid "About"
 msgstr "Über"
 
-#: src/covergloobus.py:362
+#: src/covergloobus.py:261
 msgid "Always on top"
 msgstr "Immer im Vordergrund"
 
-#: src/covergloobus.py:364
+#: src/covergloobus.py:263
 msgid "Blog"
 msgstr "Blog"
 
-#: src/covergloobus.py:421
+#: src/covergloobus.py:306
 msgid "Configuration already running"
 msgstr "Einstellung läuft bereits"
 
-#: src/covergloobus.py:358
+#: src/covergloobus.py:257
 msgid "Configure"
 msgstr "Einstellungen"
 
-#: src/docky.py:93 src/docky.py:94 src/docky.py:95
+#: src/docky.py:151 src/docky.py:152 src/docky.py:153 src/docky.py:416
+#: src/docky.py:417 src/docky.py:418
 msgid "Controls"
 msgstr "Steuerung"
 
@@ -49,7 +50,7 @@ msgstr ""
 "CoverGloobus. Sehen Sie was Sie hören\n"
 " von einem anderen Standpunkt aus"
 
-#: src/covergloobus.py:366
+#: src/covergloobus.py:265
 msgid "Donate"
 msgstr "Spenden"
 
@@ -61,59 +62,59 @@ msgstr "Zur Website gehen"
 msgid "Lyrics"
 msgstr "Liedtexte"
 
-#: src/docky.py:94
+#: src/docky.py:152 src/docky.py:417
 msgid "Next"
 msgstr "Nächste"
 
 #: src/lyrics/lyrics.py:63
 msgid "No lyrics found"
-msgstr "Es wurden keine Liedtexte gefunden."
+msgstr "Keine Liedtexte gefunden"
 
 #: src/lyrics/lyrics.py:66 src/tabs/tabs.py:67
 msgid "No song playing"
-msgstr "Kein Song am Laufen"
+msgstr "Kein Lied läuft"
 
 #: src/tabs/tabs.py:64
 msgid "No tabs found"
 msgstr "Keine Reiter gefunden"
 
-#: src/docky.py:93
+#: src/docky.py:151 src/docky.py:416
 msgid "Play/Pause"
 msgstr "Abspielen / Pause"
 
-#: src/docky.py:95
+#: src/docky.py:153 src/docky.py:418
 msgid "Previous"
 msgstr "Vorheriges"
 
-#: src/covergloobus.py:372
+#: src/covergloobus.py:271
 msgid "Quit"
 msgstr "Beenden"
 
-#: src/covergloobus.py:368
+#: src/covergloobus.py:267
 msgid "Report a Bug"
 msgstr "Einen Fehler melden"
 
-#: src/docky.py:98
+#: src/docky.py:156 src/docky.py:421
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: src/covergloobus.py:354 src/docky.py:96
+#: src/covergloobus.py:253 src/docky.py:154 src/docky.py:419
 msgid "Show Lyrics"
 msgstr "Liedtext anzeigen"
 
-#: src/covergloobus.py:356 src/docky.py:97
+#: src/covergloobus.py:255 src/docky.py:155 src/docky.py:420
 msgid "Show Tabs"
 msgstr "Reiter anzeigen"
 
-#: src/docky.py:96 src/docky.py:97
+#: src/docky.py:154 src/docky.py:155 src/docky.py:419 src/docky.py:420
 msgid "Song"
 msgstr "Song"
 
-#: src/covergloobus.py:564
+#: src/covergloobus.py:371
 msgid "Song Changed"
 msgstr "Song geändert"
 
-#: src/covergloobus.py:360
+#: src/covergloobus.py:259
 msgid "Stick to desktop"
 msgstr "Auf dem Desktop kleben"
 
@@ -121,6 +122,5 @@ msgstr "Auf dem Desktop kleben"
 msgid "Tabs"
 msgstr "Reiter"
 
-#: src/covergloobus.py:237
-msgid "Theme not found, setting default theme"
-msgstr "Thema nicht gefunden, benutze das Standardthema"
+#~ msgid "Theme not found, setting default theme"
+#~ msgstr "Thema nicht gefunden, benutze das Standardthema"

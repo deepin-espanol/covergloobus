@@ -1,43 +1,44 @@
 # French translation for covergloobus
-# Copyright (c) 2009 Rosetta Contributors and Canonical Ltd 2009
+# Copyright (c) 2010 Rosetta Contributors and Canonical Ltd 2010
 # This file is distributed under the same license as the covergloobus package.
-# FIRST AUTHOR <EMAIL@ADDRESS>, 2009.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2010.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
-"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
-"POT-Creation-Date: 2010-01-26 20:10+0100\n"
-"PO-Revision-Date: 2010-05-04 17:27+0000\n"
+"Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
+"POT-Creation-Date: 2010-09-10 16:09+0200\n"
+"PO-Revision-Date: 2010-07-05 14:06+0000\n"
 "Last-Translator: Brozowski <yves.brozowski@gmail.com>\n"
 "Language-Team: French <fr@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-05-15 05:04+0000\n"
+"X-Launchpad-Export-Date: 2010-07-06 03:39+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
-#: src/covergloobus.py:370 src/docky.py:99
+#: src/covergloobus.py:269 src/docky.py:157 src/docky.py:422
 msgid "About"
 msgstr "À propos"
 
-#: src/covergloobus.py:362
+#: src/covergloobus.py:261
 msgid "Always on top"
-msgstr "Toujours au premier plan"
+msgstr "Toujours au dessus"
 
-#: src/covergloobus.py:364
+#: src/covergloobus.py:263
 msgid "Blog"
 msgstr "Blog"
 
-#: src/covergloobus.py:421
+#: src/covergloobus.py:306
 msgid "Configuration already running"
 msgstr "Configuration déjà en cours d'exécution"
 
-#: src/covergloobus.py:358
+#: src/covergloobus.py:257
 msgid "Configure"
 msgstr "Configurer"
 
-#: src/docky.py:93 src/docky.py:94 src/docky.py:95
+#: src/docky.py:151 src/docky.py:152 src/docky.py:153 src/docky.py:416
+#: src/docky.py:417 src/docky.py:418
 msgid "Controls"
 msgstr "Contrôles"
 
@@ -49,7 +50,7 @@ msgstr ""
 "CoverGloobus. Voyez ce que vous écoutez\n"
 " d'un autre point de vue"
 
-#: src/covergloobus.py:366
+#: src/covergloobus.py:265
 msgid "Donate"
 msgstr "Faire un don"
 
@@ -59,9 +60,9 @@ msgstr "Aller à la page Web"
 
 #: src/lyrics/lyrics.py:71
 msgid "Lyrics"
-msgstr "Paroles"
+msgstr "Paroles de chanson"
 
-#: src/docky.py:94
+#: src/docky.py:152 src/docky.py:417
 msgid "Next"
 msgstr "Suivant"
 
@@ -75,52 +76,51 @@ msgstr "Aucune chanson en cours de lecture"
 
 #: src/tabs/tabs.py:64
 msgid "No tabs found"
-msgstr "Aucun onglet n'a été trouvé"
+msgstr "Aucune tablature n'a été trouvé"
 
-#: src/docky.py:93
+#: src/docky.py:151 src/docky.py:416
 msgid "Play/Pause"
 msgstr "Lecture/Pause"
 
-#: src/docky.py:95
+#: src/docky.py:153 src/docky.py:418
 msgid "Previous"
 msgstr "Précédent"
 
-#: src/covergloobus.py:372
+#: src/covergloobus.py:271
 msgid "Quit"
 msgstr "Quitter"
 
-#: src/covergloobus.py:368
+#: src/covergloobus.py:267
 msgid "Report a Bug"
-msgstr "Rapporter un bogue"
+msgstr "Signaler un bogue"
 
-#: src/docky.py:98
+#: src/docky.py:156 src/docky.py:421
 msgid "Settings"
-msgstr "Préférences"
+msgstr "Paramètres"
 
-#: src/covergloobus.py:354 src/docky.py:96
+#: src/covergloobus.py:253 src/docky.py:154 src/docky.py:419
 msgid "Show Lyrics"
 msgstr "Afficher les paroles"
 
-#: src/covergloobus.py:356 src/docky.py:97
+#: src/covergloobus.py:255 src/docky.py:155 src/docky.py:420
 msgid "Show Tabs"
 msgstr "Afficher les Tablatures"
 
-#: src/docky.py:96 src/docky.py:97
+#: src/docky.py:154 src/docky.py:155 src/docky.py:419 src/docky.py:420
 msgid "Song"
-msgstr "Morceau"
+msgstr "Chanson"
 
-#: src/covergloobus.py:564
+#: src/covergloobus.py:371
 msgid "Song Changed"
 msgstr "La chanson a changé"
 
-#: src/covergloobus.py:360
+#: src/covergloobus.py:259
 msgid "Stick to desktop"
 msgstr "Coller au bureau"
 
 #: src/tabs/tabs.py:72
 msgid "Tabs"
-msgstr "Onglets"
+msgstr "Tablatures"
 
-#: src/covergloobus.py:237
-msgid "Theme not found, setting default theme"
-msgstr "Thème non trouvé, utilisation du thème par défaut"
+#~ msgid "Theme not found, setting default theme"
+#~ msgstr "Thème non trouvé, utilisation du thème par défaut"

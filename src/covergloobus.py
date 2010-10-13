@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python2
 
 #  CoverGloobus by BadChoice <guitarboy000@gmail.com>
 #  - Reused a lot of code from NowPlaying Screenlet done by Magicrobomonkey and modified by Vrunner
@@ -91,7 +91,7 @@ class CoverGloobus(object):
             self._lock = open(common.LOCK_PATH, 'w')
             fcntl.lockf(self._lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except:
-            c.warning(_('CoverGloobus is already running'),True)
+            c.warning(_('CoverGloobus is already running'), True)
             return -1
         self.init_dbus()
 
@@ -174,7 +174,6 @@ class CoverGloobus(object):
         if not self.win:
             self.win = ui.CoverGloobusUI(self)
             self.win.connect('button-press-event', self.clicked)
-            self.win.connect('key-press-event', self.keypressed)
             self.win.set_keep_above(self.ontop)
         self.win.init()
 
@@ -216,14 +215,9 @@ class CoverGloobus(object):
             self.win.set_keep_below(True)
 
     def status_icon_menu(self, icon, button, time):
-        c.debug("Status icon right-clicked")
         if button == 3:
-            self.menu.popup(None,None,gtk.status_icon_position_menu,3,time,
-                self._status_icon)
-
-    def keypressed(self, widget, event):
-        if event.keyval == 65307:
-            self.quit()
+            self.menu.popup(None, None, gtk.status_icon_position_menu, 3, time,
+                            self._status_icon)
 
     def init_menu(self):
         if self.menu:
@@ -255,7 +249,6 @@ class CoverGloobus(object):
 
         lyrics.connect('button-press-event', lambda w, e: self.lyrics.load('lyrics', self.track))
         tabs.connect  ('button-press-event', lambda w, e: self.lyrics.load('tabs', self.track))
-        #config.connect('button-press-event', self.menu_option_config)
         config.connect('button-press-event', lambda w, e: Configuration.run(self))
         stick.connect ("activate"          , lambda w: self.win.set_stick(w.active))
         ontop.connect ("activate"          , self.menu_option_ontop)

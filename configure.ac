@@ -1,6 +1,6 @@
 AC_INIT(src/covergloobus-config.py)
 
-AM_INIT_AUTOMAKE(covergloobus, 1.6, http://launchpad.net/covergloobus)
+AM_INIT_AUTOMAKE(covergloobus, 1.7, http://launchpad.net/covergloobus)
 
 AM_SILENT_RULES([yes])
 
@@ -38,8 +38,8 @@ AC_CONFIG_FILES([ po/Makefile.in
 	data/Makefile
 	data/themes/Makefile
 	data/themes/45Controls/Makefile
-	data/themes/BadChoice/Makefile 
-	data/themes/BadChoice2/Makefile 
+	data/themes/BadChoice/Makefile
+	data/themes/BadChoice2/Makefile
 	data/themes/BoxOfTricks/Makefile
 	data/themes/BoxOfTricksMod/Makefile
 	data/themes/corner/Makefile
@@ -50,7 +50,7 @@ AC_CONFIG_FILES([ po/Makefile.in
 	data/themes/Polaroid/Makefile
 	data/themes/Postcard/Makefile
 	data/themes/Postcard2/Makefile
-	data/themes/simple/Makefile 
+	data/themes/simple/Makefile
 	data/themes/Vinyl/Makefile
 	data/themes/Ibex/Makefile
 	data/themes/ToolTip/Makefile
@@ -72,5 +72,5 @@ echo
 echo
 echo "Run \"make\" to create the needed files"
 echo "then run \"make install\" as root to install the $PACKAGE $VERSION"
-echo 
+echo
 echo
