@@ -42,7 +42,8 @@ MIN_SIZE = 50
 class CoverGloobusUI(gtk.Window):
     cg = None
 
-    _stick = False
+    stick = False
+    ontop = False
 
     _pt = False
     _px = 0
@@ -53,9 +54,8 @@ class CoverGloobusUI(gtk.Window):
     _background = None
     _loaded = False
     _track = False
-    #_handler_ids = []
     _updated = False
-    _refs = []
+    _observers = []
 
     def __init__(self, cg):
         super(CoverGloobusUI,self).__init__()
@@ -65,7 +65,7 @@ class CoverGloobusUI(gtk.Window):
         self.set_colormap( self.get_screen().get_rgba_colormap())
         self.set_icon_from_file(common.ICON_PATH)
         self.set_keep_below(True)
-        self.stick()
+        super(CoverGloobusUI,self).stick()
         self.set_title('CoverGloobus')
         self.set_size_request(1,1)
 
@@ -73,7 +73,6 @@ class CoverGloobusUI(gtk.Window):
 
         self.move(self.cg.config.getint("Window","x"),
             self.cg.config.getint("Window","y"))
-        self._stick = self.cg.config.getboolean("Window", "stick")
 
         self.add_events(gtk.gdk.BUTTON_PRESS_MASK)
         self.add_events(gtk.gdk.BUTTON_RELEASE_MASK)
@@ -90,13 +89,18 @@ class CoverGloobusUI(gtk.Window):
         self.show()
 
     def set_stick(self, stick):
-        self.cg.config.set('Window', 'stick', '1' if stick else '0')
-        self._stick = stick
+        self.stick = stick
+
+    def set_ontop(self, ontop):
+        self.ontop = ontop
+        if ontop:
+            self.set_keep_above(True)
+        else:
+            self.set_keep_below(True)
 
     def button_press(self, widget, event):
-        if event.button == 1 and not self._stick:
+        if event.button == 1 and not self.stick:
             self._pt = True
-            #self._px, self._py = event.x, event.y
             self._px, self._py = self.get_position()
             self._px = event.x_root - self._px
             self._py = event.y_root - self._py
@@ -129,6 +133,10 @@ class CoverGloobusUI(gtk.Window):
             self.scale(self.cg.config.getint('Window', 'resize'))
             self.move(self.cg.config.getint("Window","x"),
                 self.cg.config.getint("Window","y"))
+
+        self.ontop = self.cg.config.getboolean("Window", "ontop")
+        self.stick = self.cg.config.getboolean("Window", "stick")
+        self.set_keep_above(self.ontop)
 
 
     def load_xml(self, filename):
@@ -184,9 +192,9 @@ class CoverGloobusUI(gtk.Window):
 
     def _unload(self):
         self.fixed.destroy()
-        for r in self._refs:
-            r.detach()
-        self._refs = []
+        for ob in self._observers:
+            self.cg.detach(ob)
+        self._observers = []
         self._images = []
         self._widgets = []
         self._loaded = False
@@ -308,9 +316,9 @@ class CoverGloobusUI(gtk.Window):
             button.add_state(State.PAUSED, normal, hover, pressed)
             if pause or pause_hover or pause_pressed:
                 button.add_state(State.PLAYING, pause, pause_hover, pause_pressed)
-            r = self.cg.attach(common.STATE, self.change_state, button)
-            self._refs.append(r)
-            button.set_state(self.cg.player.get_state())
+            ob = self.cg.attach(common.STATE, self.change_state, button)
+            self._observers.append(ob)
+            button.set_state(self.cg.state)
         #elif type == 'mute':
         #    unmute = domitem.getAttribute("unmute")
         #    if unmute:
@@ -356,7 +364,7 @@ class CoverGloobusUI(gtk.Window):
     def add_image(self, domitem, cover=False):
         size = self.read_size(domitem)
 
-        if cover: src = None
+        if cover: src = self.cg.cover
         else: src  = self.path + '/' + domitem.getAttribute("src")
         img = Image(size, src)
 
@@ -382,9 +390,8 @@ class CoverGloobusUI(gtk.Window):
 
         self._images.append(img)
         if cover:
-            r = self.cg.attach(common.COVER, self.change_cover, img)
-            self._refs.append(r)
-            img.set_image(self.cg.cover)
+            ob = self.cg.attach(common.COVER, self.change_cover, img)
+            self._observers.append(ob)
 
 
 
@@ -417,8 +424,8 @@ class CoverGloobusUI(gtk.Window):
         if reflect:
             rating.set_reflection(Reflection(reflect))
 
-        r = self.cg.attach(common.TRACK, self.change_rating, rating)
-        self._refs.append(r)
+        ob = self.cg.attach(common.TRACK, self.change_rating, rating)
+        self._observers.append(ob)
         rating.set_rating(self.cg.track.rating)
         self._widgets.append(rating)
 
@@ -437,10 +444,13 @@ class CoverGloobusUI(gtk.Window):
             if item.nodeType == 1 and item.nodeName == 'thumb':
                 pass
 
-        r = self.cg.attach(common.TIME, lambda t: seekbar.set_value(t))
-        self._refs.append(r)
-        r = self.cg.attach(common.TRACK, lambda t: seekbar.set_max(t.length))
-        self._refs.append(r)
+        seekbar.set_max(self.cg.track.length)
+        seekbar.set_value(self.cg.time)
+
+        ob = self.cg.attach(common.TIME, lambda t: seekbar.set_value(t))
+        self._observers.append(ob)
+        ob = self.cg.attach(common.TRACK, lambda t: seekbar.set_max(t.length))
+        self._observers.append(ob)
         seekbar.connect('value-changed', lambda w, v: self.cg.player.set_position(v))
         self._widgets.append(seekbar)
 
@@ -451,18 +461,18 @@ class CoverGloobusUI(gtk.Window):
 
         if type == 'time':
             text = Timer(size)
-            r = self.cg.attach(common.TIME, self.change_time, text)
-            self._refs.append(r)
+            ob = self.cg.attach(common.TIME, self.change_time, text)
+            self._observers.append(ob)
             self.change_time(self.cg.time, text)
         elif type == 'length':
             text = Timer(size)
-            r = self.cg.attach(common.TRACK, self.change_text, text, type)
-            self._refs.append(r)
+            ob = self.cg.attach(common.TRACK, self.change_text, text, type)
+            self._observers.append(ob)
             self.change_text(self.cg.track, text, type)
         else:
             text = Text(size)
-            r = self.cg.attach(common.TRACK, self.change_text, text, type)
-            self._refs.append(r)
+            ob = self.cg.attach(common.TRACK, self.change_text, text, type)
+            self._observers.append(ob)
             self.change_text(self.cg.track, text, type)
 
         self._widgets.append(text)

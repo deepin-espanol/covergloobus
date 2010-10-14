@@ -17,10 +17,13 @@
 import os
 import dbus
 import subprocess
-from GenericPlayer import GenericPlayer
-from common import Track
-from common import c
+
 from common import _
+from common import c
+from common import State
+from common import Track
+from common import TRACK, STATE
+from GenericPlayer import GenericPlayer
 
 class QuodLibetPlayer(GenericPlayer):
     """
@@ -34,26 +37,18 @@ class QuodLibetPlayer(GenericPlayer):
     DBUS_NAME   = 'net.sacredchao.QuodLibet'
     DBUS_OBJECT = '/net/sacredchao/QuodLibet'
 
-    dbus_object = None
+    iface = None
 
-    def is_active(self):
-        """
-            Initializes class, begins dbus listening if DBUS_NAME is provided
-            @param d: dbus.Interface
-        """
-        if self.DBUS_NAME in self.dbus.ListNames():
-            return True
-        else:
-            return False
+    capabilities = ('rating', 'time')
 
     def connect(self):
         """
             Connects player
             @return: boolean, True if successful, False if not
         """
-        self.dbus_object = dbus.SessionBus().get_object(self.DBUS_NAME,
-            self.DBUS_OBJECT)
         if not self.connected:
+            obj = dbus.SessionBus().get_object(self.DBUS_NAME, self.DBUS_OBJECT)
+            self.iface = dbus.Interface(obj, self.DBUS_NAME)
             dbus.SessionBus().add_signal_receiver(self.playing_handler,
                 "Unpaused", self.DBUS_NAME,
                 self.DBUS_NAME, self.DBUS_OBJECT)
@@ -71,6 +66,7 @@ class QuodLibetPlayer(GenericPlayer):
             Disconnects player
         """
         if self.connected:
+            self.iface = None
             dbus.SessionBus().remove_signal_receiver(self.playing_handler,
                 "Unpaused", self.DBUS_NAME,
                 self.DBUS_NAME, self.DBUS_OBJECT)
@@ -82,79 +78,30 @@ class QuodLibetPlayer(GenericPlayer):
                 self.DBUS_NAME, self.DBUS_OBJECT)
             self.connected = False
 
-    def get_title(self):
-        """
-            @return: string, title of current playing song
-        """
-        try:
-            return self.dbus_object.CurrentSong()['title']
-        except:
-            return ""
-
-    def get_album(self):
-        """
-            @return: string, album name of current playing song
-        """
-        try:
-            return self.dbus_object.CurrentSong()['album']
-        except:
-            return ""
-
-    def get_artist(self):
-        """
-            @return: string, artist name of current playing song
-        """
-        try:
-            self.dbus_object.CurrentSong()['artist']
-        except:
-            return ""
-
     def get_rating(self):
         """
             @return: integer, [0-5] value, representing rating of current
                 playing song
         """
         try:
-            rating = float(self.dbus_object.CurrentSong()['~#rating'])
+            rating = float(self.iface.CurrentSong()['~#rating'])
             return round( 5.0 * rating )
         except:
             return 0
-
-    def get_cover_path(self):
-        """
-            @param data: dictionary, contains info about current playing song.
-                optional
-            @return: string, path to the album art image of current playing
-                songm, (not URI)
-        """
-        return ''
-        try:
-            # QuodLibet uses a picture in the file directory as the cover
-            filename = self.getProperty('~filename')
-            filename = self.search_cover(filename, None, False)
-            if filename:
-                return filename
-            # But it also keeps a small resized in this path
-            filename = os.path.expanduser('~/.quodlibet/cover.png')
-            if os.path.exists(filename):
-                return filename
-        except:
-            pass
-        return ''
 
     def get_state(self):
         """
             Returns players actual state.
             @return: string - playing, paused, stopped
         """
-        if self.dbus_object.IsPlaying():
-            return 'playing'
+        if self.iface.IsPlaying():
+            return State.PLAYING
         else:
             try:
-                self.dbus_object.CurrentSong()
-                return 'paused'
+                self.iface.CurrentSong()
+                return State.PAUSED
             except:
-                return 'stopped'
+                return State.STOPPED
 
     def get_track(self, data=None):
         """
@@ -165,10 +112,10 @@ class QuodLibetPlayer(GenericPlayer):
             @return: Track, object with current playing song data
         """
         if not data:
-            data = self.dbus_object.CurrentSong()
+            data = self.iface.CurrentSong()
 
         vals = ('title','album','artist', 'genre', 'date', 'tracknumber',
-            '~#rating')
+            '~#rating', '~#length')
         for key in [key for key in vals if key not in data]:
             c.warning('QUODLIBET: '+ key +' not found in current track')
             data[key] = ''
@@ -181,47 +128,31 @@ class QuodLibetPlayer(GenericPlayer):
             genre = data['genre'],
             year  = data['date'],
             tracknumber = data['tracknumber'],
-            location = self.getProperty('~filename')
+            location = self.getProperty('~filename'),
+            length = data['~#length']
         )
         return track
 
-    def is_playing(self):
-        """
-            @return: boolean, True if player is playing, False if not
-        """
-        return self.dbus_object.IsPlaying()
-
-
-    def previous(self ,widget, event):
+    def previous(self):
         """
             Changes song to previous
         """
-        if self.active:
-            os.system('quodlibet --previous')
+        self.iface.Previous()
 
-    def play(self ,widget, event):
+    def play(self):
         """
             Plays or pauses the player
         """
-        if self.active:
-            os.system('quodlibet --play-pause')
+        self.iface.PlayPause()
 
 
     def next(self ,widget, event):
         """
             Changes song to next
         """
-        if self.active:
-            os.system('quodlibet --next')
+        self.iface.Next()
 
-    def can_set_rating(self):
-        """
-            Returns True if players D-Bus interface supports setting rating,
-            return False otherwise
-        """
-        return True
-
-    def set_rating(self,rating):
+    def set_rating(self, rating):
         try:
             if 0 <= rating and rating <= 5:
                 rating = str( rating / 5.0 )
@@ -255,13 +186,13 @@ class QuodLibetPlayer(GenericPlayer):
         """
             Handles Unpaused dbus signal, calls state_handler()
         """
-        self.state_handler(state='playing')
+        self.cg.update(STATE, State.PLAYING)
 
     def paused_handler(self):
         """
             Handles Paused dbus signal, calls state_handler()
         """
-        self.state_handler(state='paused')
+        self.cg.update(STATE, State.PAUSED)
 
     def song_changed_handler(self, message):
         """
@@ -269,5 +200,4 @@ class QuodLibetPlayer(GenericPlayer):
 
             @param message: dictionary with current playing song stats
         """
-        track = self.get_track(message)
-        self.state_handler(track=track)
+        self.cg.update(TRACK, self.get_track(message))

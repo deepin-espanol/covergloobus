@@ -17,10 +17,13 @@
 import os
 import dbus
 import urllib
-from GenericPlayer import GenericPlayer
-from common import Track
-from common import c
+
 from common import _
+from common import c
+from common import State
+from common import Track
+from common import COVER, STATE, TIME, TRACK
+from GenericPlayer import GenericPlayer
 
 class BansheePlayer(GenericPlayer):
     """
@@ -38,6 +41,8 @@ class BansheePlayer(GenericPlayer):
     ctrl = None
 
     state = None
+
+    capabilities = ('rating', 'time', 'seek', 'volume')
 
     def connect(self):
         """
@@ -104,34 +109,32 @@ class BansheePlayer(GenericPlayer):
 
     def get_state(self,state=None):
         if not state:
-            state = self.iface.GetCurrentState()
-        if state == 'idle':
-            return 'stopped'
-        return state
+            try:
+                state = self.iface.GetCurrentState()
+            except:
+                return State.CLOSED
+        if state == 'idle' or state == 'stopped':
+            return State.STOPPED
+        elif state == 'playing':
+            return State.PLAYING
+        elif state == 'paused':
+            return State.PAUSED
 
-
-    def is_playing(self):
-        """
-            @return: boolean, True if player is playing, False if not
-        """
-        state = self.iface.GetCurrentState()
-        return state == "playing"
-
-    def previous(self, widget, event):
+    def previous(self):
         """
             Changes song to previous
         """
         if self.active:
             self.ctrl.Previous(True)
 
-    def play(self, widget, event):
+    def play(self):
         """
             Plays or pauses the player
         """
         if self.active:
             self.iface.TogglePlaying()
 
-    def next(self, widget, event):
+    def next(self):
         """
             Changes song to next
         """
@@ -172,17 +175,35 @@ class BansheePlayer(GenericPlayer):
             rating = data['rating'],
             tracknumber = data['track-number'],
             cover  = self.get_cover_path(data['artwork-id']),
-            location = urllib.unquote(data['URI'].encode('UTF-8'))
+            location = urllib.unquote(data['URI'].encode('UTF-8')),
+            length = data['length']
         )
 
         return track
 
-    def can_set_rating(self):
-        """
-            Returns True if players D-Bus interface supports setting rating,
-            return False otherwise
-        """
-        return True
+    def get_position(self):
+        try:
+            return self.iface.GetPosition() / 1000
+        except:
+            return 0
+
+    def set_position(self, time):
+        try:
+            self.iface.SetPosition(dbus.UInt32(time*1000))
+        except:
+            pass
+
+    def get_volume(self):
+        try:
+            return self.iface.GetVolume()
+        except:
+            return 0
+
+    def set_volume(self, volume):
+        try:
+            self.iface.SetVolume(dbus.UInt16(volume))
+        except:
+            pass
 
     def set_rating(self,rating):
         if 0 <= rating and rating <= 5:
@@ -197,11 +218,11 @@ class BansheePlayer(GenericPlayer):
             @param message: string
         """
         state=self.get_state(message)
-        if state == 'playing' or state == 'paused':
+        if state in (State.PLAYING, State.PAUSED):
             self.state = state
-        elif self.state == 'playing' and state == 'stopped':
+        elif self.state == State.PLAYING and state == State.STOPPED:
             return
-        self.state_handler(state=state)
+        self.cg.update(STATE, state)
 
     def song_changed_handler(self, message,b=None,c=None):
         """
@@ -210,5 +231,4 @@ class BansheePlayer(GenericPlayer):
             @param message: string
         """
         if message in ('startofstream', 'trackinfoupdated'):
-            track = self.get_track()
-            self.state_handler(track=track)
+            self.cg.update(TRACK, self.get_track())

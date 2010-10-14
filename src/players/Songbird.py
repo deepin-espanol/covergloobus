@@ -14,10 +14,10 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import os
-from GenericPlayer import MPRISPlayer
-import common
+
 from common import _
+from common import HOME_PATH
+from GenericPlayer import MPRISPlayer
 
 class SongbirdPlayer(MPRISPlayer):
     """
@@ -61,7 +61,7 @@ class SongbirdPlayer(MPRISPlayer):
         if self._artwork_path:
             return self._artwork_path
 
-        profile = open(common.HOME_PATH + '/.songbird2/profiles.ini')
+        profile = open('%s/.songbird2/profiles.ini' % HOME_PATH)
 
         found = False
         relative = False
@@ -81,7 +81,7 @@ class SongbirdPlayer(MPRISPlayer):
                         relative = True
         if name:
             if relative:
-                self._artwork_path = common.HOME_PATH + '/.songbird2/' + name + '/artwork'
+                self._artwork_path = '%s/.songbird2/%s/artwork'%(HOME_PATH,name)
             else:
                 if self._artwork_path[1:] == '/':
                     self._artwork_path = self._artwork_path[:-1]

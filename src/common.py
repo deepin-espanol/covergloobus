@@ -217,11 +217,26 @@ class Track(object):
         return self.artist + ', ' + self.title + ', ' + self.album + ', ' + str(self.rating) + ', ' + self.cover + ', ' + self.genre
 
 class State:
-    PLAYING = 1
-    PAUSED = 2
-    STOPPED = 3
+    PLAYING = 0
+    PAUSED = 1
+    STOPPED = 2
     STARTED = 3
-    CLOSED = 3
+    CLOSED = 4
+
+    @staticmethod
+    def get(string):
+        if string == 'playing':
+            return State.PLAYING
+        elif string == 'paused':
+            return State.PAUSED
+        elif string == 'stopped':
+            return State.STOPPED
+        elif string == 'started':
+            return State.STARTED
+        elif string == 'closed':
+            return State.CLOSED
+        else:
+            raise Exception()
 
 class GenericLyric(object):
     _loaded = False
@@ -254,29 +269,17 @@ class GenericCover(object):
                 __import__(os.path.basename(infile)[:-3])
         return GenericCover.__subclasses__()
 
-class ObserverRef(object):
-    #def __init__(self, ob, call, lst, *args):
-    def __init__(self, call, lst, *args):
-        super(ObserverRef, self).__init__()
-        #self.__ref = weakref.ref(ob, self.detach)
-        self.__call = call
-        self.__args = args
-        self.__list = lst
-        self.__list.append(self)
+class Observer(object):
+    def __init__(self, target, callback, *args):
+        super(Observer, self).__init__()
+        self.target = target
+        self.callback = callback
+        self.args = args
 
     def __call__(self, *args):
-        if not self.__call is None:
-            args += self.__args
-            self.__call(*args)
-
-    def detach(self, ref=None):
-        if self in self.__list:
-            self.__list.remove(self)
-        self.__call = None
-
-class ObserversList(list):
-    def attach(self, call, *args):
-        return ObserverRef(call, self, *args)
+        if not self.callback is None:
+            args += self.args
+            self.callback(*args)
 
 def draw_background(context, width, height, opacity=0.8, r=12):
     """
@@ -358,7 +361,7 @@ if not os.path.exists(THEME_PATH):
 
 THREAD_COUNTER = 0
 
-TRACK, COVER, STATE, TIME = range(4)
+COVER, STATE, TIME, TRACK = range(4)
 
 sys.path.insert(0,ABS_PATH + "/players")
 sys.path.insert(0,ABS_PATH + "/widgets")

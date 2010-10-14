@@ -42,17 +42,6 @@ def get_item(cg):
             path = iface.GetItemsByName('CoverGloobus')[0]
         except:
             pass
-            #try:
-            #    paths = iface.GetItems()
-            #    for p in paths:
-            #        o = bus.get_object('org.freedesktop.DockManager', p)
-            #        f = dbus.Interface(o,'org.freedesktop.DBus.Properties')
-            #        dfile = f.Get('org.freedesktop.DockItem', 'DesktopFile')
-            #        if dfile.endswith('covergloobus.desktop'):
-            #            path = p
-            #            break
-            #except:
-            #    pass
         if path:
             return DockItem(path, cg)
         else:
@@ -90,10 +79,10 @@ def dock_get_async(cg, iface, win):
     if path:
         item = DockItem(path, cg)
         item.win = win
-        item.connect()
+        #item.connect()
+        item.init()
         cg.dock = item
-        os.system('notify-send --icon="%s" "%s"' % (common.ICON_PATH,
-            _(INSTALL_MESSAGE)))
+        c.notify(INSTALL_MESSAGE)
     else:
         c.error("Docky: something gone wrong with docky :(")
     return False
@@ -108,11 +97,11 @@ def docky_old_get_async(cg, iface, win):
     if path:
         item = DockyItemOld(path, cg)
         item.win = win
-        item.connect()
+        #item.connect()
+        item.init()
         cg.dock = item
         cg.add_timer(item.set_time)
-        os.system('notify-send --icon="%s" "%s"' % (common.ICON_PATH,
-            _(INSTALL_MESSAGE)))
+        c.notify(INSTALL_MESSAGE)
     else:
         c.error("Docky: something gone wrong with docky :(")
     return False
@@ -122,7 +111,6 @@ class DockItem(object):
     dbus_iface = 'org.freedesktop.DockItem'
     dbus_path = None
 
-    #nocover = config.prefix + "/share/covergloobus/images/nocover.png"
     nocover = common.ABS_PATH + '/images/nocover.png'
     cover = "/tmp/cover.png"
     last = None
@@ -139,18 +127,23 @@ class DockItem(object):
     def __init__(self, path, cg):
         self.dbus_path = path
         self.cg = cg
+        self._observers = []
 
         bus = dbus.SessionBus()
         obj = bus.get_object(self.dbus_name, path)
         self.iface = dbus.Interface(obj, self.dbus_iface)
-        self.track_id = common.cg.connect('track-changed',
-                lambda w, t: self.set_title(t.artist+' - '+t.title))
-        self.cover_id = common.cg.connect('cover-changed',
-                lambda w, c: self.set_cover(c))
-        if common.cg.config.getboolean('Docky', 'time'):
-            self.timer_id = common.cg.connect('time-changed',
-                lambda w, t: self.set_time(t))
         self.connect()
+
+    def init(self):
+        while self._observers != []:
+            self.cg.detach(self._observers.pop())
+        ob = self.cg.attach(common.TRACK, lambda t: self.set_title('%s - %s'%(t.artist, t.title)))
+        self._observers.append(ob)
+        ob = self.cg.attach(common.COVER, lambda c: self.set_cover(c))
+        self._observers.append(ob)
+        if self.cg.config.getboolean('Docky', 'time'):
+            ob = self.cg.attach(common.TIME, lambda t: self.set_time(t))
+            self._observers.append(ob)
 
     def connect(self):
         if self.connected:
@@ -188,11 +181,9 @@ class DockItem(object):
         if self.win:
             self.win.destroy()
 
-        common.cg.disconnect(self.track_id)
-        common.cg.disconnect(self.cover_id)
-        if self.timer_id:
-            common.cg.disconnect(self.timer_id)
-            self.timer_id = None
+        for ob in self._observers:
+            self.cg.detach(ob)
+        self._observers = []
 
         self.connected = False
 

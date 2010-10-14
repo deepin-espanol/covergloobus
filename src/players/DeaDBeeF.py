@@ -18,10 +18,13 @@ import os
 import common
 import gobject
 import subprocess
-from GenericPlayer import GenericPlayer
-from common import Track
-from common import c
+
 from common import _
+from common import c
+from common import State
+from common import Track
+from common import COVER, STATE, TIME, TRACK
+from GenericPlayer import GenericPlayer
 
 class DeaDBeeFPlayer(GenericPlayer):
     __name__ = 'DeaDBeeF'
@@ -47,7 +50,7 @@ class DeaDBeeFPlayer(GenericPlayer):
 
     def disconnect(self):
         if self.timeout_id:
-            self.state_handler(state='stopped')
+            self.cg.update(STATE, State.STOPPED)
             c.debug('DeaDBeeF: removing timeout')
             gobject.source_remove(self.timeout_id)
 
@@ -55,7 +58,7 @@ class DeaDBeeFPlayer(GenericPlayer):
         track = self.get_track()
         if track.title != self.last_track.title or track.artist != self.last_track.artist or track.album != self.last_track.album:
             self.last_track = track
-            self.state_handler(track=self.last_track)
+            self.cg.update(TRACK, self.last_track)
         return True
 
     def get_track(self):
@@ -107,22 +110,14 @@ class DeaDBeeFPlayer(GenericPlayer):
         return self.last_track.artist
 
     def get_state(self, update=True):
-        return 'paused' #this is ugly but there is no way to know player state for now
+        return State.PAUSED #this is ugly but there is no way to know player state for now
 
-    def is_playing(self):
-        return False
-        #self.update()
-        #if self.last_state == 'playing':
-        #    return True
-        #else:
-        #    return False
-
-    def previous(self,widget,event):
+    def previous(self):
         subprocess.Popen(['deadbeef', '--prev'])
 
-    def next(self,widget,event):
+    def next(self):
         subprocess.Popen(['deadbeef', '--next'])
 
-    def play(self,widget,event):
+    def play(self):
         return #we need to know state to call --play or --pause, but there is now way to know state
         #subprocess.Popen(['deadbeef', '--toggle-pause'])

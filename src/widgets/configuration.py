@@ -526,18 +526,18 @@ class Configuration(gtk.Window):
         if not self._parent:
             gtk.main_quit()
         else:
-            self._parent.win.init(self.src_theme)
-            self._parent.win.scale(self.src_resize)
+            self._parent._window.init(self.src_theme)
+            self._parent._window.scale(self.src_resize)
             self.destroy()
 
     def window_resize(self, widget):
         percent = int(widget.get_value())
-        self._parent.win.scale(percent)
+        self._parent._window.scale(percent)
 
     def theme_changed(self, widget):
         if self._parent:
-            self._parent.win.init(self.themes[widget.get_active()].path)
-            self._parent.win.move(
+            self._parent._window.init(self.themes[widget.get_active()].path)
+            self._parent._window.move(
                 int(self.entry_pos_x.get_text()),
                 int(self.entry_pos_y.get_text())
             )

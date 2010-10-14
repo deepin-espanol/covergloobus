@@ -14,9 +14,8 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import os
-from GenericPlayer import MPRISPlayer
 from common import _
+from GenericPlayer import MPRISPlayer
 
 class Audacious2Player(MPRISPlayer):
     """
@@ -30,4 +29,3 @@ class Audacious2Player(MPRISPlayer):
     __desc__ = _('Audacious audio player plugin')
 
     DBUS_NAME   = 'org.mpris.audacious'
-

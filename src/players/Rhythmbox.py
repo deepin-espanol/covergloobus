@@ -17,13 +17,13 @@
 import os
 import dbus
 import urllib
-from GenericPlayer import GenericPlayer
 
-from common import c
 from common import _
+from common import c
 from common import State
 from common import Track
 from common import TRACK, STATE
+from GenericPlayer import GenericPlayer
 
 class RhythmboxPlayer(GenericPlayer):
     """
@@ -106,8 +106,6 @@ class RhythmboxPlayer(GenericPlayer):
             Returns players actual state.
             @return: string - playing, paused, stopped
         """
-        if not self.active:
-            return State.CLOSED
         if self.player.getPlaying():
             return State.PLAYING
         else:

@@ -21,10 +21,11 @@ import os
 import urllib
 import re
 
-from common import c
 from common import _
+from common import c
 from common import State
 from common import Track
+from common import COVER, STATE, TIME, TRACK
 
 class GenericPlayer(object):
     """
@@ -77,11 +78,11 @@ class GenericPlayer(object):
         """
         if name == self.DBUS_NAME:
             if self.is_active():
-                self.cg.update(common.STATE, State.STARTED)
-                self.active = True
+                self.active = self.connect()
+                self.cg.update(STATE, State.STARTED)
             else:
-                self.cg.update(common.STATE, State.CLOSED)
                 self.active = False
+                self.cg.update(STATE, State.CLOSED)
 
     def close(self):
         """
@@ -238,8 +239,6 @@ class MPRISPlayer(GenericPlayer):
             Returns players actual state.
             @return: string - playing, paused, stopped
         """
-        if not self.active:
-            return State.CLOSED
         if not data:
             data = self.iface.GetStatus()
         return data[0]
@@ -325,11 +324,11 @@ class MPRISPlayer(GenericPlayer):
 
             @param message: list
         """
-        self.cg.update(common.STATE, self.get_state(message))
+        self.cg.update(STATE, self.get_state(message))
 
     def song_changed_handler(self, message):
         """Handles TrackChanged dbus signal, calls state_handler()
 
             @param message: dictionary with current playing song stats
         """
-        self.cg.update(common.TRACK, self.get_track(message))
+        self.cg.update(TRACK, self.get_track(message))
