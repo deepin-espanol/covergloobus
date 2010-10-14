@@ -58,15 +58,17 @@ class Notifier:
     def info(self, message, notify=False):
         print self.color('bold', '[INFO] ') + message
         if notify:
-            notify(message)
+            self.notify(message)
 
     def warning(self, message, notify=False):
         print self.color('red', '[WARNING] ') + message
         if notify:
-            notify(message)
+            self.notify(message)
 
-    def error(self, message):
+    def error(self, message, notify):
         print self.color('darkred', '[ERROR] ') + message
+        if notify:
+            self.notify(message)
 
     def notify(self, message):
         os.system('notify-send --icon=covergloobus CoverGloobus "' + message + '"')
@@ -78,16 +80,15 @@ def config_load():
     else:
         c.warning(_("Using default Configuration"))
 
-    c.debug("CONF: Start position: "    + conf.get('StartPosition','x') + ","
-        + conf.get ("StartPosition",'y'))
-    c.debug("CONF: Theme Name:"         + conf.get("Theme","name"))
-    c.debug("CONF: Player Name:"        + conf.get("Player","name"))
-    c.debug("CONF: Lyrics Name:"        + conf.get("Lyrics","name"))
-    c.debug("CONF: Tabs Name:"          + conf.get("Tabs","name"))
-    c.debug("CONF: On top?:"            + conf.get("StartPosition","ontop"))
-    c.debug("CONF: Docky:"              + conf.get("Docky","value"))
-    c.debug("CONF: Stick to desktop:"   + conf.get("DesktopStick","value"))
-    c.debug("CONF: Show status icon:"   + conf.get("StatusIcon","value"))
+    c.debug("CONF: Start position: " + conf.get('Window','x') + ","+ conf.get ("Window",'y'))
+    c.debug("CONF: Theme Name:" + conf.get("Theme","name"))
+    c.debug("CONF: Player Name:" + conf.get("Player","name"))
+    c.debug("CONF: Lyrics Name:" + conf.get("Lyrics","name"))
+    c.debug("CONF: Tabs Name:" + conf.get("Tabs","name"))
+    c.debug("CONF: On top?:" + conf.get("Window","ontop"))
+    c.debug("CONF: Docky:" + conf.get("Docky","value"))
+    c.debug("CONF: Stick to desktop:" + conf.get("Window","stick"))
+    c.debug("CONF: Show status icon:" + conf.get("StatusIcon","value"))
 
     return conf
 
@@ -107,22 +108,18 @@ def config_save(conf):
 def config_default(conf=None):
     if not conf:
         conf = ConfigParser.SafeConfigParser()
-    #conf.add_section('StartPosition')
+
     conf.add_section('Theme')
     conf.add_section('Player')
     conf.add_section('Lyrics')
     conf.add_section('Tabs')
     conf.add_section('Covers')
     conf.add_section('Docky')
-    #conf.add_section('DesktopStick')
     conf.add_section('StatusIcon')
     conf.add_section('Background')
     conf.add_section('MPD')
     conf.add_section('Window')
 
-    #conf.set('StartPosition','x'       ,'20')
-    #conf.set('StartPosition','y'       ,'20')
-    #conf.set('StartPosition','ontop'   ,'0')
     conf.set('Theme'        ,'name'    ,'BadChoice')
     conf.set('Theme'        ,'path'    ,ABS_PATH + '/themes/BadChoice')
     conf.set('Player'       ,'name'    ,'Rhythmbox')
@@ -138,12 +135,9 @@ def config_default(conf=None):
     conf.set('Covers'       ,'download','0')
     conf.set('Covers'       ,'search_engine', 'Amazon')
     conf.set('Covers'       ,'try_all' ,'0')
-    #conf.set('Lyrics'       ,'cache_time' ,'0')
     conf.set('Tabs'         ,'name'    ,'ultimateguitar')
-    #conf.set('Tabs'         ,'try_all' ,'0')
     conf.set('Docky'        ,'value'   ,'0')
     conf.set('Docky'        ,'time','1')
-    #conf.set('DesktopStick' ,'value'   ,'1')
     conf.set('StatusIcon'   ,'value'   ,'1')
     conf.set('Background'   ,'show'    ,'0')
     conf.set('Background'   ,'opacity' ,'0.5')
