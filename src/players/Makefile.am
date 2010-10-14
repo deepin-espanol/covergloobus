@@ -9,6 +9,7 @@ players_PYTHON = \
 	Exaile.py \
 	Exaile3.py \
 	gmusicbrowser.py \
+	Grooveshark.py \
 	Guayadeque.py \
 	Listen.py \
 	MOC.py \
