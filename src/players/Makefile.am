@@ -14,6 +14,7 @@ players_PYTHON = \
 	Listen.py \
 	MOC.py \
 	MPD.py \
+	Pithos.py \
 	QuodLibet.py \
 	Rhythmbox.py \
 	Songbird.py \
