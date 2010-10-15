@@ -1,3 +1,5 @@
 #!/bin/bash
 
-python2 @prefix@/share/covergloobus/covergloobus-config.py $1
+COMM=python2
+type -P $COMM &>/dev/null || COMM=python
+$COMM @prefix@/share/covergloobus/covergloobus-config.py $1
