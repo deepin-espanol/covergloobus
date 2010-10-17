@@ -1,15 +1,11 @@
 #!/usr/bin/env python2
 
-#  CoverGloobus by BadChoice <guitarboy000@gmail.com>
-#  - Reused a lot of code from NowPlaying Screenlet done by Magicrobomonkey and modified by Vrunner
-#
 # INFO:
-# - a simple viewer for currently playing and lyrics searcher
+# - a simple viewer for currently playing song and covers/lyrics searcher
 # - Webpage: http://launchpad.net/covergloobus
 # - Blog:    http://gloobus.wordpress.com
 # - Donate:  guitarboy000@gmail.com via PayPal
-#
-# TODO:
+
 #This program is free software; you can redistribute it and/or
 #modify it under the terms of the GNU General Public License
 #as published by the Free Software Foundation; either version 2
@@ -208,13 +204,10 @@ class CoverGloobus(object):
             c.debug("Right Button Pressed, Launch menu")
             self._menu.popup(None,None,None,3,event.get_time(),0)
 
-        #if not self.ontop:
-        #    self._window.set_keep_below(True)
-
     def status_icon_menu(self, icon, button, time):
         if button == 3:
             self._menu.popup(None, None, gtk.status_icon_position_menu, 3, time,
-                            self._status_icon)
+                             self._status_icon)
 
     def init_menu(self):
         if self._menu is None:
@@ -325,7 +318,6 @@ class CoverGloobus(object):
     def update_time(self):
         time = self.player.get_position()
         if self.time != time:
-            #print 'time: %d' %(time,)
             self.time = time
             self.update(common.TIME, time)
         return True

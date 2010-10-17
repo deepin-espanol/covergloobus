@@ -21,77 +21,83 @@ from common import _
 from common import GenericCover
 
 class Discogs(GenericCover):
-	__name__ = 'Discogs'
-	__version__ = '0.1'
-	__author__ = 'Alexandr Grigorcea <cahr.gr000@gmail.com>'
-	__desc__ = _('Download covers from Discogs.com')
+    __name__ = 'Discogs'
+    __version__ = '0.1'
+    __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __desc__ = _('Download covers from Discogs.com')
 
-	api_key = 'ef17965f90'
-	artist_url = 'http://www.discogs.com/artist/{artist}?f=xml&api_key={api_key}'
-	release_url = 'http://www.discogs.com/release/{id}?f=xml&api_key={api_key}'
+    api_key = 'ef17965f90'
+    artist_url = 'http://www.discogs.com/artist/{artist}?f=xml&api_key={api_key}'
+    release_url = 'http://www.discogs.com/release/{id}?f=xml&api_key={api_key}'
 
-	def get_cover(self, artist, album, fd):
-		releases = self.get_releases(artist, album)
-		for id in releases:
-			urls = self.get_cover_urls(id)
-			if urls:
-				for url in urls:
-					try:
-						request = urllib2.urlopen(url)
-						cover = request.read()
-					except:
-						cover = None
-					if cover:
-						#print url
-						os.write(fd, cover)
-						ext = '.jpg'
-						i = url.rfind('.')
-						if(i is not -1):
-							ext = url[i+1:]
-							return ext
-		return None
+    def get_cover(self, artist, album, fd):
+        releases = self.get_releases(artist, album)
+        for rel in releases:
+            urls = self.get_cover_urls(rel)
+            if urls:
+                for url in urls:
+                    try:
+                        request = urllib2.urlopen(url)
+                        cover = request.read()
+                    except:
+                        cover = None
+                    if cover:
+                        os.write(fd, cover)
+                        ext = '.jpg'
+                        i = url.rfind('.')
+                        if(i is not -1):
+                            ext = url[i+1:]
+                            return ext
+        return None
 
-	def get_releases( self, artist, album):
-		album = album.lower()
-		ids = []
-		url = self.artist_url.format(artist=urllib2.quote(artist), api_key=self.api_key)
-		request = urllib2.Request(url)
-		request.add_header('Accept-Encoding', 'gzip')
-		try:
-			response = urllib2.urlopen(request)
-			data = response.read()
-			xml = minidom.parseString(gzip.GzipFile(fileobj = cStringIO.StringIO(data)).read())
+    def get_releases( self, artist, album):
+        album = album.lower()
+        ids = []
+        url = self.artist_url.format(artist=urllib2.quote(artist), api_key=self.api_key)
+        request = urllib2.Request(url)
+        request.add_header('Accept-Encoding', 'gzip')
+        try:
+            response = urllib2.urlopen(request)
+            data = response.read()
+            try:
+                xml = minidom.parseString(gzip.GzipFile(fileobj = cStringIO.StringIO(data)).read())
+            except:
+                xml = minidom.parseString(data)
 
-			xml = xml.getElementsByTagName('artist')[0]
-			xml = xml.getElementsByTagName('releases')[0]
-			for release in xml.getElementsByTagName('release'):
-				for title in release.getElementsByTagName('title'):
-					t = title.firstChild.data
-					if t.lower() == album:
-						ids.append(release.getAttribute('id'))
-			return ids
-		except:
-			c.warning(_('Unable to obtain Discogs artist data'))
-			return None
+            xml = xml.getElementsByTagName('resp')[0]
+            xml = xml.getElementsByTagName('artist')[0]
+            xml = xml.getElementsByTagName('releases')[0]
+            for release in xml.getElementsByTagName('release'):
+                for title in release.getElementsByTagName('title'):
+                    t = title.firstChild.data
+                    if t.lower() == album:
+                        ids.append(release.getAttribute('id'))
+        except:
+            pass
+        return ids
 
-	def get_cover_urls(self, id):
-		url = self.release_url.format(id=id, api_key=self.api_key)
-		request = urllib2.Request(url)
-		request.add_header('Accept-Encoding', 'gzip')
-		images = [None,]
-		try:
-			response = urllib2.urlopen(request)
-			data = response.read()
-			xml = minidom.parseString(gzip.GzipFile(fileobj = cStringIO.StringIO(data)).read())
+    def get_cover_urls(self, id):
+        url = self.release_url.format(id=id, api_key=self.api_key)
+        request = urllib2.Request(url)
+        request.add_header('Accept-Encoding', 'gzip')
+        images = [None,]
+        try:
+            response = urllib2.urlopen(request)
+            data = response.read()
+            try:
+                xml = minidom.parseString(gzip.GzipFile(fileobj = cStringIO.StringIO(data)).read())
+            except:
+                xml = minidom.parseString(data)
 
-			xml = xml.getElementsByTagName('release')[0]
-			for node in xml.getElementsByTagName('images'):
-				for image in node.getElementsByTagName('image'):
-					if image.getAttribute('type') == 'primary':
-						images[0] = image.getAttribute('uri')
-					else:
-						images.append(image.getAttribute('uri'))
-			return images
-		except:
-			c.warning(_('Unable to obtain Discogs release data'))
-			return None
+            xml = xml.getElementsByTagName('resp')[0]
+            xml = xml.getElementsByTagName('release')[0]
+            for node in xml.getElementsByTagName('images'):
+                for image in node.getElementsByTagName('image'):
+                    if image.getAttribute('type') == 'primary':
+                        images[0] = image.getAttribute('uri')
+                    else:
+                        images.append(image.getAttribute('uri'))
+            return images
+        except:
+            c.warning(_('Unable to obtain Discogs release data'))
+            return None
