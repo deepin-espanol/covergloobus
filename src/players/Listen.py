@@ -14,10 +14,13 @@
 
 import dbus
 import gobject
-from GenericPlayer import GenericPlayer
-from common import Track
-from common import c
+
 from common import _
+from common import c
+from common import State
+from common import Track
+from common import TRACK, STATE
+from GenericPlayer import GenericPlayer
 
 class ListenPlayer(GenericPlayer):
     __name__ = 'Listen'
@@ -28,96 +31,66 @@ class ListenPlayer(GenericPlayer):
     DBUS_NAME   = 'org.gnome.Listen'
     DBUS_OBJECT = '/org/gnome/listen'
 
-    dbus_object = None
-    timeout_id = None
+    capabilities = ('time',)
+
+    iface = None
+
+    _data = {}
+    _state = State.CLOSED
+    _timeout_id = None
+    _track = Track()
 
     def connect(self):                        #Connect with dbus
-        self.session_bus = dbus.SessionBus()
-        self.dbus_object = self.session_bus.get_object(self.DBUS_NAME, self.DBUS_OBJECT)
-        self.timeout_id = gobject.timeout_add(2000, self.check_new_song)
+        session_bus = dbus.SessionBus()
+        self.iface = session_bus.get_object(self.DBUS_NAME, self.DBUS_OBJECT)
+        self._timeout_id = gobject.timeout_add(2000, self.check_new_song)
         return True
 
     def disconnect(self):
-        if self.timeout_id:
-            gobject.source_remove(self.timeout_id)
+        if self._timeout_id:
+            gobject.source_remove(self._timeout_id)
 
     def check_new_song(self):
-        self.state_handler(track=True)
+        state = self.get_state()
+        if state != self._state:
+            self._state = state
+            self.cg.update(STATE, state)
+        if state == State.PLAYING:
+            data = {
+                'title' : self.iface.get_title(),
+                'album' : self.iface.get_album(),
+                'artist' : self.iface.get_artist(),
+                'cover' : self.iface.get_cover_path(),
+                'location' : self.iface.get_uri(),
+                'length' : self.iface.current_song_length()
+            }
+            if data != self._data:
+                self._data = data
+                self._track = Track(**data)
+                self.cg.update(TRACK, self._track)
         return True
-
-    def get_title(self):
-        try:
-            title = self.dbus_object.get_title()
-            if title:
-                return title
-        except:
-            pass
-        return ""
-
-    def get_album(self):
-        try:
-            album = self.dbus_object.get_album()
-            if album:
-                return album
-        except:
-            pass
-        return ""
-
-    def get_artist(self):
-        try:
-            artist = self.dbus_object.get_artist()
-            if artist:
-                return artist
-        except:
-            pass
-        return ""
-
-    def get_cover_path(self,data=None):
-        try:
-            return self.dbus_object.get_cover_path()
-        except:
-            return ''
 
     def get_state(self):
         """
             Returns players actual state.
             @return: string - playing, paused, stopped
         """
-        if self.dbus_object.playing():
-            return 'playing'
+        if self.iface.playing():
+            return State.PLAYING
         else:
-            return 'paused'
-
-    def is_playing(self):
-        try:
-            return self.dbus_object.playing()
-        except:
-            return False
-
-    def previous(self, widget, event):
-        if self.active:
-            self.dbus_object.previous()
-
-    def play(self, widget, event):
-        if self.active:
-            self.dbus_object.play_pause()
-
-    def next(self, widget, event):
-        if self.active:
-            self.dbus_object.next()
+            return State.PAUSED
 
     def get_track(self):
-        data = {
-            'title' : self.get_title(),
-            'artist': self.get_artist(),
-            'album' : self.get_album()
-        }
-        cover = self.get_cover_path(data)
-        track = Track(
-            title = data['title'],
-            album = data['album'],
-            artist= data['artist'],
-            cover = cover
-        )
-        return track
+        return self._track
 
+    def get_position(self):
+        return self.iface.current_position()
+
+    def previous(self):
+        self.dbus_object.previous()
+
+    def play(self):
+        self.iface.play_pause()
+
+    def next(self):
+        self.dbus_object.next()

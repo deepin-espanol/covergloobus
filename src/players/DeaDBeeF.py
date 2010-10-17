@@ -24,93 +24,59 @@ from common import c
 from common import State
 from common import Track
 from common import COVER, STATE, TIME, TRACK
-from GenericPlayer import GenericPlayer
+from GenericPlayer import CliPlayer
 
-class DeaDBeeFPlayer(GenericPlayer):
+class DeaDBeeFPlayer(CliPlayer):
     __name__ = 'DeaDBeeF'
     __version__ = '0.1'
     __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('DeaDBeeF plugin')
 
-    timeout_id = None
+    COMMAND = 'deadbeef-main'
 
-    last_track = Track()
-
-    def __init__(self, d=None):
-        GenericPlayer.__init__(self,d)
-
-    def connect(self):
-        if not self.timeout_id:
-            c.debug('DeaDBeeF: registering timeout')
-            self.update()
-            self.timeout_id = gobject.timeout_add(2000, self.update)
-        if self.timeout_id:
-            return True
-        return False
-
-    def disconnect(self):
-        if self.timeout_id:
-            self.cg.update(STATE, State.STOPPED)
-            c.debug('DeaDBeeF: removing timeout')
-            gobject.source_remove(self.timeout_id)
+    _data = ''
+    _state = State.STOPPED
+    _track = Track()
 
     def update(self):
-        track = self.get_track()
-        if track.title != self.last_track.title or track.artist != self.last_track.artist or track.album != self.last_track.album:
-            self.last_track = track
-            self.cg.update(TRACK, self.last_track)
+        p = subprocess.Popen(['deadbeef', '--nowplaying','%t/%b/%a/%n/%y/%l'], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        data = p.communicate()[0]
+
+        if data == 'nothing':
+            if self._state != State.STOPPED:
+                self._state = State.STOPPED
+                self.cg.update(STATE, State.STOPPED)
+        else:
+            if self._state != State.PLAYING:
+                self._state = State.PLAYING
+                self.cg.update(STATE, State.PLAYING)
+
+            if data != self._data:
+                self._data = data
+                self._track = self._get_track(data)
+                self.cg.update(TRACK, self._track)
+
         return True
+
+    def _get_track(self, string):
+        vals = string.split('/')
+        data = {}
+        i = 0
+        for key in ('title', 'album', 'artist', 'tracknumber', 'year', 'length'):
+            try:
+                data[key] = vals[i]
+                i += 1
+            except:
+                pass
+
+        return Track(**data)
+
 
     def get_track(self):
-        p = subprocess.Popen(['deadbeef', '--nowplaying','%a / %t / %b / %n / %y'], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        data = p.communicate()[0]
-        data = data.split(" / ")
-        track = Track()
-
-        if data[0] == 'nothing':
-            return track
-
-        try:
-            track.artist = data[0]
-        except:
-            track.artist = ''
-
-        try:
-            track.title = data[1]
-        except:
-            track.title = ''
-
-        try:
-            track.album = data[2]
-        except:
-            track.album = ''
-
-        try:
-            track.tracknumber = data[3]
-        except:
-            track.tracknumber = 0
-
-        try:
-            track.year = data[4]
-        except:
-            track.year = ''
-
-        return track
-
-    def is_active(self):
-        return True
-
-    def get_title(self):
-       return self.last_track.title
-
-    def get_album(self):
-        return self.last_track.album
-
-    def get_artist(self):
-        return self.last_track.artist
+        return self._track
 
     def get_state(self, update=True):
-        return State.PAUSED #this is ugly but there is no way to know player state for now
+        return self._state
 
     def previous(self):
         subprocess.Popen(['deadbeef', '--prev'])

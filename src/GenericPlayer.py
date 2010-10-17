@@ -21,6 +21,8 @@ import os
 import urllib
 import re
 
+import common
+
 from common import _
 from common import c
 from common import State
@@ -67,20 +69,31 @@ class GenericPlayer(object):
             dbus.SessionBus().add_signal_receiver(self._dbus_handler,
                 "NameOwnerChanged", 'org.freedesktop.DBus',
                 None, '/org/freedesktop/DBus')
-        self.active = self.is_active()
-        if self.active:
-            self.connect()
+
+        if self.is_active():
+            c.debug("Connecting player")
+            self.active = self.connect()
+
+    def is_active(self):
+        """
+            @return: boolean, True if player is running, False if not
+        """
+        if self.DBUS_NAME in self.cg.dbus_iface.ListNames():
+            return True
+        else:
+            return False
 
     def _dbus_handler(self, name, a=None, b=None):
-        """
-            Callback recieves dbus signal NameOwnerChanged, controls senders
-            name and if required calls state_handler with opropriate state.
+        """Callback recieves dbus signal NameOwnerChanged, controls senders
+           name and if required calls state_handler with opropriate state.
         """
         if name == self.DBUS_NAME:
             if self.is_active():
                 self.active = self.connect()
-                self.cg.update(STATE, State.STARTED)
+                if self.active:
+                    self.cg.update(STATE, State.STARTED)
             else:
+                self.disconnect()
                 self.active = False
                 self.cg.update(STATE, State.CLOSED)
 
@@ -119,26 +132,7 @@ class GenericPlayer(object):
         """
         return self.__author__
 
-# ============================== ABSTRACT PART =============================== #
-
-    def get_track(self, data=None):
-        """
-            Prepares a Track object with current playing song data
-
-            @param data: dictionary, contains info about current playing song.
-                optional
-            @return: Track, object with current playing song data
-        """
-        raise NotImplementedError
-
-    def is_active(self):
-        """
-            @return: boolean, True if player is running, False if not
-        """
-        if self.DBUS_NAME in self.cg.dbus_iface.ListNames():
-            return True
-        else:
-            return False
+# ------------------------------ ABSTRACT PART ------------------------------- #
 
     def connect(self):
         """
@@ -157,6 +151,16 @@ class GenericPlayer(object):
         """
             Returns players actual state.
             @return: string - playing, paused, stopped
+        """
+        raise NotImplementedError
+
+    def get_track(self):
+        """
+            Prepares a Track object with current playing song data
+
+            @param data: dictionary, contains info about current playing song.
+                optional
+            @return: Track, object with current playing song data
         """
         raise NotImplementedError
 
@@ -179,9 +183,6 @@ class GenericPlayer(object):
         pass
 
     def mute(self):
-        """
-            Changes song to next
-        """
         pass
 
     def set_rating(self, rating):
@@ -193,12 +194,18 @@ class GenericPlayer(object):
     def set_position(self, time):
         pass
 
+    def get_volume(self):
+        pass
+
+    def set_volume(self, volume):
+        pass
+
 #=========================== MPRIS PLAYER =====================================#
 
 class MPRISPlayer(GenericPlayer):
     DBUS_OBJECT = '/Player'
 
-    capabilities = ('rating', 'time', 'seek')
+    capabilities = ('rating', 'time', 'seek', 'volume')
 
     iface = None
 
@@ -241,7 +248,7 @@ class MPRISPlayer(GenericPlayer):
         """
         if not data:
             data = self.iface.GetStatus()
-        return data[0]
+        return data[0] + 1
 
     def get_track(self, data=None):
         """
@@ -289,12 +296,20 @@ class MPRISPlayer(GenericPlayer):
             return 0
 
     def set_position(self, time):
-        try:
+        if self.active:
             self.iface.PositionSet(time*1000)
-        except:
-            pass
 
-# ================================= CONTROLS ================================= #
+    def get_volume(self):
+        try:
+            return self.iface.VolumeGet()
+        except:
+            return 0
+
+    def set_volume(self, volume):
+        if self.active:
+            self.iface.VolumeSet(volume)
+
+# --------------------------------- CONTROLS --------------------------------- #
 
     def previous(self):
         """
@@ -317,7 +332,7 @@ class MPRISPlayer(GenericPlayer):
         if self.active:
             self.iface.Next()
 
-# ================================= HANDLERS ================================= #
+# --------------------------------- HANDLERS --------------------------------- #
 
     def playing_changed_handler(self, message):
         """Handles StatusChanged dbus signal, calls state_handler()
@@ -332,3 +347,64 @@ class MPRISPlayer(GenericPlayer):
             @param message: dictionary with current playing song stats
         """
         self.cg.update(TRACK, self.get_track(message))
+
+#============================= CLI PLAYER =====================================#
+
+class CliPlayer(GenericPlayer):
+    COMMAND = None
+    OBSERVE_TIMEOUT = 5000
+    UPDATE_TIMEOUT = 2000
+
+    _observe_command_id = 0
+    _observe_pid_id = 0
+    _timeout_id = 0
+
+    _pid = None
+
+    def is_active(self):
+        if self.COMMAND:
+            self._pid = common.check_command(self.COMMAND)
+            if self._pid is not None:
+                return True
+            else:
+                self._observe_command_id = gobject.timeout_add(
+                                                        self.OBSERVE_TIMEOUT,
+                                                        self._observe_command)
+                return False
+        else:
+            raise Exception('CliPlayer: COMMAND not defined')
+
+    def _observe_command(self):
+        self._pid = common.check_command(self.COMMAND)
+        if self._pid is not None:
+            self.active = self.connect()
+            if self.active:
+                self.cg.update(STATE, State.STARTED)
+                self._observe_pid_id = gobject.timeout_add(
+                                                        self.OBSERVE_TIMEOUT,
+                                                        self._observe_pid)
+                self._observe_command_id = 0
+                return False
+        return True
+
+    def _observe_pid(self):
+        if not os.path.exists(os.path.join('/proc', self._pid)):
+            self.disconnect()
+            self.cg.update(STATE, State.CLOSED)
+            self._observe_command_id = gobject.timeout_add(
+                                                        self.OBSERVE_TIMEOUT,
+                                                        self._observe_command)
+            self._observe_pid_id = 0
+            return False
+        return True
+
+    def connect(self):
+        self._timeout_id = gobject.timeout_add(self.UPDATE_TIMEOUT, self.update)
+        self.update()
+        return True
+
+    def disconnect(self):
+        gobject.source_remove(self._timeout_id)
+
+    def update(self):
+        raise NotImplementedError

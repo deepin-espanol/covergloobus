@@ -107,7 +107,7 @@ class BansheePlayer(GenericPlayer):
             pass
         return ''
 
-    def get_state(self,state=None):
+    def get_state(self, state=None):
         if not state:
             try:
                 state = self.iface.GetCurrentState()
@@ -150,15 +150,7 @@ class BansheePlayer(GenericPlayer):
             @return: Track, object with current playing song data
         """
         if not data:
-            try:
-                data = self.iface.GetCurrentTrack()
-            except dbus.DBusException:
-                if self.is_active():
-                    self.connect()
-                    data = self.iface.GetCurrentTrack()
-                else:
-                    self.state_handler(state='quit')
-                    return False
+            data = self.iface.GetCurrentTrack()
 
         vals = ('name','album','artist', 'genre', 'year','track-number',
             'URI', 'rating', 'artwork-id')
@@ -188,10 +180,7 @@ class BansheePlayer(GenericPlayer):
             return 0
 
     def set_position(self, time):
-        try:
-            self.iface.SetPosition(dbus.UInt32(time*1000))
-        except:
-            pass
+        self.iface.SetPosition(dbus.UInt32(time*1000))
 
     def get_volume(self):
         try:
@@ -200,12 +189,9 @@ class BansheePlayer(GenericPlayer):
             return 0
 
     def set_volume(self, volume):
-        try:
-            self.iface.SetVolume(dbus.UInt16(volume))
-        except:
-            pass
+        self.iface.SetVolume(dbus.UInt16(volume))
 
-    def set_rating(self,rating):
+    def set_rating(self, rating):
         if 0 <= rating and rating <= 5:
             self.iface.SetRating(dbus.Byte(rating))
 

@@ -13,7 +13,7 @@ class PithosPlayer(GenericPlayer):
     __name__ = 'Grooveshark'
     __version__ = '0.1'
     __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
-    __desc__ = _('Grooveshark desktop player plugin')
+    __desc__ = _('Pithos player plugin')
 
     DBUS_NAME   = 'net.kevinmehall.Pithos'
     DBUS_OBJECT = '/net/kevinmehall/Pithos'

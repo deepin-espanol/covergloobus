@@ -17,10 +17,13 @@
 import os
 import dbus
 import urllib
-from GenericPlayer import GenericPlayer
-from common import Track
-from common import c
+
 from common import _
+from common import c
+from common import State
+from common import Track
+from common import TRACK, STATE
+from GenericPlayer import GenericPlayer
 
 class Exaile3Player(GenericPlayer):
     """
@@ -34,90 +37,34 @@ class Exaile3Player(GenericPlayer):
     DBUS_NAME   = 'org.exaile.Exaile'
     DBUS_OBJECT = '/org/exaile/Exaile'
 
-    dbus_object = None;
+    iface = None
 
-    def is_active(self):
-        """
-            Initializes class, begins dbus listening if DBUS_NAME is provided
-            @param d: dbus.Interface
-        """
-        if self.DBUS_NAME in self.dbus.ListNames():
-            return True
-        else:
-            return False
+    capabilities = ('rating', 'time', 'seek', 'volume')
 
     def connect(self):
-        """
-            Connects player
+        """Connects player
             @return: boolean, True if successful, False if not
         """
-        self.session_bus = dbus.SessionBus()
-        self.dbus_object = self.session_bus.get_object(self.DBUS_NAME,
-            self.DBUS_OBJECT)
+        session_bus = dbus.SessionBus()
+        self.iface = session_bus.get_object(self.DBUS_NAME, self.DBUS_OBJECT)
         if not self.connected:
-            # this is for MPRIS plugin:
-            #self.session_bus.add_signal_receiver(self.playing_changed_handler,
-            #    "StatusChange", 'org.freedesktop.MediaPlayer',
-            #    self.DBUS_NAME, '/Player')
-            #self.session_bus.add_signal_receiver(self.song_changed_handler,
-            #    "TrackChange", 'org.freedesktop.MediaPlayer',
-            #    self.DBUS_NAME, '/Player')
-            # and this is for latest changes in Exaile  dbus:
-            self.session_bus.add_signal_receiver(self.state_changed_handler,
-                "StateChanged", self.DBUS_NAME,
-                self.DBUS_NAME, self.DBUS_OBJECT)
-            self.session_bus.add_signal_receiver(self.track_changed_handler,
-                "TrackChanged", self.DBUS_NAME,
-                self.DBUS_NAME, self.DBUS_OBJECT)
+            session_bus.add_signal_receiver(self.state_changed_handler,
+                "StateChanged", self.DBUS_NAME, self.DBUS_NAME, self.DBUS_OBJECT)
+            session_bus.add_signal_receiver(self.track_changed_handler,
+                "TrackChanged", self.DBUS_NAME, self.DBUS_NAME, self.DBUS_OBJECT)
             self.connected = True
         return True
 
     def disconnect(self):
-        """
-            Disconnects player
+        """Disconnects player
         """
         if self.connected:
-            #self.session_bus.remove_signal_receiver(self.playing_changed_handler,
-            #    "StatusChange", 'org.freedesktop.MediaPlayer',
-            #    self.DBUS_NAME, '/Player')
-            #self.session_bus.remove_signal_receiver(self.song_changed_handler,
-            #    "TrackChange", 'org.freedesktop.MediaPlayer',
-            #    self.DBUS_NAME, '/Player')
-            #self.connected = False
-            self.session_bus.remove_signal_receiver(self.playing_changed_handler,
-                "StatusChange", self.DBUS_NAME,
-                self.DBUS_NAME, self.DBUS_OBJECT)
-            self.session_bus.remove_signal_receiver(self.song_changed_handler,
-                "TrackChange", self.DBUS_NAME,
-                self.DBUS_NAME, self.DBUS_OBJECT)
+            session_bus = dbus.SessionBus()
+            session_bus.remove_signal_receiver(self.state_changed_handler,
+                "StatusChange", self.DBUS_NAME, self.DBUS_NAME, self.DBUS_OBJECT)
+            session_bus.remove_signal_receiver(self.track_changed_handler,
+                "TrackChange", self.DBUS_NAME, self.DBUS_NAME, self.DBUS_OBJECT)
             self.connected = False
-
-    def get_title(self):
-        """
-            @return: string, title of current playing song
-        """
-        try:
-            return self.dbus_object.GetTrackAttr('title')
-        except:
-            return ""
-
-    def get_album(self):
-        """
-            @return: string, album name of current playing song
-        """
-        try:
-            return self.dbus_object.GetTrackAttr('album')
-        except:
-            return ""
-
-    def get_artist(self):
-        """
-            @return: string, artist name of current playing song
-        """
-        try:
-            return self.dbus_object.GetTrackAttr('artist')
-        except:
-            return ""
 
     def get_rating(self):
         """
@@ -129,157 +76,74 @@ class Exaile3Player(GenericPlayer):
         #    so 3 out of 5 starts returns "60.0"
         #this code works assuming that the rating that get_rating should return is "number of stars out of 5"
         try:
-            return int((float(self.dbus_object.GetTrackAttr('__rating')) * 5) / 100)
+            return int((float(self.iface.GetTrackAttr('__rating')) * 5) / 100)
         except:
             return 0
 
-    def get_cover_path(self, data=None):
-        """
-            @param data: dictionary, contains info about current playing song.
-                optional
-            @return: string, path to the album art image of current playing
-                songm, (not URI)
-        """
-        return '' #GetCoverData() send real image data and not cover path
-        try:
-            cover = str(self.dbus_object.GetCoverData())
-            if cover:
-                cover = urllib.unquote(cover.encode('utf-8'))
-                if cover[:7] == "file://":
-                    cover = cover[7:]
-                return cover
-        except:
-            pass
-        return ''
+    def get_state(self):
+        return State.get(self.iface.GetState())
 
-    def get_state(self,data=None):
-        """
-            Returns players actual state.
-            @return: string - playing, paused, stopped
-        """
-        #this is bad, uses MPRIS :(
-        #if not data:
-        #    data = self.dbus_object.GetStatus()
-        #if data[0] == 0:
-        #    return 'playing'
-        #if data[0] == 1:
-        #    return 'paused'
-        #if data[0] == 2:
-        #    return 'stopped'
+    def get_track(self):
+        data = {
+                'title' : self.iface.GetTrackAttr('title'),
+                'album' : self.iface.GetTrackAttr('album'),
+                'artist': self.iface.GetTrackAttr('artist'),
+                'rating': self.get_rating(),
+                'genre' : self.iface.GetTrackAttr('genre'),
+                'tracknumber' : self.iface.GetTrackAttr('tracknumber'),
+                'year' : self.iface.GetTrackAttr('date'),
+                'location' : urllib.unquote(self.iface.GetTrackAttr('__loc').encode('utf-8')),
+                'rating' : self.get_rating(),
+                'length' : int(float(self.iface.GetTrackAttr('__length')))
+            }
+        return Track(**data)
 
-        #this is good uses core dbus methods
-        return str(self.dbus_object.GetState())
+    def set_rating(self, rating):
+        if 0 <= rating and rating <= 5:
+            rating *= 20.0
+            self.iface.SetTrackAttr('__rating', rating)
 
-    def is_playing(self):
-        """
-            @return: boolean, True if player is playing, False if not
-        """
-        return self.dbus_object.IsPlaying()
+    def get_position(self):
+        data = str(self.iface.CurrentPosition()).split(':')
+        time = 0
+        for t in data:
+            time = time * 60 + int(t)
+        return time
 
-    def previous(self, widget, event):
+    def set_position(self, time):
+        self.iface.Seek(float(time))
+
+    def get_volume(self):
+        return int(float(self.iface.GetVolume()))
+
+    def set_volume(self, volume):
+        self.iface.ChangeVolume(volume)
+
+    def previous(self):
         """
             Changes song to previous
         """
         if self.active:
-            self.dbus_object.Prev()
+            self.iface.Prev()
 
-    def play(self, widget, event):
+    def play(self):
         """
             Plays or pauses the player
         """
         if self.active:
-            self.dbus_object.PlayPause()
+            self.iface.PlayPause()
 
-    def next(self, widget, event):
+    def next(self):
         """
             Changes song to next
         """
         if self.active:
-            self.dbus_object.Next()
-
-    def get_track(self, data=None):
-        """
-            Prepares a Track object with current playing song data
-
-            @param data: dictionary, contains info about current playing song.
-                optional
-            @return: Track, object with current playing song data
-        """
-        if not data:
-            data = {
-                'title' : self.get_title(),
-                'album' : self.get_album(),
-                'artist': self.get_artist(),
-                'rating': self.get_rating(),
-                'genre' : self.dbus_object.GetTrackAttr('genre'),
-                'tracknumber' : self.dbus_object.GetTrackAttr('tracknumber'),
-                'year'  : self.dbus_object.GetTrackAttr('date'),
-                'location'    : self.dbus_object.GetTrackAttr('__loc')
-            }
-        else:
-            data['rating'] = self.get_rating()
-
-        #vals = ('title','album','artist', 'genre', 'year', 'tracknumber',
-        #    'location', 'rating')
-        #for key in [key for key in vals if key not in data]:
-        #    c.warning('EXAILE3: '+ key +' not found in current track')
-        #    data[key] = ''
-
-        track = Track(
-            title       = data['title'],
-            album       = data['album'],
-            artist      = data['artist'],
-            genre       = data['genre'],
-            year        = data['year'],
-            rating      = data['rating'],
-            tracknumber = data['tracknumber'],
-            location    = urllib.unquote(data['location'].encode('utf-8')),
-            cover       = self.get_cover_path()
-        )
-        return track
-
-    def can_set_rating(self):
-        """
-            Returns True if players D-Bus interface supports setting rating,
-            return False otherwise
-        """
-        return True
-
-    def set_rating(self,rating):
-        if 0 <= rating and rating <= 5:
-            rating *= 20.0
-            self.dbus_object.SetTrackAttr('__rating', rating)
+            self.iface.Next()
 
 # ================================= HANDLERS ================================= #
 
-    def playing_changed_handler(self, message):
-        """
-            for MPRIS plugin
-            Handles StatusChanged dbus signal, calls state_handler()
-
-            @param message: list
-        """
-        self.state_handler(state=self.get_state(message))
-
-    def song_changed_handler(self, message):
-        """
-            for MPRIS plugin
-            Handles TrackChanged dbus signal, calls state_handler()
-
-            @param message: dictionary with current playing song stats
-        """
-        track = self.get_track(message)
-        self.state_handler(track=track)
-
     def state_changed_handler(self):
-        """
-            Handles StateChanged dbus signal, calls state_handler()
-        """
-        self.state_handler(state=self.get_state())
+        self.cg.update(STATE, self.get_state())
 
     def track_changed_handler(self):
-        """
-            Handles TrackChanged dbus signal, calls state_handler()
-        """
-        track = self.get_track()
-        self.state_handler(track=track)
+        self.cg.update(TRACK, self.get_track())

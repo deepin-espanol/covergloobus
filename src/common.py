@@ -211,11 +211,11 @@ class Track(object):
         return self.artist + ', ' + self.title + ', ' + self.album + ', ' + str(self.rating) + ', ' + self.cover + ', ' + self.genre
 
 class State:
-    PLAYING = 0
-    PAUSED = 1
-    STOPPED = 2
-    STARTED = 3
-    CLOSED = 4
+    PLAYING = 1
+    PAUSED = 2
+    STOPPED = 3
+    STARTED = 4
+    CLOSED = 5
 
     @staticmethod
     def get(string):
@@ -299,6 +299,16 @@ def draw_background(context, width, height, opacity=0.8, r=12):
     context.line_to (0, r)
     context.curve_to(0, r, 0, 0, r, 0)
     context.fill    ()
+
+def check_command(command):
+    p = '/proc'
+    for f in os.listdir(p):
+        path = os.path.join(p, f, 'comm')
+        if os.path.exists(path):
+            c = open(path).read().strip()
+            if c == command:
+                return f
+    return None
 
 # ============================= HTML_UNESCAPE ================================ #
 

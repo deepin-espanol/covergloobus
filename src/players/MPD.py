@@ -37,37 +37,35 @@ class MPDPlayer(GenericPlayer):
     __author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>'
     __desc__ = _('Music Player Daemon plugin')
 
-    _client = mpd.MPDClient()
     _data = None
     _state = ''
     _track = Track()
     _timeout_id = None
-
-    _host = None
-    _port = None
-    _pass = None
 
     def is_active(self):
         try:
             self._client.status()
             return True
         except:
-            c.debug('MPD: maybe not active, trying to reconnect')
-            try:
-                return self._connect()
-            except:
-                return False
+            return self._connect()
 
     def _connect(self):
+        host = self.cg.config.get('MPD', 'host')
+        port = self.cg.config.getint('MPD', 'port')
+        password = self.cg.config.get('MPD', 'password')
+        self._path = self.cg.config.get('MPD', 'path')
+        if self._path[-1:] == '/':
+            self._path = self._path[:-1]
         try:
             if self.connected:
                 c.debug('MPD: was connected, disconnecting')
                 self._client.disconnect()
+            self._client = mpd.MPDClient()
             c.debug('MPD: connecting')
-            self._client.connect(self._host, self._post)
-            if self._pass != '':
+            self._client.connect(host, port)
+            if password != '':
                 c.debug('MPD: using password')
-                self._client.password(self._pass)
+                self._client.password(password)
             c.debug('MPD: connection done')
             return True
         except:
@@ -75,13 +73,6 @@ class MPDPlayer(GenericPlayer):
             return False
 
     def connect(self):
-        self._host = self.cg.config.get('MPD', 'host')
-        self._post = self.cg.config.getint('MPD', 'port')
-        self._pass = self.config.get('MPD', 'password')
-        self._path = self.config.get('MPD', 'path')
-        if self.path[-1:] != '/':
-            self.path += '/'
-
         if not self._timeout_id:
             self._timeout_id = gobject.timeout_add(2000, self.check_new_song)
             self.connected = self._connect()
@@ -103,10 +94,10 @@ class MPDPlayer(GenericPlayer):
 
     def check_new_song(self):
         try:
-            status = self.client.status()
+            status = self._client.status()
         except:
             if self.is_active():
-                status = self.client.status()
+                status = self._client.status()
             else:
                 self._state = ''
                 self.cg.update(STATE, State.CLOSED)
@@ -117,7 +108,7 @@ class MPDPlayer(GenericPlayer):
             self.cg.update(STATE, self.get_state())
 
         try:
-            data = self.client.currentsong()
+            data = self._client.currentsong()
             if self._data != data:
                 self._data = data
                 self.cg.update(TRACK, self._get_track())
@@ -134,7 +125,7 @@ class MPDPlayer(GenericPlayer):
             else:
                 data[key] = ''
 
-        data['file'] = self._path + data['file']
+        data['file'] = '%s/%s' % (self._path, data['file'])
         track = Track(
             title  = data['title'],
             album  = data['album'],
@@ -174,7 +165,7 @@ class MPDPlayer(GenericPlayer):
     def play(self):
         if self.active:
             status = self._client.status()
-            if status['state'] == "play":
+            if status['state'] == 'play':
                 self._client.pause(1)
             else:
                 self._client.pause(0)

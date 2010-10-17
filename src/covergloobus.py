@@ -129,16 +129,16 @@ class CoverGloobus(object):
         self.dbus_iface = dbus.Interface(dbus_object, DBUS_NAME)
 
     def init_player(self):
-        p_name = self.config.get("Player","name")
-        if self.player == None or p_name != self.player.get_player_name():
-            self.reset_track()
+        name = self.config.get("Player","name")
+        if self.player == None or name != self.player.get_player_name():
             if self.player != None:
                 c.debug("Removing old player")
+                self.reset_track()
                 self.player.close()
             c.debug("Loading player")
-            c_name = '%sPlayer' % (p_name,)
-            self.player = __import__(p_name).__dict__[c_name](self)
-            c.debug("Player loaded: " + p_name)
+            klass = '%sPlayer' % (name,)
+            self.player = __import__(name).__dict__[klass](self)
+            c.debug("Player loaded: %s" % name)
             self.check_song()
 
     def init_dock(self):
@@ -169,13 +169,16 @@ class CoverGloobus(object):
         self._window.init()
 
     def init_timer(self):
-        if 'time' in self.player.capabilities and len(self._observers[common.TIME]) > 0:
+        if self.state < State.CLOSED and 'time' in self.player.capabilities and len(self._observers[common.TIME]) > 0:
             if not self._timer_id:
                 self._timer_id = gobject.timeout_add(500, self.update_time)
                 self.update_time()
         elif self._timer_id:
             gobject.source_remove(self._timer_id)
             self._timer_id = None
+            if self.time:
+                self.time = 0
+                self.update(common.TIME, self.time)
 
     def init_status_icon(self):
         show = self.config.getboolean("StatusIcon","value")
@@ -276,12 +279,13 @@ class CoverGloobus(object):
             track = self.player.get_track()
         else:
             track = Track()
+
         self.update(TRACK, track)
         self.update(STATE, state)
 
     def reset_track(self):
         self.update(TRACK, Track())
-        self.update(STATE, State.PAUSED)
+        #self.update(STATE, State.PAUSED)
         return False
 
     def update_cover(self, artist, album, cover):
@@ -292,26 +296,19 @@ class CoverGloobus(object):
                 self.cover = cover
 
     def update_state(self, state):
-        self.state = state
-        if state == State.STARTED:
-            #self.player.active = self.player.connect()
-            if 'time' in self.player.capabilities and not self._timer_id:
-                if len(self._observers[common.TIME]) > 0:
-                    self._timer_id = gobject.timeout_add(500, self.update_time)
-                    self.update_time()
-        elif state == State.CLOSED:
-            #if self.player.active:
-            self.reset_track()
-            if self.dock:
-                self.dock.reset()
-            if self._timer_id:
-                gobject.source_remove(self._timer_id)
-                self._timer_id = None
-        elif state == State.PLAYING:
-            if self.track.title == '':
+        if self.state != state:
+            self.state = state
+            if state == State.STARTED:
                 self.check_song()
-        elif state == State.STOPPED:
-            self.reset_track()
+                self.init_timer()
+            elif state == State.CLOSED:
+                self.reset_track()
+                self.init_timer()
+                if self.dock:
+                    self.dock.reset()
+            elif state == State.STOPPED:
+                self.reset_track()
+
 
     def update_track(self, track):
         if not track.cover:

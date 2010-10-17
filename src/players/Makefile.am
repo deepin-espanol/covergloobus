@@ -8,6 +8,7 @@ players_PYTHON = \
 	DeaDBeeF.py \
 	Exaile.py \
 	Exaile3.py \
+	Exaile3MPRIS.py \
 	gmusicbrowser.py \
 	Grooveshark.py \
 	Guayadeque.py \
