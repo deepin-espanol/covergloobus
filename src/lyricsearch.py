@@ -74,8 +74,8 @@ class LyricSearch:
     def init(self):
         """Parses configuration and applys required changes to windows
         """
-        self.lyrics_source = self.config.get("Lyrics","name")
-        self.tabs_source = self.config.get("Tabs","name")
+        self.lyrics_source = self.config.get("Lyrics","lyrics_source")
+        self.tabs_source = self.config.get("Lyrics","tabs_source")
         self.conf_window = self.config.get("Lyrics","window")
         if self.conf_window == 'new':
             for n, w in self.windows.items():

@@ -1,9 +1,14 @@
 import gtk
+import os
+import shutil
+
+from xdg.BaseDirectory import xdg_config_home
 
 import common
+import config
 
-from common import c
 from common import _
+from common import c
 
 class Configuration(gtk.Window):
 
@@ -30,18 +35,18 @@ class Configuration(gtk.Window):
         gtk.Window.__init__(self)
 
         self._parent = parent
+        #parent._window.show()
 
         if parent:
             self.config = parent.config
         else:
             self.config = common.config_load()
         self.themes = common.get_themes()
-        self.current_theme = common.Theme(self.config.get("Theme","name"),
-            self.config.get("Theme","path"))
-        c.debug('Current theme: ' + self.current_theme.path)
+        #self.current_theme = self.config.get("Theme","path")
+        #c.debug('Current theme: ' + self.current_theme)
 
         self.src_resize = self.config.getint('Window', 'resize')
-        self.src_theme = self.config.get('Theme', 'path')
+        self.src_theme = self.config.get('Window', 'theme')
 
         self.set_title(_('CoverGloobus Configuration'))
         self.set_icon_from_file(common.ICON_PATH)
@@ -101,17 +106,33 @@ class Configuration(gtk.Window):
         LABEL_WIDTH = 140
         LABEL_HEIGHT = 30
 
+        #============= HIDE IF INACTIVE ================ #
+        self.check_autostart = gtk.CheckButton(label=_("Start CoverGloobus at login"), use_underline=False)
+        self.check_autostart.set_active(self.config.getint("General", "start_at_login"))
+        box.pack_start(self.check_autostart, False)
+
+        #============= HIDE IF INACTIVE ================ #
+        self.check_hide_inactive = gtk.CheckButton(label=_("Hide CoverGloobus when player is closed"), use_underline=False)
+        self.check_hide_inactive.set_active(self.config.getint("General", "hide_if_inactive"))
+        box.pack_start(self.check_hide_inactive, False)
+
         #============= SHOW STATUS ICON ================ #
         self.check_status_icon = gtk.CheckButton(label=_("Show Status Icon"), use_underline=False)
-        c.debug("Show status icon:" + str(bool(self.config.get("StatusIcon","value"))))
-        self.check_status_icon.set_active(self.config.getint("StatusIcon","value"))
-        box.pack_start(self.check_status_icon,False)
+        c.debug("Show status icon:" + str(bool(self.config.get("General","show_status_icon"))))
+        self.check_status_icon.set_active(self.config.getint("General","show_status_icon"))
+        box.pack_start(self.check_status_icon, False)
 
         #=============== ENABLE DOCKY ================== #
         self.check_docky = gtk.CheckButton(label=_("Enable Covers on Docky"), use_underline=False)
-        c.debug("Docky:" + str(self.config.getboolean("Docky","value")))
-        self.check_docky.set_active(self.config.getboolean("Docky","value"))
-        box.pack_start(self.check_docky,False)
+        c.debug("Docky:" + str(self.config.getboolean("Docky","show")))
+        self.check_docky.set_active(self.config.getboolean("Docky","show"))
+        box.pack_start(self.check_docky, False)
+
+        #=============== ENABLE DOCKY TIME ================== #
+        self.check_docky_time = gtk.CheckButton(label=_("Enable Time on Docky"), use_underline=False)
+        c.debug("Docky time:" + str(self.config.getboolean("Docky", "time")))
+        self.check_docky_time.set_active(self.config.getboolean("Docky", "time"))
+        box.pack_start(self.check_docky_time, False)
 
         #=============== ENABLE CUSTOM TRACK LOCATION SEARCH ================== #
         self.check_search_location = gtk.CheckButton(label=_("Search covers in tracks folder"), use_underline=False)
@@ -172,7 +193,7 @@ class Configuration(gtk.Window):
         self.entry_player = gtk.combo_box_new_text()
         self.entry_player.set_has_tooltip(True)
         players = common.get_players()
-        current = self.config.get("Player","name")
+        current = self.config.get("General","player")
         for i in range(len(players)):
             self.entry_player.append_text(players[i])
             if players[i] == current:
@@ -183,8 +204,9 @@ class Configuration(gtk.Window):
         box_player.pack_start(self.entry_player)
         box.pack_start(box_player,False)
 
-        exec "from "+ current + " import *"
-        exec "p_info = " + current + "Player.__desc__"
+        #exec "from "+ current + " import *"
+        #exec "p_info = " + current + "Player.__desc__"
+        p_info = __import__(current).__dict__[current + 'Player'].__desc__
         self.entry_player.set_tooltip_text(p_info)
 
         return box
@@ -233,8 +255,8 @@ class Configuration(gtk.Window):
 
         #============= SHOW BACKGROUND ================= #
         self.check_background = gtk.CheckButton(label=_("Show Background"), use_underline=False)
-        c.debug("Show background:" + str(bool(self.config.get("Background","show"))))
-        self.check_background.set_active(self.config.getint("Background","show"))
+        c.debug("Show background:" + str(bool(self.config.get("Window", "show_background"))))
+        self.check_background.set_active(self.config.getint("Window", "show_background"))
         window_box.pack_start(self.check_background, False)
 
         #============== BACKGROUND OPACITY ============== #
@@ -242,7 +264,7 @@ class Configuration(gtk.Window):
         label = gtk.Label(_("Background opacity:"))
         label.set_alignment(0,0.5)
         label.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
-        adjustment = gtk.Adjustment(self.config.getfloat("Background","opacity"), 0.1, 1, 0.1, 0.1)
+        adjustment = gtk.Adjustment(self.config.getfloat("Window","background_opacity"), 0.1, 1, 0.1, 0.1)
         self.spin_opacity = gtk.SpinButton(adjustment, 0.1, 1)
         box.pack_start(label, False)
         box.pack_start(self.spin_opacity)
@@ -276,7 +298,7 @@ class Configuration(gtk.Window):
         self.entry_theme = gtk.combo_box_new_text()
         for theme in self.themes:
             self.entry_theme.append_text(theme.name)
-            if theme.path == self.current_theme.path:
+            if theme.path == self.src_theme:
                 self.entry_theme.set_active(self.themes.index(theme))
                 c.debug("Active: " + theme.name)
 
@@ -309,7 +331,7 @@ class Configuration(gtk.Window):
         self.entry_lyrics = gtk.combo_box_new_text()
         self.entry_lyrics.set_size_request(200,30)
         engines = sorted([k.__name__ for k in common.GenericLyric.load()])
-        current = self.config.get("Lyrics","name")
+        current = self.config.get("Lyrics","lyrics_source")
         for i in range(len(engines)):
             self.entry_lyrics.append_text(engines[i])
             if engines[i] == current:
@@ -327,7 +349,7 @@ class Configuration(gtk.Window):
         self.entry_tabs = gtk.combo_box_new_text()
         self.entry_tabs.set_size_request(200,30)
         engines = sorted([k.__name__ for k in common.GenericTab.load()])
-        current = self.config.get("Tabs","name")
+        current = self.config.get("Lyrics","tabs_source")
         for i in range(len(engines)):
             self.entry_tabs.append_text(engines[i])
             if engines[i] == current:
@@ -454,31 +476,31 @@ class Configuration(gtk.Window):
 
     def player_entry_changed(self, widget):
         p_name = widget.get_active_text()
-        exec "from "+ p_name + " import *"
-        exec "p_info = " + p_name + "Player.__desc__"
+        #exec "from "+ p_name + " import *"
+        #exec "p_info = " + p_name + "Player.__desc__"
+        p_info = __import__(p_name).__dict__[p_name + 'Player'].__desc__
         self.entry_player.set_tooltip_text(p_info)
 
     def save_config(self,button):
-        c.info(c.color('brown', _('Saving new configuration')))
+        c.info(_('Saving new configuration'))
         c.debug("x:" + self.entry_pos_x.get_text())
         c.debug("y:" + self.entry_pos_y.get_text())
-        c.debug("Theme:" + self.entry_theme.get_active_text())
-        c.debug("Player:" + self.entry_player.get_active_text())
-        c.debug("Lyrics:" + self.entry_lyrics.get_active_text())
-        c.debug("Tabs:" + self.entry_tabs.get_active_text())
-        c.debug("Ontop:" + str(int(self.check_ontop.get_active())))
-        c.debug("Docky:" + str(int(self.check_docky.get_active())))
-        c.debug("Stick to desktop:" + str(int(self.check_stick.get_active())))
-        c.debug("Show status icon:" + str(int(self.check_status_icon.get_active())))
-        c.debug("Show background:" + str(int(self.check_background.get_active())))
-        c.debug("Background opacity:" + str(self.spin_opacity.get_value()))
+#        c.debug("Theme:" + self.entry_theme.get_active_text())
+#        c.debug("Player:" + self.entry_player.get_active_text())
+#        c.debug("Lyrics:" + self.entry_lyrics.get_active_text())
+#        c.debug("Tabs:" + self.entry_tabs.get_active_text())
+#        c.debug("Ontop:" + str(int(self.check_ontop.get_active())))
+#        c.debug("Docky:" + str(int(self.check_docky.get_active())))
+#        c.debug("Stick to desktop:" + str(int(self.check_stick.get_active())))
+#        c.debug("Show status icon:" + str(int(self.check_status_icon.get_active())))
+#        c.debug("Show background:" + str(int(self.check_background.get_active())))
+#        c.debug("Background opacity:" + str(self.spin_opacity.get_value()))
 
-        # Theme
-        self.config.set('Theme', 'name', self.themes[self.entry_theme.get_active()].name)
-        self.config.set('Theme', 'path', self.themes[self.entry_theme.get_active()].path)
-        self.config.set('Player', 'name', self.entry_player.get_active_text())
-        self.config.set('Background', 'show', str(int(self.check_background.get_active())))
-        self.config.set('Background', 'opacity', str(self.spin_opacity.get_value()))
+        # General
+        self.config.set('General', 'start_at_login', str(int(self.check_autostart.get_active())))
+        self.config.set('General', 'hide_if_inactive', str(int(self.check_hide_inactive.get_active())))
+        self.config.set('General', 'show_status_icon', str(int(self.check_status_icon.get_active())))
+        self.config.set('General', 'player', self.entry_player.get_active_text())
 
         # Covers
         self.config.set('Covers', 'search_location', str(int(self.check_search_location.get_active())))
@@ -488,9 +510,10 @@ class Configuration(gtk.Window):
         self.config.set('Covers', 'search_engine', self.entry_covers.get_active_text())
         self.config.set('Covers', 'try_all', str(int(self.check_covers_try_all.get_active())))
 
-        # Misc
-        self.config.set('Docky', 'value', str(int(self.check_docky.get_active())))
-        self.config.set('StatusIcon', 'value', str(int(self.check_status_icon.get_active())))
+        # Docky
+        self.config.set('Docky', 'show', str(int(self.check_docky.get_active())))
+        self.config.set('Docky', 'time', str(int(self.check_docky_time.get_active())))
+
 
         # MPD
         self.config.set('MPD', 'host', self.entry_mpd_host.get_text())
@@ -499,8 +522,8 @@ class Configuration(gtk.Window):
         self.config.set('MPD', 'path', self.entry_mpd_path.get_text())
 
         # Lyrics / tabs
-        self.config.set('Lyrics', 'name', self.entry_lyrics.get_active_text())
-        self.config.set('Tabs', 'name', self.entry_tabs.get_active_text())
+        self.config.set('Lyrics', 'lyrics_source', self.entry_lyrics.get_active_text())
+        self.config.set('Lyrics', 'tabs_source', self.entry_tabs.get_active_text())
         self.config.set('Lyrics', 'try_all', str(int(self.check_lyrics_try_all.get_active())))
         self.config.set('Lyrics', 'window', self.lyric_window_targets[self.entry_lyric_window.get_active()][0])
         self.config.set('Lyrics', 'widget', str(int(self.check_lyrics_widget.get_active())))
@@ -508,13 +531,18 @@ class Configuration(gtk.Window):
         self.config.set('Lyrics', 'cache', str(int(self.check_lyrics_cache.get_active())))
 
         # Window
+        self.config.set('Window', 'theme', self.themes[self.entry_theme.get_active()].path)
         self.config.set('Window', 'x', self.entry_pos_x.get_text())
         self.config.set('Window', 'y', self.entry_pos_y.get_text())
         self.config.set('Window', 'ontop', str(int(self.check_ontop.get_active())))
         self.config.set('Window', 'stick', str(int(self.check_stick.get_active())))
         self.config.set('Window', 'resize', str(int(self.spin_resize.get_value())))
+        self.config.set('Window', 'show_background', str(int(self.check_background.get_active())))
+        self.config.set('Window', 'background_opacity', str(self.spin_opacity.get_value()))
 
         common.config_save(self.config)
+
+        self.set_autostart(self.check_autostart.get_active())
 
         if self._parent:
             self._parent.init()
@@ -542,3 +570,20 @@ class Configuration(gtk.Window):
                 int(self.entry_pos_y.get_text())
             )
         self.spin_resize.set_value(100)
+
+    def set_autostart(self, autostart):
+        autostart_dir = os.path.join(xdg_config_home, 'autostart')
+        autostart_path = os.path.join(autostart_dir, 'covergloobus.desktop')
+        desktop_file = os.path.join(config.datadir, 'applications', 'covergloobus.desktop')
+
+        if autostart:
+            if not os.path.exists(autostart_dir):
+                os.mkdir(autostart_dir)
+            if os.path.isdir(autostart_dir) and not os.path.exists(autostart_path):
+                if hasattr(os, "symlink"):
+                    os.symlink(desktop_file, autostart_path)
+                else:
+                    shutil.copyfile(desktop_file, autostart_path)
+        else:
+            if os.path.isfile(autostart_path):
+                os.remove(autostart_path)

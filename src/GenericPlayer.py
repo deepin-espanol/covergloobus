@@ -75,8 +75,7 @@ class GenericPlayer(object):
             self.active = self.connect()
 
     def is_active(self):
-        """
-            @return: boolean, True if player is running, False if not
+        """ @return: boolean, True if player is running, False if not
         """
         if self.DBUS_NAME in self.cg.dbus_iface.ListNames():
             return True

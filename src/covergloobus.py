@@ -100,6 +100,7 @@ class CoverGloobus(object):
     def init(self):
         self.k_ctrl = False
         self.cover = None
+        self._hide = self.config.getboolean("General", "hide_if_inactive")
 
         self.init_lyrics()
         self.init_covers()
@@ -125,20 +126,19 @@ class CoverGloobus(object):
         self.dbus_iface = dbus.Interface(dbus_object, DBUS_NAME)
 
     def init_player(self):
-        name = self.config.get("Player","name")
+        name = self.config.get("General", "player")
         if self.player == None or name != self.player.get_player_name():
             if self.player != None:
                 c.debug("Removing old player")
                 self.reset_track()
                 self.player.close()
             c.debug("Loading player")
-            klass = '%sPlayer' % (name,)
-            self.player = __import__(name).__dict__[klass](self)
-            c.debug("Player loaded: %s" % name)
+            self.player = __import__(name).__dict__[name + 'Player'](self)
+            c.debug("Player loaded: " + name)
             self.check_song()
 
     def init_dock(self):
-        if self.config.getboolean("Docky","value"):
+        if self.config.getboolean("Docky", "show"):
             if not self.dock:
                 self.dock = docky.get_item(self)
             if self.dock:
@@ -164,6 +164,11 @@ class CoverGloobus(object):
             self._window.connect('button-press-event', self.clicked)
         self._window.init()
 
+        if self.state == State.CLOSED and self._hide:
+            self._window.hide()
+        else:
+            self._window.show()
+
     def init_timer(self):
         if self.state < State.CLOSED and 'time' in self.player.capabilities and len(self._observers[common.TIME]) > 0:
             if not self._timer_id:
@@ -177,12 +182,16 @@ class CoverGloobus(object):
                 self.update(common.TIME, self.time)
 
     def init_status_icon(self):
-        show = self.config.getboolean("StatusIcon","value")
+        show = self.config.getboolean("General","show_status_icon")
         c.debug('Showing status icon: ' + str(show))
         if self._status_icon == None and show:
             self._status_icon = gtk.status_icon_new_from_file(common.ICON_PATH)
             self._status_icon.set_tooltip("CoverGloobus")
             self._status_icon.connect('popup-menu', self.status_icon_menu)
+            if self.state < State.STOPPED:
+                self._status_icon.set_tooltip(self.track.title + \
+                                              '\nby ' + self.track.artist + \
+                                              '\nfrom ' + self.track.album)
         elif self._status_icon != None:
             self._status_icon.set_visible(show)
 
@@ -261,13 +270,14 @@ class CoverGloobus(object):
         gtk.main_quit()
 
     def check_song(self):
-        """Checks if player is active or not
-           if active load current song, controlls if it is different...
+        """ Checks if player is active or not
+            if active load current song, controlls if it is different...
         """
         if self.player.active:
             state = self.player.get_state()
         else:
             state = State.CLOSED
+
         if state in (State.PLAYING, State.PAUSED):
             track = self.player.get_track()
         else:
@@ -279,6 +289,8 @@ class CoverGloobus(object):
     def reset_track(self):
         self.update(TRACK, Track())
         #self.update(STATE, State.PAUSED)
+        if self._status_icon:
+            self._status_icon.set_tooltip("CoverGloobus")
         return False
 
     def update_cover(self, artist, album, cover):
@@ -294,11 +306,14 @@ class CoverGloobus(object):
             if state == State.STARTED:
                 self.check_song()
                 self.init_timer()
+                self._window.show()
             elif state == State.CLOSED:
                 self.reset_track()
                 self.init_timer()
                 if self.dock:
                     self.dock.reset()
+                if self._hide:
+                    self._window.hide()
             elif state == State.STOPPED:
                 self.reset_track()
 
@@ -313,6 +328,10 @@ class CoverGloobus(object):
         else:
             self.update(COVER, None)
             self.cover = None
+        if self._status_icon:
+            self._status_icon.set_tooltip(track.title + \
+                                          '\nby ' + track.artist + \
+                                          '\nfrom ' + track.album)
         self.track = track
 
     def update_time(self):

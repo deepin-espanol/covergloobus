@@ -28,45 +28,53 @@ from glob import glob
 
 class Notifier:
     debug = False
-    colors = {
-        "reset"     : "\x1b[0m",
-        "bold"      : "\x1b[01m",
-        "teal"      : "\x1b[36;06m",
-        "turquoise" : "\x1b[36;01m",
-        "fucsia"    : "\x1b[35;01m",
-        "purple"    : "\x1b[35;06m",
-        "blue"      : "\x1b[34;01m",
-        "darkblue"  : "\x1b[34;06m",
-        "green"     : "\x1b[32;01m",
-        "darkgreen" : "\x1b[32;06m",
-        "yellow"    : "\x1b[33;01m",
-        "brown"     : "\x1b[33;06m",
-        "red"       : "\x1b[31;01m",
-        "darkred"   : "\x1b[31;06m"
-    }
+#    colors = {
+#        "reset"     : "\x1b[0m",
+#        "bold"      : "\x1b[01m",
+#        "teal"      : "\x1b[36;06m",
+#        "turquoise" : "\x1b[36;01m",
+#        "fucsia"    : "\x1b[35;01m",
+#        "purple"    : "\x1b[35;06m",
+#        "blue"      : "\x1b[34;01m",
+#        "darkblue"  : "\x1b[34;06m",
+#        "green"     : "\x1b[32;01m",
+#        "darkgreen" : "\x1b[32;06m",
+#        "yellow"    : "\x1b[33;01m",
+#        "brown"     : "\x1b[33;06m",
+#        "red"       : "\x1b[31;01m",
+#        "darkred"   : "\x1b[31;06m"
+#    }
 
     def set_debug(self, debug):
         self.debug = debug
 
-    def color(self, color, text):
-        return self.colors[color] + text + self.colors['reset']
+#    def color(self, color, text):
+#        return self.colors[color] + text + self.colors['reset']
 
     def debug(self, message):
         if self.debug:
-            print self.color('blue', '[DEBUG] ') + message
+            # blue
+            print '\x1b[34;01m[DEBUG]\x1b[0m' + message
+#            print self.color('blue', '[DEBUG] ') + message
 
     def info(self, message, notify=False):
-        print self.color('bold', '[INFO] ') + message
+        #bold
+        print '\x1b[01m[INFO]\x1b[0m' + message
+#        print self.color('bold', '[INFO] ') + message
         if notify:
             self.notify(message)
 
     def warning(self, message, notify=False):
-        print self.color('red', '[WARNING] ') + message
+        #red
+        print '\x1b[31;01m[WARNING]\x1b[0m' + message
+#        print self.color('red', '[WARNING] ') + message
         if notify:
             self.notify(message)
 
     def error(self, message, notify):
-        print self.color('darkred', '[ERROR] ') + message
+        #darkred
+        print '\x1b[31;06m[ERROR]\x1b[0m' + message
+#        print self.color('darkred', '[ERROR] ') + message
         if notify:
             self.notify(message)
 
@@ -80,15 +88,15 @@ def config_load():
     else:
         c.warning(_("Using default Configuration"))
 
-    c.debug("CONF: Start position: " + conf.get('Window','x') + ","+ conf.get ("Window",'y'))
-    c.debug("CONF: Theme Name:" + conf.get("Theme","name"))
-    c.debug("CONF: Player Name:" + conf.get("Player","name"))
-    c.debug("CONF: Lyrics Name:" + conf.get("Lyrics","name"))
-    c.debug("CONF: Tabs Name:" + conf.get("Tabs","name"))
-    c.debug("CONF: On top?:" + conf.get("Window","ontop"))
-    c.debug("CONF: Docky:" + conf.get("Docky","value"))
-    c.debug("CONF: Stick to desktop:" + conf.get("Window","stick"))
-    c.debug("CONF: Show status icon:" + conf.get("StatusIcon","value"))
+#    c.debug("CONF: Start position: " + conf.get('Window','x') + ","+ conf.get ("Window",'y'))
+#    c.debug("CONF: Theme Name:" + conf.get("Theme","name"))
+#    c.debug("CONF: Player Name:" + conf.get("Player","name"))
+#    c.debug("CONF: Lyrics Name:" + conf.get("Lyrics","name"))
+#    c.debug("CONF: Tabs Name:" + conf.get("Tabs","name"))
+#    c.debug("CONF: On top?:" + conf.get("Window","ontop"))
+#    c.debug("CONF: Docky:" + conf.get("Docky","value"))
+#    c.debug("CONF: Stick to desktop:" + conf.get("Window","stick"))
+#    c.debug("CONF: Show status icon:" + conf.get("StatusIcon","value"))
 
     return conf
 
@@ -109,47 +117,50 @@ def config_default(conf=None):
     if not conf:
         conf = ConfigParser.SafeConfigParser()
 
-    conf.add_section('Theme')
-    conf.add_section('Player')
-    conf.add_section('Lyrics')
-    conf.add_section('Tabs')
-    conf.add_section('Covers')
-    conf.add_section('Docky')
-    conf.add_section('StatusIcon')
-    conf.add_section('Background')
-    conf.add_section('MPD')
-    conf.add_section('Window')
+    conf.add_section('General')
+    conf.set('General', 'start_at_login', '0')
+    conf.set('General', 'hide_if_inactive', '0')
+    conf.set('General', 'show_status_icon', '1')
+    conf.set('General', 'player', 'Rhythmbox')
 
-    conf.set('Theme'        ,'name'    ,'BadChoice')
-    conf.set('Theme'        ,'path'    ,ABS_PATH + '/themes/BadChoice')
-    conf.set('Player'       ,'name'    ,'Rhythmbox')
-    conf.set('Lyrics'       ,'name'    ,'lyricswikia')
-    conf.set('Lyrics'       ,'widget'  ,'0')
-    conf.set('Lyrics'       ,'window'  ,'new')
-    conf.set('Lyrics'       ,'refresh' ,'0')
-    conf.set('Lyrics'       ,'try_all' ,'0')
-    conf.set('Lyrics'       ,'cache'   ,'0')
-    conf.set('Covers'       ,'search_location' ,'1')
-    conf.set('Covers'       ,'search_custom' ,'0')
-    conf.set('Covers'       ,'search_pattern' ,'')
-    conf.set('Covers'       ,'download','0')
-    conf.set('Covers'       ,'search_engine', 'Amazon')
-    conf.set('Covers'       ,'try_all' ,'0')
-    conf.set('Tabs'         ,'name'    ,'ultimateguitar')
-    conf.set('Docky'        ,'value'   ,'0')
-    conf.set('Docky'        ,'time','1')
-    conf.set('StatusIcon'   ,'value'   ,'1')
-    conf.set('Background'   ,'show'    ,'0')
-    conf.set('Background'   ,'opacity' ,'0.5')
-    conf.set('MPD'          ,'host'    ,'localhost')
-    conf.set('MPD'          ,'port'    ,'6600')
-    conf.set('MPD'          ,'password','')
-    conf.set('MPD'          ,'path'    ,HOME_PATH + '/Music')
-    conf.set('Window'       ,'resize'  ,'100')
-    conf.set('Window'       ,'stick'   ,'0')
-    conf.set('Window'       ,'ontop'   ,'0')
-    conf.set('Window'       ,'x'       ,'20')
-    conf.set('Window'       ,'y'       ,'20')
+    conf.add_section('Lyrics')
+    conf.set('Lyrics', 'lyrics_source', 'lyricswikia')
+    conf.set('Lyrics', 'tabs_source', 'ultimateguitar')
+    conf.set('Lyrics', 'widget', '0')
+    conf.set('Lyrics', 'window', 'new')
+    conf.set('Lyrics', 'refresh', '0')
+    conf.set('Lyrics', 'try_all', '0')
+    conf.set('Lyrics', 'cache', '0')
+
+    conf.add_section('Covers')
+    conf.set('Covers', 'search_location', '1')
+    conf.set('Covers', 'search_custom', '0')
+    conf.set('Covers', 'search_pattern', '')
+    conf.set('Covers', 'download', '0')
+    conf.set('Covers', 'search_engine', 'Amazon')
+    conf.set('Covers', 'try_all', '0')
+
+
+    conf.add_section('Docky')
+    conf.set('Docky', 'show', '0')
+    conf.set('Docky', 'time', '1')
+
+    conf.add_section('MPD')
+    conf.set('MPD', 'host', 'localhost')
+    conf.set('MPD', 'port', '6600')
+    conf.set('MPD', 'password', '')
+    conf.set('MPD', 'path', HOME_PATH + '/Music')
+
+    conf.add_section('Window')
+    conf.set('Window', 'theme', ABS_PATH + '/themes/BadChoice')
+    conf.set('Window', 'resize', '100')
+    conf.set('Window', 'stick', '0')
+    conf.set('Window', 'ontop', '0')
+    conf.set('Window', 'x', '20')
+    conf.set('Window', 'y', '20')
+    conf.set('Window', 'hide_inactive', '0')
+    conf.set('Window', 'show_background', '0')
+    conf.set('Window', 'background_opacity', '0.5')
 
     return conf
 
@@ -310,11 +321,8 @@ def check_command(command):
                 return f
     return None
 
-# ============================= HTML_UNESCAPE ================================ #
-
 def html_unescape(text):
-    """
-        Removes HTML or XML character references and entities from a text string.
+    """ Removes HTML or XML character references and entities from a text string.
         from Fredrik Lundh
         http://effbot.org/zone/re-sub.htm#unescape-html
 
@@ -367,8 +375,8 @@ THREAD_COUNTER = 0
 
 COVER, STATE, TIME, TRACK = range(4)
 
-sys.path.insert(0,ABS_PATH + "/players")
-sys.path.insert(0,ABS_PATH + "/widgets")
+sys.path.insert(0, ABS_PATH + "/players")
+sys.path.insert(0, ABS_PATH + "/widgets")
 
 gettext.bindtextdomain('covergloobus', config.prefix+'/share/locale/')
 gettext.textdomain('covergloobus')
@@ -387,8 +395,6 @@ for a in sys.argv:
         print get_players()
 
 c.debug("Prefix: " + config.prefix)
-#c.debug(config.prefix+'/share/locale/')
-#c.debug(config.sysconfdir)
 c.debug("ABS_PATH: " + ABS_PATH)
 
 cg = None

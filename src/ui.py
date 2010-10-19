@@ -86,7 +86,7 @@ class CoverGloobusUI(gtk.Window):
         self.connect('motion-notify-event', self.motion_notify)
         self.connect('expose-event', self.expose_event)
 
-        self.show()
+        self.show_all()
 
     def set_stick(self, stick):
         self.stick = stick
@@ -118,7 +118,7 @@ class CoverGloobusUI(gtk.Window):
 
     def init(self, path=None):
         if not path:
-            path = self.cg.config.get("Theme","path")
+            path = self.cg.config.get("Window","theme")
         if path != self.path:
             if not os.path.exists(path + "/skin.xml"):
                 c.warning('UI: ' + _('Theme not found'))
@@ -126,7 +126,7 @@ class CoverGloobusUI(gtk.Window):
                 if not self._loaded:
                     c.warning('UI: ' + _('Setting default theme'))
                     conf = common.config_default()
-                    path = conf.get("Theme","path")
+                    path = conf.get("Window","theme")
             c.debug("UI: Theme path: " + path)
             self.path = path
             self.load_xml(path + "/skin.xml")
@@ -148,7 +148,6 @@ class CoverGloobusUI(gtk.Window):
 
         dom = minidom.parse(filename)
         skinobj = dom.getElementsByTagName("skin")[0]
-        c.info("UI: Theme: " + skinobj.getAttribute("name"))
         try:
             self.width = int(skinobj.getAttribute("width"))
             self.height = int(skinobj.getAttribute("height"))
@@ -210,7 +209,7 @@ class CoverGloobusUI(gtk.Window):
         cr.set_operator(cairo.OPERATOR_CLEAR)
         cr.paint()
         cr.set_operator(cairo.OPERATOR_OVER)
-        if self.cg.config.getboolean('Background', 'show'):
+        if self.cg.config.getboolean('Window', 'show_background'):
             self.draw_nice_background(cr,self.width,self.height)
         for i in self._images: i.draw(cr)
         self.queue_draw()
@@ -236,7 +235,7 @@ class CoverGloobusUI(gtk.Window):
         y = 0
         r = 15
 
-        alpha = self.cg.config.getfloat('Background', 'opacity')
+        alpha = self.cg.config.getfloat('Window', 'background_opacity')
         cr.set_operator(cairo.OPERATOR_OVER)
         cr.set_source_rgba (0, 0, 0, alpha)
 
