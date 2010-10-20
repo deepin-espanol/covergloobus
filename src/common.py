@@ -161,6 +161,7 @@ def config_default(conf=None):
     conf.set('Window', 'hide_inactive', '0')
     conf.set('Window', 'show_background', '0')
     conf.set('Window', 'background_opacity', '0.5')
+    conf.set('Window', 'long_text', 'cut')
 
     return conf
 

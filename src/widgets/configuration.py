@@ -283,6 +283,24 @@ class Configuration(gtk.Window):
         box.pack_start(self.spin_resize)
         window_box.pack_start(box, False)
 
+        #=================== LONG TEXT ================== #
+        box = gtk.HBox()
+        label = gtk.Label(_("Long text:"))
+        label.set_alignment(0,0.5)
+        label.set_size_request(LABEL_WIDTH, LABEL_HEIGHT)
+        self.entry_long_text = gtk.combo_box_new_text()
+        #self.entry_long_text.set_has_tooltip(True)
+        current = self.config.get('Window', 'long_text')
+        vals = ('cut', 'ellipsize', 'scroll')
+        text = (_('Cut'), _('Ellipsize'), _('Scroll'))
+        for i in range(3):
+            self.entry_long_text.append_text(text[i])
+            if current == vals[i]:
+                self.entry_long_text.set_active(i)
+        box.pack_start(label, False)
+        box.pack_start(self.entry_long_text)
+        window_box.pack_start(box, False)
+
         return window_box
 
     def make_Theme(self):
@@ -539,6 +557,9 @@ class Configuration(gtk.Window):
         self.config.set('Window', 'resize', str(int(self.spin_resize.get_value())))
         self.config.set('Window', 'show_background', str(int(self.check_background.get_active())))
         self.config.set('Window', 'background_opacity', str(self.spin_opacity.get_value()))
+
+        vals = ('cut', 'ellipsize', 'scroll')
+        self.config.set('Window', 'long_text', vals[self.entry_long_text.get_active()])
 
         common.config_save(self.config)
 

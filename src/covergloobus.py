@@ -99,7 +99,7 @@ class CoverGloobus(object):
 
     def init(self):
         self.k_ctrl = False
-        self.cover = None
+        #self.cover = None
         self._hide = self.config.getboolean("General", "hide_if_inactive")
 
         self.init_lyrics()

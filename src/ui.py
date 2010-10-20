@@ -119,7 +119,8 @@ class CoverGloobusUI(gtk.Window):
     def init(self, path=None):
         if not path:
             path = self.cg.config.get("Window","theme")
-        if path != self.path:
+        #if path != self.path:
+        if True:
             if not os.path.exists(path + "/skin.xml"):
                 c.warning('UI: ' + _('Theme not found'))
                 c.debug('UI: Theme not found: ' + path)
@@ -210,10 +211,9 @@ class CoverGloobusUI(gtk.Window):
         cr.paint()
         cr.set_operator(cairo.OPERATOR_OVER)
         if self.cg.config.getboolean('Window', 'show_background'):
-            self.draw_nice_background(cr,self.width,self.height)
+            self.draw_nice_background(cr,self.width, self.height)
         for i in self._images: i.draw(cr)
         self.queue_draw()
-
 
     def expose_event(self, widget, event):
         if self._updated:
@@ -508,6 +508,12 @@ class CoverGloobusUI(gtk.Window):
         text.set_valign(valign)
 
         text.set_wrap(domitem.getAttribute("wrap") == 'yes')
+
+        long_text = self.cg.config.get('Window', 'long_text')
+        if long_text == 'ellipsize':
+            text.set_ellipsize(True)
+        elif long_text == 'scroll':
+            text.set_scroll(True)
 
     def get_rgba(self, color):
         if not color: return (1,1,1,1)

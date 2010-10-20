@@ -4,6 +4,13 @@ import gtk
 import pango
 
 class Text(gtk.EventBox):
+    _scroll = False
+    _ellipsize = False
+
+    _scroll_id = 0
+
+    _offset_x = 0
+
     def __init__(self, size, text=''):
         super(Text,self).__init__()
         self.set_visible_window(False)
@@ -69,17 +76,27 @@ class Text(gtk.EventBox):
         self.reflect = reflect
         self.src_reflect = reflect
 
+    def set_ellipsize(self, ellipsize):
+        self._ellipsize = ellipsize
+
+    def set_scroll(self, scroll):
+        self._scroll = scroll
+
     def set_text(self, text):
-        if self.maxchars:
-            text = text.decode('utf-8')
-            if len(text) > self.maxchars:
-                text = text[:self.maxchars] + '...'
-            text = text.encode('utf-8')
+#        if self.maxchars:
+#            text = text.decode('utf-8')
+#            if len(text) > self.maxchars:
+#                text = text[:self.maxchars] + '...'
+#            text = text.encode('utf-8')
 
         self.layout.set_text(text)
-        ext = self.layout.get_pixel_extents()
-        w = ext[1][0] + ext[1][2]
-        h = ext[1][1] + ext[1][3]
+        #ext = self.layout.get_pixel_extents()
+        #w = ext[1][0] + ext[1][2]
+        #h = ext[1][1] + ext[1][3]
+        w, h = self.layout.get_pixel_size()
+        if self._ellipsize and w > self.size.width:
+            self._ellipsize_text()
+
         if self.wrap or self.align == pango.ALIGN_LEFT:
             x = 0
         else:
@@ -97,13 +114,26 @@ class Text(gtk.EventBox):
         if not self.size.src.height:
             self.size.height = h
             self.set_size_request(self.size.width, self.size.height)
-        self.surface = cairo.ImageSurface(cairo.FORMAT_ARGB32,
-            self.size.width, self.size.height)
+#        self.surface = cairo.ImageSurface(cairo.FORMAT_ARGB32,
+#            self.size.width, self.size.height)
+        if self.size.width > w:
+            w = self.size.width
+        if self.size.height > h:
+            h = self.size.height
+        self.surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
         ctx = gtk.gdk.CairoContext(cairo.Context(self.surface))
         if self.shadowcolor:
             self.draw_text(ctx, self.shadowcolor,
                 x + self.shadow_x, y + self.shadow_y)
         self.draw_text(ctx, self.color, x, y)
+
+        if self._scroll and not self.wrap and w > self.size.width:
+            self._scroll_id = gobject.timeout_add(50, self._scroll_text)
+            self._offset_x = 0
+        elif self._scroll_id:
+            gobject.source_remove(self._scroll_id)
+            self._scroll_id = 0
+
         self.queue_draw()
 
     def do_expose_event(self, event):
@@ -111,14 +141,21 @@ class Text(gtk.EventBox):
         ctx.rectangle(self.size.x, self.size.y,
             self.size.width, self.size.height)
         ctx.clip()
-        ctx.set_source_surface(self.surface,self.size.x, self.size.y)
-        ctx.paint()
+        if self._scroll_id:
+            x = self.size.x + self._offset_x
+            while x < (self.size.x +  self.size.width):
+                ctx.set_source_surface(self.surface, x, self.size.y)
+                ctx.paint()
+                x += self.surface.get_width() + 40
+        else:
+            ctx.set_source_surface(self.surface, self.size.x, self.size.y)
+            ctx.paint()
 
-    def draw(self, cr):
-        cr.rectangle(self.size.x,self.size.y, self.size.width,self.size.height)
-        cr.clip()
-        cr.set_source_surface(self.surface, self.size.x, self.size.y)
-        cr.paint()
+#    def draw(self, cr):
+#        cr.rectangle(self.size.x,self.size.y, self.size.width,self.size.height)
+#        cr.clip()
+#        cr.set_source_surface(self.surface, self.size.x, self.size.y)
+#        cr.paint()
 
     def draw_text(self, ctx, color, x, y):
         ctx.save()
@@ -136,6 +173,26 @@ class Text(gtk.EventBox):
             self.layout.set_width(self.size.width * pango.SCALE)
         self.set_text(self.layout.get_text())
         self.set_size_request(self.size.width, self.size.height)
+
+    def _scroll_text(self):
+        self._offset_x -= 1
+        if self._offset_x >= self.surface.get_width():
+            self._offset_x += self.surface.get_width()
+        self.queue_draw()
+        return True
+
+    def _ellipsize_text(self):
+        text = self.layout.get_text()
+        pos = len(text)
+        pos = text.rfind(' ',0, pos)
+        while pos > 0:
+            tmp = text[0:pos] + '...'
+            self.layout.set_text(tmp)
+            w, h = self.layout.get_pixel_size()
+            if w < self.size.width:
+                pos = -1
+            else:
+                pos = text.rfind(' ',0, pos)
 
 class Timer(Text):
     def set_time(self, time):
