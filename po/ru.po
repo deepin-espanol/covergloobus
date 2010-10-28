@@ -1,20 +1,20 @@
 # Russian translation for covergloobus
-# Copyright (c) 2010 Rosetta Contributors and Canonical Ltd 2010
+# Copyright (c) 2009 Rosetta Contributors and Canonical Ltd 2009
 # This file is distributed under the same license as the covergloobus package.
-# FIRST AUTHOR <EMAIL@ADDRESS>, 2010.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2009.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
-"Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
+"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-09-10 16:09+0200\n"
-"PO-Revision-Date: 2010-08-11 12:28+0000\n"
-"Last-Translator: Maxim Strukov <unbelll@gmail.com>\n"
+"PO-Revision-Date: 2010-10-27 09:55+0000\n"
+"Last-Translator: Alexandr Grigorcea <Unknown>\n"
 "Language-Team: Russian <ru@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-08-12 04:10+0000\n"
+"X-Launchpad-Export-Date: 2010-10-28 05:09+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:269 src/docky.py:157 src/docky.py:422
@@ -23,7 +23,7 @@ msgstr "О программе"
 
 #: src/covergloobus.py:261
 msgid "Always on top"
-msgstr "Поверх всех окон"
+msgstr "Всегда наверху"
 
 #: src/covergloobus.py:263
 msgid "Blog"
@@ -64,7 +64,7 @@ msgstr "Текст песни"
 
 #: src/docky.py:152 src/docky.py:417
 msgid "Next"
-msgstr "Далее"
+msgstr "Следующая"
 
 #: src/lyrics/lyrics.py:63
 msgid "No lyrics found"
@@ -84,11 +84,11 @@ msgstr "Воспроизведение/Пауза"
 
 #: src/docky.py:153 src/docky.py:418
 msgid "Previous"
-msgstr "Предыдущее"
+msgstr "Предыдущая"
 
 #: src/covergloobus.py:271
 msgid "Quit"
-msgstr "Выход"
+msgstr "Выйти"
 
 #: src/covergloobus.py:267
 msgid "Report a Bug"
@@ -104,15 +104,15 @@ msgstr "Показать текст песни"
 
 #: src/covergloobus.py:255 src/docky.py:155 src/docky.py:420
 msgid "Show Tabs"
-msgstr "Показать аккорды песни"
+msgstr "Показать табулатуру"
 
 #: src/docky.py:154 src/docky.py:155 src/docky.py:419 src/docky.py:420
 msgid "Song"
-msgstr "Песня"
+msgstr "Композиция"
 
 #: src/covergloobus.py:371
 msgid "Song Changed"
-msgstr "Трек изменен"
+msgstr "Композиция изменена"
 
 #: src/covergloobus.py:259
 msgid "Stick to desktop"
