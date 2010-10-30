@@ -40,7 +40,6 @@ import common
 import config
 import docky
 import ui
-import WEBServices
 
 from common import _
 from common import c
