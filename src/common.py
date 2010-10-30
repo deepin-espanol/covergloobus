@@ -14,20 +14,24 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import cairo
-import ConfigParser
+#import cairo
 import gettext
+import htmlentitydefs
 import os
+import string
 import sys
 import re
-import weakref
+#import weakref
 
-import config
+from ConfigParser import SafeConfigParser
+from urllib2 import urlopen
+
+from config import prefix as PREFIX
 
 from glob import glob
 
 class Notifier:
-    debug = False
+    _debug = False
 #    colors = {
 #        "reset"     : "\x1b[0m",
 #        "bold"      : "\x1b[01m",
@@ -46,150 +50,185 @@ class Notifier:
 #    }
 
     def set_debug(self, debug):
-        self.debug = debug
+        self._debug = debug
 
-#    def color(self, color, text):
-#        return self.colors[color] + text + self.colors['reset']
-
-    def debug(self, message):
-        if self.debug:
-            # blue
+    def debug(self, message): #blue
+        if self._debug:
             print '\x1b[34;01m[DEBUG]\x1b[0m' + message
-#            print self.color('blue', '[DEBUG] ') + message
 
-    def info(self, message, notify=False):
-        #bold
+    def info(self, message, notify=False): #bold
         print '\x1b[01m[INFO]\x1b[0m' + message
-#        print self.color('bold', '[INFO] ') + message
         if notify:
             self.notify(message)
 
-    def warning(self, message, notify=False):
-        #red
+    def warning(self, message, notify=False): #red
         print '\x1b[31;01m[WARNING]\x1b[0m' + message
-#        print self.color('red', '[WARNING] ') + message
         if notify:
             self.notify(message)
 
-    def error(self, message, notify):
-        #darkred
+    def error(self, message, notify=False): #darkred
         print '\x1b[31;06m[ERROR]\x1b[0m' + message
-#        print self.color('darkred', '[ERROR] ') + message
         if notify:
             self.notify(message)
 
     def notify(self, message):
         os.system('notify-send --icon=covergloobus CoverGloobus "' + message + '"')
 
-def config_load():
-    conf = config_default()
-    if os.path.isfile(CONFIG_PATH):
-        conf.read(CONFIG_PATH)
-    else:
-        c.warning(_("Using default Configuration"))
+class Config(SafeConfigParser):
+    def __init__(self, default=False):
+        SafeConfigParser.__init__(self)
+        self.add_section('General')
+        self.set('General', 'start_at_login', '0')
+        self.set('General', 'hide_if_inactive', '0')
+        self.set('General', 'show_status_icon', '1')
+        self.set('General', 'player', 'Rhythmbox')
 
-#    c.debug("CONF: Start position: " + conf.get('Window','x') + ","+ conf.get ("Window",'y'))
-#    c.debug("CONF: Theme Name:" + conf.get("Theme","name"))
-#    c.debug("CONF: Player Name:" + conf.get("Player","name"))
-#    c.debug("CONF: Lyrics Name:" + conf.get("Lyrics","name"))
-#    c.debug("CONF: Tabs Name:" + conf.get("Tabs","name"))
-#    c.debug("CONF: On top?:" + conf.get("Window","ontop"))
-#    c.debug("CONF: Docky:" + conf.get("Docky","value"))
-#    c.debug("CONF: Stick to desktop:" + conf.get("Window","stick"))
-#    c.debug("CONF: Show status icon:" + conf.get("StatusIcon","value"))
+        self.add_section('Lyrics')
+        self.set('Lyrics', 'lyrics_source', 'lyricswikia')
+        self.set('Lyrics', 'tabs_source', 'ultimateguitar')
+        self.set('Lyrics', 'widget', '0')
+        self.set('Lyrics', 'window', 'new')
+        self.set('Lyrics', 'refresh', '0')
+        self.set('Lyrics', 'try_all', '0')
+        self.set('Lyrics', 'cache', '0')
+        self.set('Lyrics', 'lyricsfly_key', '1c0736f65ac693cbd-temporary.API.access')
 
-    return conf
-
-def config_save(conf):
-    if not os.path.isfile(CONFIG_PATH):
-        d = os.path.dirname(CONFIG_PATH)
-        c.debug(_('Configuration dir path') + ": " + d)
-        if not os.path.exists(d):
-            c.warning(_("Creating configuration directory"))
-            os.makedirs(d)
-
-    f = open(CONFIG_PATH, 'wb')
-    conf.write(f)
-    f.close()
-    c.debug('Configuration saved')
-
-def config_default(conf=None):
-    if not conf:
-        conf = ConfigParser.SafeConfigParser()
-
-    conf.add_section('General')
-    conf.set('General', 'start_at_login', '0')
-    conf.set('General', 'hide_if_inactive', '0')
-    conf.set('General', 'show_status_icon', '1')
-    conf.set('General', 'player', 'Rhythmbox')
-
-    conf.add_section('Lyrics')
-    conf.set('Lyrics', 'lyrics_source', 'lyricswikia')
-    conf.set('Lyrics', 'tabs_source', 'ultimateguitar')
-    conf.set('Lyrics', 'widget', '0')
-    conf.set('Lyrics', 'window', 'new')
-    conf.set('Lyrics', 'refresh', '0')
-    conf.set('Lyrics', 'try_all', '0')
-    conf.set('Lyrics', 'cache', '0')
-
-    conf.add_section('Covers')
-    conf.set('Covers', 'search_location', '1')
-    conf.set('Covers', 'search_custom', '0')
-    conf.set('Covers', 'search_pattern', '')
-    conf.set('Covers', 'download', '0')
-    conf.set('Covers', 'search_engine', 'Amazon')
-    conf.set('Covers', 'try_all', '0')
+        self.add_section('Covers')
+        self.set('Covers', 'search_location', '1')
+        self.set('Covers', 'search_custom', '0')
+        self.set('Covers', 'search_pattern', '')
+        self.set('Covers', 'download', '0')
+        self.set('Covers', 'search_engine', 'Amazon')
+        self.set('Covers', 'try_all', '0')
 
 
-    conf.add_section('Docky')
-    conf.set('Docky', 'show', '0')
-    conf.set('Docky', 'time', '1')
+        self.add_section('Docky')
+        self.set('Docky', 'show', '0')
+        self.set('Docky', 'time', '1')
 
-    conf.add_section('MPD')
-    conf.set('MPD', 'host', 'localhost')
-    conf.set('MPD', 'port', '6600')
-    conf.set('MPD', 'password', '')
-    conf.set('MPD', 'path', HOME_PATH + '/Music')
+        self.add_section('MPD')
+        self.set('MPD', 'host', 'localhost')
+        self.set('MPD', 'port', '6600')
+        self.set('MPD', 'password', '')
+        self.set('MPD', 'path', HOME_PATH + '/Music')
 
-    conf.add_section('Window')
-    conf.set('Window', 'theme', ABS_PATH + '/themes/BadChoice')
-    conf.set('Window', 'resize', '100')
-    conf.set('Window', 'stick', '0')
-    conf.set('Window', 'ontop', '0')
-    conf.set('Window', 'x', '20')
-    conf.set('Window', 'y', '20')
-    conf.set('Window', 'hide_inactive', '0')
-    conf.set('Window', 'show_background', '0')
-    conf.set('Window', 'background_opacity', '0.5')
-    conf.set('Window', 'long_text', 'cut')
+        self.add_section('Window')
+        self.set('Window', 'theme', ABS_PATH + '/themes/BadChoice')
+        self.set('Window', 'resize', '100')
+        self.set('Window', 'stick', '0')
+        self.set('Window', 'ontop', '0')
+        self.set('Window', 'x', '20')
+        self.set('Window', 'y', '20')
+        self.set('Window', 'hide_inactive', '0')
+        self.set('Window', 'show_background', '0')
+        self.set('Window', 'background_opacity', '0.5')
+        self.set('Window', 'background_color', '#000')
+        self.set('Window', 'long_text', 'theme')
 
-    return conf
+        if not default and os.path.isfile(CONFIG_PATH):
+            self.read(CONFIG_PATH)
+        else:
+            c.warning(_("Using default Configuration"))
 
-class Theme:
-    def __init__(self, name, path):
-        self.name = name
-        self.path = path
+    def save(self):
+        if not os.path.isfile(CONFIG_PATH):
+            path = os.path.dirname(CONFIG_PATH)
+            if not os.path.exists(path):
+                c.warning(_("Creating configuration directory"))
+                os.makedirs(path)
 
-    def __str__(self):
-        return self.name
+        with open(CONFIG_PATH, 'wb') as f:
+            self.write(f)
+            c.debug('Configuration saved')
 
-    def __cmp__(self, other):
-        return cmp(self.name.lower(), other.name.lower())
+#def config_load():
+#    conf = config_default()
+#    if os.path.isfile(CONFIG_PATH):
+#        conf.read(CONFIG_PATH)
+#    else:
+#        c.warning(_("Using default Configuration"))
+
+#    return conf
+
+#def config_save(conf):
+#    if not os.path.isfile(CONFIG_PATH):
+#        d = os.path.dirname(CONFIG_PATH)
+#        c.debug(_('Configuration dir path') + ": " + d)
+#        if not os.path.exists(d):
+#            c.warning(_("Creating configuration directory"))
+#            os.makedirs(d)
+
+#    f = open(CONFIG_PATH, 'wb')
+#    conf.write(f)
+#    f.close()
+#    c.debug('Configuration saved')
+
+#def config_default(conf=None):
+#    if not conf:
+#        conf = ConfigParser.SafeConfigParser()
+
+#    conf.add_section('General')
+#    conf.set('General', 'start_at_login', '0')
+#    conf.set('General', 'hide_if_inactive', '0')
+#    conf.set('General', 'show_status_icon', '1')
+#    conf.set('General', 'player', 'Rhythmbox')
+
+#    conf.add_section('Lyrics')
+#    conf.set('Lyrics', 'lyrics_source', 'lyricswikia')
+#    conf.set('Lyrics', 'tabs_source', 'ultimateguitar')
+#    conf.set('Lyrics', 'widget', '0')
+#    conf.set('Lyrics', 'window', 'new')
+#    conf.set('Lyrics', 'refresh', '0')
+#    conf.set('Lyrics', 'try_all', '0')
+#    conf.set('Lyrics', 'cache', '0')
+#    conf.set('Lyrics', 'lyricsfly_key', '1c0736f65ac693cbd-temporary.API.access')
+
+#    conf.add_section('Covers')
+#    conf.set('Covers', 'search_location', '1')
+#    conf.set('Covers', 'search_custom', '0')
+#    conf.set('Covers', 'search_pattern', '')
+#    conf.set('Covers', 'download', '0')
+#    conf.set('Covers', 'search_engine', 'Amazon')
+#    conf.set('Covers', 'try_all', '0')
+
+
+#    conf.add_section('Docky')
+#    conf.set('Docky', 'show', '0')
+#    conf.set('Docky', 'time', '1')
+
+#    conf.add_section('MPD')
+#    conf.set('MPD', 'host', 'localhost')
+#    conf.set('MPD', 'port', '6600')
+#    conf.set('MPD', 'password', '')
+#    conf.set('MPD', 'path', HOME_PATH + '/Music')
+
+#    conf.add_section('Window')
+#    conf.set('Window', 'theme', ABS_PATH + '/themes/BadChoice')
+#    conf.set('Window', 'resize', '100')
+#    conf.set('Window', 'stick', '0')
+#    conf.set('Window', 'ontop', '0')
+#    conf.set('Window', 'x', '20')
+#    conf.set('Window', 'y', '20')
+#    conf.set('Window', 'hide_inactive', '0')
+#    conf.set('Window', 'show_background', '0')
+#    conf.set('Window', 'background_opacity', '0.5')
+#    conf.set('Window', 'background_color', '#000')
+#    conf.set('Window', 'long_text', 'theme')
+
+#    return conf
 
 def get_themes():
+    class Theme:
+        def __init__(self, name, path):
+            self.name = name
+            self.path = path
     themes = []
     for path in (ABS_PATH+'/themes/' , THEME_PATH):
-        for infile in glob( os.path.join(path, '*') ):
-            if os.path.exists(infile + "/skin.xml"):
-                themes.append(Theme(infile[len(path):], infile))
-    themes.sort()
+        for folder in os.listdir(path):
+            if os.path.exists(os.path.join(path, folder, 'skin.xml')):
+                themes.append(Theme(folder, os.path.join(path, folder)))
+    themes.sort(key=lambda theme: theme.name.lower())
     return themes
-
-def get_players():
-    players = [os.path.basename(f)[:-3]
-        for f in glob( os.path.join(ABS_PATH, 'players', '*.py') )]
-    players.sort()
-    return players
 
 class Track(object):
     def __init__(self, title='', album='',artist='',rating='0',cover='',
@@ -244,37 +283,6 @@ class State:
         else:
             raise Exception()
 
-class GenericLyric(object):
-    _loaded = False
-    @staticmethod
-    def load():
-        if not GenericLyric._loaded:
-            sys.path.insert(0, os.path.join(ABS_PATH, 'lyrics'))
-            for infile in glob(os.path.join(ABS_PATH, 'lyrics', '*.py')):
-                __import__(os.path.basename(infile)[:-3])
-                GenericLyric.loaded = True
-        return GenericLyric.__subclasses__()
-
-class GenericTab(object):
-    _loaded = False
-    @staticmethod
-    def load():
-        if not GenericLyric._loaded:
-            sys.path.insert(0, os.path.join(ABS_PATH, 'tabs'))
-            for infile in glob(os.path.join(ABS_PATH, 'tabs', '*.py')):
-                __import__(os.path.basename(infile)[:-3])
-        return GenericTab.__subclasses__()
-
-class GenericCover(object):
-    _loaded = False
-    @staticmethod
-    def load():
-        if not GenericCover._loaded:
-            sys.path.insert(0, os.path.join(ABS_PATH, 'covers'))
-            for infile in glob(os.path.join(ABS_PATH, 'covers', '*.py')):
-                __import__(os.path.basename(infile)[:-3])
-        return GenericCover.__subclasses__()
-
 class Observer(object):
     def __init__(self, target, callback, *args):
         super(Observer, self).__init__()
@@ -287,30 +295,30 @@ class Observer(object):
             args += self.args
             self.callback(*args)
 
-def draw_background(context, width, height, opacity=0.8, r=12):
-    """
-        This function draws a nice semiblack background using cairo.
+#def draw_background(context, width, height, opacity=0.8, r=12):
+#    """
+#        This function draws a nice semiblack background using cairo.
 
-        @param context: Cairo context
-        @param width: width of the rectangle to draw
-        @param height: height of the rectangle to draw
-        @param opacity: background opacity
-        @param r: background roundness
-        @return: None
-    """
-    context.set_operator(cairo.OPERATOR_OVER);
-    context.set_source_rgba (0, 0, 0, opacity)
+#        @param context: Cairo context
+#        @param width: width of the rectangle to draw
+#        @param height: height of the rectangle to draw
+#        @param opacity: background opacity
+#        @param r: background roundness
+#        @return: None
+#    """
+#    context.set_operator(cairo.OPERATOR_OVER);
+#    context.set_source_rgba (0, 0, 0, opacity)
 
-    context.move_to (r, 0)
-    context.line_to (width - r, 0)
-    context.curve_to(width - r, 0, width, 0, width, r )
-    context.line_to (width, height - r )
-    context.curve_to(width, height - r, width , height, width - r, height)
-    context.line_to (r, height)
-    context.curve_to(r, height, 0, height, 0, height - r)
-    context.line_to (0, r)
-    context.curve_to(0, r, 0, 0, r, 0)
-    context.fill    ()
+#    context.move_to (r, 0)
+#    context.line_to (width - r, 0)
+#    context.curve_to(width - r, 0, width, 0, width, r )
+#    context.line_to (width, height - r )
+#    context.curve_to(width, height - r, width , height, width - r, height)
+#    context.line_to (r, height)
+#    context.curve_to(r, height, 0, height, 0, height - r)
+#    context.line_to (0, r)
+#    context.curve_to(0, r, 0, 0, r, 0)
+#    context.fill    ()
 
 def check_command(command):
     p = '/proc'
@@ -350,6 +358,39 @@ def html_unescape(text):
         return text # leave as is
     return re.sub("&#?\w+;", fixup, text)
 
+def wikilyrics_get_album(artist, title):
+    artist = urllib2.quote(artist.replace(" ","_").encode('utf-8'))
+    title = urllib2.quote(title.replace(" ","_").encode('utf-8'))
+
+    url = "http://lyrics.wikia.com/" + artist + ":" + title
+    c.debug("Getting Album: " + URL)
+    try:
+        webcode = urlopen(URL).read()
+        #        appears on the album         //First string
+        #        (.*?)                        //Match the title the first time (the ? adds a nongreedy search)
+        #        \(.*/>                        //What is afeter the title (its non-greedy so it will return the first one)
+        regexp = re.compile ("appears on the album (.*?)\(.*/>",re.DOTALL)
+        m = re.search(regexp, webcode)
+        return m.group(1)
+    except:
+        return ""
+
+def name_hash(s, artist=False):
+    """ Prepares song title or artist name for cache file name.
+
+        @param str: string - title or artist
+        @param artist: boolean - True if str is artist name
+        @return: string - prepared artist or title name
+    """
+    s = s.decode('utf-8').lower()
+    if artist:
+        s = re.sub('^the\s*', '', s)
+    else:
+        s = re.sub('[\[\(]\s*(live|bonus|feat|ft).*?[\]\)]', '', s)
+    s = s.encode('utf-8')
+    s = s.translate(string.maketrans('',''), string.punctuation + ' -')
+    return s
+
 # ============================================================================ #
 
 GLOOBUS_URL = 'http://gloobus.net/'
@@ -376,26 +417,29 @@ THREAD_COUNTER = 0
 
 COVER, STATE, TIME, TRACK = range(4)
 
-sys.path.insert(0, ABS_PATH + "/players")
-sys.path.insert(0, ABS_PATH + "/widgets")
-
-gettext.bindtextdomain('covergloobus', config.prefix+'/share/locale/')
+gettext.bindtextdomain('covergloobus', PREFIX + '/share/locale/')
 gettext.textdomain('covergloobus')
 _ = gettext.gettext
 
 c = Notifier()
+
+config = None
 
 for a in sys.argv:
     if a == '--debug':
         c.set_debug(True)
         c.debug('Installed themes:')
         for theme in get_themes():
-            print theme, ',',
-        print '\n'
+            print '   * ', theme.name, ','
         c.debug('Installed players:')
-        print get_players()
+        import players
+        for player in players.get_players():
+            print '   * ', player
+    elif a == '--default-config':
+        config = Config(True)
 
-c.debug("Prefix: " + config.prefix)
+if not config:
+    config = Config()
+
+c.debug("Prefix: " + PREFIX)
 c.debug("ABS_PATH: " + ABS_PATH)
-
-cg = None

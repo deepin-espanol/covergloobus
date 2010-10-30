@@ -1,122 +1,32 @@
-import cairo
+# Copyright (C) 2009-2010 Gloobus Developers
+#
+#This program is free software; you can redistribute it and/or
+#modify it under the terms of the GNU General Public License
+#as published by the Free Software Foundation; either version 2
+#of the License, or (at your option) any later version.
+#
+#This program is distributed in the hope that it will be useful,
+#but WITHOUT ANY WARRANTY; without even the implied warranty of
+#MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#GNU General Public License for more details.
+#
+#You should have received a copy of the GNU General Public License
+#along with this program; if not, write to the Free Software
+#Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+
 import gobject
-import gtk
 import os
-import sys
 
-from widgets.image import Image
+from gtk.gdk import pixbuf_new_from_file_at_scale
+from gtk.gdk import pixbuf_get_file_info
 
-class PlayerButton(gtk.EventBox):
-    def __init__(self,size,normal,hover=None,pressed=None):
-        super(PlayerButton,self).__init__()
-        self.set_visible_window(False)
+from common import c
 
-        self.size = size
-        self.normal = None
-        self.hover = None
-        self.pressed = None
-        self.current = None
+from widgets import GenericWidget
 
-        self._hovered = False
-
-        if normal and os.path.exists(normal):
-            self.normal = Image(size, normal)
-        else:
-            c.error('UI: player button error: normal not found >> ' + normal)
-            sys.exit(1)
-        self.current = self.normal
-
-        if hover and os.path.exists(hover):
-            self.hover = Image(size, hover)
-
-        if pressed and os.path.exists(pressed):
-            self.pressed = Image(size, pressed)
-
-        self.set_size_request(self.size.width, self.size.height)
-
-    def do_expose_event(self, event):
-        cr = self.window.cairo_create()
-        self.current.draw(cr)
-
-    def do_button_press_event(self, event):
-        if event.button == 1 and self.pressed:
-            self.current = self.pressed
-            self.queue_draw()
-        return True
-
-    def do_button_release_event(self, event):
-        if event.button == 1 and self.pressed:
-            self.current = self.normal
-            self.queue_draw()
-        return True
-
-    def do_enter_notify_event(self, event):
-        if self.hover:
-            self.current = self.hover
-            self._hovered = True
-            self.queue_draw()
-        return True
-
-    def do_leave_notify_event(self, event):
-        if self.hover:
-            self.current = self.normal
-            self._hovered = False
-            self.queue_draw()
-        return True
-
-    def resize(self, percent):
-        self.size.resize(percent)
-        self.set_size_request(self.size.width, self.size.height)
-        for e in (self.normal, self.hover, self.pressed):
-            if e: e.resize(percent, False)
-
-class PlayButton(PlayerButton):
-    def __init__(self, size, normal, hover=None,pressed=None,
-            pause=None, pause_hover=None, pause_pressed=None):
-        super(PlayButton,self).__init__(size, normal, hover, pressed)
-
-        self.imgs = [
-            self.normal,
-            self.hover,
-            self.pressed,
-            None,
-            None,
-            None
-        ]
-        if pause and os.path.exists(pause):
-            self.imgs[3] = Image(self.size, pause)
-
-        if pause_hover and os.path.exists(pause_hover):
-            self.imgs[4] = Image(self.size, pause_hover)
-
-        if pause_pressed and os.path.exists(pause_pressed):
-            self.imgs[5] = Image(self.size, pause_pressed)
-
-    def set_playing(self, state):
-        if self.imgs[3]:
-            if state:
-                self.normal, self.hover, self.pressed = self.imgs[3:]
-            else:
-                self.normal, self.hover, self.pressed = self.imgs[:3]
-            self.current = self.normal
-            self.queue_draw()
-
-    def resize(self, percent):
-        self.size.resize(percent)
-        self.set_size_request(self.size.width, self.size.height)
-        for e in self.imgs:
-            if e: e.resize(percent, False)
-
-
-gobject.type_register(PlayButton)
-gobject.type_register(PlayerButton)
-
-# ============================================================================ #
-
-class Button(gtk.EventBox):
+class Button(GenericWidget):
     __gsignals__ = {
-        'clicked' : (gobject.SIGNAL_RUN_LAST,
-                      gobject.TYPE_NONE, [])
+        'clicked' : (gobject.SIGNAL_RUN_LAST, gobject.TYPE_NONE, [])
     }
 
     _normal = None
@@ -124,30 +34,73 @@ class Button(gtk.EventBox):
     _pressed = None
     _current = None
 
+    _normal_path = None
+    _hover_path = None
+    _pressed_path = None
+
     _hovered = False
 
-    size = None
+    def __init__(self, size, normal, hover, pressed):
+        super(Button, self).__init__(size)
 
-    def __init__(self, size):
-        super(Button, self).__init__()
-        self.set_visible_window(False)
-        self.size = size
-        self.set_size_request(self.size.width, self.size.height)
+        # set paths
+        if normal and os.path.exists(normal):
+            self._normal_path = normal
+        elif normal:
+            c.error("Button: file not found: " + normal)
+        if hover and os.path.exists(hover):
+            self._hover_path = hover
+        elif hover:
+            c.error("Button: file not found: " + hover)
+        if pressed and os.path.exists(pressed):
+            self._pressed_path = pressed
+        elif pressed:
+            c.error("Button: file not found: " + pressed)
 
-    def set_normal(self, path):
-        self._normal = Image(self.size, path)
+        # set width and/or height if not defined
+        if not self._size.width or not self._size.height:
+            for path in (self._normal_path, self._hover_path, self._pressed_path):
+                if path:
+                    info, w, h = pixbuf_get_file_info(path)
+                    if not self._size.width:
+                        self._size.set_width(w)
+                    if not self._size.height:
+                        self._size.set_height(h)
+                    break
+
+        self._load()
+
+    def scale(self, percent):
+        self._size.scale(percent)
+        if self._reflect:
+            self._reflect.scale(percent)
+        self._load()
+
+    def _load(self):
+        if self._normal_path:
+            self._normal = pixbuf_new_from_file_at_scale(self._normal_path,
+                                                         self._size.width,
+                                                         self._size.height,
+                                                         False)
+        if self._hover_path:
+            self._hover = pixbuf_new_from_file_at_scale(self._hover_path,
+                                                        self._size.width,
+                                                        self._size.height,
+                                                        False)
+        if self._pressed_path:
+            self._pressed = pixbuf_new_from_file_at_scale(self._pressed_path,
+                                                          self._size.width,
+                                                          self._size.height,
+                                                          False)
         self._current = self._normal
+        self.set_size_request(self._size.width, self._size.height)
+        self.queue_draw()
 
-    def set_hover(self, path):
-        self._hover = Image(self.size, path)
-
-    def set_pressed(self, path):
-        self._pressed = Image(self.size, path)
-
-    def do_expose_event(self, event):
-        cr = self.window.cairo_create()
-        if self._current:
-            self._current.draw(cr)
+    def get_height(self):
+        if self._reflect:
+            return self._size.height + self._reflect.gap + self._reflect.height
+        else:
+            return self._size.height
 
     def do_button_press_event(self, event):
         if event.button == 1 and self._pressed:
@@ -160,7 +113,7 @@ class Button(gtk.EventBox):
             if self._pressed:
                 self._current = self._normal
                 self.queue_draw()
-            if event.x <= self.size.width and event.y <= self.size.height:
+            if event.x <= self._size.width and event.y <= self._size.height:
                 self.emit('clicked')
         return True
 
@@ -178,33 +131,97 @@ class Button(gtk.EventBox):
             self.queue_draw()
         return True
 
-    def resize(self, percent):
-        self.size.resize(percent)
-        self.set_size_request(self.size.width, self.size.height)
-        for i in (self._normal, self._hover, self._pressed):
-            if i: i.resize(percent, False)
+    def do_expose_event(self, event):
+        if self._current:
+            cr = event.window.cairo_create()
+            cr.rectangle(event.area.x, event.area.y,
+                         event.area.width, event.area.height)
+            cr.clip()
+            cr.translate(self._size.x, self._size.y)
+            cr.set_source_pixbuf(self._current, 0, 0)
+            cr.paint()
+
+            # draw reflection
+            if self._reflect:
+                cr.translate(0, 2 * self._size.height + self._reflect.gap)
+                cr.scale(1, -1)
+                linear = cairo.LinearGradient(0,self._size.height,
+                                              0,self._size.height-self._reflect.height)
+                linear.add_color_stop_rgba(0, 0, 0, 0, self._reflect.alpha)
+                linear.add_color_stop_rgba(1, 0, 0, 0, 0)
+                cr.set_source_pixbuf(self._current, 0, 0)
+                cr.mask(linear)
+
+        return True
+
+# ============================================================================ #
 
 gobject.type_register(Button)
 
-class MultiStateButton(Button):
-    def __init__(self, size):
-        super(MultiStateButton, self).__init__(size)
-        self._states = {}
+# ============================================================================ #
 
-    def add_state(self, state, normal=None, hover=None, pressed=None):
-        if normal:
-            normal = Image(self.size, normal)
-        if hover:
-            hover = Image(self.size, hover)
-        if pressed:
-            pressed = Image(self.size, pressed)
-        self._states[state] = (normal, hover, pressed)
-        if len(self._states) == 1:
-            self._normal, self._hover, self._pressed = normal, hover, pressed
-            self._current = normal
+class StateButton(Button):
+    def __init__(self, size):
+        self._state = None
+        self._states = {}
+        self._paths = {}
+        super(StateButton, self).__init__(size, None, None, None)
+
+    def add_state(self, state, normal, hover, pressed):
+        # set paths
+        if normal and not os.path.exists(normal):
+            c.error("StateButton: file not found: " + normal)
+            normal = None
+        if hover and not os.path.exists(hover):
+            c.error("StateButton: file not found: " + hover)
+            hover = None
+        if pressed and not os.path.exists(pressed):
+            c.error("StateButton: file not found: " + pressed)
+            pressed = None
+
+        if normal or hover or pressed:
+            self._paths[state] = (normal, hover, pressed)
+            if self._state is None:
+                self._state = state
+                # set width and/or height if not defined
+                if not self._size.width or not self._size.height:
+                    for path in self._paths[state]:
+                        if path:
+                            info, w, h = pixbuf_get_file_info(path)
+                            if not self._size.width:
+                                self._size.set_width(w)
+                            if not self._size.height:
+                                self._size.set_height(h)
+                            break
+
+    def _load(self):
+        for state, paths in self._paths.iteritems():
+            imgs = [None, None, None]
+            if paths[0]:
+                imgs[0] = pixbuf_new_from_file_at_scale(paths[0],
+                                                        self._size.width,
+                                                        self._size.height,
+                                                        False)
+            if paths[1]:
+                imgs[1] = pixbuf_new_from_file_at_scale(paths[1],
+                                                        self._size.width,
+                                                        self._size.height,
+                                                        False)
+            if paths[2]:
+                imgs[2] = pixbuf_new_from_file_at_scale(paths[2],
+                                                        self._size.width,
+                                                        self._size.height,
+                                                        False)
+            self._states[state] = imgs
+            if self._state == state:
+                self._normal, self._hover, self._pressed = imgs
+                self._current = self._normal
+        self.set_size_request(self._size.width, self._size.height)
+        self.queue_draw()
 
     def set_state(self, state):
         if state in self._states:
+            self._state = state
             self._normal, self._hover, self._pressed = self._states[state]
             if self._hovered and self._hover:
                 self._current = self._hover
@@ -212,4 +229,8 @@ class MultiStateButton(Button):
                 self._current = self._normal
             self.queue_draw()
 
-gobject.type_register(MultiStateButton)
+# ============================================================================ #
+
+gobject.type_register(StateButton)
+
+# ============================================================================ #

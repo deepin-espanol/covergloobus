@@ -23,7 +23,7 @@ from common import c
 from common import State
 from common import Track
 from common import TRACK, STATE
-from GenericPlayer import CliPlayer
+from players import CliPlayer
 
 class MOCPlayer(CliPlayer):
     __name__ = 'MOC'

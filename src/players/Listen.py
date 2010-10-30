@@ -20,7 +20,7 @@ from common import c
 from common import State
 from common import Track
 from common import TRACK, STATE
-from GenericPlayer import GenericPlayer
+from players import GenericPlayer
 
 class ListenPlayer(GenericPlayer):
     __name__ = 'Listen'
@@ -40,7 +40,7 @@ class ListenPlayer(GenericPlayer):
     _timeout_id = None
     _track = Track()
 
-    def connect(self):                        #Connect with dbus
+    def connect(self):
         session_bus = dbus.SessionBus()
         self.iface = session_bus.get_object(self.DBUS_NAME, self.DBUS_OBJECT)
         self._timeout_id = gobject.timeout_add(2000, self.check_new_song)
@@ -71,10 +71,6 @@ class ListenPlayer(GenericPlayer):
         return True
 
     def get_state(self):
-        """
-            Returns players actual state.
-            @return: string - playing, paused, stopped
-        """
         if self.iface.playing():
             return State.PLAYING
         else:

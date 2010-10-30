@@ -1,5 +1,3 @@
 #!/bin/bash
 
-COMM=python2
-type -P $COMM &>/dev/null || COMM=python
-$COMM @prefix@/share/covergloobus/covergloobus.py $1
+python @prefix@/share/covergloobus/covergloobus.py $1

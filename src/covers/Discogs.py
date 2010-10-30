@@ -18,7 +18,7 @@ import cStringIO, gzip, os, urllib2
 from xml.dom import minidom
 from common import c
 from common import _
-from common import GenericCover
+from covers import GenericCover
 
 class Discogs(GenericCover):
     __name__ = 'Discogs'

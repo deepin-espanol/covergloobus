@@ -1,6 +1,6 @@
 playersdir = $(prefix)/share/covergloobus/players
 
-players_PYTHON = \
+players_PYTHON = __init__.py \
 	Amarok2.py \
 	Audacious2.py \
 	Banshee.py \

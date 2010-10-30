@@ -7,7 +7,7 @@ from common import State
 from common import Track
 from common import COVER, STATE, TIME, TRACK
 from common import HOME_PATH
-from GenericPlayer import GenericPlayer
+from players import GenericPlayer
 
 class PithosPlayer(GenericPlayer):
     __name__ = 'Grooveshark'

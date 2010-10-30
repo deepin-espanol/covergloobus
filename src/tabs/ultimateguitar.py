@@ -19,7 +19,7 @@ import re
 import sys
 
 from common import c
-from common import GenericTab
+from tabs import GenericTab
 
 class ultimateguitar(GenericTab):
 

@@ -17,7 +17,7 @@
 
 from common import _
 from common import HOME_PATH
-from GenericPlayer import MPRISPlayer
+from players import MPRISPlayer
 
 class SongbirdPlayer(MPRISPlayer):
     """

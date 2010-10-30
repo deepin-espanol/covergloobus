@@ -1,9 +1,35 @@
+# Copyright (C) 2009-2010 Gloobus Developers
+#
+#This program is free software; you can redistribute it and/or
+#modify it under the terms of the GNU General Public License
+#as published by the Free Software Foundation; either version 2
+#of the License, or (at your option) any later version.
+#
+#This program is distributed in the hope that it will be useful,
+#but WITHOUT ANY WARRANTY; without even the implied warranty of
+#MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#GNU General Public License for more details.
+#
+#You should have received a copy of the GNU General Public License
+#along with this program; if not, write to the Free Software
+#Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+
 import cairo
 import gobject
 import gtk
 import pango
 
-class Text(gtk.EventBox):
+from pango import ALIGN_LEFT, ALIGN_CENTER, ALIGN_RIGHT
+
+from widgets import GenericWidget
+
+VALIGN_TOP, VALIGN_MIDDLE, VALIGN_BOTTOM = range(3)
+SCROLL_GAP = 40
+
+class Text(GenericWidget):
+    ELLIPSIZE_WORD = 1
+    ELLIPSIZE_CHAR = 2
+
     _scroll = False
     _ellipsize = False
 
@@ -11,70 +37,77 @@ class Text(gtk.EventBox):
 
     _offset_x = 0
 
-    def __init__(self, size, text=''):
-        super(Text,self).__init__()
-        self.set_visible_window(False)
+    _surface = None
 
-        self.surface = None
-        self.reflect = None
-        self.size = size
-        self.color = (1,1,1,1)
-        self.shadowcolor = None
-        self.maxchars = 0
-        self.wrap = False
-        self.align = pango.ALIGN_LEFT
-        self.valign = 'top'
-        self.layout = self.create_pango_layout(text)
-        self.set_font(pango.FontDescription('Liberation 12'))
-        self.layout.set_wrap(pango.WRAP_WORD_CHAR)
-        self.set_text(text)
+    _color = None
+    _shadow = None
 
-        self.set_size_request(self.size.width, self.size.height)
+    _shadow_x = 0
+    _shadow_y = 0
 
-    def set_width(self, width):
-        if width > 0:
-            self.layout.set_width(width*pango.SCALE)
+    _maxchars = 0
+    _wrap = False
 
-    def set_font(self,font):
-        self.layout.set_font_description(font)
-        self.font_size = font.get_size()
+    _align = ALIGN_LEFT
+    _valign = VALIGN_TOP
+
+    _layout = None
+
+    def __init__(self, size):
+        super(Text, self).__init__(size)
+        self._color = (1,1,1,1)
+        self._layout = self.create_pango_layout('')
+        self.set_font(pango.FontDescription('monospace 12'))
+        self._font_size = self._layout.get_font_description().get_size()
+        self._layout.set_wrap(pango.WRAP_WORD_CHAR)
+
+    def get_height(self):
+        if self._reflect:
+            return self._size.height + self._reflect.gap + self._reflect.height
+        else:
+            return self._size.height
+
+    def set_font(self, font):
+        self._layout.set_font_description(font)
+        self._font_size = font.get_size()
 
     def set_color(self, color):
-        self.color = color
+        self._color = color
 
-    def set_shadowcolor(self, color, x ,y):
-        self.shadowcolor = color
-        self.shadow_x = x
-        self.shadow_y = y
+    def set_shadowcolor(self, color, x, y):
+        self._shadowcolor = color
+        self._shadow_x = x
+        self._shadow_y = y
 
     def set_align(self, align):
         if align == 'left':
-            self.align = pango.ALIGN_LEFT
+            self._align = ALIGN_LEFT
         elif align == 'center':
-            self.align = pango.ALIGN_CENTER
+            self._align = ALIGN_CENTER
         elif align == 'right':
-            self.align = pango.ALIGN_RIGHT
-        self.layout.set_alignment(self.align)
+            self._align = ALIGN_RIGHT
+        self._layout.set_alignment(self._align)
 
     def set_valign(self, valign):
-        if valign in ['top', 'center', 'bottom']:
-            self.valign = valign
+        if valign == 'top':
+            self._valign = VALIGN_TOP
+        elif valign == 'middle':
+            self._valign = VALIGN_MIDDLE
+        elif valign == 'bottom':
+            self._valign = VALIGN_BOTTOM
 
     def set_maxchars(self, maxchars):
-        if maxchars >= 0:
-            self.maxchars = maxchars
+        if maxchars > 0:
+            self._maxchars = maxchars
 
     def set_wrap(self, wrap):
         if wrap:
-            self.wrap = True
-            self.layout.set_width(self.size.width)
+            self._wrap = True
+            if self._size.width:
+                self._layout.set_width(self._size.width)
         else:
-            self.wrap = False
-            self.layout.set_width(-1)
-
-    def set_reflection(self, reflect):
-        self.reflect = reflect
-        self.src_reflect = reflect
+            self._wrap = False
+            self._layout.set_width(-1)
 
     def set_ellipsize(self, ellipsize):
         self._ellipsize = ellipsize
@@ -83,122 +116,154 @@ class Text(gtk.EventBox):
         self._scroll = scroll
 
     def set_text(self, text):
-#        if self.maxchars:
-#            text = text.decode('utf-8')
-#            if len(text) > self.maxchars:
-#                text = text[:self.maxchars] + '...'
-#            text = text.encode('utf-8')
+        if self._maxchars:
+            text = text.decode('utf-8')
+            if len(text) > self._maxchars:
+                text = text[:self._maxchars-3] + '...'
+            text = text.encode('utf-8')
 
-        self.layout.set_text(text)
-        #ext = self.layout.get_pixel_extents()
-        #w = ext[1][0] + ext[1][2]
-        #h = ext[1][1] + ext[1][3]
-        w, h = self.layout.get_pixel_size()
-        if self._ellipsize and w > self.size.width:
-            self._ellipsize_text()
+        self._layout.set_text(text)
+        self._draw()
 
-        if self.wrap or self.align == pango.ALIGN_LEFT:
-            x = 0
+    def _draw(self):
+        w, h = self._layout.get_pixel_size()
+
+        if self._size.width:
+            width = self._size.width
         else:
-            if self.align == pango.ALIGN_CENTER:
-                x = (self.size.width - w)/2
-            else:
-                x = self.size.width - w
-        if self.valign == 'top':
-            y = 0
-        elif self.valign == 'center':
-            y = (self.size.height - h)/2
-        elif self.valign == 'bottom':
-            y = self.size.height - h
+            width = w
+        if self._size.height:
+            height = self._size.height
+        else:
+            height = h
 
-        if not self.size.src.height:
-            self.size.height = h
-            self.set_size_request(self.size.width, self.size.height)
-#        self.surface = cairo.ImageSurface(cairo.FORMAT_ARGB32,
-#            self.size.width, self.size.height)
-        if self.size.width > w:
-            w = self.size.width
-        if self.size.height > h:
-            h = self.size.height
-        self.surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
-        ctx = gtk.gdk.CairoContext(cairo.Context(self.surface))
-        if self.shadowcolor:
-            self.draw_text(ctx, self.shadowcolor,
-                x + self.shadow_x, y + self.shadow_y)
-        self.draw_text(ctx, self.color, x, y)
+        if self._reflect:
+            self.set_size_request(width, height + self._reflect.gap + self._reflect.height)
+        else:
+            self.set_size_request(width, height)
 
-        if self._scroll and not self.wrap and w > self.size.width:
-            self._scroll_id = gobject.timeout_add(50, self._scroll_text)
-            self._offset_x = 0
+        if w > width and not self._wrap:
+            if self._ellipsize:
+                self._ellipsize_text(width)
+                w, h = self._layout.get_pixel_size()
+            elif self._scroll and not self._scroll_id:
+                self._scroll_id = gobject.timeout_add(50, self._scroll_text)
+                self._offset_x = 0
         elif self._scroll_id:
             gobject.source_remove(self._scroll_id)
             self._scroll_id = 0
 
+        if self._wrap or self._align == ALIGN_LEFT or width <= w:
+            x = 0
+        elif self._align == pango.ALIGN_CENTER:
+            x = (width - w) / 2
+        elif self._align == pango.ALIGN_RIGHT:
+            x = width - w
+
+        if self._valign == VALIGN_TOP or height <= h:
+            y = 0
+        elif self._valign == VALIGN_MIDDLE:
+            y = (height - h) / 2
+        elif self._valign == VALIGN_BOTTOM:
+            y = height - h
+
+        if width > w:
+            w = width
+        if height > h:
+            h = height
+
+        self._surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
+        cr = gtk.gdk.CairoContext(cairo.Context(self._surface))
+        if self._shadow:
+            self._draw_text(cr, self._shadow, x+self._shadow_x, y+self._shadow_y)
+        self._draw_text(cr, self._color, x, y)
+
         self.queue_draw()
 
     def do_expose_event(self, event):
-        ctx = self.window.cairo_create()
-        ctx.rectangle(self.size.x, self.size.y,
-            self.size.width, self.size.height)
-        ctx.clip()
+        cr = self.window.cairo_create()
+        cr.rectangle(event.area.x, event.area.y,
+                     event.area.width, event.area.height)
+        cr.clip()
+        cr.translate(self._size.x, self._size.y)
         if self._scroll_id:
-            x = self.size.x + self._offset_x
-            while x < (self.size.x +  self.size.width):
-                ctx.set_source_surface(self.surface, x, self.size.y)
-                ctx.paint()
-                x += self.surface.get_width() + 40
+            width, height = self.get_size_request()
+            x = -self._offset_x
+            while x < width:
+                cr.set_source_surface(self._surface, x, 0)
+                cr.paint()
+                if self._reflect:
+                    self._draw_reflection(cr, x, 0)
+                x += self._surface.get_width() + SCROLL_GAP
         else:
-            ctx.set_source_surface(self.surface, self.size.x, self.size.y)
-            ctx.paint()
+            cr.set_source_surface(self._surface, 0, 0)
+            cr.paint()
+            if self._reflect:
+                self._draw_reflection(cr, 0, 0)
+        return True
 
-#    def draw(self, cr):
-#        cr.rectangle(self.size.x,self.size.y, self.size.width,self.size.height)
-#        cr.clip()
-#        cr.set_source_surface(self.surface, self.size.x, self.size.y)
-#        cr.paint()
+    def _draw_reflection(self, cr, x, y):
+        cr.save()
+        height = self._surface.get_height()
+        cr.translate(0, y + 2 * height + self._reflect.gap)
+        cr.scale(1, -1)
+        linear = cairo.LinearGradient(0, height, 0, height-self._reflect.height)
+        linear.add_color_stop_rgba(0, 0, 0, 0, self._reflect.alpha)
+        linear.add_color_stop_rgba(1, 0, 0, 0, 0)
+        cr.set_source_surface(self._surface, x, y)
+        cr.mask(linear)
+        cr.restore()
 
-    def draw_text(self, ctx, color, x, y):
+    def _draw_text(self, ctx, color, x, y):
         ctx.save()
         ctx.translate(x,y)
         ctx.set_source_rgba(color[0], color[1], color[2], color[3])
-        ctx.show_layout(self.layout)
+        ctx.show_layout(self._layout)
         ctx.restore()
 
-    def resize(self, percent):
-        self.size.resize(percent)
-        font = self.layout.get_font_description()
-        font.set_size( int( self.font_size / 100 * percent ) )
-        self.layout.set_font_description(font)
-        if self.wrap:
-            self.layout.set_width(self.size.width * pango.SCALE)
-        self.set_text(self.layout.get_text())
-        self.set_size_request(self.size.width, self.size.height)
+    def scale(self, percent):
+        self._size.scale(percent)
+
+        font = self._layout.get_font_description()
+        font.set_size( int( self._font_size / 100 * percent ) )
+        self._layout.set_font_description(font)
+
+        if self._wrap and self._size.width:
+            self._layout.set_width(self._size.width * pango.SCALE)
+        self._draw()
 
     def _scroll_text(self):
-        self._offset_x -= 1
-        if self._offset_x >= self.surface.get_width():
-            self._offset_x += self.surface.get_width()
+        self._offset_x += 1
+        if self._offset_x >= self._surface.get_width():
+            self._offset_x -= self._surface.get_width() + SCROLL_GAP
         self.queue_draw()
         return True
 
-    def _ellipsize_text(self):
-        text = self.layout.get_text()
+    def _ellipsize_text(self, width):
+        text = self._layout.get_text()
         pos = len(text)
-        pos = text.rfind(' ',0, pos)
+        if self._ellipsize == Text.ELLIPSIZE_WORD:
+            pos = text.rfind(' ', 0, pos)
+        else:
+            pos -= 1
         while pos > 0:
             tmp = text[0:pos] + '...'
-            self.layout.set_text(tmp)
-            w, h = self.layout.get_pixel_size()
-            if w < self.size.width:
+            self._layout.set_text(tmp)
+            w, h = self._layout.get_pixel_size()
+            if w < width:
                 pos = -1
-            else:
+            elif self._ellipsize == Text.ELLIPSIZE_WORD:
                 pos = text.rfind(' ',0, pos)
+            else:
+                pos -= 1
+
+    def do_destroy(self):
+        if self._scroll_id:
+            gobject.source_remove(self._scroll_id)
 
 class Timer(Text):
     def set_time(self, time):
         self.set_text('%02d:%02d' % (time/60, time%60))
-
-
 
 gobject.type_register(Text)
 gobject.type_register(Timer)

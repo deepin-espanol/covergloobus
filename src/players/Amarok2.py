@@ -16,7 +16,7 @@
 
 
 from common import _
-from GenericPlayer import MPRISPlayer
+from players import MPRISPlayer
 
 class Amarok2Player(MPRISPlayer):
     """

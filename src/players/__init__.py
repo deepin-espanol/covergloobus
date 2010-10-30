@@ -16,10 +16,8 @@
 
 import dbus
 import gobject
-import gtk
 import os
 import urllib
-import re
 
 import common
 
@@ -28,13 +26,24 @@ from common import c
 from common import State
 from common import Track
 from common import COVER, STATE, TIME, TRACK
+from common import ABS_PATH
+
+def get_players():
+    files = os.listdir(os.path.join(ABS_PATH, 'players'))
+    players = [f[:-3] for f in files if f.endswith('.py') and f != '__init__.py']
+    players.sort(key=str.lower)
+    return players
+
+def get_info(name):
+    return __import__('players.' + name, fromlist=['players']).__dict__[name + 'Player'].__desc__
+
+# ============================================================================ #
 
 class GenericPlayer(object):
-    """
-    This class has the basic functions for the player,
-    There are some of them that must be implemented for each SpecificPlayer,
-    Please, take a look at BansheePlayer.py for an example.
-    All Players must extend this class.
+    """ This class has the basic functions for the player,
+        There are some of them that must be implemented for each SpecificPlayer,
+        Please, take a look at BansheePlayer.py for an example.
+        All Players must extend this class.
     """
 
     __name__    = 'GenericPlayer'
@@ -347,7 +356,7 @@ class MPRISPlayer(GenericPlayer):
         """
         self.cg.update(TRACK, self.get_track(message))
 
-#============================= CLI PLAYER =====================================#
+# ============================ COMMAND LINE PLAYER =========================== #
 
 class CliPlayer(GenericPlayer):
     COMMAND = None

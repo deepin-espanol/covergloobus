@@ -25,9 +25,14 @@ import re
 
 import common
 
-from common import c
 from common import _
-from common import GenericCover
+from common import c
+from common import name_hash
+from covers import GenericCover
+
+COVERS_PATH = common.CACHE_PATH + "covers/"
+if not os.path.exists(COVERS_PATH):
+    os.mkdir(COVERS_PATH)
 
 class CoverSearch:
     """
@@ -46,9 +51,7 @@ class CoverSearch:
     def __init__(self, cg):
         self.engines = {}
         self.downloading = []
-        self.COVERS_PATH = common.CACHE_PATH + "covers/"
-        if not os.path.exists(self.COVERS_PATH):
-            os.mkdir(self.COVERS_PATH)
+
 
         self._load_engines()
         self.cg = cg
@@ -131,9 +134,9 @@ class CoverSearch:
         return None
 
     def cache_search(self, album, artist):
-        prefix = artist.lower()+"-"+album.lower()
-        prefix = prefix.replace(" ", "_")
-        for path in glob.glob( os.path.join(self.COVERS_PATH, prefix+'.*') ):
+        filename = artist.lower() + "-" + album.lower()
+        filename = filename.replace(" ", "_")
+        for path in glob.glob( os.path.join(COVERS_PATH, filename+'.*') ):
             c.debug("Cover found in cache: " + path)
             return path
         return None
@@ -141,7 +144,7 @@ class CoverSearch:
     def set_cover(self, artist, album , temp_path, ext):
         if temp_path:
             path = artist.lower()+"-"+album.lower() + '.' + ext
-            path = self.COVERS_PATH + path.replace(" ", "_")
+            path = COVERS_PATH + path.replace(" ", "_")
             shutil.move(temp_path, path)
             self.cg.update_cover(artist, album, path)
         else:

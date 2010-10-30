@@ -27,10 +27,11 @@ import threading
 
 import common
 
-from common import c
 from common import _
-from common import GenericLyric
-from common import GenericTab
+from common import c
+from common import name_hash
+from lyrics import GenericLyric
+from tabs import GenericTab
 from widgets.window import LyricWindow
 
 gobject.threads_init()
@@ -269,7 +270,7 @@ class LyricLoader(threading.Thread):
         if self.cache:
             c.debug('LYRIC: checking cache')
             PATH = common.CACHE_PATH + self.target + '/'
-            filename = self.prepare(self.track.artist, True) + ' - ' + self.prepare(self.track.title)
+            filename = name_hash(self.track.artist, True) + ' - ' + name_hash(self.track.title)
             if os.path.exists(PATH+filename):
                 f = open(PATH+filename, 'r')
                 source = f.readline()
@@ -291,33 +292,15 @@ class LyricLoader(threading.Thread):
             PATH = common.CACHE_PATH + self.target + '/'
             if not os.path.exists(PATH):
                 os.mkdir(PATH)
-            filename = self.prepare(self.track.artist, True) + ' - ' + self.prepare(self.track.title)
+            filename = name_hash(self.track.artist, True) + ' - ' + name_hash(self.track.title)
             f = open(PATH+filename, 'w')
             data = source + '\n' + url + '\n' + data
             f.write(data)
             f.close()
             self._cached = True
 
-    def prepare(self, str, artist=False):
-        """
-            Prepares song title and artist name for cache file name.
-
-            @param str: string - title or artist
-            @param artist: boolean - True if str is artist name
-            @return: string - prepared artist or title name
-        """
-        s = str.decode('utf-8')
-        s = s.lower()
-        if artist:
-            s = re.sub('^the\s*', '', s)
-        s = re.sub('[\[\(]\s*(live|bonus|feat|ft).*?[\]\)]', '', s)
-        s = s.encode('utf-8')
-        s = s.translate(string.maketrans('',''), string.punctuation + ' -')
-        return s
-
     def stop(self):
-        """
-            Stops the thread
+        """ Stops the thread
         """
         self.load_lock.acquire()
         if self.load:

@@ -1,3 +1,19 @@
+# Copyright (C) 2009-2010 Gloobus Developers
+#
+#This program is free software; you can redistribute it and/or
+#modify it under the terms of the GNU General Public License
+#as published by the Free Software Foundation; either version 2
+#of the License, or (at your option) any later version.
+#
+#This program is distributed in the hope that it will be useful,
+#but WITHOUT ANY WARRANTY; without even the implied warranty of
+#MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#GNU General Public License for more details.
+#
+#You should have received a copy of the GNU General Public License
+#along with this program; if not, write to the Free Software
+#Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+
 import gtk
 import os
 import shutil
@@ -6,15 +22,33 @@ from xdg.BaseDirectory import xdg_config_home
 
 import common
 import config
+import covers
+import lyrics
+import players
+import tabs
 
 from common import _
 from common import c
+
+ELLIPSIZE_VALS = ('cut', 'ellipsize-word', 'ellipsize-char', 'scroll', 'theme')
+ELLIPSIZE_OPTIONS = (_('Cut'),
+                     _('Ellipsize by word'),
+                     _('Ellipsize by character'),
+                     _('Scroll'),
+                     _('Defined by theme'))
 
 class Configuration(gtk.Window):
 
     __instance = None
 
-    config_names = ['General', 'Window', 'Theme', 'Lyrics', 'MPD']
+    config_names = ['general', 'interface', 'theme', 'lyrics', 'mpd']
+    config_tags = {
+        'general' :_('General'),
+        'interface' : _('Interface'),
+        'theme' : _('Theme'),
+        'lyrics' : _('Lyrics'),
+        'mpd' : 'MPD'
+    }
 
     @staticmethod
     def run(cg):
@@ -70,7 +104,7 @@ class Configuration(gtk.Window):
         for name in self.config_names:
             method = getattr(self, 'make_'+name)
             page = method()
-            label = gtk.Label(_(name))
+            label = gtk.Label(self.config_tags[name])
             valign = gtk.Alignment(0, 0, 1, 1)
             valign.add(page)
             valign.set_border_width(10)
@@ -100,7 +134,7 @@ class Configuration(gtk.Window):
         #self.container.add(halign)
         self.container.pack_end(halign,False)
 
-    def make_General(self):
+    def make_general(self):
         box = gtk.VBox()
 
         LABEL_WIDTH = 140
@@ -170,13 +204,13 @@ class Configuration(gtk.Window):
         label_covers.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
         self.entry_covers = gtk.combo_box_new_text()
         #self.entry_covers.set_has_tooltip(True)
-        covers = sorted([k.__name__ for k in common.GenericCover.load()])
+        cvs = sorted([k.__name__ for k in covers.GenericCover.load()])
         current = self.config.get("Covers","search_engine")
-        for i in range(len(covers)):
-            self.entry_covers.append_text(covers[i])
-            if covers[i] == current:
+        for i in range(len(cvs)):
+            self.entry_covers.append_text(cvs[i])
+            if cvs[i] == current:
                 self.entry_covers.set_active(i)
-                c.debug("Active covers search:" + covers[i])
+                c.debug("Active covers search:" + cvs[i])
         box_covers.pack_start(label_covers,False)
         box_covers.pack_start(self.entry_covers)
         box.pack_start(box_covers,False)
@@ -192,26 +226,24 @@ class Configuration(gtk.Window):
         label_player.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
         self.entry_player = gtk.combo_box_new_text()
         self.entry_player.set_has_tooltip(True)
-        players = common.get_players()
+        pls = players.get_players()
         current = self.config.get("General","player")
-        for i in range(len(players)):
-            self.entry_player.append_text(players[i])
-            if players[i] == current:
+        for i in range(len(pls)):
+            self.entry_player.append_text(pls[i])
+            if pls[i] == current:
                 self.entry_player.set_active(i)
-                c.debug("Active:" + players[i])
+                c.debug("Active:" + pls[i])
         self.entry_player.connect("changed", self.player_entry_changed)
         box_player.pack_start(label_player,False)
         box_player.pack_start(self.entry_player)
         box.pack_start(box_player,False)
 
-        #exec "from "+ current + " import *"
-        #exec "p_info = " + current + "Player.__desc__"
-        p_info = __import__(current).__dict__[current + 'Player'].__desc__
+        p_info = players.get_info(current)
         self.entry_player.set_tooltip_text(p_info)
 
         return box
 
-    def make_Window(self):
+    def make_interface(self):
         #table = gtk.Table(10, 2, True)
         #table.set_col_spacings(10)
         window_box = gtk.VBox()
@@ -259,15 +291,34 @@ class Configuration(gtk.Window):
         self.check_background.set_active(self.config.getint("Window", "show_background"))
         window_box.pack_start(self.check_background, False)
 
-        #============== BACKGROUND OPACITY ============== #
+#        #============== BACKGROUND OPACITY ============== #
+#        box = gtk.HBox()
+#        label = gtk.Label(_("Background opacity:"))
+#        label.set_alignment(0,0.5)
+#        label.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
+#        adjustment = gtk.Adjustment(self.config.getfloat("Window","background_opacity"), 0.1, 1, 0.1, 0.1)
+#        self.spin_opacity = gtk.SpinButton(adjustment, 0.1, 1)
+#        box.pack_start(label, False)
+#        box.pack_start(self.spin_opacity)
+#        window_box.pack_start(box, False)
+
+        #============== BACKGROUND COLOR ============== #
         box = gtk.HBox()
-        label = gtk.Label(_("Background opacity:"))
+        label = gtk.Label(_("Background color:"))
         label.set_alignment(0,0.5)
         label.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
-        adjustment = gtk.Adjustment(self.config.getfloat("Window","background_opacity"), 0.1, 1, 0.1, 0.1)
-        self.spin_opacity = gtk.SpinButton(adjustment, 0.1, 1)
+        self.color = gtk.ColorButton()
+        try:
+            color = gtk.gdk.color_parse(self.config.get("Window","background_color"))
+            self.color.set_color(color)
+            alpha = self.config.getfloat("Window","background_opacity") * 65535.0
+            self.color.set_alpha(int(alpha))
+        except:
+            pass
+        self.color.set_use_alpha(True)
+
         box.pack_start(label, False)
-        box.pack_start(self.spin_opacity)
+        box.pack_start(self.color)
         window_box.pack_start(box, False)
 
         #============== WINDOW RESIZE ============== #
@@ -291,11 +342,9 @@ class Configuration(gtk.Window):
         self.entry_long_text = gtk.combo_box_new_text()
         #self.entry_long_text.set_has_tooltip(True)
         current = self.config.get('Window', 'long_text')
-        vals = ('cut', 'ellipsize', 'scroll')
-        text = (_('Cut'), _('Ellipsize'), _('Scroll'))
-        for i in range(3):
-            self.entry_long_text.append_text(text[i])
-            if current == vals[i]:
+        for i in range(len(ELLIPSIZE_VALS)):
+            self.entry_long_text.append_text(ELLIPSIZE_OPTIONS[i])
+            if current == ELLIPSIZE_VALS[i]:
                 self.entry_long_text.set_active(i)
         box.pack_start(label, False)
         box.pack_start(self.entry_long_text)
@@ -303,7 +352,7 @@ class Configuration(gtk.Window):
 
         return window_box
 
-    def make_Theme(self):
+    def make_theme(self):
         theme_box = gtk.VBox()
 
         LABEL_WIDTH = 140
@@ -335,7 +384,7 @@ class Configuration(gtk.Window):
 
         return theme_box
 
-    def make_Lyrics(self):
+    def make_lyrics(self):
         lyrics_box = gtk.VBox()
 
         LABEL_WIDTH = 140
@@ -348,7 +397,7 @@ class Configuration(gtk.Window):
         label.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
         self.entry_lyrics = gtk.combo_box_new_text()
         self.entry_lyrics.set_size_request(200,30)
-        engines = sorted([k.__name__ for k in common.GenericLyric.load()])
+        engines = sorted([k.__name__ for k in lyrics.GenericLyric.load()])
         current = self.config.get("Lyrics","lyrics_source")
         for i in range(len(engines)):
             self.entry_lyrics.append_text(engines[i])
@@ -366,7 +415,7 @@ class Configuration(gtk.Window):
         label.set_size_request(LABEL_WIDTH,LABEL_HEIGHT)
         self.entry_tabs = gtk.combo_box_new_text()
         self.entry_tabs.set_size_request(200,30)
-        engines = sorted([k.__name__ for k in common.GenericTab.load()])
+        engines = sorted([k.__name__ for k in tabs.GenericTab.load()])
         current = self.config.get("Lyrics","tabs_source")
         for i in range(len(engines)):
             self.entry_tabs.append_text(engines[i])
@@ -416,9 +465,21 @@ class Configuration(gtk.Window):
         self.check_lyrics_cache.set_active(self.config.getboolean("Lyrics","cache"))
         lyrics_box.pack_start(self.check_lyrics_cache,False)
 
+        #=================== LYRICS FLY KEY ================== #
+#        box = gtk.HBox()
+#        label = gtk.Label(_("LyricsFly.com API key:"))
+#        label.set_alignment(0,0.5)
+#        label.set_size_request(LABEL_WIDTH, LABEL_HEIGHT)
+#        self.entry_lyricsfly_key = gtk.Entry()
+#        #self.entry_lyricsfly_key.set_has_tooltip(True)
+#        self.entry_lyricsfly_key.set_text(self.config.get("Lyrics","lyricsfly_key"))
+#        box.pack_start(label, False)
+#        box.pack_start(self.entry_lyricsfly_key)
+#        lyrics_box.pack_start(box, False)
+
         return lyrics_box
 
-    def make_MPD(self):
+    def make_mpd(self):
         mpd_box = gtk.VBox()
 
         LABEL_WIDTH = 140
@@ -493,11 +554,9 @@ class Configuration(gtk.Window):
         self.image.set_from_pixbuf(pic)
 
     def player_entry_changed(self, widget):
-        p_name = widget.get_active_text()
-        #exec "from "+ p_name + " import *"
-        #exec "p_info = " + p_name + "Player.__desc__"
-        p_info = __import__(p_name).__dict__[p_name + 'Player'].__desc__
-        self.entry_player.set_tooltip_text(p_info)
+        name = widget.get_active_text()
+        info = players.get_info(name)
+        self.entry_player.set_tooltip_text(info)
 
     def save_config(self,button):
         c.info(_('Saving new configuration'))
@@ -547,6 +606,7 @@ class Configuration(gtk.Window):
         self.config.set('Lyrics', 'widget', str(int(self.check_lyrics_widget.get_active())))
         self.config.set('Lyrics', 'refresh', str(int(self.check_lyrics_refresh.get_active())))
         self.config.set('Lyrics', 'cache', str(int(self.check_lyrics_cache.get_active())))
+        #self.config.set('Lyrics', 'lyricsfly_key', self.entry_lyricsfly_key.get_text())
 
         # Window
         self.config.set('Window', 'theme', self.themes[self.entry_theme.get_active()].path)
@@ -556,12 +616,13 @@ class Configuration(gtk.Window):
         self.config.set('Window', 'stick', str(int(self.check_stick.get_active())))
         self.config.set('Window', 'resize', str(int(self.spin_resize.get_value())))
         self.config.set('Window', 'show_background', str(int(self.check_background.get_active())))
-        self.config.set('Window', 'background_opacity', str(self.spin_opacity.get_value()))
+        #self.config.set('Window', 'background_opacity', str(self.spin_opacity.get_value()))
+        self.config.set('Window', 'background_opacity', str(self.color.get_alpha()/65535.0))
+        self.config.set('Window', 'background_color', str(self.color.get_color()))
 
-        vals = ('cut', 'ellipsize', 'scroll')
-        self.config.set('Window', 'long_text', vals[self.entry_long_text.get_active()])
+        self.config.set('Window', 'long_text', ELLIPSIZE_VALS[self.entry_long_text.get_active()])
 
-        common.config_save(self.config)
+        self.config.save()
 
         self.set_autostart(self.check_autostart.get_active())
 

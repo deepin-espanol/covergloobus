@@ -15,7 +15,7 @@
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 from common import _
-from GenericPlayer import MPRISPlayer
+from players import MPRISPlayer
 
 class TotemPlayer(MPRISPlayer):
     """

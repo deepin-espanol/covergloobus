@@ -23,7 +23,7 @@ from common import c
 from common import State
 from common import Track
 from common import TRACK, STATE
-from GenericPlayer import GenericPlayer
+from players import GenericPlayer
 
 class Exaile3Player(GenericPlayer):
     """

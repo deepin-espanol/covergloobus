@@ -1,4 +1,4 @@
-SUBDIRS = themes images
+SUBDIRS = themes images icons
 
 desktopdir = $(datadir)/applications
 desktop_DATA = covergloobus.desktop

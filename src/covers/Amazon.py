@@ -17,7 +17,7 @@
 import os, re, urllib2
 from common import c
 from common import _
-from common import GenericCover
+from covers import GenericCover
 
 class Amazon(GenericCover):
     __name__ = 'Amazon'

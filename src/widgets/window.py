@@ -48,7 +48,8 @@ class GloobusWindow(gtk.Window):
         self.set_app_paintable(True)
         self.set_colormap( self.get_screen().get_rgba_colormap())
         self.set_border_width(0)
-        self.set_icon_from_file(common.ICON_PATH)
+        #self.set_icon_from_file(common.ICON_PATH)
+        self.set_icon_name('covergloobus')
         self._init_buttons()
 
         self.set_size_request(50, 50)

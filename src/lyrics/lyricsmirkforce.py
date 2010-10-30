@@ -14,48 +14,31 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import urllib
-import urllib2
-import re
-import string
+from urllib2 import quote
+from urllib2 import urlopen
 
 from common import c
-from common import GenericLyric
+from common import name_hash
+from lyrics import GenericLyric
 
 class lyricsmirkforce(GenericLyric):
     __name__ = 'lyrics.mirkforce'
     __version__ = '0.1.1'
     __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
-    __desc__ = 'API to load lyrics.mirkforce.net lyrics'
+    __desc__ = 'Download lyrics from lyrics.mirkforce.net'
 
-    URL = ""
+    url = ""
 
     def get_data( self , artist, song ):
-        artist_name = self.prepare(artist, True)
-        song_name = self.prepare(song)
+        artist = quote(name_hash(artist, True))
+        song = quote(name_hash(song))
 
-        self.URL = "http://lyrics.mirkforce.net/" + artist_name + "/" + song_name + ".txt"
-        c.debug('lyrics.mirkforce URL: ' + self.URL)
+        self.url = "http://lyrics.mirkforce.net/" + artist + "/" + song + ".txt"
+        c.debug('lyrics.mirkforce URL: ' + self.url)
         try:
-            web = urllib2.urlopen(self.URL)
-            return web.read()
+            return urlopen(self.url).read()
         except:
             return None
 
-
-    #====================== PREPARE ================================#
-    def prepare(self, str, artist=False):
-        s = str.decode('utf-8')
-        s = s.lower()
-        if artist:
-            s = re.sub('^[Tt][Hh][Ee]\s*', '', s)
-        s = re.sub('[\[\(]\s*(live|bonus|feat|ft).*?[\]\)]', '', s)
-        s = s.encode('utf-8')
-        s = s.translate(string.maketrans('',''), string.punctuation + ' -')
-        s = urllib.quote(s)
-        return s
-
-
-    #==================== GET WEBPAGE ============================= #
     def get_webpage(self):
-        return self.URL
+        return self.url

@@ -14,58 +14,53 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import urllib
-import urllib2
 import re
-import string
+
+from urllib2 import quote
+from urllib2 import urlopen
+
+#import string
 
 from common import c
-from common import GenericLyric
+from lyrics import GenericLyric
 
-class lyricsplugin(GenericLyric):
+# site not working anymore,
+# if starts working uncomment next line and comment one after it
+#class lyricsplugin(GenericLyric):
+class lyricsplugin():
     __name__ = 'lyricsplugin.com'
     __version__ = '0.1'
     __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
-    __desc__ = 'API to load lyrics.mirkforce.net lyrics'
+    __desc__ = 'API to load lyricsplugin.com lyrics'
 
-    URL = ""
+    url = ""
 
-    def get_data( self , artist, song ):
-        artist_name = self.prepare(artist,True)
-        song_name = self.prepare(song)
+    def get_data( self , artist, song):
+        artist = self.prepare(artist, True)
+        song = self.prepare(song)
 
-        self.URL = "http://www.lyricsplugin.com/wmplayer03/plugin/?artist=" + artist_name + "&title=" + song_name
-        c.debug('lyricsplugin URL: ' + self.URL)
+        self.url = "http://www.lyricsplugin.com/wmplayer03/plugin/?artist="+artist+"&title="+song
+        c.debug('lyricsplugin URL: ' + self.url)
         try:
-            web = urllib2.urlopen(self.URL)
-            content = web.read()
+            content = urlopen(self.url).read()
             regexp = re.compile ('<div.+?id="lyrics".*?>(.*?)</div>',re.DOTALL)
             m = regexp.search(content)
             if m:
                 lyric =  m.group(1)
                 regexp = re.compile ('\s*?<br\s*?/>\s*',re.DOTALL)
-                lyric = regexp.sub('\n', lyric)
-                lyric = lyric.strip()
-                #if re.match('^\s*$',lyric, re.DOTALL):
-                if not lyric:
-                    return None
-                return lyric
+                lyric = regexp.sub('\n', lyric).strip()
+                if lyric:
+                    return lyric
         except:
             pass
         return None
 
-
-
-    #====================== PREPARE ================================#
-    def prepare(self, str, artist=False):
-        s = str.decode('utf-8')
+    def prepare(self, s, artist=False):
+        s = s.decode('utf-8')
         if not artist:
             s = re.sub('[\[\(]\s*(live|bonus|feat|ft).*?[\]\)]', '', s)
-        s = s.encode('utf-8')
-        s = urllib.quote(s)
+        s = quote(s.encode('utf-8'))
         return s
 
-
-    #==================== GET WEBPAGE ============================= #
     def get_webpage(self):
-        return self.URL
+        return self.url

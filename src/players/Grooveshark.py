@@ -7,7 +7,7 @@ from common import State
 from common import Track
 from common import COVER, STATE, TIME, TRACK
 from common import HOME_PATH
-from GenericPlayer import GenericPlayer
+from players import GenericPlayer
 
 GF = 'GroovesharkDesktop.7F9BF17D6D9CB2159C78A6A6AB076EA0B1E0497C.1'
 STATE_PATH = '%s/Documents/Grooveshark/currentSong.txt' % HOME_PATH

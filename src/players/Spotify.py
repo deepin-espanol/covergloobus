@@ -16,8 +16,9 @@ from common import c
 from common import State
 from common import Track
 from common import TRACK
+from common import wikilyrics_get_album
 
-from GenericPlayer import GenericPlayer
+from players import GenericPlayer
 
 
 try:
@@ -150,7 +151,8 @@ class SpotifyPlayer(GenericPlayer):
         try:
             if self.song != self.get_song()["title"]:
                 self.song = self.get_song()["title"]
-                self.album = WEBServices.wikiLyrics_get_album(self.get_song()["artist"] ,self.get_song()["title"])
+                self.album = wikilyrics_get_album(self.get_song()["artist"],
+                                                  self.get_song()["title"])
                 return self.album
             else:
                 return self.album

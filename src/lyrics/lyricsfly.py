@@ -13,14 +13,32 @@
 #You should have received a copy of the GNU General Public License
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+import os
 
-import urllib
-import urllib2
-import re
+from datetime import datetime
+
+from random import randint
+
+from urllib2 import Request
+from urllib2 import quote
+from urllib2 import urlopen
+
 from xml.dom import minidom
 
 from common import c
-from common import GenericLyric
+from common import config
+from common import CACHE_PATH
+from lyrics import GenericLyric
+
+#AGENTS = (
+#    'Opera/9.80 (X11; Linux x86_64; U; en) Presto/2.5.27 Version/10.60',
+#    'Mozilla/5.0 (X11; U; Linux x86_64; en-US; rv:1.9.2.11) Gecko/20101019 Firefox/3.6.11',
+#    'Mozilla/5.0 (X11; U; Linux x86_64; en-US) AppleWebKit/534.3 (KHTML, like Gecko) Chrome/6.0.472.62 Safari/534.3'
+#)
+
+#AGENT = 'Mozilla/5.0 (X11; U; Linux x86_64; en-US; rv:1.9.2.11) Gecko/20101019 Firefox/3.6.11'
+
+#KEY_PATH = CACHE_PATH + 'lyricsfly.key'
 
 class lyricsfly(GenericLyric):
     __name__ = 'lyricsfly'
@@ -28,30 +46,61 @@ class lyricsfly(GenericLyric):
     __author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Jordi Hernandez <guitarboy000@gmail.com>'
     __desc__ = 'API to load LyricsFly.com lyrics'
 
-    URL = ""
-    key = '1c0736f65ac693cbd-temporary.API.access'
-    #we need a pemanent api key
+    url = ""
+#    key = '0f7357b9eb18e9577-temporary.API.access'
+#    key = None
 
-    def get_data(self,artist,song):
-        artist_name = artist.replace(" ","_")
-        artist_name = artist_name.replace("\'","")
-        artist_name = urllib.quote(artist_name.encode('utf-8'))
-        song_name = song.replace(" ","_")
-        song_name = song_name.replace("\'","")
-        song_name = urllib.quote(song_name.encode('utf-8'))
+#    def __init__(self):
+#        if os.path.exists(KEY_PATH):
+#            c.debug('opening key')
+#            with open(KEY_PATH) as f:
+#                year, week, day, key = f.read().split('|')
+#                nyear, nweek, nday = datetime.now().isocalendar()
+#                if int(year) > nyear or int(week) > nweek or int(day) > nday:
+#                    self._get_key()
+#                else:
+#                    self.key = key
+#        if not self.key:
+#            c.debug('downloading key')
+#            self._get_key()
 
-        self.URL = "http://lyricsfly.com/api/api.php?i="+self.key+"&a="+artist_name+"&t="+song_name
-        c.debug('LyricsFly URL: ' + self.URL)
-        web = urllib2.urlopen(self.URL)
+#    def _get_key(self):
+#        req = Request('http://lyricsfly.com/api/key.php?id_key')
+#        req.add_header('User-agent', AGENT)
+#        req.add_header('Referer', 'http://lyricsfly.com/')
+#        try:
+#            self.key = urlopen(req).read()
+#            c.debug('lyricsfly.com key: ' + self.key)
+#            with open(KEY_PATH, 'w+') as f:
+#                year, week, day = datetime.now().isocalendar()
+#                f.write(str(year) +'|'+ str(week) +'|'+ str(day) +'|'+ self.key)
+#        except Exception as e:
+#            c.debug("Error downloading key: " + str(e))
+
+    def get_data(self, artist, song):
+#        if not self.key:
+#            return None
+        key = config.get('Lyrics', 'lyricsfly_key')
+
+        artist = quote(artist.encode('utf-8'))
+        song = quote(song.encode('utf-8'))
+
+        self.url = "http://api.lyricsfly.com/api/api.php?i="+key+"&a="+artist+"&t="+song
+        c.debug('LyricsFly URL: ' + self.url)
+
         try:
-            xml = minidom.parseString(web.read())
-            lyric = xml.getElementsByTagName("tx")[0].childNodes[0].nodeValue.replace("[br]","")
+#            req = Request(self.url)
+#            req.add_header('User-agent', AGENT)
+#            req.add_header('Referer', 'http://lyricsfly.com/')
+#            content = urlopen(req).read()
+            content = urlopen(self.url).read()
+            xml = minidom.parseString(content)
+            lyric = xml.getElementsByTagName("tx")[0].childNodes[0].nodeValue
+            lyric = lyric.replace('\n', '').replace('[br]', '\n')
+            return lyric
         except:
-            lyric = None
+            pass
+        return None
 
-        #print lyric
-        return lyric
-
-    #==================== GET WEBPAGE ============================= #
     def get_webpage(self):
-        return 'http://lyricsfly.com/'
+        self.url

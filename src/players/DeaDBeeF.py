@@ -24,7 +24,7 @@ from common import c
 from common import State
 from common import Track
 from common import COVER, STATE, TIME, TRACK
-from GenericPlayer import CliPlayer
+from players import CliPlayer
 
 class DeaDBeeFPlayer(CliPlayer):
     __name__ = 'DeaDBeeF'

@@ -42,17 +42,15 @@ import docky
 import ui
 import WEBServices
 
-from common import c
 from common import _
+from common import c
+from common import config
 from common import Observer
 from common import State
 from common import Track
 from common import COVER, STATE, TIME, TRACK
 from coversearch import CoverSearch
 from lyricsearch import LyricSearch
-from widgets.about import AboutGloobus
-from widgets.configuration import Configuration
-from widgets.window import CoverWindow
 
 if gtk.pygtk_version < (2,10,0):
     c.error("PyGtk 2.10.0 or later required")
@@ -91,7 +89,8 @@ class CoverGloobus(object):
             return -1
         self.init_dbus()
 
-        self.config = common.config_load()
+        #self.config = common.config_load()
+        self.config = config
 
         gobject.idle_add(self.init)
 
@@ -100,7 +99,7 @@ class CoverGloobus(object):
     def init(self):
         self.k_ctrl = False
         #self.cover = None
-        self._hide = self.config.getboolean("General", "hide_if_inactive")
+        self._hide = config.getboolean("General", "hide_if_inactive")
 
         self.init_lyrics()
         self.init_covers()
@@ -126,19 +125,20 @@ class CoverGloobus(object):
         self.dbus_iface = dbus.Interface(dbus_object, DBUS_NAME)
 
     def init_player(self):
-        name = self.config.get("General", "player")
+        name = config.get("General", "player")
         if self.player == None or name != self.player.get_player_name():
             if self.player != None:
                 c.debug("Removing old player")
                 self.reset_track()
                 self.player.close()
             c.debug("Loading player")
-            self.player = __import__(name).__dict__[name + 'Player'](self)
+            #self.player = __import__(name).__dict__[name + 'Player'](self)
+            self.player = __import__('players.' + name, fromlist=['players']).__dict__[name + 'Player'](self)
             c.debug("Player loaded: " + name)
             self.check_song()
 
     def init_dock(self):
-        if self.config.getboolean("Docky", "show"):
+        if config.getboolean("Docky", "show"):
             if not self.dock:
                 self.dock = docky.get_item(self)
             if self.dock:
@@ -182,10 +182,11 @@ class CoverGloobus(object):
                 self.update(common.TIME, self.time)
 
     def init_status_icon(self):
-        show = self.config.getboolean("General","show_status_icon")
+        show = config.getboolean("General","show_status_icon")
         c.debug('Showing status icon: ' + str(show))
         if self._status_icon == None and show:
-            self._status_icon = gtk.status_icon_new_from_file(common.ICON_PATH)
+            #self._status_icon = gtk.status_icon_new_from_file(common.ICON_PATH)
+            self._status_icon = gtk.status_icon_new_from_icon_name('covergloobus')
             self._status_icon.set_tooltip("CoverGloobus")
             self._status_icon.connect('popup-menu', self.status_icon_menu)
             if self.state < State.STOPPED:
@@ -197,16 +198,16 @@ class CoverGloobus(object):
 
     def update_config(self):
         x,y = self._window.get_position()
-        self.config.set('Window', 'x', str(x))
-        self.config.set('Window', 'y', str(y))
-        self.config.set('Window', 'ontop', '1' if self._window.ontop else '0')
-        self.config.set('Window', 'stick', '1' if self._window.stick else '0')
+        config.set('Window', 'x', str(x))
+        config.set('Window', 'y', str(y))
+        config.set('Window', 'ontop', '1' if self._window.ontop else '0')
+        config.set('Window', 'stick', '1' if self._window.stick else '0')
 
     def clicked(self, widget, event):
         c.debug("Button Pressed: " + str(event.button))
         if event.button == 1 and event.type == gtk.gdk._2BUTTON_PRESS:
             if self.track.cover:
-                CoverWindow(self.track)
+                __import__('window').__dict__['CoverWindow'](self.track)
         elif event.button == 2:
             self.lyrics.load_lyrics(self.track)
         elif event.button == 3:
@@ -247,13 +248,13 @@ class CoverGloobus(object):
 
             lyrics.connect('button-press-event', lambda w, e: self.lyrics.load('lyrics', self.track))
             tabs.connect  ('button-press-event', lambda w, e: self.lyrics.load('tabs', self.track))
-            config.connect('button-press-event', lambda w, e: Configuration.run(self))
+            config.connect('button-press-event', lambda w, e: __import__('widgets.configuration', fromlist=['widgets']).__dict__['Configuration'].run(self))
             ontop.connect ("activate"          , lambda w: self._window.set_ontop(w.active))
             stick.connect ("activate"          , lambda w: self._window.set_stick(w.active))
             blog.connect  ('button-press-event', lambda w, e: os.system("gnome-open http://gloobus.wordpress.com/"))
             donate.connect('button-press-event', lambda w, e: os.system("gnome-open \"https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=guitarboy000%40gmail%2ecom&item_name=Gloobus%2c%20A%20Quicklook%20for%20linux&no_shipping=0&no_note=1&tax=0&currency_code=EUR&lc=US&bn=PP%2dDonationsBF&chars\""))
             bug.connect   ('button-press-event', lambda w, e: os.system("gnome-open https://bugs.launchpad.net/covergloobus"))
-            about.connect ('button-press-event', lambda w, e: AboutGloobus.run())
+            about.connect ('button-press-event', lambda w, e: __import__('widgets.about', fromlist=['widgets']).__dict__['AboutGloobus'].run())
             quit.connect  ('button-press-event', lambda w, e: self.quit())
 
             self._menu.show_all()
@@ -266,7 +267,8 @@ class CoverGloobus(object):
         if self.dock:
             self.dock.disconnect()
         self.update_config()
-        common.config_save(self.config)
+        #common.config_save(self.config)
+        config.save()
         gtk.main_quit()
 
     def check_song(self):
@@ -357,6 +359,7 @@ class CoverGloobus(object):
         for callback in self._observers[target]:
             callback(*args)
 
+
+
 if __name__ == '__main__':
-    common.cg = CoverGloobus()
-    sys.exit(common.cg.main())
+    sys.exit(CoverGloobus().main())
