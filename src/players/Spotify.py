@@ -33,9 +33,9 @@ CURRENT_DIR = os.path.abspath(os.curdir).replace(';','')+"/"
 
 class SpotifyPlayer(GenericPlayer):
 
-    __name__ = 'Spotify'
+    __title__ = 'Spotify'
     __version__ = '0.0'
-    __author__ = 'BadChoice <guitarboy000@gmail.com>'
+    __authors__ = 'BadChoice <guitarboy000@gmail.com>'
     __desc__ = _('Spotify music player plugin')
 
     timeout_id = None

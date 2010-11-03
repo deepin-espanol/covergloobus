@@ -14,28 +14,33 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import cStringIO, gzip, os, urllib2
+import os
+import urllib2
+
+from tempfile import NamedTemporaryFile
+from urllib2 import quote
+from urllib2 import urlopen
 from xml.dom import minidom
-from common import c
+
 from common import _
+from common import c
 from covers import GenericCover
 
 class Lastfm(GenericCover):
-    __name__ = 'Lastfm'
+    __title__ = 'Last.fm'
     __version__ = '0.1'
-    __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Download covers from Last.fm')
 
     api_key = '03847dec370bfcfe516815d7ff8a3da2'
     info_url = 'http://ws.audioscrobbler.com/2.0/?method=album.getinfo&api_key={api_key}&artist={artist}&album={album}'
 
-    def get_cover(self, artist, album, fd):
+    def get_cover(self, track):
         url = self.info_url.format(api_key=self.api_key,
-            artist=urllib2.quote(artist),
-             album=urllib2.quote(album))
+                                   artist=quote(track.artist),
+                                   album=quote(track.album))
         try:
-            request = urllib2.urlopen(url)
-            data = request.read()
+            data = urlopen(url).read()
             xml = minidom.parseString(data)
             xml = xml.getElementsByTagName('lfm')[0]
             if xml.getAttribute('status') != 'ok':
@@ -47,14 +52,19 @@ class Lastfm(GenericCover):
                     url = image.firstChild.data
 
             if url:
-                request = urllib2.urlopen(url)
-                os.write(fd, request.read())
-                ext = '.jpg'
-                i = url.rfind('.')
-                if(i is not -1):
-                    ext = url[i+1:]
-                return ext
+                i = path.rfind('.')
+                ext = path[i+1:] if i > -1 else '.jpg'
+                f = NamedTemporaryFile(delete=False, prefix='cg_tmp_', suffix=ext)
 
+                try:
+                    f.write(urlopen(url).read())
+                    f.close()
+                    return f.name
+                except:
+                    c.warning(_('Failed downloading cover'))
+                    f.close()
+                    os.unlink(f.name)
         except:
-            c.warning(_('Unable to download cover from Last.fm'))
+            pass
+        c.warning(_('Unable to download cover from Last.fm'))
         return None

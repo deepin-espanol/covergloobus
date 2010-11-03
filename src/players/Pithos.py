@@ -10,9 +10,9 @@ from common import HOME_PATH
 from players import GenericPlayer
 
 class PithosPlayer(GenericPlayer):
-    __name__ = 'Grooveshark'
+    __title__ = 'Pithos'
     __version__ = '0.1'
-    __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Pithos player plugin')
 
     DBUS_NAME   = 'net.kevinmehall.Pithos'

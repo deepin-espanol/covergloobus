@@ -29,9 +29,9 @@ class QuodLibetPlayer(GenericPlayer):
     """
         QuodLibet player plugin
     """
-    __name__ = 'QuodLibet'
+    __title__ = 'QuodLibet'
     __version__ = '0.1'
-    __author__ = 'Daniel Ribeiro <danielrmt@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'Daniel Ribeiro <danielrmt@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('QuodLibet music player plugin')
 
     DBUS_NAME   = 'net.sacredchao.QuodLibet'

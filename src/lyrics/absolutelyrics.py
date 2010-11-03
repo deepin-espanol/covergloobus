@@ -19,14 +19,15 @@ import re
 from urllib2 import quote
 from urllib2 import urlopen
 
+from common import _
 from common import c
 from lyrics import GenericLyric
 
 class absolutelyrics(GenericLyric):
-    __name__ = 'AbsoluteLyrics'
+    __title__ = 'AbsoluteLyrics'
     __version__ = '0.1.1'
-    __author__ = 'BadChoice <guitarboy000@gmail.com>'
-    __desc__ = 'API to load AbsoluteLyrics.com lyrics'
+    __authors__ = 'BadChoice <guitarboy000@gmail.com>'
+    __desc__ = _('Download lyrics from AbsoluteLyrics.com')
 
     url = ''
 

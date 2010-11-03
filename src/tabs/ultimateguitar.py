@@ -16,17 +16,17 @@
 
 import urllib
 import re
-import sys
 
+from common import _
 from common import c
 from tabs import GenericTab
 
 class ultimateguitar(GenericTab):
 
-    __name__ = 'Ultimate-Guitar.com'
+    __title__ = 'Ultimate-Guitar.com'
     __version__ = '0.1'
-    __author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com> And Jordi Hernandez <guitarboy000@gmail.com>'
-    __desc__ = 'API to load Ultimate-Guitar.com tabs'
+    __authors__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Jordi Hernandez <guitarboy000@gmail.com>'
+    __desc__ = _('Download tablatures from Ultimate-Guitar.com')
 
     URL = ""
 

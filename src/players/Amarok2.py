@@ -22,9 +22,9 @@ class Amarok2Player(MPRISPlayer):
     """
         Amarok 2.x player plugin
     """
-    __name__ = 'Amarok2'
+    __title__ = 'Amarok 2'
     __version__ = '0.1'
-    __author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Amarok 2.x music player plugin')
 
     DBUS_NAME   = 'org.mpris.amarok'

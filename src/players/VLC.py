@@ -21,9 +21,9 @@ class VLCPlayer(MPRISPlayer):
     """
         VLC player plugin
     """
-    __name__ = 'VLC'
+    __title__ = 'VLC'
     __version__ = '0.1'
-    __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('VLC media player plugin')
 
     DBUS_NAME   = 'org.mpris.vlc'

@@ -14,40 +14,45 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import cStringIO, gzip, os, urllib2
+import cStringIO
+import gzip
+import os
+import urllib2
+
+from tempfile import NamedTemporaryFile
 from xml.dom import minidom
-from common import c
+
 from common import _
+from common import c
 from covers import GenericCover
 
 class Discogs(GenericCover):
-    __name__ = 'Discogs'
+    __title__ = 'Discogs'
     __version__ = '0.1'
-    __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Download covers from Discogs.com')
 
     api_key = 'ef17965f90'
     artist_url = 'http://www.discogs.com/artist/{artist}?f=xml&api_key={api_key}'
     release_url = 'http://www.discogs.com/release/{id}?f=xml&api_key={api_key}'
 
-    def get_cover(self, artist, album, fd):
-        releases = self.get_releases(artist, album)
+    def get_cover(self, track):
+        releases = self.get_releases(track.artist, track.album)
         for rel in releases:
             urls = self.get_cover_urls(rel)
             if urls:
                 for url in urls:
+                    i = path.rfind('.')
+                    ext = path[i+1:] if i > -1 else '.jpg'
+                    f = NamedTemporaryFile(delete=False, prefix='cg_tmp_', suffix=ext)
                     try:
-                        request = urllib2.urlopen(url)
-                        cover = request.read()
+                        f.write(urllib2.urlopen(url).read())
+                        f.close()
+                        return f.name
                     except:
-                        cover = None
-                    if cover:
-                        os.write(fd, cover)
-                        ext = '.jpg'
-                        i = url.rfind('.')
-                        if(i is not -1):
-                            ext = url[i+1:]
-                            return ext
+                        f.close()
+                        os.unlink(f.name)
+
         return None
 
     def get_releases( self, artist, album):

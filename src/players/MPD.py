@@ -16,9 +16,11 @@
 
 import os
 import gobject
+import gtk
 
 from common import _
 from common import c
+from common import config
 from common import State
 from common import Track
 from common import TRACK, STATE
@@ -32,9 +34,9 @@ except ImportError:
     sys.exit(1)
 
 class MPDPlayer(GenericPlayer):
-    __name__ = 'MPD'
+    __title__ = 'MPD'
     __version__ = '0.0'
-    __author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>'
+    __authors__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>'
     __desc__ = _('Music Player Daemon plugin')
 
     _data = None
@@ -169,3 +171,61 @@ class MPDPlayer(GenericPlayer):
                 self._client.pause(1)
             else:
                 self._client.pause(0)
+
+    @staticmethod
+    def configure(dialog):
+        mpd_box = dialog.get_content_area()
+        mpd_box.set_border_width(10)
+        LABEL_WIDTH = 120
+        ENTRY_WIDTH = 200
+
+        box = gtk.HBox()
+        label = gtk.Label(_("Host:"))
+        label.set_alignment(0,0.5)
+        label.set_size_request(LABEL_WIDTH, -1)
+        host = gtk.Entry()
+        host.set_text(config.get('MPD','host'))
+        host.set_size_request(ENTRY_WIDTH, -1)
+        box.pack_start(label, False)
+        box.pack_start(host, False)
+        mpd_box.pack_start(box,False)
+
+        box = gtk.HBox()
+        label = gtk.Label(_("Port:"))
+        label.set_alignment(0,0.5)
+        label.set_size_request(LABEL_WIDTH, -1)
+        port = gtk.Entry()
+        port.set_text(config.get('MPD','port'))
+        port.set_size_request(ENTRY_WIDTH, -1)
+        box.pack_start(label,False)
+        box.pack_start(port, False)
+        mpd_box.pack_start(box,False)
+
+        box = gtk.HBox()
+        label = gtk.Label(_("Password:"))
+        label.set_alignment(0,0.5)
+        label.set_size_request(LABEL_WIDTH, -1)
+        password = gtk.Entry()
+        password.set_text(config.get('MPD','password'))
+        password.set_size_request(ENTRY_WIDTH, -1)
+        box.pack_start(label,False)
+        box.pack_start(password, False)
+        mpd_box.pack_start(box,False)
+
+        box = gtk.HBox()
+        label = gtk.Label(_("Library:"))
+        label.set_alignment(0,0.5)
+        label.set_size_request(LABEL_WIDTH, -1)
+        path = gtk.Entry()
+        path.set_text(config.get('MPD','path'))
+        path.set_size_request(ENTRY_WIDTH, -1)
+        box.pack_start(label,False)
+        box.pack_start(path, False)
+        mpd_box.pack_start(box,False)
+        mpd_box.show_all()
+
+        if dialog.run() == gtk.RESPONSE_ACCEPT:
+            config.set('MPD', 'host', host.get_text())
+            config.set('MPD', 'port', port.get_text())
+            config.set('MPD', 'password', password.get_text())
+            config.set('MPD', 'path', path.get_text())

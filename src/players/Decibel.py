@@ -21,9 +21,9 @@ class DecibelPlayer(MPRISPlayer):
     """
         Decibel Audio Player plugin
     """
-    __name__ = 'Decibel'
+    __title__ = 'Decibel'
     __version__ = '0.1'
-    __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Decibel Audio Player plugin')
 
     DBUS_NAME   = 'org.mpris.dap'

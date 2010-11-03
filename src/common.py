@@ -94,12 +94,13 @@ class Config(SafeConfigParser):
         self.set('Lyrics', 'lyricsfly_key', '1c0736f65ac693cbd-temporary.API.access')
 
         self.add_section('Covers')
-        self.set('Covers', 'search_location', '1')
-        self.set('Covers', 'search_custom', '0')
-        self.set('Covers', 'search_pattern', '')
-        self.set('Covers', 'download', '0')
-        self.set('Covers', 'search_engine', 'Amazon')
-        self.set('Covers', 'try_all', '0')
+        self.set('Covers', 'search_engines', 'Location,Amazon')
+#        self.set('Covers', 'search_location', '1')
+#        self.set('Covers', 'search_custom', '0')
+#        self.set('Covers', 'search_pattern', '')
+#        self.set('Covers', 'download', '0')
+#        self.set('Covers', 'search_engine', 'Amazon')
+#        self.set('Covers', 'try_all', '0')
 
 
         self.add_section('Docky')
@@ -141,93 +142,12 @@ class Config(SafeConfigParser):
             self.write(f)
             c.debug('Configuration saved')
 
-#def config_load():
-#    conf = config_default()
-#    if os.path.isfile(CONFIG_PATH):
-#        conf.read(CONFIG_PATH)
-#    else:
-#        c.warning(_("Using default Configuration"))
-
-#    return conf
-
-#def config_save(conf):
-#    if not os.path.isfile(CONFIG_PATH):
-#        d = os.path.dirname(CONFIG_PATH)
-#        c.debug(_('Configuration dir path') + ": " + d)
-#        if not os.path.exists(d):
-#            c.warning(_("Creating configuration directory"))
-#            os.makedirs(d)
-
-#    f = open(CONFIG_PATH, 'wb')
-#    conf.write(f)
-#    f.close()
-#    c.debug('Configuration saved')
-
-#def config_default(conf=None):
-#    if not conf:
-#        conf = ConfigParser.SafeConfigParser()
-
-#    conf.add_section('General')
-#    conf.set('General', 'start_at_login', '0')
-#    conf.set('General', 'hide_if_inactive', '0')
-#    conf.set('General', 'show_status_icon', '1')
-#    conf.set('General', 'player', 'Rhythmbox')
-
-#    conf.add_section('Lyrics')
-#    conf.set('Lyrics', 'lyrics_source', 'lyricswikia')
-#    conf.set('Lyrics', 'tabs_source', 'ultimateguitar')
-#    conf.set('Lyrics', 'widget', '0')
-#    conf.set('Lyrics', 'window', 'new')
-#    conf.set('Lyrics', 'refresh', '0')
-#    conf.set('Lyrics', 'try_all', '0')
-#    conf.set('Lyrics', 'cache', '0')
-#    conf.set('Lyrics', 'lyricsfly_key', '1c0736f65ac693cbd-temporary.API.access')
-
-#    conf.add_section('Covers')
-#    conf.set('Covers', 'search_location', '1')
-#    conf.set('Covers', 'search_custom', '0')
-#    conf.set('Covers', 'search_pattern', '')
-#    conf.set('Covers', 'download', '0')
-#    conf.set('Covers', 'search_engine', 'Amazon')
-#    conf.set('Covers', 'try_all', '0')
-
-
-#    conf.add_section('Docky')
-#    conf.set('Docky', 'show', '0')
-#    conf.set('Docky', 'time', '1')
-
-#    conf.add_section('MPD')
-#    conf.set('MPD', 'host', 'localhost')
-#    conf.set('MPD', 'port', '6600')
-#    conf.set('MPD', 'password', '')
-#    conf.set('MPD', 'path', HOME_PATH + '/Music')
-
-#    conf.add_section('Window')
-#    conf.set('Window', 'theme', ABS_PATH + '/themes/BadChoice')
-#    conf.set('Window', 'resize', '100')
-#    conf.set('Window', 'stick', '0')
-#    conf.set('Window', 'ontop', '0')
-#    conf.set('Window', 'x', '20')
-#    conf.set('Window', 'y', '20')
-#    conf.set('Window', 'hide_inactive', '0')
-#    conf.set('Window', 'show_background', '0')
-#    conf.set('Window', 'background_opacity', '0.5')
-#    conf.set('Window', 'background_color', '#000')
-#    conf.set('Window', 'long_text', 'theme')
-
-#    return conf
-
 def get_themes():
-    class Theme:
-        def __init__(self, name, path):
-            self.name = name
-            self.path = path
     themes = []
     for path in (ABS_PATH+'/themes/' , THEME_PATH):
         for folder in os.listdir(path):
             if os.path.exists(os.path.join(path, folder, 'skin.xml')):
-                themes.append(Theme(folder, os.path.join(path, folder)))
-    themes.sort(key=lambda theme: theme.name.lower())
+                themes.append(os.path.join(path, folder))
     return themes
 
 class Track(object):
@@ -430,7 +350,7 @@ for a in sys.argv:
         c.set_debug(True)
         c.debug('Installed themes:')
         for theme in get_themes():
-            print '   * ', theme.name, ','
+            print '   * ', theme, ','
         c.debug('Installed players:')
         import players
         for player in players.get_players():

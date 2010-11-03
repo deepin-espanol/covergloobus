@@ -28,9 +28,9 @@ from players import GenericPlayer
 class gmusicbrowserPlayer(GenericPlayer):
     """gmusicbrowser player plugin
     """
-    __name__ = 'gmusicbrowser'
+    __title__ = 'gmusicbrowser'
     __version__ = '0.1'
-    __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('gmusicbrowser jukebox plugin')
 
     capabilities = ('rating', 'time')

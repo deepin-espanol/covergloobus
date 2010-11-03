@@ -18,9 +18,9 @@ from common import _
 from players import MPRISPlayer
 
 class Exaile3MPRISPlayer(MPRISPlayer):
-    __name__ = 'Exaile3 MPRIS'
+    __title__ = 'Exaile 0.3.x with MPRIS plugin'
     __version__ = '0.2'
-    __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
-    __desc__ = _('Exaile 0.3.x music player with MPRIS plugin activated.')
+    __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __desc__ = _('Exaile 0.3.x music player plugin. Requires Exaile MPRIS plugin activated.')
 
     DBUS_NAME   = 'org.mpris.exaile'

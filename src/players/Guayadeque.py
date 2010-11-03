@@ -23,9 +23,9 @@ class GuayadequePlayer(MPRISPlayer):
         I was NOT tested with Audacious 1.5!
         There is no guarantee it will or won't work with Audacious < 2
     """
-    __name__ = 'Guayadeque'
+    __title__ = 'Guayadeque'
     __version__ = '0.1'
-    __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Guayadeque music player plugin')
 
     DBUS_NAME   = 'org.mpris.guayadeque'

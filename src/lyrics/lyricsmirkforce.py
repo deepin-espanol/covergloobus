@@ -22,9 +22,10 @@ from common import name_hash
 from lyrics import GenericLyric
 
 class lyricsmirkforce(GenericLyric):
-    __name__ = 'lyrics.mirkforce'
+
+    __title__ = 'lyrics.mirkforce'
     __version__ = '0.1.1'
-    __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = 'Download lyrics from lyrics.mirkforce.net'
 
     url = ""

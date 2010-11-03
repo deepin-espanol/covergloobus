@@ -23,9 +23,9 @@ class ClementinePlayer(MPRISPlayer):
     """
         Clementine player plugin
     """
-    __name__ = 'Clementine'
+    __title__ = 'Clementine'
     __version__ = '0.1'
-    __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Clementine music player plugin')
 
     DBUS_NAME   = 'org.mpris.clementine'

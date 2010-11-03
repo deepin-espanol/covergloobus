@@ -29,9 +29,9 @@ class RhythmboxPlayer(GenericPlayer):
     """
         Rhythmbox player plugin
     """
-    __name__ = 'Rhythmbox'
+    __title__ = 'Rhythmbox'
     __version__ = '0.1'
-    __author__ = 'BadChoice <guitarboy000@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'BadChoice <guitarboy000@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Rythmbox music player plugin')
 
     capabilities = ('rating', 'time')

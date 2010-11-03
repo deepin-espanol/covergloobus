@@ -21,9 +21,9 @@ class TotemPlayer(MPRISPlayer):
     """
         Totem player plugin
     """
-    __name__ = 'Totem'
+    __title__ = 'Totem'
     __version__ = '0.1'
-    __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Totem movie player plugin')
 
     DBUS_NAME   = 'org.mpris.Totem'

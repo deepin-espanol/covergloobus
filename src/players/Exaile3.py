@@ -29,10 +29,10 @@ class Exaile3Player(GenericPlayer):
     """
         Exaile 0.3.x player plugin
     """
-    __name__ = 'Exaile3'
+    __title__ = 'Exaile 0.3.x'
     __version__ = '0.1'
-    __author__ = 'Rune Svendsen <runesvend@gmail.com>, Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
-    __desc__ = _('Exaile 0.3.x music player plugin')
+    __authors__ = 'Rune Svendsen <runesvend@gmail.com>, Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __desc__ = _('Exaile 0.3.x music player plugin. Requies Exaile 0.3.2 or newer')
 
     DBUS_NAME   = 'org.exaile.Exaile'
     DBUS_OBJECT = '/org/exaile/Exaile'

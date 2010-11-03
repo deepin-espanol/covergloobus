@@ -27,9 +27,9 @@ from players import GenericPlayer
 class ExailePlayer(GenericPlayer):
     """ Exaile 0.2.x player plugin
     """
-    __name__ = 'Exaile'
+    __title__ = 'Exaile 0.2.x'
     __version__ = '0.2'
-    __author__ = 'Sterker <s.viilup@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'Sterker <s.viilup@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Exaile 0.2.x music player plugin')
 
     DBUS_NAME   = 'org.exaile.DBusInterface'

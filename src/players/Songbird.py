@@ -24,9 +24,9 @@ class SongbirdPlayer(MPRISPlayer):
         Songbird player plugin
         Songbird requires MPRIS plugin
     """
-    __name__ = 'Songbird'
+    __title__ = 'Songbird'
     __version__ = '0.1'
-    __author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Songbird music player plugin. Requires MPRIS plugin for Songbird.')
 
     DBUS_NAME   = 'org.mpris.songbird'

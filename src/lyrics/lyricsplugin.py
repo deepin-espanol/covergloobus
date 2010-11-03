@@ -28,9 +28,10 @@ from lyrics import GenericLyric
 # if starts working uncomment next line and comment one after it
 #class lyricsplugin(GenericLyric):
 class lyricsplugin():
-    __name__ = 'lyricsplugin.com'
+
+    __title__ = 'LyricsPlugin.com'
     __version__ = '0.1'
-    __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = 'API to load lyricsplugin.com lyrics'
 
     url = ""

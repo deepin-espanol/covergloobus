@@ -23,9 +23,10 @@ from common import c
 from lyrics import GenericLyric
 
 class lyricsvip(GenericLyric):
-    __name__ = 'lyricsvip.com'
+
+    __title__ = 'LyricsVip'
     __version__ = '0.1'
-    __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = 'Download lyrics from lyricsvip.com'
 
     url = ""

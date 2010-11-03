@@ -25,6 +25,7 @@ from urllib2 import urlopen
 
 from xml.dom import minidom
 
+from common import _
 from common import c
 from common import config
 from common import CACHE_PATH
@@ -41,10 +42,11 @@ from lyrics import GenericLyric
 #KEY_PATH = CACHE_PATH + 'lyricsfly.key'
 
 class lyricsfly(GenericLyric):
-    __name__ = 'lyricsfly'
+
+    __title__ = 'LyricsFly'
     __version__ = '0.1.1'
-    __author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Jordi Hernandez <guitarboy000@gmail.com>'
-    __desc__ = 'API to load LyricsFly.com lyrics'
+    __authors__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Jordi Hernandez <guitarboy000@gmail.com>'
+    __desc__ = _('Download lyrics from LyricsFly.com')
 
     url = ""
 #    key = '0f7357b9eb18e9577-temporary.API.access'

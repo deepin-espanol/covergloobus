@@ -14,38 +14,41 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import os, re, urllib2
-from common import c
+import os
+import re
+import urllib2
+
+from tempfile import NamedTemporaryFile
+
 from common import _
+from common import c
 from covers import GenericCover
 
 class Amazon(GenericCover):
-    __name__ = 'Amazon'
+    __title__ = 'Amazon'
     __version__ = '0.1'
-    __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Download covers from Amazon.com')
 
-    def get_cover(self, artist, album, fd):
+    def get_cover(self, track):
         c.debug("Amazon cover downloader started")
 
-        if not isinstance(artist, basestring) or not isinstance(album, basestring):
-            return None
-
-        if artist == None:
+        if not track.artist:
             c.warning(_("No Artist"))
+            artist = ''
         else:
-            artist = urllib2.quote(artist.lower().encode('utf-8'))
-        if album == None:
+            artist = urllib2.quote(track.artist.lower().encode('utf-8'))
+        if not track.album:
             c.warning(_("No Album"))
+            album = ''
         else:
-            album = urllib2.quote(album.lower().encode('utf-8'))
+            album = urllib2.quote(track.album.lower().encode('utf-8'))
 
         url = "http://www.albumart.org/index.php?srchkey="+artist+"+"+album+"&searchindex=Music"
 
         c.debug("Amazon url: "+url)
 
-        web = urllib2.urlopen(url)
-        content = web.read()
+        content = urllib2.urlopen(url).read()
 
         regex = re.compile("<img src=\"(.*)\" border=\"0\" class=\"image_border\"")
 
@@ -61,19 +64,16 @@ class Amazon(GenericCover):
         if path.find('._SL160_') != -1:
             path = path.replace('._SL160_','')
 
-        # actually download it
-        #try:
-            #urllib.urlretrieve(path, temp_path)
+        i = path.rfind('.')
+        ext = path[i+1:] if i > -1 else '.jpg'
+        f = NamedTemporaryFile(delete=False, prefix='cg_tmp_', suffix=ext)
+
         try:
-            f = urllib2.urlopen(path)
-            os.write(fd, f.read())
+            f.write(urllib2.urlopen(path).read())
+            f.close()
+            return f.name
         except:
             c.warning(_('Failed downloading cover'))
-            return None
-
-        ext = '.jpg'
-        i = path.rfind('.')
-        if(i is not -1):
-            ext = path[i+1:]
-
-        return ext
+            f.close()
+            os.unlink(f.name)
+        return None

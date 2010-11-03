@@ -16,9 +16,9 @@ CONTROL_PATH = '%s/.appdata/%s/Local Store/shortcutAction.txt' % (HOME_PATH, GF)
 TITLE, ALBUM, ARTIST, STATUS = range(4)
 
 class GroovesharkPlayer(GenericPlayer):
-    __name__ = 'Grooveshark'
+    __title__ = 'Grooveshark'
     __version__ = '0.1'
-    __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Grooveshark desktop player plugin')
 
     _control = False

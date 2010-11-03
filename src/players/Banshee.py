@@ -29,9 +29,9 @@ class BansheePlayer(GenericPlayer):
     """
         Banshee player plugin
     """
-    __name__ = 'Banshee'
+    __title__ = 'Banshee'
     __version__ = '0.1'
-    __author__ = 'BadChoice <guitarboy000@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'BadChoice <guitarboy000@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Banshee music player plugin')
 
     DBUS_NAME   = 'org.bansheeproject.Banshee'

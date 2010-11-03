@@ -22,6 +22,7 @@ from urllib2 import quote
 from urllib2 import urlopen
 from xml.dom import minidom
 
+from common import _
 from common import c
 from common import html_unescape
 from common import name_hash
@@ -34,10 +35,11 @@ QUEUE_MAX = 10
 import time
 
 class lyricswikia2(GenericLyric):
-    __name__ = 'lyricswikia2'
-    __version__ = '0.2'
-    __author__ = 'BadChoice <guitarboy000@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
-    __desc__ = 'Loads lyrics from lyrics.wikia.com'
+
+    __title__ = 'LyricsWikia 2'
+    __version__ = '0.2.3'
+    __authors__ = 'BadChoice <guitarboy000@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __desc__ = _('Download lyrics from Lyrics.Wikia.com')
 
     url = ''
 

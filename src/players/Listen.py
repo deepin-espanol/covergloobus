@@ -23,9 +23,9 @@ from common import TRACK, STATE
 from players import GenericPlayer
 
 class ListenPlayer(GenericPlayer):
-    __name__ = 'Listen'
+    __title__ = 'Listen'
     __version__ = '0.0'
-    __author__ = 'Kamencesc <kamencesc@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'Kamencesc <kamencesc@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Listen music player plugin')
 
     DBUS_NAME   = 'org.gnome.Listen'

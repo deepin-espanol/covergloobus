@@ -37,6 +37,9 @@ def get_players():
 def get_info(name):
     return __import__('players.' + name, fromlist=['players']).__dict__[name + 'Player'].__desc__
 
+def get_class(name):
+    return __import__('players.' + name, fromlist=['players']).__dict__[name + 'Player']
+
 # ============================================================================ #
 
 class GenericPlayer(object):
@@ -46,10 +49,10 @@ class GenericPlayer(object):
         All Players must extend this class.
     """
 
-    __name__    = 'GenericPlayer'
-    __version__  = '0.3'
-    __author__   = 'BadChoice (guitarboy000@gmail.com), Alexandr Grigorcea <cahr.gr@gmail.com>'
-    __desc__     = 'A Generic API to a Music Player. All Players must extend this'
+    __title__ = 'GenericPlayer'
+    __version__ = '0.3'
+    __authors__ = 'BadChoice (guitarboy000@gmail.com), Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __desc__ = 'A Generic API to a Music Player. All Players must extend this'
 
     ## This variable will be used to store the name of the playing song
     ## <br><b>It has to be updated in the specificPlayer class </b>
@@ -120,7 +123,7 @@ class GenericPlayer(object):
         """
             Return players name
         """
-        return self.__name__
+        return self.__title__
 
     def get_player_description(self):
         """
@@ -272,7 +275,7 @@ class MPRISPlayer(GenericPlayer):
         vals = ('title','album','artist', 'genre', 'year', 'tracknumber',
             'location', 'arturl')
         for key in [key for key in vals if key not in data]:
-            c.warning(self.__name__ + ': '+ key +' not found in current track')
+            c.warning(self.__title__ + ': '+ key +' not found in current track')
             data[key] = ''
 
         track = Track(

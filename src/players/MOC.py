@@ -26,9 +26,9 @@ from common import TRACK, STATE
 from players import CliPlayer
 
 class MOCPlayer(CliPlayer):
-    __name__ = 'MOC'
+    __title__ = 'MOC'
     __version__ = '0.1'
-    __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('MOC (Music On Console) plugin')
 
     capabilities = ('time', 'seek')
