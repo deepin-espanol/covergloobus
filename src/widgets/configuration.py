@@ -14,6 +14,8 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
+import dbus
+import fcntl
 import gtk
 import os
 import shutil
@@ -30,6 +32,9 @@ import tabs
 from common import _
 from common import c
 from common import config
+from common import DBUS_NAME
+from common import DBUS_PATH
+from common import LOCK_PATH
 
 from covers import GenericCover
 from lyrics import GenericLyric
@@ -100,7 +105,38 @@ class Configuration(gtk.Window):
 
         gtk.Window.__init__(self)
 
-        self._parent = parent
+        # now we create some methods to interract with main covergloobus window
+        if parent:
+            self.quit = self.destroy
+            # use CoverGloobus class methods if it is instatiated in current process
+            self.parent_init = parent.init
+            self.parent_move = parent._window.move
+            self.parent_theme = parent._window.init
+            self.parent_resize = parent._window.scale
+        else:
+            self.quit = gtk.main_quit
+
+            try:
+                lock = open(LOCK_PATH, 'w')
+                fcntl.lockf(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                c.debug('CoverGloobus not running, using void')
+                # send to void all calls if covergloobus is not running
+                def void(*args):
+                    pass
+                self.parent_init = void
+                self.parent_move = void
+                self.parent_theme = void
+                self.parent_resize = void
+                lock.close()
+            except:
+                c.debug('CoverGloobus running, using dbus intreface')
+                # extract dbus methods if covergloobus is running
+                bus = dbus.SessionBus()
+                obj = bus.get_object(DBUS_NAME, DBUS_PATH)
+                self.parent_init = obj.get_dbus_method('Init', DBUS_NAME)
+                self.parent_move = obj.get_dbus_method('Move', DBUS_NAME)
+                self.parent_theme = obj.get_dbus_method('SetTheme', DBUS_NAME)
+                self.parent_resize = obj.get_dbus_method('Resize', DBUS_NAME)
 
         self.src_resize = config.getint('Window', 'resize')
         self.src_theme = config.get('Window', 'theme')
@@ -449,12 +485,9 @@ class Configuration(gtk.Window):
 
     # ====================================================================== #
     def on_theme_changed(self, widget, path):
-        if self._parent:
-            self._parent._window.init(path)
-            self._parent._window.move(
-                int(self.entry_pos_x.get_text()),
-                int(self.entry_pos_y.get_text())
-            )
+        self.parent_theme(path)
+        self.parent_move(int(self.entry_pos_x.get_text()),
+                         int(self.entry_pos_y.get_text()))
         self.spin_resize.set_value(100)
 
     def player_entry_changed(self, widget):
@@ -523,23 +556,17 @@ class Configuration(gtk.Window):
 
         self.set_autostart(self.check_autostart.get_active())
 
-        if self._parent:
-            self._parent.init()
-            self.destroy()
-        else:
-            gtk.main_quit()
+        self.parent_init()
+        self.quit()
 
     def cancel(self, widget=None):
-        if not self._parent:
-            gtk.main_quit()
-        else:
-            self._parent._window.init(self.src_theme)
-            self._parent._window.scale(self.src_resize)
-            self.destroy()
+        self.parent_theme(self.src_theme)
+        self.parent_resize(self.src_resize)
+        self.quit()
 
     def window_resize(self, widget):
         percent = int(widget.get_value())
-        self._parent._window.scale(percent)
+        self.parent_resize(percent)
 
     def set_autostart(self, autostart):
         autostart_dir = os.path.join(xdg_config_home, 'autostart')

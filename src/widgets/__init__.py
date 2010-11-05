@@ -130,3 +130,4 @@ class GenericWidget(gtk.EventBox):
         self._reflect = reflect
         self.set_size_request(self.get_width(), self.get_height())
         self.queue_draw()
+

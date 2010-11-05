@@ -23,6 +23,8 @@ from common import _
 from common import c
 from lyrics import GenericLyric
 
+"http://absolutelyrics.com/lyrics/view/%s/%s/"
+
 class absolutelyrics(GenericLyric):
     __title__ = 'AbsoluteLyrics'
     __version__ = '0.1.1'
@@ -31,10 +33,10 @@ class absolutelyrics(GenericLyric):
 
     url = ''
 
-    def get_data( self , artist, song ):
+    def get(self, artist, title):
         artist = quote(artist.replace(" ","_").encode('utf-8'))
-        song = quote(song.replace(" ","_").encode('utf-8'))
-        self.url = "http://absolutelyrics.com/lyrics/view/"+artist+"/"+song+"/"
+        title = quote(title.replace(" ","_").encode('utf-8'))
+        self.url = URL_TEMPLATE % (artist, title)
         c.debug('AbsoluteLyrics URL: ' + self.url)
 
         content = urlopen(self.url).read()

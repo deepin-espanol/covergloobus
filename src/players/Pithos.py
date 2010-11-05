@@ -77,7 +77,7 @@ class PithosPlayer(GenericPlayer):
 
         vals = ('title','album','artist')
         for key in [key for key in vals if key not in data]:
-            c.warning('PITHOS: '+ key +' not found in current track')
+            c.warning('%s: %s not found in current track' % ('PITHOS', key))
             data[key] = ''
 
         track = Track(

@@ -18,6 +18,7 @@ from common import _
 from players import MPRISPlayer
 
 class Exaile3MPRISPlayer(MPRISPlayer):
+
     __title__ = 'Exaile 0.3.x with MPRIS plugin'
     __version__ = '0.2'
     __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'

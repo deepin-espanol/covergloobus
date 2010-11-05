@@ -19,9 +19,7 @@ from common import _
 from players import MPRISPlayer
 
 class Amarok2Player(MPRISPlayer):
-    """
-        Amarok 2.x player plugin
-    """
+
     __title__ = 'Amarok 2'
     __version__ = '0.1'
     __authors__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'

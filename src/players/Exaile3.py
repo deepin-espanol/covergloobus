@@ -26,9 +26,7 @@ from common import TRACK, STATE
 from players import GenericPlayer
 
 class Exaile3Player(GenericPlayer):
-    """
-        Exaile 0.3.x player plugin
-    """
+
     __title__ = 'Exaile 0.3.x'
     __version__ = '0.1'
     __authors__ = 'Rune Svendsen <runesvend@gmail.com>, Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'

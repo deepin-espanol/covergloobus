@@ -18,11 +18,7 @@ from common import _
 from players import MPRISPlayer
 
 class GuayadequePlayer(MPRISPlayer):
-    """
-        Audacious 2.x player plugin
-        I was NOT tested with Audacious 1.5!
-        There is no guarantee it will or won't work with Audacious < 2
-    """
+
     __title__ = 'Guayadeque'
     __version__ = '0.1'
     __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'

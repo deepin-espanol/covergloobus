@@ -76,6 +76,8 @@ class ThemeView(gtk.VBox):
                 self._view.select_path(select)
                 self._view.scroll_to_path(select, True, 0.5, 0.5)
             it = self._store.iter_next(it)
+            while gtk.events_pending():
+                gtk.main_iteration()
         self._view.connect('selection-changed', self.on_selection_changed)
         self._view.set_item_width(self._view.get_allocation().width - 32)
 

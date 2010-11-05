@@ -273,9 +273,9 @@ class MPRISPlayer(GenericPlayer):
             data = self.iface.GetMetadata()
 
         vals = ('title','album','artist', 'genre', 'year', 'tracknumber',
-            'location', 'arturl')
+                'location', 'arturl')
         for key in [key for key in vals if key not in data]:
-            c.warning(self.__title__ + ': '+ key +' not found in current track')
+            c.warning('%s: %s not found in current track' % (self.__title__, key))
             data[key] = ''
 
         track = Track(

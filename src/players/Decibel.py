@@ -18,9 +18,7 @@ from common import _
 from players import MPRISPlayer
 
 class DecibelPlayer(MPRISPlayer):
-    """
-        Decibel Audio Player plugin
-    """
+
     __title__ = 'Decibel'
     __version__ = '0.1'
     __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'

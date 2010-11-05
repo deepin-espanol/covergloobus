@@ -58,13 +58,14 @@ class Lastfm(GenericCover):
 
                 try:
                     f.write(urlopen(url).read())
-                    f.close()
                     return f.name
                 except:
-                    c.warning(_('Failed downloading cover'))
+                    c.warning('Last.fm' + _('Failed downloading cover'))
+                finally:
                     f.close()
-                    os.unlink(f.name)
-        except:
-            pass
-        c.warning(_('Unable to download cover from Last.fm'))
+                os.unlink(f.name)
+            else:
+                c.warning('Last.fm: ' + _('Cover not found'))
+        except Exception as e:
+            c.warning('Last.fm: ' + _('Cover search error') + ' - ' + str(e))
         return None

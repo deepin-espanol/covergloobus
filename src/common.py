@@ -54,20 +54,20 @@ class Notifier:
 
     def debug(self, message): #blue
         if self._debug:
-            print '\x1b[34;01m[DEBUG]\x1b[0m' + message
+            print '\x1b[34;01m[DEBUG]\x1b[0m', message
 
     def info(self, message, notify=False): #bold
-        print '\x1b[01m[INFO]\x1b[0m' + message
+        print '\x1b[01m[INFO]\x1b[0m', message
         if notify:
             self.notify(message)
 
     def warning(self, message, notify=False): #red
-        print '\x1b[31;01m[WARNING]\x1b[0m' + message
+        print '\x1b[31;01m[WARNING]\x1b[0m', message
         if notify:
             self.notify(message)
 
     def error(self, message, notify=False): #darkred
-        print '\x1b[31;06m[ERROR]\x1b[0m' + message
+        print '\x1b[31;06m[ERROR]\x1b[0m', message
         if notify:
             self.notify(message)
 
@@ -77,6 +77,15 @@ class Notifier:
 class Config(SafeConfigParser):
     def __init__(self, default=False):
         SafeConfigParser.__init__(self)
+
+        self.load_default()
+
+        if not default and os.path.isfile(CONFIG_PATH):
+            self.read(CONFIG_PATH)
+        else:
+            c.warning(_("Using default configuration"))
+
+    def load_default(self):
         self.add_section('General')
         self.set('General', 'start_at_login', '0')
         self.set('General', 'hide_if_inactive', '0')
@@ -95,13 +104,9 @@ class Config(SafeConfigParser):
 
         self.add_section('Covers')
         self.set('Covers', 'search_engines', 'Location,Amazon')
-#        self.set('Covers', 'search_location', '1')
-#        self.set('Covers', 'search_custom', '0')
-#        self.set('Covers', 'search_pattern', '')
-#        self.set('Covers', 'download', '0')
-#        self.set('Covers', 'search_engine', 'Amazon')
-#        self.set('Covers', 'try_all', '0')
-
+        self.set('Covers', 'search_pattern', '')
+        self.set('Covers', 'location_filenames', 'folder,cover,front,album,albumart')
+        self.set('Covers', 'location_extentions', 'jpg,jpeg,png,gif')
 
         self.add_section('Docky')
         self.set('Docky', 'show', '0')
@@ -126,10 +131,8 @@ class Config(SafeConfigParser):
         self.set('Window', 'background_color', '#000')
         self.set('Window', 'long_text', 'theme')
 
-        if not default and os.path.isfile(CONFIG_PATH):
-            self.read(CONFIG_PATH)
-        else:
-            c.warning(_("Using default Configuration"))
+    def load(self):
+        self.read(CONFIG_PATH)
 
     def save(self):
         if not os.path.isfile(CONFIG_PATH):
@@ -314,6 +317,9 @@ def name_hash(s, artist=False):
 # ============================================================================ #
 
 GLOOBUS_URL = 'http://gloobus.net/'
+DBUS_NAME = 'net.gloobus.covergloobus'
+DBUS_PATH = '/net/gloobus/covergloobus'
+#DBUS_IFACE =
 
 ABS_PATH = os.path.abspath(os.path.dirname(sys.argv[0]))
 ICON_PATH = ABS_PATH + '/images/covergloobus.png'

@@ -25,6 +25,8 @@ from common import c
 from common import html_unescape
 from lyrics import GenericLyric
 
+URL_TEMPLATE = "http://lyrics.wikia.com/%s:%s"
+
 class lyricswikia(GenericLyric):
 
     __title__ = 'LyricsWikia'
@@ -34,20 +36,21 @@ class lyricswikia(GenericLyric):
 
     url = ""
 
-    def get_data(self, artist, song):
+    def get(self, artist, title):
         artist = capwords(artist.replace('.','.  ')).replace('.  ','.')
         artist = quote(artist.replace(" ","_").encode('utf-8'))
-        song = capwords(song.replace('.','.  ')).replace('.  ','.')
-        song = quote(song.replace(" ","_").encode('utf-8'))
+        title = capwords(title.replace('.','.  ')).replace('.  ','.')
+        title = quote(title.replace(" ","_").encode('utf-8'))
 
-        self.url = "http://lyrics.wikia.com/" + artist + ":" + song
+        self.url = URL_TEMPLATE % (artist, title)
         c.debug('lyrics.wikia URL: ' + self.url)
         webcode = urlopen(self.url).read()
 
         #<div class='lyricbox'>  ==> Lyric start
         #(.*)                    ==> Lyric itself with some divs
         #(?:<!--(.*?)<p>)        ==> End of the lyric
-        regexp = re.compile ("<div\s+class='lyricbox'>(.*)(?:<!--.*?<p>)",re.DOTALL)
+        regexp = re.compile("<div\s+class='lyricbox'>(.*)(?:<!--.*?<p>)",
+                            re.DOTALL)
         m = regexp.search(webcode)
 
         if m:

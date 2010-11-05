@@ -32,7 +32,8 @@ WIKIA = 'http://lyrics.wikia.com/'
 CACHE_PATH = '/tmp/cg_lyricswikia_cache/'
 QUEUE_MAX = 10
 
-import time
+URL_TEMPLATE = "http://lyrics.wikia.com/%s:%s"
+ARTIST_API = 'http://lyrics.wikia.com/api.php?func=getArtist&artist=%s&fmt=xml&fixXML'
 
 class lyricswikia2(GenericLyric):
 
@@ -51,15 +52,15 @@ class lyricswikia2(GenericLyric):
         if not os.path.exists(CACHE_PATH):
             os.mkdir(CACHE_PATH)
 
-    def get_data(self, artist, song):
-        self.url = self._get_song_link(artist, song)
+    def get(self, artist, title):
+        self.url = self._get_song_link(artist, title)
         if not self.url:
             c.debug('url not found, using the old method')
             artist = capwords(artist.replace('.','.  ')).replace('.  ','.')
             artist = quote(artist.replace(" ","_").encode('utf-8'))
-            song = capwords(song.replace('.','.  ')).replace('.  ','.')
-            song = quote(song.replace(" ","_").encode('utf-8'))
-            self.url = WIKIA + artist + ":" + song
+            title = capwords(title.replace('.','.  ')).replace('.  ','.')
+            title = quote(title.replace(" ","_").encode('utf-8'))
+            self.url = URL_TEMPLATE % (artist, title)
 
         c.debug('lyrics.wikia URL: ' + self.url)
         web = urlopen(self.url)
@@ -68,7 +69,8 @@ class lyricswikia2(GenericLyric):
         #<div class='lyricbox'>  ==> Lyric start
         #(.*)                    ==> Lyric itself with some divs
         #(?:<!--(.*?)<p>)        ==> End of the lyric
-        regexp = re.compile ("<div\s+class='lyricbox'>(.*)(?:<!--.*?<p>)",re.DOTALL)
+        regexp = re.compile("<div\s+class='lyricbox'>(.*)(?:<!--.*?<p>)",
+                            re.DOTALL)
         m = regexp.search(webcode)
 
         if m:
@@ -90,7 +92,7 @@ class lyricswikia2(GenericLyric):
     def get_webpage(self):
         return self.url
 
-    def _get_song_link(self, artist, song):
+    def _get_song_link(self, artist, title):
         artist_hash = name_hash(artist, True)
         if artist_hash in self._artists:
             artist_data = self._artists[artist_hash]
@@ -100,8 +102,7 @@ class lyricswikia2(GenericLyric):
             else:
                 artist = capwords(artist.replace('.','.  ')).replace('.  ','.')
                 artist = quote(artist.replace(" ","_").encode('utf-8'))
-                xml = urlopen('http://lyrics.wikia.com/api.php?func=getArtist&artist='+
-                              artist + '&fmt=xml&fixXML').read()
+                xml = urlopen(ARTIST_API % artist).read()
                 artist_data = self._parse_xml(xml)
             self._artists[artist_hash] = artist_data
             if artist_data:
@@ -109,10 +110,11 @@ class lyricswikia2(GenericLyric):
                 if len(self._queue) > QUEUE_MAX:
                     self._update_cache()
         if artist_data:
-            song_hash = name_hash(song)
-            if song_hash in artist_data.songs:
-                return (WIKIA + quote(artist_data.link.encode('utf-8')) + ':'
-                        + quote(artist_data.songs[song_hash].encode('utf-8')))
+            title_hash = name_hash(title)
+            if title_hash in artist_data.songs:
+                artist = quote(artist_data.link.encode('utf-8'))
+                title = quote(artist_data.songs[title_hash].encode('utf-8'))
+                return URL_TEMPLATE % (artist, title)
         return None
 
     def _load_cache(self, artist_hash):
@@ -121,8 +123,8 @@ class lyricswikia2(GenericLyric):
             data.link = f.readline()[:-1]
             data.songs = {}
             for line in f:
-                song_hash, song_link = line[:-1].split('|')
-                data.songs[song_hash] = song_link
+                title_hash, song_link = line[:-1].split('|')
+                data.songs[title_hash] = song_link
             return data
         return None
 
@@ -131,8 +133,8 @@ class lyricswikia2(GenericLyric):
         artist_data = self._artists.pop(artist_hash)
         with open(CACHE_PATH + artist_hash, 'w+') as f:
             f.write(artist_data.link + '\n')
-            for song_hash, song_title in artist_data.songs.iteritems():
-                f.write(song_hash + '|' + song_title + '\n')
+            for title_hash, title in artist_data.songs.iteritems():
+                f.write(title_hash + '|' + title + '\n')
 
     def _parse_text(self, nodelist):
         rc = []

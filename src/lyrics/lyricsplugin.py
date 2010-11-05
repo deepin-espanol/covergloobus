@@ -36,7 +36,7 @@ class lyricsplugin():
 
     url = ""
 
-    def get_data( self , artist, song):
+    def get( self , artist, song):
         artist = self.prepare(artist, True)
         song = self.prepare(song)
 

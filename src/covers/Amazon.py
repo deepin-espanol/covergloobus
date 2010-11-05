@@ -24,6 +24,8 @@ from common import _
 from common import c
 from covers import GenericCover
 
+URL_TEMPLATE = 'http://www.albumart.org/index.php?srchkey=%s+%s&searchindex=Music'
+
 class Amazon(GenericCover):
     __title__ = 'Amazon'
     __version__ = '0.1'
@@ -31,20 +33,20 @@ class Amazon(GenericCover):
     __desc__ = _('Download covers from Amazon.com')
 
     def get_cover(self, track):
-        c.debug("Amazon cover downloader started")
+        c.debug('Amazon cover downloader started')
 
         if not track.artist:
-            c.warning(_("No Artist"))
+            c.warning('Amazon: ' + _('Track has empty artist field'))
             artist = ''
         else:
             artist = urllib2.quote(track.artist.lower().encode('utf-8'))
         if not track.album:
-            c.warning(_("No Album"))
+            c.warning('Amazon: ' + _('Track has empty album field'))
             album = ''
         else:
             album = urllib2.quote(track.album.lower().encode('utf-8'))
 
-        url = "http://www.albumart.org/index.php?srchkey="+artist+"+"+album+"&searchindex=Music"
+        url = URL_TEMPLATE % (artist, album)
 
         c.debug("Amazon url: "+url)
 
@@ -54,7 +56,7 @@ class Amazon(GenericCover):
 
         search = re.search(regex, content)
         if search is None:
-            c.warning(_("Cover not found on Amazon"))
+            c.warning('Amazon: ' + _('Cover not found'))
             return None
         else:
             path = search.group(1)
@@ -73,7 +75,7 @@ class Amazon(GenericCover):
             f.close()
             return f.name
         except:
-            c.warning(_('Failed downloading cover'))
+            c.warning('Amazon:' + _('Failed downloading cover'))
             f.close()
             os.unlink(f.name)
         return None

@@ -49,6 +49,7 @@ from common import State
 from common import Track
 from common import COVER, STATE, TIME, TRACK
 from coversearch import CoverSearch
+from dbuswrapper import DBusWrapper
 from lyricsearch import LyricSearch
 
 if gtk.pygtk_version < (2,10,0):
@@ -122,6 +123,7 @@ class CoverGloobus(object):
         session_bus = dbus.SessionBus()
         dbus_object = session_bus.get_object(DBUS_NAME, DBUS_OBJECT)
         self.dbus_iface = dbus.Interface(dbus_object, DBUS_NAME)
+        self._dbus_wrapper = DBusWrapper(self)
 
     def init_player(self):
         name = config.get("General", "player")

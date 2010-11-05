@@ -27,6 +27,7 @@ from common import COVER, STATE, TIME, TRACK
 from players import CliPlayer
 
 class DeaDBeeFPlayer(CliPlayer):
+
     __title__ = 'DeaDBeeF'
     __version__ = '0.1'
     __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'

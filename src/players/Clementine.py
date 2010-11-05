@@ -20,9 +20,7 @@ from common import _
 from players import MPRISPlayer
 
 class ClementinePlayer(MPRISPlayer):
-    """
-        Clementine player plugin
-    """
+
     __title__ = 'Clementine'
     __version__ = '0.1'
     __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
@@ -31,10 +29,6 @@ class ClementinePlayer(MPRISPlayer):
     DBUS_NAME   = 'org.mpris.clementine'
 
     def connect(self):
-        """
-            Connects player
-            @return: boolean, True if successful, False if not
-        """
         session_bus = dbus.SessionBus()
         obj = session_bus.get_object(self.DBUS_NAME, self.DBUS_OBJECT)
         self.iface = dbus.Interface(obj,'org.freedesktop.MediaPlayer')
@@ -49,9 +43,6 @@ class ClementinePlayer(MPRISPlayer):
         return True
 
     def disconnect(self):
-        """
-            Disconnects player
-        """
         if self.connected:
             session_bus = dbus.SessionBus()
             session_bus.remove_signal_receiver(self.playing_changed_handler,

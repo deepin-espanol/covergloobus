@@ -14,12 +14,16 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import urllib
 import re
+
+from urllib2 import quote
+from urllib2 import urlopen
 
 from common import _
 from common import c
 from tabs import GenericTab
+
+URL_TEMPLATE = "http://www.ultimate-guitar.com/tabs/%s/%s/%s_tab.htm"
 
 class ultimateguitar(GenericTab):
 
@@ -28,39 +32,25 @@ class ultimateguitar(GenericTab):
     __authors__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Jordi Hernandez <guitarboy000@gmail.com>'
     __desc__ = _('Download tablatures from Ultimate-Guitar.com')
 
-    URL = ""
+    url = ""
 
-    def get_data(self,artist,song):
-        artist_name = artist.replace(" ","_")
-        artist_name = artist_name.lower()
-        artist_name = urllib.quote(artist_name.encode('utf-8'))
-        song_name = song.replace(" ","_")
-        song_name = song_name.lower()
-        song_name = urllib.quote(song_name.encode('utf-8'))
+    def get(self, artist, title):
+        artist = quote(artist.replace(" ","_").lower().encode('utf-8'))
+        title = quote(title.replace(" ","_").lower().encode('utf-8'))
+        first_letter = artist[:1]
 
-        first_letter = artist_name[:1]
-        #URL = "http://www.guitartabs.cc/tabs/" + first_letter + "/" + artist_name + "/" + song_name +".html"
-        #self.URL = "http://www.ultimate-guitar.com/tabs/r/rise_against/any_way_you_want_it_solo_tab.htm"
-        self.URL = "http://www.ultimate-guitar.com/tabs/" + first_letter +"/"+artist_name+"/"+song_name+"_tab.htm"
-        c.debug('Ultimate-Guitar URL: ' + self.URL)
-        web = urllib.urlopen(self.URL)
-        web_code = web.read()
-
-        #print web_code
-        regexp = re.compile ("<pre>(.*)</pre>",re.DOTALL)
-        m = re.search(regexp, web_code)
-
+        self.url = URL_TEMPLATE % (first_letter, artist, title)
+        c.debug('Ultimate-Guitar URL: ' + self.url)
 
         try:
-            tabs = m.group(1)
-            tabs = tabs.replace("\n\n\n\n", "")
-            tabs = tabs.replace("<span>", "")
-            tabs = tabs.replace("</span>", "")
-            #print tabs
-            return tabs + "\n\n"
+            content = urlopen(self.url).read()
+            regexp = re.compile ("<pre>(.*)</pre>", re.DOTALL)
+            tabs = re.search(regexp, content).group(1).replace("\n\n\n\n", "")
+            tabs = tabs.replace("<span>", "").replace("</span>", "")
+            return tabs
         except:
-            return None
+            pass
+        return None
 
-#==================== GET WEBPAGE ============================= #
     def get_webpage(self):
-        return self.URL
+        return self.url

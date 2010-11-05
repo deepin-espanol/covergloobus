@@ -104,5 +104,5 @@ class Discogs(GenericCover):
                         images.append(image.getAttribute('uri'))
             return images
         except:
-            c.warning(_('Unable to obtain Discogs release data'))
+            c.warning('Discogs: ' + _('Unable to obtain album data'))
             return None

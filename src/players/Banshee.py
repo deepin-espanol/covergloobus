@@ -16,7 +16,8 @@
 
 import os
 import dbus
-import urllib
+
+from urllib import unquote
 
 from common import _
 from common import c
@@ -26,9 +27,7 @@ from common import COVER, STATE, TIME, TRACK
 from players import GenericPlayer
 
 class BansheePlayer(GenericPlayer):
-    """
-        Banshee player plugin
-    """
+
     __title__ = 'Banshee'
     __version__ = '0.1'
     __authors__ = 'BadChoice <guitarboy000@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
@@ -153,9 +152,9 @@ class BansheePlayer(GenericPlayer):
             data = self.iface.GetCurrentTrack()
 
         vals = ('name','album','artist', 'genre', 'year','track-number',
-            'URI', 'rating', 'artwork-id')
+                'URI', 'rating', 'artwork-id')
         for key in [key for key in vals if key not in data]:
-            c.warning('BANSHEE: '+ key +' not found in current track')
+            c.warning('%s: %s not found in current track' % ('BANSHEE', key))
             data[key] = ''
 
         track = Track(
@@ -167,7 +166,7 @@ class BansheePlayer(GenericPlayer):
             rating = data['rating'],
             tracknumber = data['track-number'],
             cover  = self.get_cover_path(data['artwork-id']),
-            location = urllib.unquote(data['URI'].encode('UTF-8')),
+            location = unquote(data['URI'].encode('UTF-8')),
             length = data['length']
         )
 

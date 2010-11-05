@@ -25,6 +25,9 @@ import string
 import sys
 import threading
 
+from threading import Thread
+from threading import Lock
+
 import common
 
 from common import _
@@ -158,12 +161,13 @@ class LyricSearch:
 
 # ============================== LYRIC LOADER ================================ #
 
-class LyricLoader(threading.Thread):
+class LyricLoader(Thread):
     """ Threaded lyrics/tabs loader.
         After downloading, places the result in its window.
     """
     def __init__(self, track, window, engines, not_found, cache, target):
-        threading.Thread.__init__(self)
+        super(LyricLoader, self).__init__()
+#        .Thread.__init__(self)
         self.track = track
         self.window = window
         self.engines = engines
@@ -172,7 +176,7 @@ class LyricLoader(threading.Thread):
         self.target = target
 
         self.load = True
-        self.load_lock = threading.Lock()
+        self.load_lock = Lock()
         self.cached = False
 
     def run(self):
@@ -192,7 +196,7 @@ class LyricLoader(threading.Thread):
                 source = engine.__class__.__name__
                 c.debug('LYRICS: trying ' + source)
                 try:
-                    text = engine.get_data(self.track.artist, self.track.title)
+                    text = engine.get(self.track.artist, self.track.title)
                     if text:
                         c.debug('LYRICS: found in ' + source)
                         url = engine.get_webpage()
@@ -213,15 +217,13 @@ class LyricLoader(threading.Thread):
         gobject.idle_add(self.window.set_text, text, url)
 
     def check_load(self):
-        """Checks if thread should continue its work"""
-        self.load_lock.acquire()
-        exit = not self.load
-        self.load_lock.release()
-        if exit:
-            raise SystemExit
+        """ Checks if thread should continue its work """
+        with self.load_lock:
+            if not self.load:
+                raise SystemExit
 
     def check_cache(self):
-        """Checks if song lyrics/tabs are in cache"""
+        """ Checks if song lyrics/tabs are in cache """
         if self.cache:
             c.debug('LYRIC: checking cache')
             PATH = CACHE_PATH + self.target + '/'
@@ -248,8 +250,7 @@ class LyricLoader(threading.Thread):
                 self.cached = True
 
     def stop(self):
-        """ Stops the thread"""
-        self.load_lock.acquire()
-        if self.load:
-            self.load = False
-        self.load_lock.release()
+        """ Stops the thread """
+        with self.load_lock:
+            if self.load:
+                self.load = False

@@ -23,6 +23,8 @@ from common import _
 from common import c
 from lyrics import GenericLyric
 
+URL_TEMPLATE = "http://lyrics.com/lyrics/%s/%s.html"
+
 class lyricscom(GenericLyric):
 
     __title__ = 'Lyrics.com'
@@ -32,11 +34,11 @@ class lyricscom(GenericLyric):
 
     url = ""
 
-    def get_data( self , artist, song ):
+    def get(self, artist, title):
         artist = quote(artist.replace(" ","-").replace("\'","").encode('utf-8'))
-        song = quote(song.replace(" ","-").replace("\'","").encode('utf-8'))
+        title = quote(title.replace(" ","-").replace("\'","").encode('utf-8'))
 
-        self.url = "http://lyrics.com/lyrics/" + artist + "/" + song +".html"
+        self.url = URL_TEMPLATE % (artist, title)
         c.debug('Lyrics.com URL: ' + self.url)
 
         content = urlopen(self.url).read()
@@ -52,7 +54,8 @@ class lyricscom(GenericLyric):
         #(.*)         ===> The lyric
         #---<br />    ===> Match the end of the lyric
 
-        regexp = re.compile ('<div id="lyric_space">(?:\s*?<.*?>)?(.*)---<br />',re.DOTALL)
+        regexp = re.compile('<div id="lyric_space">(?:\s*?<.*?>)?(.*)---<br />',
+                            re.DOTALL)
         m = re.search(regexp, content)
 
         if m:

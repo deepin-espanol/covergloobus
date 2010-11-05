@@ -21,6 +21,8 @@ from common import c
 from common import name_hash
 from lyrics import GenericLyric
 
+URL_TEMPLATE = "http://lyrics.mirkforce.net/%s/%s.txt"
+
 class lyricsmirkforce(GenericLyric):
 
     __title__ = 'lyrics.mirkforce'
@@ -30,11 +32,11 @@ class lyricsmirkforce(GenericLyric):
 
     url = ""
 
-    def get_data( self , artist, song ):
+    def get(self, artist, title):
         artist = quote(name_hash(artist, True))
-        song = quote(name_hash(song))
+        title = quote(name_hash(title))
 
-        self.url = "http://lyrics.mirkforce.net/" + artist + "/" + song + ".txt"
+        self.url = URL_TEMPLATE % (artist, title)
         c.debug('lyrics.mirkforce URL: ' + self.url)
         try:
             return urlopen(self.url).read()

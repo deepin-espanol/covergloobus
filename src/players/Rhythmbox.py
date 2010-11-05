@@ -16,7 +16,8 @@
 
 import os
 import dbus
-import urllib
+
+from urllib import unquote
 
 from common import _
 from common import c
@@ -166,21 +167,21 @@ class RhythmboxPlayer(GenericPlayer):
                     return
 
         vals = ('title','album','artist', 'genre', 'year', 'track-number',
-            'location', 'genre')
+                'location', 'genre')
         for key in [key for key in vals if key not in data]:
-            c.warning('RHYTHMBOX: '+ key +' not found in current track')
+            c.warning('%s: %s not found in current track' % ('RHYTHMBOX', key))
             data[key] = ''
 
         track = Track(
-            title  = data['title'],
-            album  = data['album'],
+            title = data['title'],
+            album = data['album'],
             artist = data['artist'],
             rating = data['rating'],
-            genre  = data['genre'],
-            year   = data['year'],
+            genre = data['genre'],
+            year = data['year'],
             tracknumber = data['track-number'],
-            location    = urllib.unquote(data['location'].encode('utf-8')),
-            cover       = self.get_cover_path(data),
+            location = unquote(data['location'].encode('utf-8')),
+            cover = self.get_cover_path(data),
             length = data['duration'])
         return track
 

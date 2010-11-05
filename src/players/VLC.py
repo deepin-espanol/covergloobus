@@ -18,9 +18,7 @@ from common import _
 from players import MPRISPlayer
 
 class VLCPlayer(MPRISPlayer):
-    """
-        VLC player plugin
-    """
+
     __title__ = 'VLC'
     __version__ = '0.1'
     __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'

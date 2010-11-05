@@ -26,6 +26,6 @@ class Audacious2Player(MPRISPlayer):
     __title__ = 'Audacious 2'
     __version__ = '0.1'
     __authors__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
-    __desc__ = _('Audacious audio player plugin')
+    __desc__ = _('Audacious 2.x audio player plugin')
 
     DBUS_NAME   = 'org.mpris.audacious'

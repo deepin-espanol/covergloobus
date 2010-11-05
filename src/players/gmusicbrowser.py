@@ -26,8 +26,7 @@ from common import TRACK, STATE
 from players import GenericPlayer
 
 class gmusicbrowserPlayer(GenericPlayer):
-    """gmusicbrowser player plugin
-    """
+
     __title__ = 'gmusicbrowser'
     __version__ = '0.1'
     __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
@@ -110,7 +109,7 @@ class gmusicbrowserPlayer(GenericPlayer):
 
         vals = ('title','album','artist', 'track','path', 'album_picture')
         for key in [key for key in vals if key not in data]:
-            c.warning('gmusicbrowser: '+ key +' not found in current track')
+            c.warning('%s: %s not found in current track' % ('GMUSICBROWSER', key))
             data[key] = ''
 
         track = Track(

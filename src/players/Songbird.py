@@ -20,10 +20,7 @@ from common import HOME_PATH
 from players import MPRISPlayer
 
 class SongbirdPlayer(MPRISPlayer):
-    """
-        Songbird player plugin
-        Songbird requires MPRIS plugin
-    """
+
     __title__ = 'Songbird'
     __version__ = '0.1'
     __authors__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
@@ -34,23 +31,12 @@ class SongbirdPlayer(MPRISPlayer):
     _artwork_path = None
 
     def get_track(self, data=None):
-        """
-            Prepares a Track object with current playing song data
-
-            @param data: dictionary, contains info about current playing song.
-                optional
-            @return: Track, object with current playing song data
-        """
         track = super(SongbirdPlayer, self).get_track(data)
         if track.cover[:21] == 'resource://sb-artwork':
             track.cover = self._get_artwork_path() + track.cover[21:]
         return track
 
     def can_set_rating(self):
-        """
-            Returns True if players D-Bus interface supports setting rating,
-            return False otherwise
-        """
         return True
 
     def set_rating(self,rating):

@@ -115,7 +115,15 @@ class PluginView(gtk.VBox):
 
     def on_plugin_config(self, widget):
         model, it = self._tree.get_selection().get_selected()
-        model.get_value(it, PLUGINS_COL_CLASS).configure()
+        klass = model.get_value(it, PLUGINS_COL_CLASS)
+        dialog = gtk.Dialog(_('%s configuration') % klass.__title__,
+                            self.get_toplevel(),
+                            gtk.DIALOG_MODAL | gtk.DIALOG_DESTROY_WITH_PARENT,
+                            (gtk.STOCK_CANCEL, gtk.RESPONSE_REJECT,
+                            gtk.STOCK_OK, gtk.RESPONSE_ACCEPT))
+
+        klass.configure(dialog)
+        dialog.destroy()
 
     def plugin_markup(self, column, cell, store, it):
         name = store.get_value(it, PLUGINS_COL_NAME)

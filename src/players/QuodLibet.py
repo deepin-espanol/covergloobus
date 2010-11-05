@@ -115,9 +115,9 @@ class QuodLibetPlayer(GenericPlayer):
             data = self.iface.CurrentSong()
 
         vals = ('title','album','artist', 'genre', 'date', 'tracknumber',
-            '~#rating', '~#length')
+                '~#rating', '~#length')
         for key in [key for key in vals if key not in data]:
-            c.warning('QUODLIBET: '+ key +' not found in current track')
+            c.warning('%s: %s not found in current track' % ('QUODLIBET', key))
             data[key] = ''
 
         track = Track(

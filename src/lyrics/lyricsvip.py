@@ -22,6 +22,8 @@ from urllib2 import urlopen
 from common import c
 from lyrics import GenericLyric
 
+URL_TEMPLATE = 'http://www.lyricsvip.com/%s/%s-Lyrics.html'
+
 class lyricsvip(GenericLyric):
 
     __title__ = 'LyricsVip'
@@ -31,16 +33,19 @@ class lyricsvip(GenericLyric):
 
     url = ""
 
-    def get_data( self , artist, song):
+    def get(self, artist, title):
         artist = quote(artist.replace(' ', '-'))
-        song = re.sub('[\[\(]\s*(live|bonus|feat|ft).*?[\]\)]', '', song, flags=re.I)
-        song = quote(song.strip().replace(' ', '-'))
+        title = re.sub('[\[\(]\s*(live|bonus|feat|ft).*?[\]\)]', '', title,
+                       flags=re.I)
+        title = quote(title.strip().replace(' ', '-'))
 
-        self.url = 'http://www.lyricsvip.com/'+artist+'/'+song+'-Lyrics.html'
+        self.url = URL_TEMPLATE % (artist, title)
         c.debug('lyricsvip URL: ' + self.url)
+
         try:
             content = urlopen(self.url).read()
-            regexp = re.compile ('<table class="tbl0">.*?</h2>(.*?)</td>',re.DOTALL)
+            regexp = re.compile('<table class="tbl0">.*?</h2>(.*?)</td>',
+                                re.DOTALL)
             m = regexp.search(content)
             if m:
                 lyric =  m.group(1)
