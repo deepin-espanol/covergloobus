@@ -1,4 +1,4 @@
-#!/usr/bin/env python2
+#!/usr/bin/env python
 
 #  CoverGloobus by BadChoice <guitarboy000@gmail.com>
 #  - Reused a lot of code from NowPlaying Screenlet done by Magicrobomonkey and modified by Vrunner

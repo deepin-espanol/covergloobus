@@ -1,0 +1,13 @@
+# =============================== DEPENDENCIES =============================== #
+
+    * python 2.7
+    * pygtk
+    * pyxdg
+    * dbus-python
+
+# =============================== INSTALLATION =============================== #
+
+$ ./autogen.sh
+$ make
+$ make install
+

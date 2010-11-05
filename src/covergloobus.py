@@ -1,4 +1,4 @@
-#!/usr/bin/env python2
+#!/usr/bin/env python
 
 # INFO:
 # - a simple viewer for currently playing song and covers/lyrics searcher
@@ -80,7 +80,7 @@ class CoverGloobus(object):
             fcntl.lockf(self._lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except:
             c.warning(_('CoverGloobus is already running'), True)
-            return -1
+            return 1
         self.init_dbus()
 
         gobject.idle_add(self.init)

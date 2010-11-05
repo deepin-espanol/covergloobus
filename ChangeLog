@@ -2,4 +2,3 @@
 
 	* Makefile.am (ACLOCAL_AMFLAGS): New variable.
 	* configure.ac (AC_CONFIG_FILES): Add po/Makefile.in.
-
