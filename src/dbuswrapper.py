@@ -10,7 +10,6 @@ class DBusWrapper(dbus.service.Object):
     def __init__(self, parent):
         bus_name = dbus.service.BusName(DBUS_NAME, bus=dbus.SessionBus())
         super(DBusWrapper, self).__init__(bus_name, DBUS_PATH)
-        #dbus.service.Object.__init__(self, bus_name, DBUS_PATH)
         self._parent = parent
 
     @dbus.service.method(DBUS_NAME)

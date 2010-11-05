@@ -29,7 +29,7 @@ from common import _
 INSTALL_MESSAGE = 'Remember to pin dock icon and restart CoverGloobus if you intend to use it on dock in future'
 # TODO: write this message in normal english :D
 
-def get_item(cg):
+def Dock(cg):
     names = cg.dbus_iface.ListNames()
     if 'org.freedesktop.DockManager' in names:
         path = None

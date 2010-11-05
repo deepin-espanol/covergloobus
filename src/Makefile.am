@@ -1,4 +1,4 @@
-SUBDIRS = covers lyrics players tabs scripts widgets
+SUBDIRS = covers lyrics players scripts tabs widgets
 
 covergloobusdir = $(prefix)/share/covergloobus
 covergloobus_PYTHON = \
@@ -6,6 +6,7 @@ covergloobus_PYTHON = \
 	covergloobus.py \
 	covergloobus-config.py \
 	coversearch.py \
+	dbuswrapper.py \
 	docky.py \
 	lyricsearch.py \
 	ui.py

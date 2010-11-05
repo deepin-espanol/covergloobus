@@ -21,25 +21,15 @@
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 import fcntl
-import ConfigParser
 import dbus
 import os
-import sys
 
 import pygtk
 pygtk.require('2.0')
-
-import cairo
 import gobject
 import gtk
-import pango
 
 from dbus.mainloop.glib import DBusGMainLoop
-
-import common
-import config
-import docky
-import ui
 
 from common import _
 from common import c
@@ -48,9 +38,12 @@ from common import Observer
 from common import State
 from common import Track
 from common import COVER, STATE, TIME, TRACK
+from common import LOCK_PATH
 from coversearch import CoverSearch
 from dbuswrapper import DBusWrapper
+from docky import Dock
 from lyricsearch import LyricSearch
+from ui import CoverGloobusUI
 
 if gtk.pygtk_version < (2,10,0):
     c.error("PyGtk 2.10.0 or later required")
@@ -82,7 +75,7 @@ class CoverGloobus(object):
 
     def main(self):
         try:
-            self._lock = open(common.LOCK_PATH, 'w')
+            self._lock = open(LOCK_PATH, 'w')
             fcntl.lockf(self._lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except:
             c.warning(_('CoverGloobus is already running'), True)
@@ -141,7 +134,7 @@ class CoverGloobus(object):
     def init_dock(self):
         if config.getboolean("Docky", "show"):
             if not self.dock:
-                self.dock = docky.get_item(self)
+                self.dock = Dock(self)
             if self.dock:
                 self.dock.init()
         else:
@@ -161,7 +154,7 @@ class CoverGloobus(object):
 
     def init_ui(self):
         if not self._window:
-            self._window = ui.CoverGloobusUI(self)
+            self._window = CoverGloobusUI(self)
             self._window.connect('button-press-event', self.clicked)
         self._window.init()
 
@@ -171,7 +164,7 @@ class CoverGloobus(object):
             self._window.show()
 
     def init_timer(self):
-        if self.state < State.CLOSED and 'time' in self.player.capabilities and len(self._observers[common.TIME]) > 0:
+        if self.state < State.CLOSED and 'time' in self.player.capabilities and len(self._observers[TIME]) > 0:
             if not self._timer_id:
                 self._timer_id = gobject.timeout_add(500, self.update_time)
                 self.update_time()
@@ -180,7 +173,7 @@ class CoverGloobus(object):
             self._timer_id = None
             if self.time:
                 self.time = 0
-                self.update(common.TIME, self.time)
+                self.update(TIME, self.time)
 
     def init_status_icon(self):
         show = config.getboolean("General","show_status_icon")
@@ -341,7 +334,7 @@ class CoverGloobus(object):
         time = self.player.get_position()
         if self.time != time:
             self.time = time
-            self.update(common.TIME, time)
+            self.update(TIME, time)
         return True
 
     def attach(self, target, callback, *args):
@@ -360,7 +353,7 @@ class CoverGloobus(object):
         for callback in self._observers[target]:
             callback(*args)
 
-
+# ============================================================================ #
 
 if __name__ == '__main__':
-    sys.exit(CoverGloobus().main())
+    raise SystemExit(CoverGloobus().main())

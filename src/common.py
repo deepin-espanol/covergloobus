@@ -14,14 +14,12 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-#import cairo
 import gettext
 import htmlentitydefs
 import os
 import string
 import sys
 import re
-#import weakref
 
 from ConfigParser import SafeConfigParser
 from urllib2 import urlopen
