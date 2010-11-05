@@ -19,7 +19,7 @@ from common import _
 from common import HOME_PATH
 from players import MPRISPlayer
 
-class SongbirdPlayer(MPRISPlayer):
+class Songbird(MPRISPlayer):
 
     __title__ = 'Songbird'
     __version__ = '0.1'

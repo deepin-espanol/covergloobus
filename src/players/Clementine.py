@@ -19,7 +19,7 @@ import dbus
 from common import _
 from players import MPRISPlayer
 
-class ClementinePlayer(MPRISPlayer):
+class Clementine(MPRISPlayer):
 
     __title__ = 'Clementine'
     __version__ = '0.1'

@@ -25,7 +25,7 @@ from common import Track
 from common import TRACK, STATE
 from players import GenericPlayer
 
-class Exaile3Player(GenericPlayer):
+class Exaile3(GenericPlayer):
 
     __title__ = 'Exaile 0.3.x'
     __version__ = '0.1'

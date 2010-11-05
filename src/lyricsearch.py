@@ -48,10 +48,6 @@ path = os.path.join(CACHE_PATH, 'tabs')
 if not os.path.exists(path):
     os.mkdir(path)
 
-gobject.threads_init()
-
-# ============================= LYRICS SEARCH ================================ #
-
 class LyricSearch:
     """ Lyrics/tabs searching and dispalying class """
     def __init__(self, cg):
@@ -138,7 +134,7 @@ class LyricSearch:
             window.set_title(_('CoverGloobus Lyrics'))
             engines = self._lyric_engines
         elif target == 'tabs':
-            not_found = _('No tabs found')
+            not_found = _('No tablatures found')
             window.set_title(_('CoverGloobus Tabs'))
             engines = self._tab_engines
 

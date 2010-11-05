@@ -17,7 +17,7 @@
 from common import _
 from players import MPRISPlayer
 
-class TotemPlayer(MPRISPlayer):
+class Totem(MPRISPlayer):
 
     __title__ = 'Totem'
     __version__ = '0.1'

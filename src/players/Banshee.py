@@ -26,7 +26,7 @@ from common import Track
 from common import COVER, STATE, TIME, TRACK
 from players import GenericPlayer
 
-class BansheePlayer(GenericPlayer):
+class Banshee(GenericPlayer):
 
     __title__ = 'Banshee'
     __version__ = '0.1'

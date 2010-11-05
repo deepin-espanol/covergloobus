@@ -25,7 +25,7 @@ from common import Track
 from common import TRACK, STATE
 from players import GenericPlayer
 
-class QuodLibetPlayer(GenericPlayer):
+class QuodLibet(GenericPlayer):
     """
         QuodLibet player plugin
     """

@@ -17,7 +17,7 @@
 from common import _
 from players import MPRISPlayer
 
-class GuayadequePlayer(MPRISPlayer):
+class Guayadeque(MPRISPlayer):
 
     __title__ = 'Guayadeque'
     __version__ = '0.1'

@@ -18,16 +18,14 @@ import dbus
 import cairo
 import gtk
 import gobject
-import config
-import sys
-import os
 
-import common
-from common import c
 from common import _
+from common import c
+from common import config
+from common import ABS_PATH, ICON_PATH
+from common import COVER, STATE, TIME, TRACK
 
-INSTALL_MESSAGE = 'Remember to pin dock icon and restart CoverGloobus if you intend to use it on dock in future'
-# TODO: write this message in normal english :D
+INSTALL_MESSAGE = _('Remember to pin dock icon and restart CoverGloobus if you intend to use it on dock in future')
 
 def Dock(cg):
     names = cg.dbus_iface.ListNames()
@@ -84,7 +82,7 @@ def dock_get_async(cg, iface, win):
         cg.dock = item
         c.notify(INSTALL_MESSAGE)
     else:
-        c.error("Docky: something gone wrong with docky :(")
+        c.error("Docky: something gone wrong with docky")
     return False
 
 def docky_old_get_async(cg, iface, win):
@@ -103,7 +101,7 @@ def docky_old_get_async(cg, iface, win):
         cg.add_timer(item.set_time)
         c.notify(INSTALL_MESSAGE)
     else:
-        c.error("Docky: something gone wrong with docky :(")
+        c.error("Docky: something gone wrong with docky")
     return False
 
 class DockItem(object):
@@ -111,7 +109,7 @@ class DockItem(object):
     dbus_iface = 'org.freedesktop.DockItem'
     dbus_path = None
 
-    nocover = common.ABS_PATH + '/images/nocover.png'
+    nocover = ABS_PATH + '/images/nocover.png'
     cover = "/tmp/cover.png"
     last = None
     ids = {}
@@ -137,12 +135,12 @@ class DockItem(object):
     def init(self):
         while self._observers != []:
             self.cg.detach(self._observers.pop())
-        ob = self.cg.attach(common.TRACK, lambda t: self.set_title('%s - %s'%(t.artist, t.title)))
+        ob = self.cg.attach(TRACK, lambda t: self.set_title('%s - %s'%(t.artist, t.title)))
         self._observers.append(ob)
-        ob = self.cg.attach(common.COVER, lambda c: self.set_cover(c))
+        ob = self.cg.attach(COVER, lambda c: self.set_cover(c))
         self._observers.append(ob)
-        if self.cg.config.getboolean('Docky', 'time'):
-            ob = self.cg.attach(common.TIME, lambda t: self.set_time(t))
+        if config.getboolean('Docky', 'time'):
+            ob = self.cg.attach(TIME, lambda t: self.set_time(t))
             self._observers.append(ob)
 
     def connect(self):
@@ -317,7 +315,8 @@ class DockWindow(gtk.Window):
     def __init__(self):
         super(DockWindow,self).__init__()
         self.set_title("CoverGloobus")
-        self.set_icon_from_file(common.ICON_PATH)
+        #self.set_icon_from_file(ICON_PATH)
+        self.set_icon_name('covergloobus')
         self.set_app_paintable(True)
         self.set_colormap( self.get_screen().get_rgba_colormap())
         self.set_decorated(False)
@@ -411,7 +410,7 @@ class docky:
                 c = c+1
                 if c == 10:
                     self.g.error("Docky: something gone wrong with docky :(")
-                    sys.exit(1)
+                    raise SystemExit(1)
             launcher_dbus = session_bus.get_object(DBUS_NAME, launcher_path)
             #self.iface =
             self.connected = True
@@ -477,7 +476,7 @@ class docky:
                 self.round_image(path)
                 self.launcher_dbus.SetIcon("/tmp/cover.png")
             except:
-                self.launcher_dbus.SetIcon(config.prefix + "/share/covergloobus/images/nocover.png")
+                self.launcher_dbus.SetIcon(ABS_PATH + "/images/nocover.png")
         else:
             self.g.warning("DOCKY: Docky Not connected")
 

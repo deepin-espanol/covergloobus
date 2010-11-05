@@ -9,7 +9,7 @@ from common import COVER, STATE, TIME, TRACK
 from common import HOME_PATH
 from players import GenericPlayer
 
-class PithosPlayer(GenericPlayer):
+class Pithos(GenericPlayer):
     __title__ = 'Pithos'
     __version__ = '0.1'
     __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'

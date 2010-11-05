@@ -31,7 +31,7 @@ except:
 CURRENT_DIR = os.path.abspath(os.curdir).replace(';','')+"/"
 
 
-class SpotifyPlayer(GenericPlayer):
+class Spotify(GenericPlayer):
 
     __title__ = 'Spotify'
     __version__ = '0.0'

@@ -26,7 +26,7 @@ from common import Track
 from common import TRACK, STATE
 from players import GenericPlayer
 
-class RhythmboxPlayer(GenericPlayer):
+class Rhythmbox(GenericPlayer):
     """
         Rhythmbox player plugin
     """

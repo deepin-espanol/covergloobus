@@ -49,8 +49,9 @@ if gtk.pygtk_version < (2,10,0):
     c.error("PyGtk 2.10.0 or later required")
     raise SystemExit
 
+gobject.threads_init()
+
 class CoverGloobus(object):
-    config = None
     covers = None
     dbus = None
     dock = None
@@ -82,9 +83,6 @@ class CoverGloobus(object):
             return -1
         self.init_dbus()
 
-        #self.config = common.config_load()
-        self.config = config
-
         gobject.idle_add(self.init)
 
         return gtk.main()
@@ -109,14 +107,14 @@ class CoverGloobus(object):
     def init_dbus(self):
         c.debug("Initializing dbus")
         DBUS_NAME = "org.freedesktop.DBus"
-        DBUS_OBJECT = "/org/freedesktop/DBus"
+        DBUS_PATH = "/org/freedesktop/DBus"
 
         #SET Global dbus main loop
         dbus.set_default_main_loop(DBusGMainLoop(set_as_default=True))
         session_bus = dbus.SessionBus()
-        dbus_object = session_bus.get_object(DBUS_NAME, DBUS_OBJECT)
+        dbus_object = session_bus.get_object(DBUS_NAME, DBUS_PATH)
         self.dbus_iface = dbus.Interface(dbus_object, DBUS_NAME)
-        self._dbus_wrapper = DBusWrapper(self)
+        self.dbus_wrapper = DBusWrapper(self)
 
     def init_player(self):
         name = config.get("General", "player")
@@ -126,8 +124,7 @@ class CoverGloobus(object):
                 self.reset_track()
                 self.player.close()
             c.debug("Loading player")
-            #self.player = __import__(name).__dict__[name + 'Player'](self)
-            self.player = __import__('players.' + name, fromlist=['players']).__dict__[name + 'Player'](self)
+            self.player = __import__('players.' + name, fromlist=['players']).__dict__[name](self)
             c.debug("Player loaded: " + name)
             self.check_song()
 
@@ -218,22 +215,31 @@ class CoverGloobus(object):
             self._menu   = gtk.Menu()
             lyrics  = gtk.MenuItem(_("Show Lyrics"))
             self._menu.append (lyrics)
-            tabs    = gtk.MenuItem(_("Show Tabs"))
+            tabs    = gtk.MenuItem(_("Show Tablatures"))
             self._menu.append (tabs)
+
+            self._menu.append(gtk.SeparatorMenuItem())
+
+            stick   = gtk.CheckMenuItem(_("Stick to Desktop"))
+            self._menu.append (stick)
+            ontop   = gtk.CheckMenuItem(_("Always on Top"))
+            self._menu.append (ontop)
             config  = gtk.MenuItem(_("Configure"))
             self._menu.append (config)
-            stick   = gtk.CheckMenuItem(_("Stick to desktop"))
-            self._menu.append (stick)
-            ontop   = gtk.CheckMenuItem(_("Always on top"))
-            self._menu.append (ontop)
+
+            self._menu.append(gtk.SeparatorMenuItem())
+
             blog    = gtk.MenuItem(_("Blog"))
             self._menu.append (blog)
             donate  = gtk.MenuItem(_("Donate"))
             self._menu.append (donate)
-            bug     = gtk.MenuItem(_("Report a Bug"))
+            bug     = gtk.MenuItem(_("Report a Problem"))
             self._menu.append (bug)
             about   = gtk.MenuItem(_("About"))
             self._menu.append (about)
+
+            self._menu.append(gtk.SeparatorMenuItem())
+
             quit    = gtk.MenuItem(_("Quit"))
             self._menu.append (quit)
 
@@ -261,7 +267,6 @@ class CoverGloobus(object):
         if self.dock:
             self.dock.disconnect()
         self.update_config()
-        #common.config_save(self.config)
         config.save()
         gtk.main_quit()
 

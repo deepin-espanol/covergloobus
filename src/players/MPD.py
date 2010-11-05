@@ -33,7 +33,7 @@ except ImportError:
     c.erorr(_("python-mpd is non installed.\nInstall it or run covergloobus-config to select another player."), True)
     sys.exit(1)
 
-class MPDPlayer(GenericPlayer):
+class MPD(GenericPlayer):
     __title__ = 'MPD'
     __version__ = '0.0'
     __authors__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>'

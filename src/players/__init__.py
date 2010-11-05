@@ -35,10 +35,10 @@ def get_players():
     return players
 
 def get_info(name):
-    return __import__('players.' + name, fromlist=['players']).__dict__[name + 'Player'].__desc__
+    return __import__('players.'+name, fromlist=['players']).__dict__[name].__desc__
 
 def get_class(name):
-    return __import__('players.' + name, fromlist=['players']).__dict__[name + 'Player']
+    return __import__('players.'+name, fromlist=['players']).__dict__[name]
 
 # ============================================================================ #
 

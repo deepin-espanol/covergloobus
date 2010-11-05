@@ -22,7 +22,7 @@ from common import Track
 from common import TRACK, STATE
 from players import GenericPlayer
 
-class ListenPlayer(GenericPlayer):
+class Listen(GenericPlayer):
     __title__ = 'Listen'
     __version__ = '0.0'
     __authors__ = 'Kamencesc <kamencesc@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'

@@ -17,7 +17,7 @@
 from common import _
 from players import MPRISPlayer
 
-class VLCPlayer(MPRISPlayer):
+class VLC(MPRISPlayer):
 
     __title__ = 'VLC'
     __version__ = '0.1'

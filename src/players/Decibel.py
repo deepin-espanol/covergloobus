@@ -17,7 +17,7 @@
 from common import _
 from players import MPRISPlayer
 
-class DecibelPlayer(MPRISPlayer):
+class Decibel(MPRISPlayer):
 
     __title__ = 'Decibel'
     __version__ = '0.1'

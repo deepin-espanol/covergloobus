@@ -17,7 +17,7 @@
 from common import _
 from players import MPRISPlayer
 
-class Audacious2Player(MPRISPlayer):
+class Audacious2(MPRISPlayer):
     """
         Audacious 2.x player plugin
         I was NOT tested with Audacious 1.5!

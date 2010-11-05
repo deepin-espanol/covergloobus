@@ -25,7 +25,7 @@ from common import Track
 from common import TRACK, STATE
 from players import CliPlayer
 
-class MOCPlayer(CliPlayer):
+class MOC(CliPlayer):
     __title__ = 'MOC'
     __version__ = '0.1'
     __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
