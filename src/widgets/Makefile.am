@@ -5,7 +5,9 @@ widgets_PYTHON = __init__.py \
 	button.py \
 	configuration.py \
 	image.py \
+	pluginview.py \
 	rating.py \
 	seekbar.py \
 	text.py \
+	themeview.py \
 	window.py

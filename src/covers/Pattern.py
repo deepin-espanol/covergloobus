@@ -5,7 +5,8 @@ from common import _
 from common import config
 from covers import GenericCover
 
-class Pattern(GenericCover):
+#class Pattern(GenericCover):
+class Pattern:
     __title__ = 'Pattern Search'
     __version__ = '0.1'
     __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
