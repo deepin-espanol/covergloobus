@@ -14,17 +14,15 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import os
-from GenericPlayer import MPRISPlayer
-from common import _
 
-class Amarok2Player(MPRISPlayer):
-    """
-        Amarok 2.x player plugin
-    """
-    __name__ = 'Amarok2'
+from common import _
+from players import MPRISPlayer
+
+class Amarok2(MPRISPlayer):
+
+    __title__ = 'Amarok 2'
     __version__ = '0.1'
-    __author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Amarok 2.x music player plugin')
 
     DBUS_NAME   = 'org.mpris.amarok'

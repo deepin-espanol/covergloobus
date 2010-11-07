@@ -25,25 +25,35 @@ import string
 import sys
 import threading
 
+from threading import Thread
+from threading import Lock
+
 import common
-import widgets
 
-from common import c
 from common import _
-from common import GenericLyric
-from common import GenericTab
-from widgets import LyricWindow
+from common import c
+from common import config
+from common import name_hash
+from common import CACHE_PATH, GLOOBUS_URL
 
-gobject.threads_init()
+from lyrics import GenericLyric
+from tabs import GenericTab
+from widgets.window import LyricWindow
 
-# ============================= LYRICS SEARCH ================================ #
+path = os.path.join(CACHE_PATH, 'lyrics')
+if not os.path.exists(path):
+    os.mkdir(path)
+
+path = os.path.join(CACHE_PATH, 'tabs')
+if not os.path.exists(path):
+    os.mkdir(path)
 
 class LyricSearch:
-    """
-        Lyrics/tabs searching and dispalying class
-    """
-    def __init__(self, config):
+    """ Lyrics/tabs searching and dispalying class """
+    def __init__(self, cg):
         self.last_loaded = None
+        self._lyric_engines = []
+        self._tab_engines = []
         self.lyric_engines = {}
         self.tab_engines = {}
         self.windows = {
@@ -51,32 +61,13 @@ class LyricSearch:
             'tabs'   : None,
             'shared' : None
         }
-        self.set_config(config)
-        self._load_engines()
+
+        cg.attach(common.TRACK, self.set_track)
+
         c.debug('LYRICS: init done')
 
-    def _load_engines(self):
-        """
-            Loads all installed lyrics and tabs engines
-        """
-        c.debug('LYRICS: loading engines')
-
-        for klass in GenericLyric.load():
-            self.lyric_engines[klass.__name__] = klass()
-
-        for klass in GenericTab.load():
-            self.tab_engines[klass.__name__] = klass()
-
-    # ============================ PUBLIC METHODS =========================== #
-
-    def set_config(self, config):
-        """
-            Parses configuration and applys required changes to windows
-        """
-        c.debug('LYRICS: setting configuration')
-        self.config = config
-        self.lyrics_source = config.get("Lyrics","name")
-        self.tabs_source = config.get("Tabs","name")
+    def init(self):
+        """Parses configuration and applys required changes to windows"""
         self.conf_window = config.get("Lyrics","window")
         if self.conf_window == 'new':
             for n, w in self.windows.items():
@@ -89,18 +80,23 @@ class LyricSearch:
                 self.windows['lyrics'].destroy()
             if self.windows['tabs']:
                 self.windows['tabs'].destroy()
-        self.try_all = config.getboolean("Lyrics","try_all")
         self.widget = config.getboolean('Lyrics', 'widget')
         for n, w in self.windows.items():
             if w: w.set_widget(self.widget)
         self.refresh = config.getboolean('Lyrics', 'refresh')
         self.cache = config.getboolean('Lyrics', 'cache')
-        #self.cache_time = config.getint('Lyrics', 'cache_time')
 
-    def song_changed(self, track):
-        """
-            If windows are open load new lyrics/tabs
-        """
+        # loading lyrics engines
+        for klass in config.get('Lyrics', 'lyrics_source').split(','):
+            engine = __import__('lyrics.'+klass, fromlist=['lyrics']).__dict__[klass]()
+            self._lyric_engines.append(engine)
+        # loading tabs engines
+        for klass in config.get('Lyrics', 'tabs_source').split(','):
+            engine = __import__('tabs.'+klass, fromlist=['tabs']).__dict__[klass]()
+            self._tab_engines.append(engine)
+
+    def set_track(self, track):
+        """ If windows are open load new lyrics/tabs """
         if self.refresh:
             if self.windows['lyrics']:
                 self.load('lyrics', track)
@@ -109,16 +105,9 @@ class LyricSearch:
             if self.windows['shared']:
                 self.load(self.last_loaded, track)
 
-    def load_lyrics(self, track):
-        self.load('lyrics', track)
-
-    def load_tabs(self, track):
-        self.load('tabs', track)
-
     def load(self, target, track):
-        """
-            Loads lyrics/tabs, creates a new window if needed,
-            creates a new thread for every lyrics/tabs
+        """ Loads lyrics/tabs, creates a new window if needed,
+            creates a new thread for every lyrics/tabs.
         """
         self.last_loaded = target
         c.debug('LYRICS: loading ' + target)
@@ -143,184 +132,121 @@ class LyricSearch:
         if target == 'lyrics':
             not_found = _('No lyrics found')
             window.set_title(_('CoverGloobus Lyrics'))
-            engines = self.lyric_engines
-            source = self.lyrics_source
+            engines = self._lyric_engines
         elif target == 'tabs':
-            not_found = _('No tabs found')
+            not_found = _('No tablatures found')
             window.set_title(_('CoverGloobus Tabs'))
-            engines = self.tab_engines
-            source = self.tabs_source
+            engines = self._tab_engines
 
         if track.title != '' and track.artist != '':
-            window.set_text(_('Searching ...'), common.GLOOBUS_URL)
-            loader = LyricLoader(track,window, engines,
-                source, not_found, self.try_all, self.cache, target)
+            window.set_text(_('Searching ...'), GLOOBUS_URL)
+            loader = LyricLoader(track, window, engines, not_found, self.cache, target)
             window.set_loader(loader)
             loader.start()
         else:
-            window.set_text(_('No song playing'), common.GLOOBUS_URL)
+            window.set_text(_('No song playing'), GLOOBUS_URL)
         window.show_all()
 
     def remove_window(self, widget, target):
+        """ When window is closed stops its thread and assigns its pointer to None
         """
-            When window is closed stops its thread
-            and assigns its pointer to None
-        """
-        widget.loader.stop()
+        if widget.loader:
+            widget.loader.stop()
         if target:
             self.windows[target] = None
 
 # ============================== LYRIC LOADER ================================ #
 
-class LyricLoader(threading.Thread):
+class LyricLoader(Thread):
+    """ Threaded lyrics/tabs loader.
+        After downloading, places the result in its window.
     """
-        Threaded lyrics/tabs loader. After downloading, places the result
-        in its window.
-    """
-    def __init__(self, track, window, engines, source, not_found, try_all, cache, target):
-        threading.Thread.__init__(self)
-        self._num = common.THREAD_COUNTER
-        common.THREAD_COUNTER += 1
+    def __init__(self, track, window, engines, not_found, cache, target):
+        super(LyricLoader, self).__init__()
+#        .Thread.__init__(self)
         self.track = track
-        self.engines = engines
-        self.source = source
         self.window = window
+        self.engines = engines
         self.not_found = not_found
-        self.try_all = try_all
         self.cache = cache
-        #self.cache_time = cache_time
         self.target = target
 
         self.load = True
-        self.load_lock = threading.Lock()
-        self._cached = False
+        self.load_lock = Lock()
+        self.cached = False
 
     def run(self):
-        """
-            Main thread function
-        """
-        c.debug('LYRIC: thread ' + str(self._num) + ' start')
+        """Main thread function"""
         data = self.check_cache()
         if data:
             source = data[0]
             url = data[1]
             text = data[2]
         else:
+            source = ''
+            url = GLOOBUS_URL
             text = None
-            url = common.GLOOBUS_URL
+
         if not text:
-            c.debug('LYRIC: trying to load from ' + self.source)
-            try:
-                text = self.engines[self.source].get_data(self.track.artist,
-                    self.track.title)
-                url = self.engines[self.source].get_webpage()
-            except Exception as e:
-                text = None
-                c.error('LYRICS: error while downloading ' + self.target)
-                c.debug('LYRICS: got an exception - ' + str(type(e)) + ', '
-                    + str(e))
-                url = self.engines[self.source].get_webpage()
-
-
-        if not text and self.try_all:
-            self.check_load()
-            for name, engine in self.engines.items():
-                if name != self.source:
-                    c.debug('LYRIC: trying to load from ' + name)
-                    try:
-                        text = engine.get_data(self.track.artist,
-                            self.track.title)
-                        url = engine.get_webpage()
-                    except Exception as e:
-                        text = None
-                        c.error('LYRIC: error while downloading ' + self.target)
-                        c.debug('LYRICS: got an exception - ' + str(type(e))
-                        + ', ' + str(e))
-                        url = self.engines[self.source].get_webpage()
+            for engine in self.engines:
+                source = engine.__class__.__name__
+                c.debug('LYRICS: trying ' + source)
+                try:
+                    text = engine.get(self.track.artist, self.track.title)
                     if text:
+                        c.debug('LYRICS: found in ' + source)
+                        url = engine.get_webpage()
                         break
+                except Exception as e:
+                    c.error('LYRICS: error while downloading ' + self.target)
+                    c.debug('LYRICS: %s, %s' % (str(type(e)), str(e)))
+        else:
+            c.debug('LYRICS: ' + self.target + ' found in cache')
+
         if not text:
             c.debug('LYRIC: lyric not found')
             text = self.not_found
-        elif not self._cached:
-            self.save_cache(text, url, self.source)
+        elif not self.cached:
+            self.save_cache(text, url, source)
 
         self.check_load()
         gobject.idle_add(self.window.set_text, text, url)
-        c.debug('LYRIC: thread ' + str(self._num) + ' end')
 
     def check_load(self):
-        """
-            Checks if thread should continue its work
-            @return: boolean
-        """
-        self.load_lock.acquire()
-        if not self.load:
-            c.debug('LYRIC: thread ' + str(self._num) + ' exit')
-            sys.exit()
-        self.load_lock.release()
+        """ Checks if thread should continue its work """
+        with self.load_lock:
+            if not self.load:
+                raise SystemExit
 
     def check_cache(self):
-        """
-            Checks if song lyrics/tabs are in cache
-
-            @return: None if nothing found, a string otherwise
-        """
+        """ Checks if song lyrics/tabs are in cache """
         if self.cache:
             c.debug('LYRIC: checking cache')
-            PATH = common.CACHE_PATH + self.target + '/'
-            filename = self.prepare(self.track.artist, True) + ' - ' + self.prepare(self.track.title)
-            if os.path.exists(PATH+filename):
-                f = open(PATH+filename, 'r')
-                source = f.readline()
-                url = f.readline()
-                data = f.read()
-                f.close()
-                self._cached = True
-                return (source,url,data)
+            PATH = CACHE_PATH + self.target + '/'
+            filename = name_hash(self.track.artist, True) + ' - ' + name_hash(self.track.title)
+            path = os.path.join(CACHE_PATH, self.target, filename)
+            if os.path.exists(path):
+                with open(path, 'r') as f:
+                    source = f.readline()
+                    url = f.readline()
+                    data = f.read()
+                    self.cached = True
+                    return (source, url, data)
         return None
 
     def save_cache(self, data, url, source):
-        """
-            Saves songs lyrics/tabs in cache
-
-            @param data: string with lyrics/tabs to save
-        """
+        """Saves songs lyrics/tabs in cache"""
         if self.cache:
             c.debug('LYRIC: saving cache')
-            PATH = common.CACHE_PATH + self.target + '/'
-            if not os.path.exists(PATH):
-                os.mkdir(PATH)
-            filename = self.prepare(self.track.artist, True) + ' - ' + self.prepare(self.track.title)
-            f = open(PATH+filename, 'w')
-            data = source + '\n' + url + '\n' + data
-            f.write(data)
-            f.close()
-            self._cached = True
-
-    def prepare(self, str, artist=False):
-        """
-            Prepares song title and artist name for cache file name.
-
-            @param str: string - title or artist
-            @param artist: boolean - True if str is artist name
-            @return: string - prepared artist or title name
-        """
-        s = str.decode('utf-8')
-        s = s.lower()
-        if artist:
-            s = re.sub('^the\s*', '', s)
-        s = re.sub('[\[\(]\s*(live|bonus|feat|ft).*?[\]\)]', '', s)
-        s = s.encode('utf-8')
-        s = s.translate(string.maketrans('',''), string.punctuation + ' -')
-        return s
+            filename = name_hash(self.track.artist, True) + ' - ' + name_hash(self.track.title)
+            path = os.path.join(CACHE_PATH, self.target, filename)
+            with open(path, 'w+') as f:
+                data = source + '\n' + url + '\n' + data
+                f.write(data)
+                self.cached = True
 
     def stop(self):
-        """
-            Stops the thread
-        """
-        self.load_lock.acquire()
-        if self.load:
-            c.debug('LYRIC: stopping thread ' + str(self._num))
-            self.load = False
-        self.load_lock.release()
+        """ Stops the thread """
+        with self.load_lock:
+            if self.load:
+                self.load = False

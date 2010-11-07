@@ -18,18 +18,16 @@ import dbus
 import cairo
 import gtk
 import gobject
-import config
-import sys
-import os
 
-import common
-from common import c
 from common import _
+from common import c
+from common import config
+from common import ABS_PATH, ICON_PATH
+from common import COVER, STATE, TIME, TRACK
 
-INSTALL_MESSAGE = 'Remember to pin dock icon and restart CoverGloobus if you intend to use it on dock in future'
-# TODO: write this message in normal english :D
+INSTALL_MESSAGE = _('Remember to pin dock icon and restart CoverGloobus if you intend to use it on dock in future')
 
-def get_item(cg):
+def Dock(cg):
     names = cg.dbus_iface.ListNames()
     if 'org.freedesktop.DockManager' in names:
         path = None
@@ -42,17 +40,6 @@ def get_item(cg):
             path = iface.GetItemsByName('CoverGloobus')[0]
         except:
             pass
-            #try:
-            #    paths = iface.GetItems()
-            #    for p in paths:
-            #        o = bus.get_object('org.freedesktop.DockManager', p)
-            #        f = dbus.Interface(o,'org.freedesktop.DBus.Properties')
-            #        dfile = f.Get('org.freedesktop.DockItem', 'DesktopFile')
-            #        if dfile.endswith('covergloobus.desktop'):
-            #            path = p
-            #            break
-            #except:
-            #    pass
         if path:
             return DockItem(path, cg)
         else:
@@ -90,12 +77,12 @@ def dock_get_async(cg, iface, win):
     if path:
         item = DockItem(path, cg)
         item.win = win
-        item.connect()
-        cg.dockyManager = item
-        os.system('notify-send --icon="%s" "%s"' % (common.ICON_PATH,
-            _(INSTALL_MESSAGE)))
+        #item.connect()
+        item.init()
+        cg.dock = item
+        c.notify(INSTALL_MESSAGE)
     else:
-        c.error("Docky: something gone wrong with docky :(")
+        c.error("Docky: something gone wrong with docky")
     return False
 
 def docky_old_get_async(cg, iface, win):
@@ -108,12 +95,13 @@ def docky_old_get_async(cg, iface, win):
     if path:
         item = DockyItemOld(path, cg)
         item.win = win
-        item.connect()
-        cg.dockyManager = item
-        os.system('notify-send --icon="%s" "%s"' % (common.ICON_PATH,
-            _(INSTALL_MESSAGE)))
+        #item.connect()
+        item.init()
+        cg.dock = item
+        cg.add_timer(item.set_time)
+        c.notify(INSTALL_MESSAGE)
     else:
-        c.error("Docky: something gone wrong with docky :(")
+        c.error("Docky: something gone wrong with docky")
     return False
 
 class DockItem(object):
@@ -121,7 +109,7 @@ class DockItem(object):
     dbus_iface = 'org.freedesktop.DockItem'
     dbus_path = None
 
-    nocover = config.prefix + "/share/covergloobus/images/nocover.png"
+    nocover = ABS_PATH + '/images/nocover.png'
     cover = "/tmp/cover.png"
     last = None
     ids = {}
@@ -130,13 +118,30 @@ class DockItem(object):
     win = None
     cg = None
 
+    track_id = None
+    cover_id = None
+    timer_id = None
+
     def __init__(self, path, cg):
         self.dbus_path = path
         self.cg = cg
+        self._observers = []
 
         bus = dbus.SessionBus()
         obj = bus.get_object(self.dbus_name, path)
         self.iface = dbus.Interface(obj, self.dbus_iface)
+        self.connect()
+
+    def init(self):
+        while self._observers != []:
+            self.cg.detach(self._observers.pop())
+        ob = self.cg.attach(TRACK, lambda t: self.set_title('%s - %s'%(t.artist, t.title)))
+        self._observers.append(ob)
+        ob = self.cg.attach(COVER, lambda c: self.set_cover(c))
+        self._observers.append(ob)
+        if config.getboolean('Docky', 'time'):
+            ob = self.cg.attach(TIME, lambda t: self.set_time(t))
+            self._observers.append(ob)
 
     def connect(self):
         if self.connected:
@@ -174,12 +179,17 @@ class DockItem(object):
         if self.win:
             self.win.destroy()
 
+        for ob in self._observers:
+            self.cg.detach(ob)
+        self._observers = []
+
         self.connected = False
 
     def reset(self):
         try:
             self.iface.UpdateDockItem({'icon-file': ''})
             self.iface.UpdateDockItem({'tooltip': ''})
+            self.iface.UpdateDockItem({'badge': ''})
             for k,v in self.ids.iteritems():
                 self.iface.RemoveMenuItem(k)
         except:
@@ -188,6 +198,13 @@ class DockItem(object):
     def set_title(self, title):
         try:
             self.iface.UpdateDockItem({'tooltip': title})
+        except:
+            pass #TODO: check if docky is active a reconnect
+
+    def set_time(self, time):
+        try:
+            self.iface.UpdateDockItem(
+                { 'badge': '%02d:%02d' % (time/60, time%60) })
         except:
             pass #TODO: check if docky is active a reconnect
 
@@ -209,7 +226,7 @@ class DockItem(object):
             pass #TODO: check if docky is active a reconnect
 
     def load_image(self,path):
-        pixbuf = gtk.gdk.pixbuf_new_from_file_at_size(path, 128, 128)
+        pixbuf = gtk.gdk.pixbuf_new_from_file_at_size(path, 256, 256)
         pixbuf.save(self.cover, 'png')
         return
 
@@ -298,7 +315,8 @@ class DockWindow(gtk.Window):
     def __init__(self):
         super(DockWindow,self).__init__()
         self.set_title("CoverGloobus")
-        self.set_icon_from_file(common.ICON_PATH)
+        #self.set_icon_from_file(ICON_PATH)
+        self.set_icon_name('covergloobus')
         self.set_app_paintable(True)
         self.set_colormap( self.get_screen().get_rgba_colormap())
         self.set_decorated(False)
@@ -392,7 +410,7 @@ class docky:
                 c = c+1
                 if c == 10:
                     self.g.error("Docky: something gone wrong with docky :(")
-                    sys.exit(1)
+                    raise SystemExit(1)
             launcher_dbus = session_bus.get_object(DBUS_NAME, launcher_path)
             #self.iface =
             self.connected = True
@@ -458,7 +476,7 @@ class docky:
                 self.round_image(path)
                 self.launcher_dbus.SetIcon("/tmp/cover.png")
             except:
-                self.launcher_dbus.SetIcon(config.prefix + "/share/covergloobus/images/nocover.png")
+                self.launcher_dbus.SetIcon(ABS_PATH + "/images/nocover.png")
         else:
             self.g.warning("DOCKY: Docky Not connected")
 

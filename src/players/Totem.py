@@ -14,17 +14,14 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import os
-from GenericPlayer import MPRISPlayer
 from common import _
+from players import MPRISPlayer
 
-class TotemPlayer(MPRISPlayer):
-    """
-        Totem player plugin
-    """
-    __name__ = 'Totem'
+class Totem(MPRISPlayer):
+
+    __title__ = 'Totem'
     __version__ = '0.1'
-    __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Totem movie player plugin')
 
     DBUS_NAME   = 'org.mpris.Totem'

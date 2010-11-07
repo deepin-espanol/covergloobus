@@ -14,34 +14,34 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import urllib
 import re
 
+from urllib2 import quote
+from urllib2 import urlopen
+
+from common import _
 from common import c
-from common import GenericLyric
+from lyrics import GenericLyric
+
+URL_TEMPLATE = "http://lyrics.com/lyrics/%s/%s.html"
 
 class lyricscom(GenericLyric):
 
-    __name__ = 'Lyrics.com'
+    __title__ = 'Lyrics.com'
     __version__ = '0.1.1'
-    __author__ = 'BadChoice <guitarboy000@gmail.com>'
-    __desc__ = 'API to load Lyrics.com lyrics'
+    __authors__ = 'BadChoice <guitarboy000@gmail.com>'
+    __desc__ = _('Download lyrics from Lyrics.com')
 
-    URL = ""
+    url = ""
 
-    def get_data( self , artist, song ):
+    def get(self, artist, title):
+        artist = quote(artist.replace(" ","-").replace("\'","").encode('utf-8'))
+        title = quote(title.replace(" ","-").replace("\'","").encode('utf-8'))
 
-        artist_name = artist.replace(" ","-")
-        artist_name = artist_name.replace("\'","")
-        artist_name = urllib.quote(artist_name.encode('utf-8'))
-        song_name = song.replace(" ","-")
-        song_name = song_name.replace("\'","")
-        song_name = urllib.quote(song_name.encode('utf-8'))
+        self.url = URL_TEMPLATE % (artist, title)
+        c.debug('Lyrics.com URL: ' + self.url)
 
-        self.URL = "http://lyrics.com/lyrics/" + artist_name + "/" + song_name +".html"
-        c.debug('Lyrics.com URL: ' + self.URL)
-        web = urllib.urlopen(self.URL)
-        webcode = web.read()
+        content = urlopen(self.url).read()
 
         #the *? is non greedy so it takes just one <div
         #<div id="lyric_space"> ===> Start of the div where the song is located
@@ -54,17 +54,16 @@ class lyricscom(GenericLyric):
         #(.*)         ===> The lyric
         #---<br />    ===> Match the end of the lyric
 
-        regexp = re.compile ('<div id="lyric_space">(?:\s*?<.*?>)?(.*)---<br />',re.DOTALL)
-        m = re.search(regexp, webcode)
+        regexp = re.compile('<div id="lyric_space">(?:\s*?<.*?>)?(.*)---<br />',
+                            re.DOTALL)
+        m = re.search(regexp, content)
 
         if m:
             lyric = m.group(1).replace("<br />", "")
-            lyric = lyric.replace("&#xD;", "")
-            lyric = lyric.strip()
+            lyric = lyric.replace("&#xD;", "").strip()
             return lyric
         else:
             return None
 
-    #==================== GET WEBPAGE ============================= #
     def get_webpage(self):
-        return self.URL
+        return self.url

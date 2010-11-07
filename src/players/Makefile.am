@@ -1,6 +1,6 @@
 playersdir = $(prefix)/share/covergloobus/players
 
-players_PYTHON = \
+players_PYTHON = __init__.py \
 	Amarok2.py \
 	Audacious2.py \
 	Banshee.py \
@@ -8,11 +8,14 @@ players_PYTHON = \
 	DeaDBeeF.py \
 	Exaile.py \
 	Exaile3.py \
+	Exaile3MPRIS.py \
 	gmusicbrowser.py \
+	Grooveshark.py \
 	Guayadeque.py \
 	Listen.py \
 	MOC.py \
 	MPD.py \
+	Pithos.py \
 	QuodLibet.py \
 	Rhythmbox.py \
 	Songbird.py \

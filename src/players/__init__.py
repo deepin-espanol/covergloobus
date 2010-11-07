@@ -15,71 +15,98 @@
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 import dbus
-import gtk
+import gobject
 import os
 import urllib
-import re
 
-from common import Track
-from common import c
+import common
+
 from common import _
+from common import c
+from common import State
+from common import Track
+from common import COVER, STATE, TIME, TRACK
+from common import ABS_PATH
+
+def get_players():
+    files = os.listdir(os.path.join(ABS_PATH, 'players'))
+    players = [f[:-3] for f in files if f.endswith('.py') and f != '__init__.py']
+    players.sort(key=str.lower)
+    return players
+
+def get_info(name):
+    return __import__('players.'+name, fromlist=['players']).__dict__[name].__desc__
+
+def get_class(name):
+    return __import__('players.'+name, fromlist=['players']).__dict__[name]
+
+# ============================================================================ #
 
 class GenericPlayer(object):
+    """ This class has the basic functions for the player,
+        There are some of them that must be implemented for each SpecificPlayer,
+        Please, take a look at BansheePlayer.py for an example.
+        All Players must extend this class.
     """
-    This class has the basic functions for the player,
-    There are some of them that must be implemented for each SpecificPlayer,
-    Please, take a look at BansheePlayer.py for an example.
-    All Players must extend this class.
-    """
-    __name__         = 'GenericPlayer'
-    __version__     = '0.1'
-    __author__         = 'BadChoice (guitarboy000@gmail.com), Alexandr Grigorcea <cahr.gr@gmail.com>'
-    __desc__         = 'A Generic API to a Music Player. All Players must extend this'
+
+    __title__ = 'GenericPlayer'
+    __version__ = '0.3'
+    __authors__ = 'BadChoice (guitarboy000@gmail.com), Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __desc__ = 'A Generic API to a Music Player. All Players must extend this'
 
     ## This variable will be used to store the name of the playing song
     ## <br><b>It has to be updated in the specificPlayer class </b>
-    last_song = ""
+    #last_song = ""
 
     active = False
     connected = False
 
-    # State handler callback, called when player is started, closed,
-    # playing, paused or stopped.
-    state_handler = None
-
-    config = None
-
-    # main D-Bus interface object
-    dbus = None
+    #config = None
 
     DBUS_NAME = None
     DBUS_OBJECT = None
 
-    _last_cover = None
-    _last_dirname = None
+    capabilities = ()
 
-    def __init__(self, d=None):
+    cg = None
+
+    def __init__(self, cg):
         """
             Initializes class, begins dbus listening if DBUS_NAME is provided
             @param d: dbus.Interface
         """
-        if d:
-            self.dbus = d
+        super(GenericPlayer, self).__init__()
+        self.cg = cg
         if self.DBUS_NAME:
             dbus.SessionBus().add_signal_receiver(self._dbus_handler,
                 "NameOwnerChanged", 'org.freedesktop.DBus',
                 None, '/org/freedesktop/DBus')
 
+        if self.is_active():
+            c.debug("Connecting player")
+            self.active = self.connect()
+
+    def is_active(self):
+        """ @return: boolean, True if player is running, False if not
+        """
+        if self.DBUS_NAME in self.cg.dbus_iface.ListNames():
+            return True
+        else:
+            return False
+
     def _dbus_handler(self, name, a=None, b=None):
+        """Callback recieves dbus signal NameOwnerChanged, controls senders
+           name and if required calls state_handler with opropriate state.
         """
-            Callback recieves dbus signal NameOwnerChanged, controls senders
-            name and if required calls state_handler with opropriate state.
-        """
-        if name == self.DBUS_NAME and self.state_handler:
+        if name == self.DBUS_NAME:
             if self.is_active():
-                self.state_handler(state='started')
+                self.active = self.connect()
+                if self.active:
+                    self.cg.update(STATE, State.STARTED)
             else:
-                self.state_handler(state='closed')
+                self.disconnect()
+                self.active = False
+                self.cg.update(STATE, State.CLOSED)
 
     def close(self):
         """
@@ -92,57 +119,11 @@ class GenericPlayer(object):
                 "NameOwnerChanged", 'org.freedesktop.DBus',
                 None, '/org/freedesktop/DBus')
 
-    def set_handler(self, handler):
-        """
-            Sets state_handler callback, called by CoverGloobus class when
-            new player is loaded.
-        """
-        self.state_handler = handler
-
-    def set_config(self, config):
-        """
-            Sets pointer to current CoverGloobus configuration
-        """
-        self.config = config
-
-    def search_cover(self, filename=False, data=False,unquote=True):
-        """
-            Generic cover searcher
-
-            @param filename: string, path of current playing song.
-            @param data: dictionary, info about current playing song,
-                should contain 'artist' and 'album' keys.
-            @param unquote: boolean, True if filename is in percent_encoded
-                format.
-        """
-        if filename:
-            if filename[:7] == 'file://':
-                filename = filename[7:]
-            if unquote:
-                filename = urllib.unquote(filename.encode('utf-8'))
-            dirname = os.path.dirname(filename)
-            if dirname == self._last_dirname:
-                return self._last_cover
-            add = ''
-            try:
-                add = '|{0} - {1}'.format(data['artist'], data['album'])
-            except:
-                pass
-            pattern = '^(folder|cover|front|album|albumart{0})\.(jpg|jpeg|png|gif)$'.format(add)
-            reg = re.compile(pattern, re.I)
-            for file in os.listdir(dirname):
-                if reg.match(file):
-                    self._last_cover = dirname + '/' + file
-                    return self._last_cover
-        if data:
-            pass
-        return ''
-
     def get_player_name(self):
         """
             Return players name
         """
-        return self.__name__
+        return self.__title__
 
     def get_player_description(self):
         """
@@ -162,9 +143,29 @@ class GenericPlayer(object):
         """
         return self.__author__
 
-# ============================== ABSTRACT PART =============================== #
+# ------------------------------ ABSTRACT PART ------------------------------- #
 
-    def get_track(self, data=None):
+    def connect(self):
+        """
+            Connects player
+            @return: boolean, True if successful, False if not
+        """
+        raise NotImplementedError
+
+    def disconnect(self):
+        """
+            Disconnects player
+        """
+        raise NotImplementedError
+
+    def get_state(self):
+        """
+            Returns players actual state.
+            @return: string - playing, paused, stopped
+        """
+        raise NotImplementedError
+
+    def get_track(self):
         """
             Prepares a Track object with current playing song data
 
@@ -172,109 +173,50 @@ class GenericPlayer(object):
                 optional
             @return: Track, object with current playing song data
         """
-        pass
+        raise NotImplementedError
 
-    def is_active(self):
-        """
-            @return: boolean, True if player is running, False if not
-        """
-        if self.DBUS_NAME in self.dbus.ListNames():
-            return True
-        else:
-            return False
-
-    def connect(self):
-        """
-            Connects player
-            @return: boolean, True if successful, False if not
-        """
-        pass
-
-    def disconnect(self):
-        """
-            Disconnects player
-        """
-        pass
-
-    def get_title(self):
-        """
-            @return: string, title of current playing song
-        """
-        pass
-
-    def get_album(self):
-        """
-            @return: string, album name of current playing song
-        """
-        pass
-
-    def get_artist(self):
-        """
-            @return: string, artist name of current playing song
-        """
-        pass
-
-    def get_rating(self):
-        """
-            @return: integer, [0-5] value, representing rating of current
-                playing song
-        """
-        return ''
-
-    def get_cover_path(self):
-        """
-            @return: string, path to the album art image of current playing
-                songm, (not URI)
-        """
-        return ''
-
-    def get_state(self):
-        """
-            Returns players actual state.
-            @return: string - playing, paused, stopped
-        """
-        pass
-
-    def is_playing(self):
-        """
-            @return: boolean, True if player is playing, False if not
-        """
-        pass
-
-    def previous(self ,widget, event):
+    def previous(self):
         """
             Changes song to previous
         """
         pass
 
-    def play(self ,widget, event):
+    def play(self):
         """
             Plays or pauses the player
         """
         pass
 
-    def next(self ,widget, event):
+    def next(self):
         """
             Changes song to next
         """
         pass
 
-    def can_set_rating(self):
-        """
-            Returns True if players D-Bus interface supports setting rating,
-            return False otherwise
-        """
-        return False
+    def mute(self):
+        pass
 
     def set_rating(self, rating):
         pass
 
+    def get_position(self):
+        pass
 
+    def set_position(self, time):
+        pass
+
+    def get_volume(self):
+        pass
+
+    def set_volume(self, volume):
+        pass
 
 #=========================== MPRIS PLAYER =====================================#
 
 class MPRISPlayer(GenericPlayer):
     DBUS_OBJECT = '/Player'
+
+    capabilities = ('rating', 'time', 'seek', 'volume')
 
     iface = None
 
@@ -317,13 +259,7 @@ class MPRISPlayer(GenericPlayer):
         """
         if not data:
             data = self.iface.GetStatus()
-        return ('playing', 'paused', 'stopped')[data[0]]
-
-    def is_playing(self):
-        """
-            @return: boolean, True if player is playing, False if not
-        """
-        return self.iface.GetStatus()[0] == 0
+        return data[0] + 1
 
     def get_track(self, data=None):
         """
@@ -337,9 +273,9 @@ class MPRISPlayer(GenericPlayer):
             data = self.iface.GetMetadata()
 
         vals = ('title','album','artist', 'genre', 'year', 'tracknumber',
-            'location', 'arturl')
+                'location', 'arturl')
         for key in [key for key in vals if key not in data]:
-            c.warning(self.__name__ + ': '+ key +' not found in current track')
+            c.warning('%s: %s not found in current track' % (self.__title__, key))
             data[key] = ''
 
         track = Track(
@@ -352,48 +288,134 @@ class MPRISPlayer(GenericPlayer):
             cover       = urllib.unquote(data['arturl'].encode('utf-8')),
             location    = urllib.unquote(data['location'].encode('utf-8'))
         )
+        try:
+            track.length = int(data['time'])
+        except:
+            try:
+                track.length = int(data['mtime']) / 1000
+            except:
+                pass
+
         if track.cover.startswith('file://'):
             track.cover = track.cover[7:]
         return track
 
-# ================================= CONTROLS ================================= #
+    def get_position(self):
+        try:
+            return self.iface.PositionGet() / 1000
+        except:
+            return 0
 
-    def previous(self, widget, event):
+    def set_position(self, time):
+        if self.active:
+            self.iface.PositionSet(time*1000)
+
+    def get_volume(self):
+        try:
+            return self.iface.VolumeGet()
+        except:
+            return 0
+
+    def set_volume(self, volume):
+        if self.active:
+            self.iface.VolumeSet(volume)
+
+# --------------------------------- CONTROLS --------------------------------- #
+
+    def previous(self):
         """
             Changes song to previous
         """
         if self.active:
             self.iface.Prev()
 
-    def play(self, widget, event):
+    def play(self):
         """
             Plays or pauses the player
         """
         if self.active:
             self.iface.Pause()
 
-    def next(self, widget, event):
+    def next(self):
         """
             Changes song to next
         """
         if self.active:
             self.iface.Next()
 
-# ================================= HANDLERS ================================= #
+# --------------------------------- HANDLERS --------------------------------- #
 
     def playing_changed_handler(self, message):
-        """
-            Handles StatusChanged dbus signal, calls state_handler()
+        """Handles StatusChanged dbus signal, calls state_handler()
 
             @param message: list
         """
-        self.state_handler(state=self.get_state(message))
+        self.cg.update(STATE, self.get_state(message))
 
     def song_changed_handler(self, message):
-        """
-            Handles TrackChanged dbus signal, calls state_handler()
+        """Handles TrackChanged dbus signal, calls state_handler()
 
             @param message: dictionary with current playing song stats
         """
-        track = self.get_track(message)
-        self.state_handler(track=track)
+        self.cg.update(TRACK, self.get_track(message))
+
+# ============================ COMMAND LINE PLAYER =========================== #
+
+class CliPlayer(GenericPlayer):
+    COMMAND = None
+    OBSERVE_TIMEOUT = 5000
+    UPDATE_TIMEOUT = 2000
+
+    _observe_command_id = 0
+    _observe_pid_id = 0
+    _timeout_id = 0
+
+    _pid = None
+
+    def is_active(self):
+        if self.COMMAND:
+            self._pid = common.check_command(self.COMMAND)
+            if self._pid is not None:
+                return True
+            else:
+                self._observe_command_id = gobject.timeout_add(
+                                                        self.OBSERVE_TIMEOUT,
+                                                        self._observe_command)
+                return False
+        else:
+            raise Exception('CliPlayer: COMMAND not defined')
+
+    def _observe_command(self):
+        self._pid = common.check_command(self.COMMAND)
+        if self._pid is not None:
+            self.active = self.connect()
+            if self.active:
+                self.cg.update(STATE, State.STARTED)
+                self._observe_pid_id = gobject.timeout_add(
+                                                        self.OBSERVE_TIMEOUT,
+                                                        self._observe_pid)
+                self._observe_command_id = 0
+                return False
+        return True
+
+    def _observe_pid(self):
+        if not os.path.exists(os.path.join('/proc', self._pid)):
+            self.disconnect()
+            self.cg.update(STATE, State.CLOSED)
+            self._observe_command_id = gobject.timeout_add(
+                                                        self.OBSERVE_TIMEOUT,
+                                                        self._observe_command)
+            self._observe_pid_id = 0
+            return False
+        return True
+
+    def connect(self):
+        self._timeout_id = gobject.timeout_add(self.UPDATE_TIMEOUT, self.update)
+        self.update()
+        return True
+
+    def disconnect(self):
+        gobject.source_remove(self._timeout_id)
+
+    def update(self):
+        raise NotImplementedError

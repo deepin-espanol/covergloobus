@@ -16,35 +16,32 @@
 
 import os
 import dbus
-import urllib
-from GenericPlayer import GenericPlayer
-from common import Track
-from common import c
-from common import _
 
-class RhythmboxPlayer(GenericPlayer):
+from urllib import unquote
+
+from common import _
+from common import c
+from common import State
+from common import Track
+from common import TRACK, STATE
+from players import GenericPlayer
+
+class Rhythmbox(GenericPlayer):
     """
         Rhythmbox player plugin
     """
-    __name__ = 'Rhythmbox'
+    __title__ = 'Rhythmbox'
     __version__ = '0.1'
-    __author__ = 'BadChoice <guitarboy000@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'BadChoice <guitarboy000@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Rythmbox music player plugin')
+
+    capabilities = ('rating', 'time')
 
     DBUS_NAME   = 'org.gnome.Rhythmbox'
     DBUS_OBJECT = '/org/gnome/Rhythmbox/Player'
-    playerAPI = None
-    shellAPI  = None
-
-    def is_active(self):
-        """
-            Initializes class, begins dbus listening if DBUS_NAME is provided
-            @param d: dbus.Interface
-        """
-        if self.DBUS_NAME in self.dbus.ListNames():
-            return True
-        else:
-            return False
+    player = None
+    shell  = None
+    time = 0
 
     def connect(self):
         """
@@ -55,14 +52,21 @@ class RhythmboxPlayer(GenericPlayer):
             '/org/gnome/Rhythmbox/Player')
         proxy_obj2 = dbus.SessionBus().get_object(self.DBUS_NAME,
             '/org/gnome/Rhythmbox/Shell')
-        self.playerAPI = dbus.Interface(proxy_obj1, self.DBUS_NAME+".Player")
-        self.shellAPI = dbus.Interface(proxy_obj2, self.DBUS_NAME+".Shell")
+        self.player = dbus.Interface(proxy_obj1, self.DBUS_NAME+".Player")
+        self.shell = dbus.Interface(proxy_obj2, self.DBUS_NAME+".Shell")
+        if self.get_state() in ('playing', 'paused'):
+            self.time = self.player.getElapsed()
+        else:
+            self.time = 0
         if not self.connected:
             dbus.SessionBus().add_signal_receiver(self.playing_changed_handler,
                 "playingChanged", 'org.gnome.Rhythmbox.Player',
                 'org.gnome.Rhythmbox', '/org/gnome/Rhythmbox/Player')
             dbus.SessionBus().add_signal_receiver(self.song_changed_handler,
                 "playingUriChanged", 'org.gnome.Rhythmbox.Player',
+                'org.gnome.Rhythmbox', '/org/gnome/Rhythmbox/Player')
+            dbus.SessionBus().add_signal_receiver(self.time_changed_handler,
+                "elapsedChanged", 'org.gnome.Rhythmbox.Player',
                 'org.gnome.Rhythmbox', '/org/gnome/Rhythmbox/Player')
             self.connected = True
         return True
@@ -78,46 +82,12 @@ class RhythmboxPlayer(GenericPlayer):
             dbus.SessionBus().remove_signal_receiver(self.song_changed_handler,
                 "playingUriChanged", 'org.gnome.Rhythmbox.Player',
                 'org.gnome.Rhythmbox', '/org/gnome/Rhythmbox/Player')
+            dbus.SessionBus().remove_signal_receiver(self.time_changed_handler,
+                "elapsedChanged", 'org.gnome.Rhythmbox.Player',
+                'org.gnome.Rhythmbox', '/org/gnome/Rhythmbox/Player')
             self.connected = False
 
-    def get_title(self):
-        """
-            @return: string, title of current playing song
-        """
-        try:
-            return self.getProperty('title')
-        except:
-            return ""
-
-    def get_album(self):
-        """
-            @return: string, album name of current playing song
-        """
-        try:
-            return self.getProperty('album')
-        except:
-            return ""
-
-    def get_artist(self):
-        """
-            @return: string, artist name of current playing song
-        """
-        try:
-            return self.getProperty('artist')
-        except:
-            return ""
-
-    def get_rating(self):
-        """
-            @return: integer, [0-5] value, representing rating of current
-                playing song
-        """
-        try:
-            return int(self.getProperty('rating'))
-        except:
-            return ""
-
-    def get_cover_path(self, data=None):
+    def get_cover_path(self, data):
         """
             @param data: dictionary, contains info about current playing song.
                 optional
@@ -125,11 +95,6 @@ class RhythmboxPlayer(GenericPlayer):
                 songm, (not URI)
         """
         try:
-            #if not data:
-            #    data = self.shellAPI.getSongProperties(self.playerAPI.getPlayingUri())
-            #cover = self.search_cover(data['location'],data)
-            #if cover:
-            #    return cover
             filename = os.path.expanduser('~/.cache/rhythmbox/covers/{0} - {1}.jpg'.format(data['artist'],data['album']))
             if os.path.exists(filename):
                 return filename
@@ -142,45 +107,39 @@ class RhythmboxPlayer(GenericPlayer):
             Returns players actual state.
             @return: string - playing, paused, stopped
         """
-        if self.playerAPI.getPlaying():
-            return 'playing'
+        if self.player.getPlaying():
+            return State.PLAYING
         else:
-            if self.playerAPI.getPlayingUri() == '':
-                return 'stopped'
+            if self.player.getPlayingUri() == '':
+                return State.STOPPED
             else:
-                return 'paused'
+                return State.PAUSED
 
-    def is_playing(self):
-        """
-            @return: boolean, True if player is playing, False if not
-        """
-        return self.playerAPI.getPlaying()
-
-    def previous(self ,widget, event):
+    def previous(self):
         """
             Changes song to previous
         """
         if self.active:
-            self.playerAPI.previous()
+            self.player.previous()
 
-    def play(self ,widget, event):
+    def play(self):
         """
             Plays or pauses the player
         """
         if self.active:
-            self.playerAPI.playPause(True)
+            self.player.playPause(True)
 
 
-    def next(self ,widget, event):
+    def next(self):
         """
             Changes song to next
         """
         if self.active:
-            self.playerAPI.next()
+            self.player.next()
 
     def getProperty(self, name):
         try:
-            val = self.shellAPI.getSongProperties(self.playerAPI.getPlayingUri())[name]
+            val = self.shell.getSongProperties(self.player.getPlayingUri())[name]
             return val
         except:
             return None
@@ -195,65 +154,58 @@ class RhythmboxPlayer(GenericPlayer):
         """
         if not data:
             try:
-                path = self.playerAPI.getPlayingUri()
-                data = self.shellAPI.getSongProperties(path)
+                path = self.player.getPlayingUri()
+                data = self.shell.getSongProperties(path)
             except dbus.DBusException:
                 if self.is_active():
                     self.connect()
-                    path = self.playerAPI.getPlayingUri()
-                    data = self.shellAPI.getSongProperties(path)
+                    path = self.player.getPlayingUri()
+                    data = self.shell.getSongProperties(path)
                 else:
-                    self.state_handler(state='closed')
+                    #self.state_handler(state='closed')
+                    cg.emit('state-changed', 'closed')
                     return
 
         vals = ('title','album','artist', 'genre', 'year', 'track-number',
-            'location', 'genre')
+                'location', 'genre')
         for key in [key for key in vals if key not in data]:
-            c.warning('RHYTHMBOX: '+ key +' not found in current track')
+            c.warning('%s: %s not found in current track' % ('RHYTHMBOX', key))
             data[key] = ''
 
         track = Track(
-            title  = data['title'],
-            album  = data['album'],
+            title = data['title'],
+            album = data['album'],
             artist = data['artist'],
             rating = data['rating'],
-            genre  = data['genre'],
-            year   = data['year'],
+            genre = data['genre'],
+            year = data['year'],
             tracknumber = data['track-number'],
-            location    = urllib.unquote(data['location'].encode('utf-8')),
-            cover       = self.get_cover_path(data))
+            location = unquote(data['location'].encode('utf-8')),
+            cover = self.get_cover_path(data),
+            length = data['duration'])
         return track
-
-    def can_set_rating(self):
-        """
-            Returns True if players D-Bus interface supports setting rating,
-            return False otherwise
-        """
-        return True
 
     def set_rating(self,rating):
         if 0 <= rating and rating <= 5:
-            self.shellAPI.setSongProperty(self.playerAPI.getPlayingUri(),
+            self.shell.setSongProperty(self.player.getPlayingUri(),
                 "rating", dbus.Double(float(rating)))
+
+    def get_position(self):
+        return self.time
+
+    def set_position(self, time):
+        self.player.setElapsed(time)
 
 # ================================= HANDLERS ================================= #
 
     def playing_changed_handler(self, message):
-        """
-            Handles StatusChanged dbus signal, calls state_handler()
-
-            @param message: boolean
-        """
         if message:
-            self.state_handler(state='playing')
+            self.cg.update(STATE, State.PLAYING)
         else:
-            self.state_handler(state='paused')
+            self.cg.update(STATE, State.PAUSED)
 
     def song_changed_handler(self, message):
-        """
-            Handles TrackChanged dbus signal, calls state_handler()
+        self.cg.update(TRACK, self.get_track())
 
-            @param message: string, URI of current playing song
-        """
-        track = self.get_track()
-        self.state_handler(track=track)
+    def time_changed_handler(self, time):
+        self.time = int(time)

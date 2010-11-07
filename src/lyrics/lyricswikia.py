@@ -14,64 +14,60 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import urllib
 import re
-import string
-import common
 
+from string import capwords
+from urllib2 import quote
+from urllib2 import urlopen
+
+from common import _
 from common import c
-from common import GenericLyric
+from common import html_unescape
+from lyrics import GenericLyric
+
+URL_TEMPLATE = "http://lyrics.wikia.com/%s:%s"
 
 class lyricswikia(GenericLyric):
-    __name__ = 'lyricswikia'
-    __version__ = '0.1.2'
-    __author__ = 'BadChoice <guitarboy000@gmail.com>'
-    __desc__ = 'API to load WikiLyrics.com lyrics'
 
-    URL = ""
+    __title__ = 'LyricsWikia'
+    __version__ = '0.1.3'
+    __authors__ = 'BadChoice <guitarboy000@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __desc__ = _('Download lyrics from Lyrics.Wikia.com')
 
-    def get_data( self , artist, song ):
-        artist_name = artist.replace('.','. ')
-        artist_name = string.capwords(artist_name)
-        artist_name = artist_name.replace('. ','.')
-        artist_name = artist_name.replace(" ","_")
-        #artist_name = artist_name.replace("\'","")
-        artist_name = urllib.quote(artist_name.encode('utf-8'))
-        song_name = string.capwords(song)
-        song_name = song_name.replace(" ","_")
-        #song_name = song_name.replace("\'","")
-        song_name = urllib.quote(song_name.encode('utf-8'))
+    url = ""
 
-        self.URL = "http://lyrics.wikia.com/" + artist_name + ":" + song_name
-        c.debug('lyric.wikia URL: ' + self.URL)
-        web = urllib.urlopen(self.URL)
-        webcode = web.read()
+    def get(self, artist, title):
+        artist = capwords(artist.replace('.','.  ')).replace('.  ','.')
+        artist = quote(artist.replace(" ","_").encode('utf-8'))
+        title = capwords(title.replace('.','.  ')).replace('.  ','.')
+        title = quote(title.replace(" ","_").encode('utf-8'))
 
-        #print webcode
-        #<div class='lyricbox'>                        ==> Lyric start
-        #(.*)                                        ==> Lyric itself with some divs
-        #(?:<!--(.*?)<p>)                        ==> End of the lyric
+        self.url = URL_TEMPLATE % (artist, title)
+        c.debug('lyrics.wikia URL: ' + self.url)
+        webcode = urlopen(self.url).read()
 
-        regexp = re.compile ("<div\s+class='lyricbox'>(.*)(?:<!--.*?<p>)",re.DOTALL)
+        #<div class='lyricbox'>  ==> Lyric start
+        #(.*)                    ==> Lyric itself with some divs
+        #(?:<!--(.*?)<p>)        ==> End of the lyric
+        regexp = re.compile("<div\s+class='lyricbox'>(.*)(?:<!--.*?<p>)",
+                            re.DOTALL)
         m = regexp.search(webcode)
 
         if m:
             lyric = m.group(1).replace("<br />", "\n")
-            #(?:<div.*>)                 ==> Leading divs
-            #(.*)                        ==> Finally the lyric
+
+            #(?:<div.*>)         ==> Leading divs
+            #(.*)                ==> Finally the lyric
             regexp = re.compile ("(?:<div.*>)(.*)",re.DOTALL)
             m = re.search(regexp, lyric)
             if m:
                 lyric =  m.group(1)
 
-            lyric = common.html_unescape(lyric)
+            lyric = html_unescape(lyric)
             lyric = re.sub('</?.+?>', '', lyric)
             return lyric
         else:
-            #return "       No Lyric Found \n\nAnyway, You can fill it going to the webpage \n\n"
             return None
 
-
-    #==================== GET WEBPAGE ============================= #
     def get_webpage(self):
-        return self.URL
+        return self.url

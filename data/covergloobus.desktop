@@ -3,6 +3,6 @@ Name=CoverGloobus
 Type=Application
 Exec=covergloobus
 Terminal=false
-Icon=/usr/share/covergloobus/images/covergloobus.png
+Icon=covergloobus
 Comment=Display the now-playing song on your desktop!
 Categories=Utility;

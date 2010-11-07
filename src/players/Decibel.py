@@ -14,17 +14,14 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import os
-from GenericPlayer import MPRISPlayer
 from common import _
+from players import MPRISPlayer
 
-class DecibelPlayer(MPRISPlayer):
-    """
-        Decibel Audio Player plugin
-    """
-    __name__ = 'Decibel'
+class Decibel(MPRISPlayer):
+
+    __title__ = 'Decibel'
     __version__ = '0.1'
-    __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Decibel Audio Player plugin')
 
     DBUS_NAME   = 'org.mpris.dap'

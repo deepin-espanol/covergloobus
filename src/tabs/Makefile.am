@@ -1,3 +1,4 @@
 tabsdir = $(prefix)/share/covergloobus/tabs
 
-tabs_PYTHON = ultimateguitar.py
+tabs_PYTHON = __init__.py \
+	ultimateguitar.py

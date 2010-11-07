@@ -14,20 +14,18 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import os
-from GenericPlayer import MPRISPlayer
 from common import _
+from players import MPRISPlayer
 
-class Audacious2Player(MPRISPlayer):
+class Audacious2(MPRISPlayer):
     """
         Audacious 2.x player plugin
         I was NOT tested with Audacious 1.5!
         There is no guarantee it will or won't work with Audacious < 2
     """
-    __name__ = 'Audacious2'
+    __title__ = 'Audacious 2'
     __version__ = '0.1'
-    __author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
-    __desc__ = _('Audacious audio player plugin')
+    __authors__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __desc__ = _('Audacious 2.x audio player plugin')
 
     DBUS_NAME   = 'org.mpris.audacious'
-

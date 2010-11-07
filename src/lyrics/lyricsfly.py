@@ -14,44 +14,68 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import urllib
-import urllib2
-import re
+import gtk
+import os
+
+from urllib2 import quote
+from urllib2 import urlopen
+
 from xml.dom import minidom
 
+from common import _
 from common import c
-from common import GenericLyric
+from common import config
+from common import CACHE_PATH
+from lyrics import GenericLyric
+
+URL_TEMPLATE = "http://api.lyricsfly.com/api/api.php?i=%s&a=%s&t=%s"
 
 class lyricsfly(GenericLyric):
-    __name__ = 'lyricsfly'
+
+    __title__ = 'LyricsFly'
     __version__ = '0.1.1'
-    __author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Jordi Hernandez <guitarboy000@gmail.com>'
-    __desc__ = 'API to load LyricsFly.com lyrics'
+    __authors__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Jordi Hernandez <guitarboy000@gmail.com>'
+    __desc__ = _('Download lyrics from LyricsFly.com')
 
-    URL = ""
-    key = '1c0736f65ac693cbd-temporary.API.access'
-    #we need a pemanent api key
+    url = ''
 
-    def get_data(self,artist,song):
-        artist_name = artist.replace(" ","_")
-        artist_name = artist_name.replace("\'","")
-        artist_name = urllib.quote(artist_name.encode('utf-8'))
-        song_name = song.replace(" ","_")
-        song_name = song_name.replace("\'","")
-        song_name = urllib.quote(song_name.encode('utf-8'))
+    def get(self, artist, title):
+        key = config.get('Lyrics', 'lyricsfly_key')
+        artist = quote(artist.encode('utf-8'))
+        title = quote(title.encode('utf-8'))
 
-        self.URL = "http://lyricsfly.com/api/api.php?i="+self.key+"&a="+artist_name+"&t="+song_name
-        c.debug('LyricsFly URL: ' + self.URL)
-        web = urllib2.urlopen(self.URL)
+        self.url = URL_TEMPLATE % (key, artist, title)
+        c.debug('LyricsFly URL: ' + self.url)
+
         try:
-            xml = minidom.parseString(web.read())
-            lyric = xml.getElementsByTagName("tx")[0].childNodes[0].nodeValue.replace("[br]","")
+            content = urlopen(self.url).read()
+            xml = minidom.parseString(content)
+            lyric = xml.getElementsByTagName("tx")[0].childNodes[0].nodeValue
+            lyric = lyric.replace('\n', '').replace('[br]', '\n')
+            return lyric
         except:
-            lyric = None
+            pass
+        return None
 
-        #print lyric
-        return lyric
-
-    #==================== GET WEBPAGE ============================= #
     def get_webpage(self):
-        return 'http://lyricsfly.com/'
+        self.url
+
+    @staticmethod
+    def configure(dialog):
+        vbox = dialog.get_content_area()
+        vbox.set_border_width(10)
+        vbox.set_size_request(350, -1)
+
+        box = gtk.HBox(False, 10)
+        label = gtk.Label(_('API key') + ':')
+        label.set_alignment(0,0.5)
+        key = gtk.Entry()
+        key.set_text(config.get('Lyrics', 'lyricsfly_key'))
+        box.pack_start(label, False)
+        box.pack_start(key, True)
+        vbox.pack_start(box, False)
+
+        vbox.show_all()
+
+        if dialog.run() == gtk.RESPONSE_ACCEPT:
+            config.get('Lyrics', 'lyricsfly_key', key.get_text())

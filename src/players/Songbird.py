@@ -14,19 +14,16 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import os
-from GenericPlayer import MPRISPlayer
-import common
-from common import _
 
-class SongbirdPlayer(MPRISPlayer):
-    """
-        Songbird player plugin
-        Songbird requires MPRIS plugin
-    """
-    __name__ = 'Songbird'
+from common import _
+from common import HOME_PATH
+from players import MPRISPlayer
+
+class Songbird(MPRISPlayer):
+
+    __title__ = 'Songbird'
     __version__ = '0.1'
-    __author__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Songbird music player plugin. Requires MPRIS plugin for Songbird.')
 
     DBUS_NAME   = 'org.mpris.songbird'
@@ -34,23 +31,12 @@ class SongbirdPlayer(MPRISPlayer):
     _artwork_path = None
 
     def get_track(self, data=None):
-        """
-            Prepares a Track object with current playing song data
-
-            @param data: dictionary, contains info about current playing song.
-                optional
-            @return: Track, object with current playing song data
-        """
         track = super(SongbirdPlayer, self).get_track(data)
         if track.cover[:21] == 'resource://sb-artwork':
             track.cover = self._get_artwork_path() + track.cover[21:]
         return track
 
     def can_set_rating(self):
-        """
-            Returns True if players D-Bus interface supports setting rating,
-            return False otherwise
-        """
         return True
 
     def set_rating(self,rating):
@@ -61,7 +47,7 @@ class SongbirdPlayer(MPRISPlayer):
         if self._artwork_path:
             return self._artwork_path
 
-        profile = open(common.HOME_PATH + '/.songbird2/profiles.ini')
+        profile = open('%s/.songbird2/profiles.ini' % HOME_PATH)
 
         found = False
         relative = False
@@ -81,7 +67,7 @@ class SongbirdPlayer(MPRISPlayer):
                         relative = True
         if name:
             if relative:
-                self._artwork_path = common.HOME_PATH + '/.songbird2/' + name + '/artwork'
+                self._artwork_path = '%s/.songbird2/%s/artwork'%(HOME_PATH,name)
             else:
                 if self._artwork_path[1:] == '/':
                     self._artwork_path = self._artwork_path[:-1]

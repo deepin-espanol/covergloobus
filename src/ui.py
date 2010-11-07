@@ -14,59 +14,96 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import cairo, gobject, gtk, glib, os.path, pango, rsvg, string, sys
-import common
+import cairo
+import gobject
+import gtk
+import glib
+import os.path
+import pango
+import sys
+
 from xml.dom import minidom
-from common import c
+
+import common
+
 from common import _
+from common import c
+from common import config
+from common import State
+
+from widgets.button import Button, StateButton
+from widgets.image import Image
+from widgets.rating import HRating, VRating
+from widgets.seekbar import HSlider, VSlider
+from widgets.text import Text, Timer
+from widgets import Rectangle, Reflection
+
+MIN_SIZE = 50
 
 class CoverGloobusUI(gtk.Window):
-    player = None
-    config = None
+    cg = None
+
+    stick = False
+    ontop = False
 
     _pt = False
     _px = 0
     _py = 0
 
-    _images = []
-    _widgets = {}
-    _cover = None
-    _background = None
+    _widgets = []
+#    _background = None
     _loaded = False
-    _track = False
+#    _track = False
+#    _updated = False
+    _observers = []
 
-    def __init__(self, config):
+    def __init__(self, cg):
         super(CoverGloobusUI,self).__init__()
-        self.config = config
+        self.cg = cg
 
         self.set_app_paintable(True)
         self.set_colormap( self.get_screen().get_rgba_colormap())
-        self.set_icon_from_file(common.ICON_PATH)
+        #self.set_icon_from_file(common.ICON_PATH)
+        self.set_icon_name('covergloobus')
         self.set_keep_below(True)
-        self.stick()
+        super(CoverGloobusUI,self).stick()
         self.set_title('CoverGloobus')
         self.set_size_request(1,1)
 
         self.set_type_hint(gtk.gdk.WINDOW_TYPE_HINT_DOCK)
 
-        self.move(self.config.getint("StartPosition","x"),
-            self.config.getint("StartPosition","y"))
+        self.move(config.getint("Window","x"), config.getint("Window","y"))
 
         self.add_events(gtk.gdk.BUTTON_PRESS_MASK)
         self.add_events(gtk.gdk.BUTTON_RELEASE_MASK)
+        #self.add_events(gtk.gdk.KEY_PRESS_MASK)
         self.add_events(gtk.gdk.POINTER_MOTION_MASK)
+
+        self.set_property('accept-focus', False)
 
         self.connect('button-press-event', self.button_press)
         self.connect('button-release-event', self.button_release)
         self.connect('motion-notify-event', self.motion_notify)
-        self.connect("expose_event", self.expose_event)
+        self.connect('expose-event', self.expose_event)
 
-        self.show()
+        self.show_all()
+
+    def set_stick(self, stick):
+        self.stick = stick
+
+    def set_ontop(self, ontop):
+        self.ontop = ontop
+        if ontop:
+            self.set_keep_above(True)
+        else:
+            self.set_keep_below(True)
 
     def button_press(self, widget, event):
-        if event.button == 1 and not self.config.getboolean("DesktopStick", "value"):
+        if event.button == 1 and not self.stick:
             self._pt = True
-            self._px, self._py = event.x, event.y
+            self._px, self._py = self.get_position()
+            self._px = event.x_root - self._px
+            self._py = event.y_root - self._py
         return False
 
     def button_release(self, widget, event):
@@ -76,41 +113,42 @@ class CoverGloobusUI(gtk.Window):
 
     def motion_notify(self, widget, event):
         if self._pt:
-            self.move(int(event.x_root-self._px),int(event.y_root-self._py))
+            self.move(int(event.x_root-self._px), int(event.y_root-self._py))
         return False
 
-    def load_theme(self, path):
-        if path != self.path:
+    def init(self, path=None):
+        if not path:
+            path = config.get("Window","theme")
+        #if path != self.path:
+        if True:
             if not os.path.exists(path + "/skin.xml"):
                 c.warning('UI: ' + _('Theme not found'))
                 c.debug('UI: Theme not found: ' + path)
                 if not self._loaded:
                     c.warning('UI: ' + _('Setting default theme'))
-                    conf = common.config_default()
-                    path = conf.get("Theme","path")
-                    self.path = path
-                    self.load_xml(path + "/skin.xml")
-            else:
-                c.debug("UI: Theme path: " + path)
-                self.path = path
-                self.load_xml(path + "/skin.xml")
-        self.move(self.config.getint("StartPosition","x"),
-            self.config.getint("StartPosition","y"))
+                    #conf = common.config_default()
+                    conf = common.Config(True)
+                    path = conf.get("Window","theme")
+            c.debug("UI: Theme path: " + path)
+            self.path = path
+            self.load_xml(path + "/skin.xml")
+            self.scale(config.getint('Window', 'resize'))
+            self.move(config.getint("Window","x"), config.getint("Window","y"))
+
+        self.ontop = config.getboolean("Window", "ontop")
+        self.stick = config.getboolean("Window", "stick")
+        self.set_keep_above(self.ontop)
 
 
     def load_xml(self, filename):
         if self._loaded:
             self._unload()
-        #if not os.path.exists(filename):
-        #    c.error('UI: skin.xml not found in ' + filename)
-        #    sys.exit(1)
+
         self.fixed = gtk.Fixed()
         self.add(self.fixed)
-        #self.path = os.path.expanduser(os.path.dirname(filename))
-        c.debug("UI: Theme path: " + self.path)
+
         dom = minidom.parse(filename)
         skinobj = dom.getElementsByTagName("skin")[0]
-        c.info("UI: Theme: " + skinobj.getAttribute("name"))
         try:
             self.width = int(skinobj.getAttribute("width"))
             self.height = int(skinobj.getAttribute("height"))
@@ -127,53 +165,58 @@ class CoverGloobusUI(gtk.Window):
                 if type == "image":
                     self.add_image(domitem)
                 elif type == "albumcover":
-                    self.add_image(domitem,True)
+                    self.add_image(domitem, True)
                 elif type== "rating":
                     self.add_rating(domitem)
                 elif type in ('titlename', 'artistname', 'albumname'):
                     self.add_text(domitem,type[:-4])
-                elif type in ('genre', 'tracknumber', 'year'):
+                elif type in ('genre', 'tracknumber', 'year', 'length', 'time'):
                     self.add_text(domitem,type)
+                elif type in ('quit', 'mute'):
+                    self.add_button(domitem)
                 elif type == "playercontrols":
                     for item in domitem.childNodes:
                         if item.nodeType == 1:
                             self.add_button(item)
-        if self._track:
-            self.change_track(self._track)
-        self._new_background()
-        for w in self._widgets.itervalues():
-            self.fixed.put(w, w.size.x, w.size.y)
+                elif type == 'seekbar':
+                    self.add_seekbar(domitem)
+#        self._new_background()
+
+        for w in self._widgets:
+            self.fixed.put(w, w.get_x(), w.get_y())
 
         self._loaded = True
         self.show_all()
 
     def _unload(self):
         self.fixed.destroy()
-        self._images = []
-        self._widgets = {}
-        self._cover = None
+        for ob in self._observers:
+            self.cg.detach(ob)
+        self._observers = []
+#        self._images = []
+        self._widgets = []
         self._loaded = False
 
-    def _new_background(self):
-        #self.set_size_request(self.width, self.height)
-        super(CoverGloobusUI,self).resize(self.width, self.height)
-        #self.resize(self.width, self.height)
-        self._background = cairo.ImageSurface(cairo.FORMAT_ARGB32,
-            self.width, self.height)
-        self._draw_background()
+#    def _new_background(self):
+#        super(CoverGloobusUI,self).resize(self.width, self.height)
+#        self._background = cairo.ImageSurface(cairo.FORMAT_ARGB32,
+#            self.width, self.height)
+#        self._draw_background()
 
-    def _draw_background(self):
-        cr = gtk.gdk.CairoContext(cairo.Context(self._background))
-        cr.set_operator(cairo.OPERATOR_CLEAR)
-        cr.paint()
-        cr.set_operator(cairo.OPERATOR_OVER)
-        if self.config.getboolean('Background', 'show'):
-            self.draw_nice_background(cr,self.width,self.height)
-        for i in self._images: i.draw(cr)
-        self.queue_draw()
-
+#    def _draw_background(self):
+#        cr = gtk.gdk.CairoContext(cairo.Context(self._background))
+#        cr.set_operator(cairo.OPERATOR_CLEAR)
+#        cr.paint()
+#        cr.set_operator(cairo.OPERATOR_OVER)
+#        if self.cg.config.getboolean('Window', 'show_background'):
+#            self.draw_nice_background(cr,self.width, self.height)
+#        for i in self._images: i.draw(cr)
+#        self.queue_draw()
 
     def expose_event(self, widget, event):
+#        if self._updated:
+#            self._draw_background()
+#            self._updated = False
         cr = self.window.cairo_create()
         cr.rectangle(event.area.x, event.area.y,
             event.area.width, event.area.height)
@@ -181,8 +224,10 @@ class CoverGloobusUI(gtk.Window):
         cr.set_operator(cairo.OPERATOR_CLEAR)
         cr.paint()
         cr.set_operator(cairo.OPERATOR_OVER)
-        cr.set_source_surface(self._background)
-        cr.paint()
+#        cr.set_source_surface(self._background)
+#        cr.paint()
+        if config.getboolean('Window', 'show_background'):
+            self.draw_nice_background(cr, self.width, self.height)
         return False
 
     def draw_nice_background(self,cr,w,h):
@@ -190,9 +235,17 @@ class CoverGloobusUI(gtk.Window):
         y = 0
         r = 15
 
-        alpha = self.config.getfloat('Background', 'opacity')
         cr.set_operator(cairo.OPERATOR_OVER)
-        cr.set_source_rgba (0, 0, 0, alpha)
+
+        alpha = config.getfloat('Window', 'background_opacity')
+        try:
+            color = gtk.gdk.color_parse(config.get('Window', 'background_color'))
+            cr.set_source_rgba (float(color.red)/65535.0,
+                                float(color.green)/65535.0,
+                                float(color.blue)/65535.0,
+                                alpha)
+        except:
+            cr.set_source_rgba (0, 0, 0, alpha)
 
         cr.move_to  ( x+r,y )
         cr.line_to  ( x+w-r,y )
@@ -210,17 +263,15 @@ class CoverGloobusUI(gtk.Window):
             print 'too little percent'
             return
 
-        min = 50
-
         self.width  = int( self.src_width  / 100.0 * percent )
         self.height = int( self.src_height / 100.0 * percent )
-        if self.width < min:
-            self.width = min
-            percent = min / (self.src_width / 100.0)
+        if self.width < MIN_SIZE:
+            self.width = MIN_SIZE
+            percent = float(self.width) / (self.src_width / 100.0)
             self.height = int( self.src_height / 100.0 * percent )
-        if self.height < min:
-            self.height = min
-            percent = min / (self.src_height / 100.0)
+        if self.height < MIN_SIZE:
+            self.height = MIN_SIZE
+            percent = float(self.height) / (self.src_height / 100.0)
             self.width = int( self.src_width / 100.0 * percent )
         if self.width > gtk.gdk.screen_width():
             self.width = gtk.gdk.screen_width()
@@ -231,139 +282,122 @@ class CoverGloobusUI(gtk.Window):
             percent = float(self.height) / (self.src_height / 100.0)
             self.width = int( self.src_width / 100.0 * percent )
 
-        #self.set_size_request(self.width, self.height)
         self.resize(self.width, self.height)
 
-        for i in self._images:
-            i.resize(percent)
+#        for i in self._images:
+#            i.resize(percent)
 
-        for w in self._widgets.itervalues():
-            w.resize(percent)
-            self.fixed.move(w, w.size.x, w.size.y)
+        for w in self._widgets:
+            w.scale(percent)
+            self.fixed.move(w, w.get_x(), w.get_y())
 
-        self._new_background()
-
-    def change_track(self, track):
-        self._track = track
-        if self._cover:
-            if self._cover.set_image(track.cover):
-                self._draw_background()
-        for x in ('title', 'album', 'artist', 'genre', 'year', 'tracknumber'):
-            if x in self._widgets:
-                self._widgets[x].set_text( str( getattr( track, x ) ) )
-
-        if 'rating' in self._widgets:
-            self._widgets['rating'].set_rating(track.rating)
-
-
-    def change_state(self, state):
-        if 'play' in self._widgets:
-            if state == 'playing':
-                self._widgets['play'].set_playing(True)
-            else:
-                self._widgets['play'].set_playing(False)
+#        self._new_background()
 
     def add_button(self, domitem):
-        x = domitem.getAttribute("x")
-        y = domitem.getAttribute("y")
-        w = domitem.getAttribute("width")
-        h = domitem.getAttribute("height")
-        try:
-            x = int(x)
-            y = int(y)
-            if w: w = int(w)
-            else: w = 0
-            if h: h = int(h)
-            else: h = 0
-        except:
-            c.error('UI: bad button size values:'+str(x)+' '+str(y)+' '+str(w)+' '+str(h))
-            sys.exit(1)
-        size = Rectangle(x,y,w,h)
-
-        normal = self.path + "/" + domitem.getAttribute("src")
-        hover = domitem.getAttribute("hover")
-        if hover: hover = self.path + "/" + hover
-        pressed = domitem.getAttribute("pressed")
-        if pressed: pressed = self.path + "/" + pressed
-        pause = domitem.getAttribute("pause")
-        if pause: pause = self.path + "/" + pause
-        pause_hover = domitem.getAttribute("pause_hover")
-        if pause_hover: pause_hover = self.path + "/" + pause_hover
-        pause_pressed = domitem.getAttribute("pause_pressed")
-        if pause_pressed: pause_pressed = self.path + "/" + pause_pressed
         type = domitem.nodeName
-        if type == 'prev' and 'prev' not in self._widgets:
-            self._widgets['prev'] = PlayerButton(size, normal, hover, pressed)
-            self._widgets['prev'].connect("button_press_event",
-                self.button_clicked, 'prev')
-        elif type == 'play' and 'play' not in self._widgets:
-            self._widgets['play'] = PlayButton(size, normal, hover, pressed,
-                pause, pause_hover, pause_pressed)
-            self._widgets['play'].connect("button_press_event",
-                self.button_clicked, 'play')
-        elif type == 'next' and 'next' not in self._widgets:
-            self._widgets['next'] = PlayerButton(size, normal,hover,pressed)
-            self._widgets['next'].connect("button_press_event",
-                self.button_clicked, 'next')
+
+        size = self.read_size(domitem)
+
+        data = {'normal': 'src', 'hover': 'hover', 'pressed': 'pressed'}
+        for key, val in data.iteritems():
+            val = domitem.getAttribute(val)
+            if val:
+                val = self.path + '/' + val
+            data[key] = val
+
+        if type == 'play':
+            button = StateButton(size)
+            button.add_state(State.PAUSED, **data)
+
+            data = {'normal': 'pause', 'hover': 'pause_hover', 'pressed': 'pause_pressed'}
+            for key, val in data.iteritems():
+                val = domitem.getAttribute(val)
+                if val:
+                    val = self.path + '/' + val
+                data[key] = val
+            button.add_state(State.PLAYING, **data)
+
+            ob = self.cg.attach(common.STATE, self.change_state, button)
+            self._observers.append(ob)
+            button.set_state(self.cg.state)
+        else:
+            button = Button(size, **data)
+
+        reflect = domitem.getAttribute('reflect')
+        if reflect:
+            reflection = Reflection()
+            if reflection.load(reflect):
+                button.set_reflection(reflection)
+
+        if type == 'prev':
+            button.connect('clicked', lambda w: self.cg.player.previous())
+        elif type == 'play':
+            button.connect('clicked', lambda w: self.cg.player.play())
+        elif type == 'next':
+            button.connect('clicked', lambda w: self.cg.player.next())
+        elif type == 'mute':
+            button.connect('clicked', lambda w, e: self.player.mute())
+        elif type == 'quit':
+            button.connect('clicked', lambda w,b: self.cg.quit())
+        else:
+            c.error('Unsupported button type: ' + type)
+            return
+
+        self._widgets.append(button)
 
     def add_image(self, domitem, cover=False):
-        x = domitem.getAttribute("x")
-        y = domitem.getAttribute("y")
-        w = domitem.getAttribute("width")
-        h = domitem.getAttribute("height")
-        try:
-            x = int(x)
-            y = int(y)
-            if w: w = int(w)
-            else: w = 0
-            if h: h = int(h)
-            else: h = 0
-        except:
-            print 'UI: images sizes are wrong'
+        size = self.read_size(domitem)
 
-        size = Rectangle(x,y,w,h)
+        if cover and not size.width or not size.height:
+            c.error('UI: incomplete image size')
+            return
 
-        if cover: src = None
-        else: src  = self.path + '/' + domitem.getAttribute("src")
-        img = Image(size, src)
+        if cover:
+            src = self.cg.cover
+        else:
+            src = domitem.getAttribute("src")
+            if src:
+                src  = self.path + '/' + src
+            else:
+                c.error('UI: image src is not defined')
+                return
 
-        round = domitem.getAttribute("round")
-        if round: img.set_round(int(round))
+        image = Image(size)
+
+        radius = domitem.getAttribute("round")
+        if radius:
+            try:
+                image.set_round(int(radius))
+            except:
+                pass
 
         reflect = domitem.getAttribute("reflect")
-        if reflect: img.set_reflection( Reflection( reflect ) )
+        if reflect:
+            reflection = Reflection()
+            if reflection.load(reflect):
+                image.set_reflection(reflection)
 
         mask = domitem.getAttribute("mask")
         if mask:
             mask = self.path + '/' + mask
-            if os.path.exists(mask):
-                img.set_mask(Image(size, mask))
+            image.set_mask(mask)
+
         opacity = domitem.getAttribute("opacity")
         if opacity:
             try:
-                img.set_opacity(float(opacity))
+                image.set_opacity(float(opacity))
             except:
                 print 'UI: wrong opacity value'
 
-        self._images.append(img)
-        if cover: self._cover = img
+        if cover:
+            ob = self.cg.attach(common.COVER, lambda p: image.set_image(p))
+            self._observers.append(ob)
+        image.set_image(src)
+
+        self._widgets.append(image)
 
     def add_rating(self, domitem):
-        x = domitem.getAttribute("x")
-        y = domitem.getAttribute("y")
-        w = domitem.getAttribute("width")
-        h = domitem.getAttribute("height")
-        try:
-            x = int(x)
-            y = int(y)
-            if w: w = int(w)
-            else: w = 0
-            if h: h = int(h)
-            else: h = 0
-        except:
-            c.error('UI: bad rating size values:'+str(x)+' '+str(y)+' '+str(w)+' '+str(h))
-            sys.exit(1)
-        size = Rectangle(x,y,w,h)
+        size = self.read_size(domitem)
 
         try:
             spacing = int(domitem.getAttribute("spacing"))
@@ -379,41 +413,108 @@ class CoverGloobusUI(gtk.Window):
 
         direction = domitem.getAttribute("direction")
         if direction and direction == 'vertical':
-            self._widgets['rating'] = RatingV(size,spacing,
+            rating = VRating(size,spacing,
                 src_star, src_nostar, src_hover, src_pressed)
         else:
-            self._widgets['rating'] = RatingH(size,spacing,
+            rating = HRating(size,spacing,
                 src_star, src_nostar, src_hover, src_pressed)
 
-        self._widgets['rating'].connect('set_rating', self.rating_clicked)
+        rating.connect('set_rating', self.rating_clicked)
 
         reflect = domitem.getAttribute("reflect")
         if reflect:
-            self._widgets['rating'].set_reflection(Reflection(reflect))
+            reflection = Reflection()
+            if reflection.load(reflect):
+                rating.set_reflection(reflection)
+
+        ob = self.cg.attach(common.TRACK, self.change_rating, rating)
+        self._observers.append(ob)
+        rating.set_rating(self.cg.track.rating)
+        self._widgets.append(rating)
+
+    def add_seekbar(self, domitem):
+        size = self.read_size(domitem)
+        background = domitem.getAttribute("back")
+        if background:
+            background = self.path + '/' + background
+        foreground  = domitem.getAttribute("top")
+        if foreground:
+            foreground = self.path + '/' + foreground
+
+        if size.width > size.height:
+            seekbar = HSlider(size, background, foreground)
+        else:
+            seekbar = VSlider(size, background, foreground)
+
+        for item in domitem.childNodes:
+            if item.nodeType == 1 and item.nodeName == 'thumb':
+                thumb_size = self.read_size(item, position=False)
+                if not thumb_size:
+                    break
+                thumb_path = item.getAttribute('src')
+                if thumb_path:
+                    thumb_path = self.path + '/' + thumb_path
+                else:
+                    break
+                top, bottom, left, right = 0, 0, 0, 0
+                try:
+                    t = item.getAttribute('top')
+                    b = item.getAttribute('bottom')
+                    l = item.getAttribute('left')
+                    r = item.getAttribute('right')
+
+                    if t:
+                        top = int(t)
+                    if b:
+                        bottom = int(b)
+                    if l:
+                        left = int(l)
+                    if r:
+                        right = int(r)
+                except:
+                    pass
+                seekbar.set_thumb(thumb_path, thumb_size, top, bottom, left, right)
+                break
+
+
+        seekbar.set_max(self.cg.track.length)
+        seekbar.set_value(self.cg.time)
+
+        ob = self.cg.attach(common.TIME, lambda t: seekbar.set_value(t))
+        self._observers.append(ob)
+        ob = self.cg.attach(common.TRACK, lambda t: seekbar.set_max(t.length))
+        self._observers.append(ob)
+        seekbar.connect('value-changed', lambda w, v: self.cg.player.set_position(v))
+        self._widgets.append(seekbar)
 
     def add_text(self, domitem, type):
-        x = domitem.getAttribute("x")
-        y = domitem.getAttribute("y")
-        w = domitem.getAttribute("width")
-        h = domitem.getAttribute("height")
-        try:
-            x = int(x)
-            y = int(y)
-            if w: w = int(w)
-            else: w = self.width - x
-            if h: h = int(h)
-            else: h = 0
-        except:
-            c.error('UI: bad text size values:'+str(x)+' '+str(y)+' '+str(w)+' '+str(h))
-            sys.exit(1)
-        size = Rectangle(x,y,w,h)
-        text = Text(size)
+        size = self.read_size(domitem)
+        #if size.width == 0:
+        #    size.set_width(self.width - size.x)
+
+        if type == 'time':
+            text = Timer(size)
+            ob = self.cg.attach(common.TIME, self.change_time, text)
+            self._observers.append(ob)
+            self.change_time(self.cg.time, text)
+        elif type == 'length':
+            text = Timer(size)
+            ob = self.cg.attach(common.TRACK, self.change_text, text, type)
+            self._observers.append(ob)
+            self.change_text(self.cg.track, text, type)
+        else:
+            text = Text(size)
+            ob = self.cg.attach(common.TRACK, self.change_text, text, type)
+            self._observers.append(ob)
+            self.change_text(self.cg.track, text, type)
 
         font = domitem.getAttribute("font")
-        if font: text.set_font(pango.FontDescription(font))
+        if font:
+            text.set_font(pango.FontDescription(font))
 
         color = domitem.getAttribute("color")
-        if color: text.set_color(self.get_rgba(color))
+        if color:
+            text.set_color(self.get_rgba(color))
 
         shadowcolor = domitem.getAttribute("shadowcolor")
         if shadowcolor:
@@ -426,711 +527,120 @@ class CoverGloobusUI(gtk.Window):
                 shadow_y = 1
             text.set_shadowcolor(shadowcolor, shadow_x, shadow_y)
 
-        maxchars = domitem.getAttribute("maxchars")
-        try:
-            text.set_maxchars(int(maxchars))
-        except:
-            pass
-
         align = domitem.getAttribute("align")
-        if not align: align = 'left'
-        text.set_align(align)
+        if align:
+            text.set_align(align)
 
         valign = domitem.getAttribute("valign")
-        if not valign: valign = 'top'
-        text.set_valign(valign)
+        if valign:
+            text.set_valign(valign)
 
-        text.set_wrap(domitem.getAttribute("wrap") == 'yes')
+        text.set_wrap(domitem.getAttribute("wrap") == 'true')
 
-        self._widgets[type] = text
+        long_text = config.get('Window', 'long_text')
+        maxchars = domitem.getAttribute("maxchars")
+        ellipsize = domitem.getAttribute('ellipsize')
+        if long_text == 'ellipsize-word':
+            text.set_ellipsize(Text.ELLIPSIZE_WORD)
+        elif long_text == 'ellipsize-char':
+            text.set_ellipsize(Text.ELLIPSIZE_CHAR)
+        elif long_text == 'scroll':
+            text.set_scroll(True)
+        elif long_text == 'theme':
+            if domitem.getAttribute('scroll') == 'true':
+                text.set_scroll(True)
+            elif ellipsize == 'word':
+                text.set_ellipsize(Text.ELLIPSIZE_WORD)
+            elif ellipsize == 'char':
+                text.set_ellipsize(Text.ELLIPSIZE_CHAR)
+            elif maxchars:
+                try:
+                    text.set_maxchars(int(maxchars))
+                except:
+                    pass
+
+        reflect = domitem.getAttribute('reflect')
+        if reflect:
+            reflection = Reflection()
+            if reflection.load(reflect):
+                text.set_reflection(reflection)
+
+        self._widgets.append(text)
 
     def get_rgba(self, color):
         if not color: return (1,1,1,1)
         return (
-            int(color[1:3], 16)/255.0,
-            int(color[3:5], 16)/255.0,
-            int(color[5:7], 16)/255.0,
-            int(color[7:9], 16)/255.0
-        )
+            int(color[1:3], 16) / 255.0,
+            int(color[3:5], 16) / 255.0,
+            int(color[5:7], 16) / 255.0,
+            int(color[7:9], 16) / 255.0)
 
-    def set_player(self, player):
-        self.player = player
+    def read_size(self, domitem, position=True, dimentions=False):
+        x = domitem.getAttribute("x")
+        y = domitem.getAttribute("y")
+        w = domitem.getAttribute("width")
+        h = domitem.getAttribute("height")
+        try:
+            if x:
+                x = int(x)
+            elif position:
+                raise Exception
+            else:
+                x = 0
+            if y:
+                y = int(y)
+            elif position:
+                raise Exception
+            else:
+                y = 0
 
-    def button_clicked(self, widget, event, button):
-        if self.player:
-            if button is 'prev':
-                self.player.previous(None,None)
-            elif button is 'play':
-                self.player.play(None,None)
-            elif button is 'next':
-                self.player.next(None,None)
+            if w:
+                w = int(w)
+            elif dimentions:
+                raise Exception
+            else:
+                w = 0
+            if h:
+                h = int(h)
+            elif dimentions:
+                raise Exception
+            else:
+                h = 0
+        except:
+            c.error("Invalid size values")
+
+        return Rectangle(x,y,w,h)
+
+    def button_clicked(self, widget, button):
+        if button == 'prev':
+            self.cg.player.previous()
+        elif button == 'play':
+            self.cg.player.play()
+        elif button == 'next':
+            self.cg.player.next()
+        elif button == 'mute':
+            self.cg.player.mute()
         return True
 
     def rating_clicked(self, widget, rating):
-        if self.player and self.player.can_set_rating():
+        if 'rating' in self.cg.player.capabilities:
             c.debug('UI: setting rating to ' + str(rating))
-            self.player.set_rating(rating)
-
-class Text(gtk.EventBox):
-    def __init__(self, size, text=''):
-        super(Text,self).__init__()
-        self.set_visible_window(False)
-
-        self.surface = None
-        self.reflect = None
-        self.size = size
-        self.color = (1,1,1,1)
-        self.shadowcolor = None
-        self.maxchars = 0
-        self.wrap = False
-        self.align = pango.ALIGN_LEFT
-        self.valign = 'top'
-        self.layout = self.create_pango_layout(text)
-        self.set_font(pango.FontDescription('Liberation 12'))
-        self.layout.set_wrap(pango.WRAP_WORD_CHAR)
-        self.set_text(text)
-
-        self.set_size_request(self.size.width, self.size.height)
-
-    def set_width(self, width):
-        if width > 0:
-            self.layout.set_width(width*pango.SCALE)
-
-    def set_font(self,font):
-        self.layout.set_font_description(font)
-        self.font_size = font.get_size()
-
-    def set_color(self, color):
-        self.color = color
-
-    def set_shadowcolor(self, color, x ,y):
-        self.shadowcolor = color
-        self.shadow_x = x
-        self.shadow_y = y
-
-    def set_align(self, align):
-        if align == 'left':
-            self.align = pango.ALIGN_LEFT
-        elif align == 'center':
-            self.align = pango.ALIGN_CENTER
-        elif align == 'right':
-            self.align = pango.ALIGN_RIGHT
-        self.layout.set_alignment(self.align)
-
-    def set_valign(self, valign):
-        if valign in ['top', 'center', 'bottom']:
-            self.valign = valign
-
-    def set_maxchars(self, maxchars):
-        if maxchars >= 0:
-            self.maxchars = maxchars
-
-    def set_wrap(self, wrap):
-        if wrap:
-            self.wrap = True
-            self.layout.set_width(self.size.width)
-        else:
-            self.wrap = False
-            self.layout.set_width(-1)
-
-    def set_reflection(self, reflect):
-        self.reflect = reflect
-        self.src_reflect = reflect
-
-    def set_text(self, text):
-        if self.maxchars:
-            text = text.decode('utf-8')
-            if len(text) > self.maxchars:
-                text = text[:self.maxchars] + '...'
-            text = text.encode('utf-8')
-
-        self.layout.set_text(text)
-        ext = self.layout.get_pixel_extents()
-        w = ext[1][0] + ext[1][2]
-        h = ext[1][1] + ext[1][3]
-        if self.wrap or self.align == pango.ALIGN_LEFT:
-            x = 0
-        else:
-            if self.align == pango.ALIGN_CENTER:
-                x = (self.size.width - w)/2
-            else:
-                x = self.size.width - w
-        if self.valign == 'top':
-            y = 0
-        elif self.valign == 'center':
-            y = (self.size.height - h)/2
-        elif self.valign == 'bottom':
-            y = self.size.height - h
-
-        if not self.size.src.height:
-            self.size.height = h
-            self.set_size_request(self.size.width, self.size.height)
-        self.surface = cairo.ImageSurface(cairo.FORMAT_ARGB32,
-            self.size.width, self.size.height)
-        ctx = gtk.gdk.CairoContext(cairo.Context(self.surface))
-        if self.shadowcolor:
-            self.draw_text(ctx, self.shadowcolor,
-                x + self.shadow_x, y + self.shadow_y)
-        self.draw_text(ctx, self.color, x, y)
-        self.queue_draw()
-
-    def do_expose_event(self, event):
-        ctx = self.window.cairo_create()
-        ctx.rectangle(self.size.x, self.size.y,
-            self.size.width, self.size.height)
-        ctx.clip()
-        ctx.set_source_surface(self.surface,self.size.x, self.size.y)
-        ctx.paint()
-
-    def draw_text(self, ctx, color, x, y):
-        ctx.save()
-        ctx.translate(x,y)
-        ctx.set_source_rgba(color[0], color[1], color[2], color[3])
-        ctx.show_layout(self.layout)
-        ctx.restore()
-
-    def resize(self, percent):
-        self.size.resize(percent)
-        font = self.layout.get_font_description()
-        font.set_size( int( self.font_size / 100 * percent ) )
-        self.layout.set_font_description(font)
-        if self.wrap:
-            self.layout.set_width(self.size.width * pango.SCALE)
-        self.set_text(self.layout.get_text())
-        self.set_size_request(self.size.width, self.size.height)
-
-class PlayerButton(gtk.EventBox):
-    def __init__(self,size,normal,hover=None,pressed=None):
-        super(PlayerButton,self).__init__()
-        self.set_visible_window(False)
-
-        self.size = size
-        self.normal = None
-        self.hover = None
-        self.pressed = None
-        self.current = None
-
-        if normal and os.path.exists(normal):
-            self.normal = Image(size, normal)
-        else:
-            c.error('UI: player button error: normal not found >> ' + normal)
-            sys.exit(1)
-        self.current = self.normal
-
-        if hover and os.path.exists(hover):
-            self.hover = Image(size, hover)
-
-        if pressed and os.path.exists(pressed):
-            self.pressed = Image(size, pressed)
-
-        self.set_size_request(self.size.width, self.size.height)
-
-    def do_expose_event(self, event):
-        cr = self.window.cairo_create()
-        self.current.draw(cr)
-
-    def do_button_press_event(self, event):
-        if event.button == 1 and self.pressed:
-            self.current = self.pressed
-            self.queue_draw()
-        return True
-
-    def do_button_release_event(self, event):
-        if event.button == 1 and self.pressed:
-            self.current = self.normal
-            self.queue_draw()
-        return True
-
-    def do_enter_notify_event(self, event):
-        if self.hover:
-            self.current = self.hover
-            self.queue_draw()
-        return True
-
-    def do_leave_notify_event(self, event):
-        if self.hover:
-            self.current = self.normal
-            self.queue_draw()
-        return True
-
-    def resize(self, percent):
-        self.size.resize(percent)
-        self.set_size_request(self.size.width, self.size.height)
-        for e in (self.normal, self.hover, self.pressed):
-            if e: e.resize(percent, False)
-
-class PlayButton(PlayerButton):
-    def __init__(self, size, normal, hover=None,pressed=None,
-            pause=None, pause_hover=None, pause_pressed=None):
-        super(PlayButton,self).__init__(size, normal, hover, pressed)
-
-        self.imgs = [
-            self.normal,
-            self.hover,
-            self.pressed,
-            None,
-            None,
-            None
-        ]
-        if pause and os.path.exists(pause):
-            self.imgs[3] = Image(self.size, pause)
-
-        if pause_hover and os.path.exists(pause_hover):
-            self.imgs[4] = Image(self.size, pause_hover)
-
-        if pause_pressed and os.path.exists(pause_pressed):
-            self.imgs[5] = Image(self.size, pause_pressed)
-
-    def set_playing(self, state):
-        if self.imgs[3]:
-            if state:
-                self.normal, self.hover, self.pressed = self.imgs[3:]
-            else:
-                self.normal, self.hover, self.pressed = self.imgs[:3]
-            self.current = self.normal
-            self.queue_draw()
-
-    def resize(self, percent):
-        self.size.resize(percent)
-        self.set_size_request(self.size.width, self.size.height)
-        for e in self.imgs:
-            if e: e.resize(percent, False)
-
-# =============================== RATING WIDGET ============================== #
-
-class Rating(gtk.EventBox):
-    __gsignals__ = {
-        'set_rating': (gobject.SIGNAL_RUN_LAST, gobject.TYPE_NONE, (int,)),
-    }
-
-    def __init__(self, size, spacing,
-            src_star, src_nostar, src_hover, src_pressed, number=5, rating=0):
-        super(Rating,self).__init__()
-        self.set_visible_window(False)
-        self.size = size
-        self.spacing = spacing
-        self.src_spacing = spacing
-        self.number = number
-        self.rating = rating
-        self.src_rating = rating
-
-        self.star = Image(size, src_star)
-        self.nostar = Image(size, src_nostar)
-
-        if src_hover:
-            self.hover = Image(size, src_hover)
-        else:
-            self.hover = None
-
-        if src_pressed:
-            self.pressed = Image(size, src_pressed)
-        else:
-            self.pressed = None
-
-        self.current = self.star
-
-        self.hovered = False
-
-        self.reflect = None
-
-        self.w = self.get_width()
-        self.h = self.get_height()
-        self.set_size_request(self.w, self.h)
-
-        self.connect("motion_notify_event", self.motion_notify_event)
-        self.set_events(gtk.gdk.POINTER_MOTION_MASK
-            | gtk.gdk.POINTER_MOTION_HINT_MASK)
-
-    def do_expose_event(self, event):
-        pass
-
-    def do_button_press_event(self, event):
-        if self.pressed:
-            self.current = self.pressed
-            self.queue_draw()
-        return True
-
-    def do_button_release_event(self, event):
-        if event.x >= 0 and event.y >=0 and event.x <= self.w and event.y <= self.h:
-            rating = self.check_rating(event)
-            self.set_rating(rating)
-            self.emit('set_rating', rating)
-        if self.pressed:
-            if self.hovered:
-                self.current = self.hover
-            else:
-                self.current = self.star
-            self.queue_draw()
-        return True
-
-    def do_enter_notify_event(self, event):
-        self.hovered = True
-        if self.hover:
-            self.current = self.hover
-            self.queue_draw()
-        return True
-
-    def do_leave_notify_event(self, event):
-        self.hovered = False
-        if self.hover:
-            self.current = self.star
-            self.queue_draw()
-        self.set_rating(self.src_rating)
-        return True
-
-    def motion_notify_event(self, widget, event):
-        self.set_rating(self.check_rating(event), True)
-
-    def set_rating(self, rating,tmp=False):
-        if not tmp:
-            self.src_rating = rating
-        self.rating = rating
-        self.queue_draw()
-
-    def get_width(self):
-        pass
-
-    def get_height(self):
-        pass
-
-    def check_rating(self, event):
-        pass
-
-    def resize(self, percent):
-        self.size.resize(percent)
-        self.spacing = int( self.src_spacing / 100.0 * percent )
-        if self.reflect: self.reflect.resize(percent)
-        self.star.resize(percent, False)
-        self.nostar.resize(percent, False)
-        if self.hover: self.hover.resize(percent, False)
-        if self.pressed: self.pressed.resize(percent, False)
-
-        self.w = self.get_width()
-        self.h = self.get_height()
-        self.set_size_request(self.w, self.h)
-
-class RatingH(Rating):
-    def __init__(self, size, spacing,
-            src_star, src_nostar, src_hover, src_pressed, number=5, rating=0):
-        super(RatingH, self).__init__(size, spacing,
-            src_star, src_nostar, src_hover, src_pressed, number, rating)
-
-    def do_expose_event(self, event):
-        cr = self.window.cairo_create()
-        w = 0
-        for i in range(1,self.number+1):
-            if i <= self.rating: img = self.current
-            else: img = self.nostar
-            img.draw(cr,self.size.x + w, self.size.y)
-            w += self.size.width + self.spacing
-
-    def get_width(self):
-        return (self.size.width * self.number) + (self.spacing * (
-            self.number-1))
-
-    def get_height(self):
-        if self.reflect:
-            return self.size.height + self.reflect.gap + self.reflect.height
-        else:
-            return self.size.height
-
-    def check_rating(self, event):
-        rating = 0
-        w = 0
-        while event.x > w:
-            rating += 1
-            w += self.spacing + self.size.width
-        return rating
-
-    def set_reflection(self, reflect):
-        self.reflect = reflect
-        for img in (self.star, self.nostar, self.hover, self.pressed):
-            if img: img.set_reflection(reflect)
-        self.set_size_request(self.w,
-            self.size.height + reflect.gap + reflect.height)
-
-class RatingV(Rating):
-    def __init__(self, size, spacing,
-            src_star, src_nostar, src_hover, src_pressed, number=5, rating=0):
-        super(RatingV, self).__init__(size, spacing,
-            src_star, src_nostar, src_hover, src_pressed, number, rating)
-
-    def do_expose_event(self, event):
-        cr = self.window.cairo_create()
-        h = (self.size.height * (self.number-1)) + (self.spacing * (
-            self.number-2))
-        ref = True
-        for i in range(1,self.number+1):
-            if i <= self.rating: img = self.current
-            else: img = self.nostar
-            img.draw(cr,self.size.x, self.size.y + h, ref)
-            h -= self.size.height + self.spacing
-            ref = False
-
-    def get_width(self):
-        return self.size.width
-
-    def get_height(self):
-        if self.reflect:
-            return (self.size.height * self.number) + (self.spacing * (
-                self.number - 1)) + self.reflect.gap + self.reflect.height
-        else:
-            return (self.size.height * self.number) + (self.spacing * (
-                self.number - 1))
-
-    def check_rating(self, event):
-        rating = 6
-        h = 0
-        while event.y > h:
-            rating -= 1
-            h += self.spacing + self.size.height
-        return rating
-
-    def set_reflection(self, reflect):
-        self.reflect = reflect
-        for img in (self.star, self.nostar, self.hover, self.pressed):
-            if img: img.set_reflection(reflect)
-        self.set_size_request(self.size.width,
-            self.h + reflect.gap + reflect.height)
-
-class Image(object):
-    def __init__(self, size, src=None):
-        super(Image,self).__init__()
-        self.size = size
-        self.vector = False
-        self.src = None
-        self.source = None
-        self.surface = None
-        self.mask = None
-        self.opacity = 1
-        self.round = 0
-        self.reflect = None
-        if src:
-            self.set_image(src)
-
-    def set_image(self, src):
-        if not src:
-            self.source = None
-            self.surface = None
-            self.src = ''
-            return True
-        if src == self.src:
-            return False
-        if not os.path.exists(src):
-            print 'file not found'
-            sys.exit(1)
-        self.src = src
-        l = len(src)
-        if src[l-3:] == 'svg':
-            self.vector = True
-            self.source = rsvg.Handle(file=src)
-            if not self.size.width or not self.size.height:
-                width, height = self.source.get_dimension_data()[:2]
-                self.size.set_width(width)
-                self.size.set_height(height)
-
-        else:
-            try:
-                self.source = gtk.gdk.pixbuf_new_from_file(src)
-            except glib.GError as error:
-                c.warning(_("Error loading image file.") + " " + error.message)
-                self.source = None
-                self.surface = None
-                self.src = ''
-                return
-            except:
-                c.warning(_("Error loading image file."))
-                self.source = None
-                self.surface = None
-                self.src = ''
-                return
-            if not self.size.width or not self.size.height:
-                self.size.set_width(self.source.get_width())
-                self.size.set_height(self.source.get_height())
-        self.paint_surface()
-        return True
-
-    def paint_surface(self):
-        if not self.source:
-            self.surface = None
-            return
-        self.surface = cairo.ImageSurface(cairo.FORMAT_ARGB32,
-                self.size.width, self.size.height)
-        ctx = gtk.gdk.CairoContext(cairo.Context(self.surface))
-        if self.vector:
-            width, height = self.source.get_dimension_data()[:2]
-            ctx.scale( float(self.size.width) / float(width),
-                      float(self.size.height) / float(height))
-            self.source.render_cairo(ctx)
-        else:
-            ctx.set_source_pixbuf(self.source.scale_simple( self.size.width,
-                self.size.height, gtk.gdk.INTERP_BILINEAR), 0, 0)
-            ctx.paint()
-
-        if self.mask:
-            self.apply_mask()
-
-    def apply_mask(self):
-        if self.surface:
-            ctx = cairo.Context(self.surface)
-            ctx.set_operator(cairo.OPERATOR_DEST_IN)
-            self.mask.draw(ctx,0,0)
-
-    def resize(self, percent=None, full=True):
-        percent = float(percent)
-        if full:
-            self.size.resize(percent)
-            if self.reflect: self.reflect.resize(percent)
-        if self.round: self.round = self.src_round / 100.0 * percent
-        if self.mask:
-            self.mask.resize(percent)
-        self.paint_surface()
-
-    def draw(self,ctx, x=None, y=None, ref=True):
-        if not self.surface:
-            return
-
-        if x is None:
-            x = self.size.x
-        if y is None:
-            y = self.size.y
-        if not self.surface:
-            return
-
-        ctx.save()
-        ctx.translate(float(x), float(y))
-        if self.round:
-            self.clip_round(ctx)
-        ctx.set_source_surface(self.surface)
-        ctx.paint_with_alpha(self.opacity)
-        ctx.restore()
-
-        if ref and self.reflect:
-            ctx.save()
-            x = float(x)
-            y = float(y + 2 * self.size.height + self.reflect.gap)
-            ctx.translate(x, y)
-            ctx.scale(1, -1)
-            if self.round:
-                self.clip_round(ctx)
-            linear = cairo.LinearGradient(0 ,self.size.height, 0,
-                self.size.height - self.reflect.height)
-            linear.add_color_stop_rgba(0, 0, 0, 0, self.reflect.alpha)
-            linear.add_color_stop_rgba(1, 0, 0, 0, 0)
-            ctx.set_source_surface(self.surface)
-            ctx.mask(linear)
-            ctx.restore()
-
-    def clip_round(self,ctx,x=0,y=0):
-        w = self.size.width
-        h = self.size.height
-        r = self.round
-
-        ctx.move_to  ( x+r,y )
-        ctx.line_to  ( x+w-r,y )
-        ctx.curve_to ( x+w-r,y,x+w,y,x+w,y+r )
-        ctx.line_to  ( x+w,y+h-r )
-        ctx.curve_to ( x+w,y+h-r,x+w,y+h,x+w-r,y+h )
-        ctx.line_to  ( x+r,y+h )
-        ctx.curve_to ( x+r,y+h,x,y+h,x,y+h-r )
-        ctx.line_to  ( x,y+r )
-        ctx.curve_to ( x,y+r,x,y,x+r,y)
-        ctx.clip     ( )
-
-    def get_width(self):
-        return self.size.width
-    def get_height(self):
-        return self.size.height
-
-    def set_mask(self, mask):
-        self.mask = mask
-        #self.mask.size.set_width(self.size.width)
-        #self.mask.size.set_height(self.size.height)
-        self.apply_mask()
-
-    def set_opacity(self, opacity):
-        if opacity >= 0 and opacity <= 1:
-            self.opacity = opacity
-        else:
-            raise ValueError
-
-    def set_reflection(self, reflect):
-        self.reflect = reflect
-
-    def set_round(self,round):
-        if round > 0:
-            if round > (self.size.width/2) or round > (self.size.height/2):
-                return
-            self.round = round
-            self.src_round = round
-
-class Rectangle(gtk.gdk.Rectangle):
-    def __init__(self, x=0, y=0, width=0, height=0):
-        super(Rectangle, self).__init__(x, y, width, height)
-        self.src = gtk.gdk.Rectangle(x, y, width, height)
-
-    def resize(self, percent):
-        percent = float(percent)
-        self.x = int(float(self.src.x) / 100.0 * percent)
-        self.y = int(float(self.src.y) / 100.0 * percent)
-        self.width = int(  float(self.src.width)  / 100.0 * percent)
-        if self.width < 1: self.width = 1
-        self.height = int( float(self.src.height) / 100.0 * percent)
-        if self.height < 1: self.height = 1
-
-    def set_x(self, x):
-        self.x = x
-        self.src.x = x
-
-    def set_y(self, y):
-        self.y = y
-        self.src.y = y
-
-    def set_width(self, width):
-        self.width = width
-        self.src.width = width
-
-    def set_height(self, height):
-        self.height = height
-        self.src.height = height
-
-class Reflection:
-    def __init__(self, str):
-        ref = [0,0,0]
-        i = 0
-        for c in str:
-            if c == '-':
-                i += 1
-            elif not c.isdigit():
-                print 'error in reflect option 1'
-                sys.exit(1)
-            else:
-                ref[i] = ref[i]*10 + int(c)
-        if not ref[1]:
-            print 'error in reflect option 2'
-            sys.exit(1)
-
-        if not ref[2]:
-            ref[2] = 0.5
-        else:
-            ref[2] = ref[2] / 100.0
-
-        self.gap = ref[0]
-        self.src_gap = ref[0]
-        self.height = ref[1]
-        self.src_height = ref[1]
-        self.alpha = ref[2]
-
-    def resize(self, percent):
-        percent = float(percent)
-        self.gap = int(float(self.src_gap) / 100.0 * percent)
-        self.height = int(float(self.src_height) / 100.0 * percent)
-        if self.height < 1: self.height = 1
-
-# ============================================================================ #
-
-gobject.type_register(PlayButton)
-gobject.type_register(PlayerButton)
-gobject.type_register(RatingH)
-gobject.type_register(RatingV)
-gobject.type_register(Text)
+            self.cg.player.set_rating(rating)
+
+    def change_state(self, state, button):
+        if state == State.PLAYING:
+            button.set_state(state)
+        elif state in (State.PAUSED, State.STOPPED, State.CLOSED):
+            button.set_state(State.PAUSED)
+
+    def change_text(self, track, text, attr):
+        if attr == 'length':
+            text.set_time(track.length)
+        elif hasattr(track, attr):
+            text.set_text(str(getattr(track, attr)))
+
+    def change_time(self, time, text):
+        text.set_time(time)
+
+    def change_rating(self, track, rating):
+        rating.set_rating(track.rating)

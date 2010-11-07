@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=CoverGloobus Configuration
+Type=Application
+Exec=covergloobus-config
+Terminal=false
+Icon=covergloobus
+Categories=Settings;

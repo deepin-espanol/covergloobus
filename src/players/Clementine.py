@@ -14,28 +14,21 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import os
 import dbus
-from GenericPlayer import MPRISPlayer
-from common import c
-from common import _
 
-class ClementinePlayer(MPRISPlayer):
-    """
-        Clementine player plugin
-    """
-    __name__ = 'Clementine'
+from common import _
+from players import MPRISPlayer
+
+class Clementine(MPRISPlayer):
+
+    __title__ = 'Clementine'
     __version__ = '0.1'
-    __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Clementine music player plugin')
 
     DBUS_NAME   = 'org.mpris.clementine'
 
     def connect(self):
-        """
-            Connects player
-            @return: boolean, True if successful, False if not
-        """
         session_bus = dbus.SessionBus()
         obj = session_bus.get_object(self.DBUS_NAME, self.DBUS_OBJECT)
         self.iface = dbus.Interface(obj,'org.freedesktop.MediaPlayer')
@@ -50,9 +43,6 @@ class ClementinePlayer(MPRISPlayer):
         return True
 
     def disconnect(self):
-        """
-            Disconnects player
-        """
         if self.connected:
             session_bus = dbus.SessionBus()
             session_bus.remove_signal_receiver(self.playing_changed_handler,

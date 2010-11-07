@@ -14,20 +14,14 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import os
-import dbus
-from GenericPlayer import MPRISPlayer
 from common import _
+from players import MPRISPlayer
 
-class GuayadequePlayer(MPRISPlayer):
-    """
-        Audacious 2.x player plugin
-        I was NOT tested with Audacious 1.5!
-        There is no guarantee it will or won't work with Audacious < 2
-    """
-    __name__ = 'Guayadeque'
+class Guayadeque(MPRISPlayer):
+
+    __title__ = 'Guayadeque'
     __version__ = '0.1'
-    __author__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
+    __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Guayadeque music player plugin')
 
     DBUS_NAME   = 'org.mpris.guayadeque'
