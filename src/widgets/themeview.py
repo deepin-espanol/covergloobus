@@ -18,6 +18,8 @@ import gobject
 import gtk
 import os
 
+from threading import Thread
+
 from common import ABS_PATH
 
 THEMES_COL_NAME = 0
@@ -58,11 +60,12 @@ class ThemeView(gtk.VBox):
                                                     THEME_SCREENSHOT_SIZE)
 
     def on_selection_changed(self, widget):
-        path, junk = widget.get_cursor()
-        it = self._store.get_iter(path)
-        path = self._store.get_value(it, THEMES_COL_PATH)
-        self._selected = path
-        self.emit('theme-changed', path)
+        cursor = widget.get_cursor()
+        if cursor:
+            it = self._store.get_iter(cursor[0])
+            path = self._store.get_value(it, THEMES_COL_PATH)
+            self._selected = path
+            self.emit('theme-changed', path)
 
     def set_themes(self, themes):
         self._store.clear()
@@ -78,6 +81,31 @@ class ThemeView(gtk.VBox):
         return self._selected
 
     def on_realize(self, widget):
+        Thread(target=self._load_screenshots).start()
+        self._view.connect('selection-changed', self.on_selection_changed)
+        self._view.set_item_width(self._view.get_allocation().width - 32)
+
+    def _load_screenshots(self):
+        it = self._store.get_iter_root()
+        while it:
+            path = self._store.get_value(it, THEMES_COL_PATH)
+            if os.path.exists(path + "/screenshot.png"):
+                pixbuf = gtk.gdk.pixbuf_new_from_file_at_size(path + \
+                                                        "/screenshot.png",
+                                                        THEME_SCREENSHOT_SIZE,
+                                                        THEME_SCREENSHOT_SIZE)
+                if pixbuf:
+                    gobject.idle_add(self._set_screenshot, pixbuf, it)
+            it = self._store.iter_next(it)
+
+    def _set_screenshot(self, pixbuf, it):
+        self._store.set_value(it, THEMES_COL_PIXBUF, pixbuf)
+        if self._selected == self._store.get_value(it, THEMES_COL_PATH):
+            select = self._store.get_path(it)
+            self._view.select_path(select)
+            self._view.scroll_to_path(select, True, 0.5, 0.5)
+
+    def _old_on_realize(self, widget):
         it = self._store.get_iter_root()
         while it:
             path = self._store.get_value(it, THEMES_COL_PATH)
