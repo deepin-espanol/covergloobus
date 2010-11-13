@@ -19,14 +19,16 @@ import gtk
 import os
 
 from threading import Thread
+from xml.dom import minidom
 
+from common import _
 from common import ABS_PATH
 
 THEMES_COL_NAME = 0
 THEMES_COL_PIXBUF = 1
 THEMES_COL_PATH = 2
 
-THEME_SCREENSHOT_SIZE = 128
+THEME_SCREENSHOT_SIZE = 192
 
 class ThemeView(gtk.VBox):
     __gsignals__ = {
@@ -35,9 +37,14 @@ class ThemeView(gtk.VBox):
 
     _selected = None
     _themes = None
+    _total = 0
 
     def __init__(self):
-        super(ThemeView, self).__init__()
+        super(ThemeView, self).__init__(spacing=5)
+        self._init_view()
+        #self._init_buttons()
+
+    def _init_view(self):
         self._store = gtk.ListStore(str, gtk.gdk.Pixbuf, str)
         self._store.set_sort_column_id(THEMES_COL_NAME, gtk.SORT_ASCENDING)
 
@@ -58,6 +65,23 @@ class ThemeView(gtk.VBox):
                                                     '/themes/noscreenshot.png',
                                                     THEME_SCREENSHOT_SIZE,
                                                     THEME_SCREENSHOT_SIZE)
+
+    def _init_buttons(self):
+        box = gtk.HBox()
+
+        install = gtk.Button(_('Install New Theme'))
+        edit = gtk.Button(_('Edit Theme'))
+
+        install.set_sensitive(False)
+        edit.set_sensitive(False)
+
+        install.connect('clicked', self.on_theme_install)
+        edit.connect('clicked', self.on_theme_edit)
+
+        box.pack_start(install, False, False)
+        box.pack_end(edit, False, False)
+
+        self.pack_end(box, False, False)
 
     def on_selection_changed(self, widget):
         cursor = widget.get_cursor()
@@ -84,10 +108,18 @@ class ThemeView(gtk.VBox):
         Thread(target=self._load_screenshots).start()
         self._view.connect('selection-changed', self.on_selection_changed)
         self._view.set_item_width(self._view.get_allocation().width - 32)
+        self._progressbar = gtk.ProgressBar()
+        self._progressbar.set_fraction(0.0)
+        self._progressbar.set_text(_("Loading themes..."))
+        self.pack_start(self._progressbar, False, False)
+        self._progressbar.show()
 
     def _load_screenshots(self):
         it = self._store.get_iter_root()
+        total = float(len(self._store))
+        done = 0
         while it:
+            done += 1
             path = self._store.get_value(it, THEMES_COL_PATH)
             if os.path.exists(path + "/screenshot.png"):
                 pixbuf = gtk.gdk.pixbuf_new_from_file_at_size(path + \
@@ -95,34 +127,29 @@ class ThemeView(gtk.VBox):
                                                         THEME_SCREENSHOT_SIZE,
                                                         THEME_SCREENSHOT_SIZE)
                 if pixbuf:
-                    gobject.idle_add(self._set_screenshot, pixbuf, it)
+                    gobject.idle_add(self._set_screenshot, pixbuf, it,
+                                     done / total)
             it = self._store.iter_next(it)
 
-    def _set_screenshot(self, pixbuf, it):
+    def _set_screenshot(self, pixbuf, it, done):
         self._store.set_value(it, THEMES_COL_PIXBUF, pixbuf)
         if self._selected == self._store.get_value(it, THEMES_COL_PATH):
             select = self._store.get_path(it)
             self._view.select_path(select)
             self._view.scroll_to_path(select, True, 0.5, 0.5)
+        if done < 1.0:
+            self._progressbar.set_fraction(done)
+        else:
+            self._progressbar.destroy()
+        return False
 
-    def _old_on_realize(self, widget):
-        it = self._store.get_iter_root()
-        while it:
-            path = self._store.get_value(it, THEMES_COL_PATH)
-            if os.path.exists(path + "/screenshot.png"):
-                pixbuf = gtk.gdk.pixbuf_new_from_file_at_size(path + \
-                                                        "/screenshot.png",
-                                                        THEME_SCREENSHOT_SIZE,
-                                                        THEME_SCREENSHOT_SIZE)
-                self._store.set_value(it, THEMES_COL_PIXBUF, pixbuf)
-            if self._selected == self._store.get_value(it, THEMES_COL_PATH):
-                select = self._store.get_path(it)
-                self._view.select_path(select)
-                self._view.scroll_to_path(select, True, 0.5, 0.5)
-            it = self._store.iter_next(it)
-            while gtk.events_pending():
-                gtk.main_iteration()
-        self._view.connect('selection-changed', self.on_selection_changed)
-        self._view.set_item_width(self._view.get_allocation().width - 32)
+    def on_theme_install(self, widget):
+        pass
+        #TODO
+
+    def on_theme_edit(self, widget):
+        if self._selected:
+            pass
+            #TODO
 
 gobject.type_register(ThemeView)
