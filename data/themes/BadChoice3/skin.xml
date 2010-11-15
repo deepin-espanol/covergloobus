@@ -1,0 +1,29 @@
+<skin name="BadChoice" width="270" height="250">
+
+
+  <rating		x="210" y="60" width="20" height="20" spacing = "3" star="star.png" nostar="noStar.png" direction="vertical" />
+  <image  src="shadow.png" 	x="57" y="33"  width="152" height="152"  /> 
+  <image  src="nocover.png" x="63" y="39"  width="139" height="139" round="20" reflect="5-40-50"/> 
+  <albumcover   x="63" y="39" width="139" height="139" round="20" reflect="5-40-50"/>
+   
+  <titlename 	x="18" y="185" width="230" maxchars="25" align="center" font="Lucida Grande bold 11" 	color="#ffffffFF" shadowcolor="#000000ff" />     
+  <artistname 	x="18" y="205" width="230" maxchars="44" align="center" font="Lucida Grande 10"		color="#ffffffFF" shadowcolor="#000000ff" />
+  <albumname 	x="18" y="220" width="230" maxchars="44" align="center" font="Lucida Grande 10" 	color="#ffffffFF" shadowcolor="#000000ff" />
+  <time 	x="-5" y="20" width="230" maxchars="44" align="center" font="Lucida Grande 10" 		color="#ffffffFF" shadowcolor="#000000ff" />
+  <length 	x="40" y="20" width="230" maxchars="44" align="center" font="Lucida Grande 10" 		color="#ffffffFF" shadowcolor="#000000ff" />
+
+ 
+
+  <playercontrols spacing="0"   x="106" y="298">
+     <prev 			x="103"  y="150" src="prev.png" hover="prev_hover.png"/> 
+     <play		 	x="125" y="150" src="play.png"  hover="play_hover.png" pause="pause.png" pause_hove="pause_hover.png"/> 
+     <next 			x="145" y="150"	src="next.png"  hover="next_hover.png"/> 
+  </playercontrols>
+
+
+  <seekbar x="50" y="50" width="2" height="100" back="seek_bg.png">
+   	<thumb src="seek_top.png" width="10" height="10" left="-4" top="2" bottom="-2"/>
+ </seekbar>
+  
+</skin>
+
