@@ -40,6 +40,7 @@ AC_CONFIG_FILES([ po/Makefile.in
 	data/themes/45Controls/Makefile
 	data/themes/BadChoice/Makefile
 	data/themes/BadChoice2/Makefile
+	data/themes/BadChoice3/Makefile
 	data/themes/BoxOfTricks/Makefile
 	data/themes/BoxOfTricksMod/Makefile
 	data/themes/corner/Makefile

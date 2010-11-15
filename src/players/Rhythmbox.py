@@ -154,17 +154,9 @@ class Rhythmbox(GenericPlayer):
         """
         if not data:
             try:
-                path = self.player.getPlayingUri()
-                data = self.shell.getSongProperties(path)
-            except dbus.DBusException:
-                if self.is_active():
-                    self.connect()
-                    path = self.player.getPlayingUri()
-                    data = self.shell.getSongProperties(path)
-                else:
-                    #self.state_handler(state='closed')
-                    cg.emit('state-changed', 'closed')
-                    return
+                data = self.shell.getSongProperties(self.player.getPlayingUri())
+            except:
+                return Track()
 
         vals = ('title','album','artist', 'genre', 'year', 'track-number',
                 'location', 'genre')

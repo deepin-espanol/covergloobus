@@ -27,7 +27,7 @@ PLUGINS_COL_TOTAL = 4
 
 class PluginView(gtk.VBox):
     def __init__(self):
-        super(PluginView, self).__init__(spacing=10)
+        super(PluginView, self).__init__(spacing=5)
         self._init_tree()
         self._init_buttons()
 

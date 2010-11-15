@@ -1,3 +1,9 @@
+covergloobus (1.7-5) lucid; urgency=low
+
+  * Version 1.7 RC1
+
+ -- Jordi Puigdellívol <guitarboy000@gmail.com>  Mon, 16 Nov 2010 10:17:42 +0100
+
 covergloobus (1.7-4) lucid; urgency=low
 
   * Will it build now?
