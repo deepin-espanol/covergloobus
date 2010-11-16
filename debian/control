@@ -1,9 +1,9 @@
 Source: covergloobus
 Section: sound
 Priority: extra
-Maintainer: Jordi Hernandez <guitarboy000@gmail.com>
-Build-Depends: debhelper (>= 7), autotools-dev
-Standards-Version: 3.8.1
+Maintainer: Jordi Puigdellívol <jordi@gloobus.net>
+Build-Depends: debhelper (>= 7.0.50~), autotools-dev
+Standards-Version: 3.8.4
 Homepage: http://gloobus.net
 
 Package: covergloobus

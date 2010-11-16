@@ -24,7 +24,6 @@ import os, time, sys, datetime, string
 import urllib2
 import re
 import gobject
-import WEBServices
 
 from common import _
 from common import c
