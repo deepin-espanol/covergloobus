@@ -119,7 +119,7 @@ class gmusicbrowser(GenericPlayer):
             genre  = self.get_tag('genre'),
             year   = self.get_tag('date'),
             tracknumber = data['track'],
-            location = self.current_id,
+            location = os.path.join(data['path'], data['file']),
             rating = self.get_rating(),
             cover  = data['album_picture'],
             length = data['length']
