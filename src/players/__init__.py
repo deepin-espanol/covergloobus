@@ -415,7 +415,9 @@ class CliPlayer(GenericPlayer):
         return True
 
     def disconnect(self):
-        gobject.source_remove(self._timeout_id)
+        if self._timeout_id:
+            gobject.source_remove(self._timeout_id)
+            self._timeout_id = 0
 
     def update(self):
         raise NotImplementedError

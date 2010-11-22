@@ -24,13 +24,12 @@ import os, time, sys, datetime, string
 import urllib2
 import re
 import gobject
-import WEBServices
 
 from common import _
 from common import c
 from common import State
 from common import Track
-from common import TRACK
+from common import TRACK, STATE
 from common import wikilyrics_get_album
 
 from players import GenericPlayer
@@ -56,7 +55,13 @@ class Spotify(GenericPlayer):
     timeout_id = None
     track = Track()
 
-    def __init__(self, d=None):
+    _last_title = ''
+    _last_artist = ''
+    _last_album = ''
+    _last_state = State.STOPPED
+
+    def __init__(self, cg):
+        super(Spotify, self).__init__(cg)
         self._dsp = display.Display()
         self._screen  = self._dsp.screen()
         self._root    = self._screen.root
@@ -69,10 +74,7 @@ class Spotify(GenericPlayer):
         self._spotify_obj = None
         self._spotify_title = None # Spotify's window title
 
-
         self._init_spotify_data()
-        self.song = ""
-        self.album = ""
 
     def _init_spotify_data(self):
         """Search the spotify window and initialize the data"""
@@ -148,7 +150,7 @@ class Spotify(GenericPlayer):
 
         if self._spotify_title is None or self._spotify_title == 'Spotify':
             # Closed or stopped
-            return "No Song"
+            return None, None
 
         data = self._spotify_title[10:].split(' \xe2\x80\x93 ')
         #print self._spotify_title
@@ -157,42 +159,26 @@ class Spotify(GenericPlayer):
         if len(data) == 2:
         #print "A: " + data[0]
         #print "T: " + data[1]
-            return {'artist': data[0], 'title': data[1]}
+            #return { 'artist': data[0], 'title': data[1] }
+            return data
         else:
             #Unexpected format
-            return {'title': self._spotify_title[10:]}
+            #return { 'artist':'', 'title': self._spotify_title[10:] }
+            return '', self._spotify_title[10:]
 
-    def get_album(self):                    #Get Album
-        try:
-            if self.song != self.get_song()["title"]:
-                self.song = self.get_song()["title"]
-                self.album = wikilyrics_get_album(self.get_song()["artist"],
-                                                  self.get_song()["title"])
-                return self.album
-            else:
-                return self.album
-        except:
-            return ""
+    def _get_album(self, artist, title):
+        if title != self._last_title or artist != self._last_artist:
+            self._last_album = wikilyrics_get_album(artist, title)
+        return self._last_album
 
-    def get_title(self):
-        try:
-            return self.get_song()["title"]
-        except:
-            return ""
 
-    def get_artist(self):
-        try:
-            return self.get_song()["artist"]
-            #return "TEST"
-        except:
-            return ""
-
-    def is_active(self):        #Is the player open?
-        self._update()
-        if self._spotify_title:
-            return True
-        else:
-            return False
+    def is_active(self):
+        return True
+        #self._update()
+        #if self._spotify_title:
+        #    return True
+        #else:
+        #    return False
 
     def connect(self):
         if not self.timeout_id:
@@ -204,18 +190,31 @@ class Spotify(GenericPlayer):
             gobject.source_remove(self.timeout_id)
 
     def check_new_song(self):
-        track = self.get_track()
-        if track.title != self.track.title or track.album != self.track.album:
-            self.track = track
-            self.cg.update(TRACK, track)
+        artist, title = self.get_song()
+        if not artist and not title:
+            state = State.STOPPED
+        else:
+            state = State.PLAYING
+
+        if self._last_state != state:
+                self._last_state = state
+                self.cg.update(STATE, state)
+
+        if self._last_state != State.STOPPED:
+            if title != self._last_title or artist != self._last_artist:
+                self._last_title = title
+                self._last_artist = artist
+                self._last_album = wikilyrics_get_album(artist, title)
+                self.cg.update(TRACK,
+                                Track(
+                                    title = self._last_title,
+                                    artist = self._last_artist,
+                                    album = self._last_album
+                                ))
         return True
 
     def get_track(self):
-        track = Track(
-            title  = self.get_title(),
-            album  = self.get_album(),
-            artist = self.get_artist())
-        return track
+        return Track()
 
     def get_state(self):
         return State.PLAYING

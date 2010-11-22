@@ -43,7 +43,7 @@ class Discogs(GenericCover):
             if urls:
                 for url in urls:
                     i = path.rfind('.')
-                    ext = path[i+1:] if i > -1 else '.jpg'
+                    ext = path[i:] if i > -1 else '.jpg'
                     f = NamedTemporaryFile(delete=False, prefix='cg_tmp_', suffix=ext)
                     try:
                         f.write(urllib2.urlopen(url).read())
