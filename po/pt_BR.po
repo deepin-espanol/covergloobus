@@ -1,48 +1,48 @@
 # Brazilian Portuguese translation for covergloobus
-# Copyright (c) 2010 Rosetta Contributors and Canonical Ltd 2010
+# Copyright (c) 2009 Rosetta Contributors and Canonical Ltd 2009
 # This file is distributed under the same license as the covergloobus package.
-# FIRST AUTHOR <EMAIL@ADDRESS>, 2010.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2009.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
-"POT-Creation-Date: 2010-09-11 05:26+0000\n"
-"PO-Revision-Date: 2010-09-11 01:46+0000\n"
-"Last-Translator: grooverox <Unknown>\n"
+"POT-Creation-Date: 2010-09-10 16:09+0200\n"
+"PO-Revision-Date: 2010-01-27 13:54+0000\n"
+"Last-Translator: Waldir Leoncio <Unknown>\n"
 "Language-Team: Brazilian Portuguese <pt_BR@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-09-12 05:03+0000\n"
+"X-Launchpad-Export-Date: 2010-11-23 05:07+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
-#: ../src/covergloobus.py:269 ../src/docky.py:157 ../src/docky.py:422
+#: src/covergloobus.py:269 src/docky.py:157 src/docky.py:422
 msgid "About"
 msgstr "Sobre"
 
-#: ../src/covergloobus.py:261
+#: src/covergloobus.py:261
 msgid "Always on top"
-msgstr "Sempre por cima"
+msgstr "Sempre no topo"
 
-#: ../src/covergloobus.py:263
+#: src/covergloobus.py:263
 msgid "Blog"
 msgstr "Blog"
 
-#: ../src/covergloobus.py:306
+#: src/covergloobus.py:306
 msgid "Configuration already running"
 msgstr "Configuração rodando"
 
-#: ../src/covergloobus.py:257
+#: src/covergloobus.py:257
 msgid "Configure"
 msgstr "Configurar"
 
-#: ../src/docky.py:151 ../src/docky.py:152 ../src/docky.py:153
-#: ../src/docky.py:416 ../src/docky.py:417 ../src/docky.py:418
+#: src/docky.py:151 src/docky.py:152 src/docky.py:153 src/docky.py:416
+#: src/docky.py:417 src/docky.py:418
 msgid "Controls"
 msgstr "Controles"
 
-#: ../src/about.py:18
+#: src/about.py:18
 msgid ""
 "CoverGloobus. See what you're listening to\n"
 " from another point of view"
@@ -50,76 +50,74 @@ msgstr ""
 "CloverGloobus.  Veja o que está escutando\n"
 " por outro ponto de vista"
 
-#: ../src/covergloobus.py:265
+#: src/covergloobus.py:265
 msgid "Donate"
-msgstr "Faça uma doação"
+msgstr "Doar"
 
-#: ../src/lyrics/lyrics.py:193 ../src/tabs/tabs.py:187
+#: src/lyrics/lyrics.py:193 src/tabs/tabs.py:187
 msgid "Go to webpage"
 msgstr "Ir à página da web"
 
-#: ../src/lyrics/lyrics.py:71
+#: src/lyrics/lyrics.py:71
 msgid "Lyrics"
-msgstr "Letra de Música"
+msgstr "Letras"
 
-#: ../src/docky.py:152 ../src/docky.py:417
+#: src/docky.py:152 src/docky.py:417
 msgid "Next"
-msgstr "Próximo"
+msgstr "Próxima"
 
-#: ../src/lyrics/lyrics.py:63
+#: src/lyrics/lyrics.py:63
 msgid "No lyrics found"
-msgstr "Nenhuma letra de música foi encontrada"
+msgstr "Nenhuma letra de música localizada"
 
-#: ../src/lyrics/lyrics.py:66 ../src/tabs/tabs.py:67
+#: src/lyrics/lyrics.py:66 src/tabs/tabs.py:67
 msgid "No song playing"
 msgstr "Nenhuma música tocando"
 
-#: ../src/tabs/tabs.py:64
+#: src/tabs/tabs.py:64
 msgid "No tabs found"
 msgstr "Nenhuma aba encontrada"
 
-#: ../src/docky.py:151 ../src/docky.py:416
+#: src/docky.py:151 src/docky.py:416
 msgid "Play/Pause"
 msgstr "Reproduzir/pausar"
 
-#: ../src/docky.py:153 ../src/docky.py:418
+#: src/docky.py:153 src/docky.py:418
 msgid "Previous"
 msgstr "Anterior"
 
-#: ../src/covergloobus.py:271
+#: src/covergloobus.py:271
 msgid "Quit"
 msgstr "Sair"
 
-#: ../src/covergloobus.py:267
+#: src/covergloobus.py:267
 msgid "Report a Bug"
-msgstr "Reportar uma Falha (Bug)"
+msgstr "Informe um Problema"
 
-#: ../src/docky.py:156 ../src/docky.py:421
+#: src/docky.py:156 src/docky.py:421
 msgid "Settings"
 msgstr "Configurações"
 
-#: ../src/covergloobus.py:253 ../src/docky.py:154 ../src/docky.py:419
+#: src/covergloobus.py:253 src/docky.py:154 src/docky.py:419
 msgid "Show Lyrics"
-msgstr "Mostrar Letra"
+msgstr "Mostrar Latra"
 
-#: ../src/covergloobus.py:255 ../src/docky.py:155 ../src/docky.py:420
+#: src/covergloobus.py:255 src/docky.py:155 src/docky.py:420
 msgid "Show Tabs"
 msgstr "Mostrar Abas"
 
-#: ../src/docky.py:154 ../src/docky.py:155 ../src/docky.py:419
-#: ../src/docky.py:420
+#: src/docky.py:154 src/docky.py:155 src/docky.py:419 src/docky.py:420
 msgid "Song"
 msgstr "Música"
 
-#. self.dockyManager.unset_waiting()
-#: ../src/covergloobus.py:371
+#: src/covergloobus.py:371
 msgid "Song Changed"
-msgstr "Música trocada"
+msgstr "Música mudada"
 
-#: ../src/covergloobus.py:259
+#: src/covergloobus.py:259
 msgid "Stick to desktop"
 msgstr "Colar à área de trabalho"
 
-#: ../src/tabs/tabs.py:72
+#: src/tabs/tabs.py:72
 msgid "Tabs"
 msgstr "Abas"

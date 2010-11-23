@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
-"Report-Msgid-Bugs-To: guitarboy000@gmail.com\n"
+"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-09-10 16:09+0200\n"
 "PO-Revision-Date: 2010-08-23 14:30+0000\n"
 "Last-Translator: Dav <Unknown>\n"
@@ -14,7 +14,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-08-24 03:42+0000\n"
+"X-Launchpad-Export-Date: 2010-11-23 05:06+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:269 src/docky.py:157 src/docky.py:422
@@ -121,6 +121,3 @@ msgstr "Auf dem Desktop kleben"
 #: src/tabs/tabs.py:72
 msgid "Tabs"
 msgstr "Reiter"
-
-#~ msgid "Theme not found, setting default theme"
-#~ msgstr "Thema nicht gefunden, benutze das Standardthema"
