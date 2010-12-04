@@ -53,7 +53,7 @@ class Lastfm(GenericCover):
 
             if url:
                 i = path.rfind('.')
-                ext = path[i+1:] if i > -1 else '.jpg'
+                ext = path[i:] if i > -1 else '.jpg'
                 f = NamedTemporaryFile(delete=False, prefix='cg_tmp_', suffix=ext)
 
                 try:

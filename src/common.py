@@ -22,7 +22,7 @@ import sys
 import re
 
 from ConfigParser import SafeConfigParser
-from urllib2 import urlopen
+from urllib2 import quote, urlopen
 
 from config import prefix as PREFIX
 
@@ -280,13 +280,13 @@ def html_unescape(text):
     return re.sub("&#?\w+;", fixup, text)
 
 def wikilyrics_get_album(artist, title):
-    artist = urllib2.quote(artist.replace(" ","_").encode('utf-8'))
-    title = urllib2.quote(title.replace(" ","_").encode('utf-8'))
+    artist = quote(artist.replace(" ","_").encode('utf-8'))
+    title = quote(title.replace(" ","_").encode('utf-8'))
 
     url = "http://lyrics.wikia.com/" + artist + ":" + title
-    c.debug("Getting Album: " + URL)
+    c.debug("Getting Album: " + url)
     try:
-        webcode = urlopen(URL).read()
+        webcode = urlopen(url).read()
         #        appears on the album         //First string
         #        (.*?)                        //Match the title the first time (the ? adds a nongreedy search)
         #        \(.*/>                        //What is afeter the title (its non-greedy so it will return the first one)
@@ -294,7 +294,7 @@ def wikilyrics_get_album(artist, title):
         m = re.search(regexp, webcode)
         return m.group(1)
     except:
-        return ""
+        return ''
 
 def name_hash(s, artist=False):
     """ Prepares song title or artist name for cache file name.
@@ -354,7 +354,7 @@ for a in sys.argv:
         c.set_debug(True)
         c.debug('Installed themes:')
         for theme in get_themes():
-            print '   * ', theme, ','
+            print '   * ', theme
         c.debug('Installed players:')
         import players
         for player in players.get_players():

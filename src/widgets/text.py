@@ -75,7 +75,7 @@ class Text(GenericWidget):
         self._color = color
 
     def set_shadowcolor(self, color, x, y):
-        self._shadowcolor = color
+        self._shadow = color
         self._shadow_x = x
         self._shadow_y = y
 
