@@ -146,7 +146,7 @@ class QuodLibet(GenericPlayer):
         self.iface.PlayPause()
 
 
-    def next(self ,widget, event):
+    def next(self):
         """
             Changes song to next
         """
