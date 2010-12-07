@@ -52,10 +52,10 @@ class MPD(GenericPlayer):
             return self._connect()
 
     def _connect(self):
-        host = self.cg.config.get('MPD', 'host')
-        port = self.cg.config.getint('MPD', 'port')
-        password = self.cg.config.get('MPD', 'password')
-        self._path = self.cg.config.get('MPD', 'path')
+        host = config.get('MPD', 'host')
+        port = config.getint('MPD', 'port')
+        password = config.get('MPD', 'password')
+        self._path = config.get('MPD', 'path')
         if self._path[-1:] == '/':
             self._path = self._path[:-1]
         try:
