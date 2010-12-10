@@ -129,7 +129,7 @@ class Configuration(gtk.Window):
                 self.parent_resize = void
                 lock.close()
             except:
-                c.debug('CoverGloobus running, using dbus intreface')
+                c.debug('CoverGloobus running, using dbus interface')
                 # extract dbus methods if covergloobus is running
                 bus = dbus.SessionBus()
                 obj = bus.get_object(DBUS_NAME, DBUS_PATH)

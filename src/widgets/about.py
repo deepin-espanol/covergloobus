@@ -32,7 +32,7 @@ class AboutGloobus(gtk.AboutDialog):
 
         self.set_authors(
             ["Jordi Puigdellivol Hernandez <guitarboy000@gmail.com>",
-             "Jaap Broekhuizen",
+             "Jaap Broekhuizen <jaapz.b@gmail.com>",
              "Alexandr Grigorcea <cahr.gr@gmail.com>"])
 
     @staticmethod
