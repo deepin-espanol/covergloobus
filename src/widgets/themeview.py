@@ -21,6 +21,8 @@ import os
 from threading import Thread
 from xml.dom import minidom
 
+from widgets.themeinstallwindow import ThemeInstallWindow
+
 from common import _
 from common import ABS_PATH
 
@@ -42,7 +44,7 @@ class ThemeView(gtk.VBox):
     def __init__(self):
         super(ThemeView, self).__init__(spacing=5)
         self._init_view()
-        #self._init_buttons()
+        self._init_buttons()
 
     def _init_view(self):
         self._store = gtk.ListStore(str, gtk.gdk.Pixbuf, str)
@@ -70,18 +72,18 @@ class ThemeView(gtk.VBox):
         box = gtk.HBox()
 
         install = gtk.Button(_('Install New Theme'))
-        edit = gtk.Button(_('Edit Theme'))
-
-        install.set_sensitive(False)
-        edit.set_sensitive(False)
+        #edit = gtk.Button(_('Edit Theme'))
+        
+        #edit.set_sensitive(False)
 
         install.connect('clicked', self.on_theme_install)
-        edit.connect('clicked', self.on_theme_edit)
+        #edit.connect('clicked', self.on_theme_edit)
 
-        box.pack_start(install, False, False)
-        box.pack_end(edit, False, False)
+        box.pack_end(install, False, False)
+        #box.pack_end(edit, False, False)
 
         self.pack_end(box, False, False)
+        box.show_all()
 
     def on_selection_changed(self, widget):
         cursor = widget.get_cursor()
@@ -144,8 +146,7 @@ class ThemeView(gtk.VBox):
         return False
 
     def on_theme_install(self, widget):
-        pass
-        #TODO
+        theme_window = ThemeInstallWindow()
 
     def on_theme_edit(self, widget):
         if self._selected:

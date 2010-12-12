@@ -10,4 +10,5 @@ widgets_PYTHON = __init__.py \
 	seekbar.py \
 	text.py \
 	themeview.py \
+	themeinstallwindow.py \
 	window.py
