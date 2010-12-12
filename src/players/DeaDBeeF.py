@@ -17,7 +17,8 @@
 import os
 import common
 import gobject
-import subprocess
+
+from subprocess import Popen, PIPE
 
 from common import _
 from common import c
@@ -33,14 +34,12 @@ class DeaDBeeF(CliPlayer):
     __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('DeaDBeeF plugin')
 
-    COMMAND = 'deadbeef-main'
-
     _data = ''
     _state = State.STOPPED
     _track = Track()
 
     def update(self):
-        p = subprocess.Popen(['deadbeef', '--nowplaying','%t/%b/%a/%n/%y/%l'], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        p = Popen(['deadbeef', '--nowplaying','%t/%b/%a/%n/%y/%l'], stdout=PIPE, stderr=PIPE)
         data = p.communicate()[0]
 
         if data == 'nothing':
@@ -58,6 +57,9 @@ class DeaDBeeF(CliPlayer):
                 self.cg.update(TRACK, self._track)
 
         return True
+
+    def get_pid(self):
+        return Popen(['pidof', 'deadbeef'], stdout=PIPE).communicate()[0].strip()
 
     def _get_track(self, string):
         vals = string.split('/')
@@ -80,10 +82,10 @@ class DeaDBeeF(CliPlayer):
         return self._state
 
     def previous(self):
-        subprocess.Popen(['deadbeef', '--prev'])
+        Popen(['deadbeef', '--prev'])
 
     def next(self):
-        subprocess.Popen(['deadbeef', '--next'])
+        Popen(['deadbeef', '--next'])
 
     def play(self):
         return #we need to know state to call --play or --pause, but there is now way to know state

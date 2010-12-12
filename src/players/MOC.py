@@ -16,7 +16,8 @@
 
 import os
 import gobject
-import subprocess
+
+from subprocess import Popen, PIPE
 
 from common import _
 from common import c
@@ -33,13 +34,11 @@ class MOC(CliPlayer):
 
     capabilities = ('time', 'seek')
 
-    COMMAND = 'mocp'
-
     _data = {}
     _state = State.CLOSED
 
     def update(self):
-        p = subprocess.Popen(['mocp', '--info'], stdout=subprocess.PIPE)
+        p = Popen(['mocp', '--info'], stdout=PIPE)
         output = p.communicate()[0].strip().split("\n")
 
         try:
@@ -86,7 +85,7 @@ class MOC(CliPlayer):
         return self._state
 
     def get_position(self):
-        p = subprocess.Popen(['mocp', '--info'], stdout=subprocess.PIPE)
+        p = Popen(['mocp', '--info'], stdout=PIPE)
         output = p.communicate()[0].strip().split("\n")
 
         if len(output) > 10:
@@ -96,6 +95,8 @@ class MOC(CliPlayer):
                 pass
         return 0
 
+    def get_pid(self):
+        return Popen(['pidof', 'mocp'], stdout=PIPE).communicate()[0].strip()
 
     def set_position(self, time):
         sec = time - self.get_position()

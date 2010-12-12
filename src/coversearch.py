@@ -65,7 +65,7 @@ class CoverSearch:
             cover = engine.get_cover(track)
             if cover:
                 return cover
-        print 'local done'
+
         cover = self._check_cache(track.album, track.artist)
         if cover:
             return cover
@@ -89,7 +89,7 @@ class CoverSearch:
     def _load_cover(self, track):
         for engine in self._cloud_engines:
             cover = engine.get_cover(track)
-            print cover
+
             if cover:
                 dot = cover.rfind('.')
                 if dot > -1:
