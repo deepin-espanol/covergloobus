@@ -103,11 +103,11 @@ class Image(GenericWidget):
                                                    self._size.width,
                                                    self._size.height,
                                                    False)
+                self._draw_surface(pixbuf)
             except:
                 c.warning(_("Failed to load image") + ": " + self._path)
                 self._path = None
                 self._surface = None
-            self._draw_surface(pixbuf)
         else:
             self._surface = None
 
