@@ -116,6 +116,9 @@ class Config(SafeConfigParser):
         self.set('MPD', 'password', '')
         self.set('MPD', 'path', HOME_PATH + '/Music')
 
+        self.add_section('Clementine')
+        self.set('Clementine', 'legacy', '0')
+
         self.add_section('Window')
         self.set('Window', 'theme', ABS_PATH + '/themes/BadChoice')
         self.set('Window', 'resize', '100')
