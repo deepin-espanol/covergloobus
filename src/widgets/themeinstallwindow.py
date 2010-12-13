@@ -52,45 +52,49 @@ class ThemeInstallWindow(gtk.Window):
         fc.connect("file-set", lambda w: self.on_file_set(w.get_filename()))
         fh.add(fc)
         
-        il = gtk.Label("No preview image found\nNo theme information found")
+        self.il = gtk.Label("No preview image found\nNo theme information found")
         
         bb = gtk.HBox()
-        sb = gtk.Button(stock=gtk.STOCK_SAVE)
-        sb.connect('clicked', self.on_clicked_save)
-        sb.set_size_request(100,25)
-        bb.pack_end(sb,False,False,5)
+        ob = gtk.Button(stock=gtk.STOCK_OK)
+        ob.connect('clicked', self.on_clicked_ok)
+        ob.set_size_request(100,25)
+        bb.pack_end(ob,False,False,5)
         
-        cancel = gtk.Button(stock=gtk.STOCK_CANCEL)
-        cancel.connect('clicked', lambda w: self.destroy())
-        cancel.set_size_request(100,25)
-        bb.pack_end(cancel,False,False,5)
+        cb = gtk.Button(stock=gtk.STOCK_CANCEL)
+        cb.connect('clicked', lambda w: self.destroy())
+        cb.set_size_request(100,25)
+        bb.pack_end(cb,False,False,5)
             
         vbox.pack_start(fh,False,False,0)
-        vbox.pack_start(il,True,False,0)
+        vbox.pack_start(self.il,True,False,0)
         vbox.pack_start(bb,False,False,0)
         self.add(vbox)
         
         
-    def get_information(self, tar):
+    def get_information(self, f):
         """
         	Get author information from .tar.gz
         	and put in tmp folder
         """
-        pass
+        self.il.set_label("Selected a file")
         #TODO
         
-    def get_thumbnail(self, tar):
+    def get_thumbnail(self, f):
         """
         	Get thumbnail from the .tar.gz file
         	and put in tmp folder
         """
         #try:
         c.debug("THEMEINSTALL: Trying to extract thumbnail from tar.gz file")
-        return tar.extract("screenshot.png", "/tmp")
+        #TODO: when files are in a dir, get name of that dir
+        try:
+            return f.extract("screenshot.png", "/tmp")
+        except:
+            return f.extract("Vinyl/screenshot.png", "/tmp")	       
         #except:
         #    c.error("THEMEINSTALL: Failed extracting thubmnail")
             
-    def extract_theme(self, tar):
+    def extract_theme(self, f):
         """
         	Extract theme to final destination
         """
@@ -99,6 +103,7 @@ class ThemeInstallWindow(gtk.Window):
     def open_file(self, name):
         """
         	Open a specified file and return the object
+        	Returns the tar object or False
         """
         try:
         	return tarfile.open(name)
@@ -117,16 +122,21 @@ class ThemeInstallWindow(gtk.Window):
             #TODO: make error dialog popup
             c.error("THEMEINSTALL: Can't read this file: "+name)
             return False
-        elif not f.is_tarfile():
-            c.error("THEMEINSTALL: Can't read this file: "+name)
-            return False
+        #elif not f.is_tarfile():
+        #    c.error("THEMEINSTALL: Can't read this file: "+name)
+        #    return False
             
         self.get_thumbnail(f)
         self.get_information(f)
         
-    def on_clicked_save(self, widget):
+    def on_clicked_ok(self, widget):
         """
-        	Gets called when save button is clicked
+        	Gets called when ok button is clicked
+        	Actually installs the theme
         """
-        pass
-            
+        #try:
+       	#self.extract_theme(widget.get_filename())
+        self.destroy()
+        c.debug("Installed new theme")
+        #except:
+        #    c.error("THEMEINSTALL: Couldn't extract this file!")
