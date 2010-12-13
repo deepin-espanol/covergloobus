@@ -28,7 +28,7 @@ class Douban(GenericCover):
     __version__ = '0.1'
     __authors__ = 'Sun Ning <classicning@gmail.com>'
     __desc__ = _('Download covers from douban.com')
-        
+
     def get_cover(self, track):
         artist = track.artist or ''
         album = track.album or ''
@@ -49,15 +49,15 @@ class Douban(GenericCover):
             f.close()
             os.unlink(f.name)
             return None
-        
+
     def _search(self, key, apikey=None):
         quoted = urllib.quote(key)
         urltemplate="http://api.douban.com/music/subjects?q=%s&max-results=5&alt=json"
     	query = urltemplate %(quoted)
-	
+
         if apikey:
             urltemplate += ("&api_key=%s" % apikey)
-	
+
         h = urllib.urlopen(query)
         data = h.read()
 

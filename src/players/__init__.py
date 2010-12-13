@@ -373,27 +373,22 @@ class CliPlayer(GenericPlayer):
     _pid = None
 
     def is_active(self):
-        if self.COMMAND:
-            self._pid = common.check_command(self.COMMAND)
-            if self._pid is not None:
-                return True
-            else:
-                self._observe_command_id = gobject.timeout_add(
-                                                        self.OBSERVE_TIMEOUT,
-                                                        self._observe_command)
-                return False
+        self._pid = self.get_pid()
+        if self._pid:
+            return True
         else:
-            raise Exception('CliPlayer: COMMAND not defined')
+            self._observe_command_id = gobject.timeout_add(self.OBSERVE_TIMEOUT,
+                                                           self._observe_command)
+            return False
 
     def _observe_command(self):
-        self._pid = common.check_command(self.COMMAND)
-        if self._pid is not None:
+        self._pid = self.get_pid()
+        if self._pid:
             self.active = self.connect()
             if self.active:
                 self.cg.update(STATE, State.STARTED)
-                self._observe_pid_id = gobject.timeout_add(
-                                                        self.OBSERVE_TIMEOUT,
-                                                        self._observe_pid)
+                self._observe_pid_id = gobject.timeout_add(self.OBSERVE_TIMEOUT,
+                                                           self._observe_pid)
                 self._observe_command_id = 0
                 return False
         return True
@@ -402,9 +397,8 @@ class CliPlayer(GenericPlayer):
         if not os.path.exists(os.path.join('/proc', self._pid)):
             self.disconnect()
             self.cg.update(STATE, State.CLOSED)
-            self._observe_command_id = gobject.timeout_add(
-                                                        self.OBSERVE_TIMEOUT,
-                                                        self._observe_command)
+            self._observe_command_id = gobject.timeout_add(self.OBSERVE_TIMEOUT,
+                                                           self._observe_command)
             self._observe_pid_id = 0
             return False
         return True
@@ -420,4 +414,7 @@ class CliPlayer(GenericPlayer):
             self._timeout_id = 0
 
     def update(self):
+        raise NotImplementedError
+
+    def get_pid(self):
         raise NotImplementedError

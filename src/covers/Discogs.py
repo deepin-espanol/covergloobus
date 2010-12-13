@@ -42,8 +42,8 @@ class Discogs(GenericCover):
             urls = self.get_cover_urls(rel)
             if urls:
                 for url in urls:
-                    i = path.rfind('.')
-                    ext = path[i:] if i > -1 else '.jpg'
+                    i = url.rfind('.')
+                    ext = url[i:] if i > -1 else '.jpg'
                     f = NamedTemporaryFile(delete=False, prefix='cg_tmp_', suffix=ext)
                     try:
                         f.write(urllib2.urlopen(url).read())

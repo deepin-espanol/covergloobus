@@ -116,6 +116,9 @@ class Config(SafeConfigParser):
         self.set('MPD', 'password', '')
         self.set('MPD', 'path', HOME_PATH + '/Music')
 
+        self.add_section('Clementine')
+        self.set('Clementine', 'legacy', '0')
+
         self.add_section('Window')
         self.set('Window', 'theme', ABS_PATH + '/themes/BadChoice')
         self.set('Window', 'resize', '100')
@@ -241,15 +244,16 @@ class Observer(object):
 #    context.curve_to(0, r, 0, 0, r, 0)
 #    context.fill    ()
 
-def check_command(command):
-    p = '/proc'
-    for f in os.listdir(p):
-        path = os.path.join(p, f, 'comm')
-        if os.path.exists(path):
-            c = open(path).read().strip()
-            if c == command:
-                return f
-    return None
+#def check_command(command):
+
+#    p = '/proc'
+#    for f in os.listdir(p):
+#        path = os.path.join(p, f, 'cmdline')
+#        if os.path.exists(path):
+#            c = open(path).read().strip()
+#            if c == command:
+#                return f
+#    return None
 
 def html_unescape(text):
     """ Removes HTML or XML character references and entities from a text string.

@@ -98,11 +98,16 @@ class Image(GenericWidget):
 
     def _load(self):
         if self._path:
-            pixbuf = pixbuf_new_from_file_at_scale(self._path,
+            try:
+                pixbuf = pixbuf_new_from_file_at_scale(self._path,
                                                    self._size.width,
                                                    self._size.height,
                                                    False)
-            self._draw_surface(pixbuf)
+                self._draw_surface(pixbuf)
+            except:
+                c.warning(_("Failed to load image") + ": " + self._path)
+                self._path = None
+                self._surface = None
         else:
             self._surface = None
 
