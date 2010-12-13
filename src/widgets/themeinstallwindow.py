@@ -32,10 +32,11 @@ class ThemeInstallWindow(gtk.Window):
     def __init__(self):
         gtk.Window.__init__(self)
         
-        #self.set_size_request(300,200)
+        self.set_default_size(300,200)
         self.make_controls()
         self.connect('destroy', lambda w: self.destroy())
         self.show_all()
+        self.set_position(gtk.WIN_POS_CENTER)
         
         self.set_title("Install a Theme")
         
@@ -60,7 +61,7 @@ class ThemeInstallWindow(gtk.Window):
         
         #preview thumbnail (gets showed when theme file selected)
         self.thumbnail = gtk.Image()
-        tvbox.add(self.thumbnail)
+        tvbox.pack_start(self.thumbnail,False,False,5)
         self.thumbnail.hide()
         
         #theme no-thumbnail label
@@ -119,6 +120,9 @@ class ThemeInstallWindow(gtk.Window):
 	        self.ntl.hide()
         except:
             c.error("THEMEINSTALL: Failed extracting thubmnail")
+            self.ntl.set_label("Couldn't find a screenshot")
+            self._imagefile = None
+            self.thumbnail.hide()
             
     def extract_theme(self, f):
         """
