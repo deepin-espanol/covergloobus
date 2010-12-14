@@ -23,6 +23,10 @@ from xml.dom import minidom
 from common import _
 from common import c
 
+CANT_READ_FILE_TEXT = "Can't read this file, please select some other file!"
+EXTRACT_PATH = "/usr/share/covergloobus/themes/"
+TMP_PATH = "/tmp/"
+
 class ThemeInstallWindow(gtk.Window):
     
     _imagefile = None
@@ -42,7 +46,7 @@ class ThemeInstallWindow(gtk.Window):
         
     def make_controls(self):
         """
-        	Create buttons and the like
+            Create buttons and the like
         """
         vbox = gtk.VBox()
         
@@ -74,10 +78,11 @@ class ThemeInstallWindow(gtk.Window):
         
         #buttonbox for cancel and ok
         bb = gtk.HBox()
-        ob = gtk.Button(stock=gtk.STOCK_OK)
-        ob.connect('clicked', self.on_clicked_ok)
-        ob.set_size_request(100,25)
-        bb.pack_end(ob,False,False,5)
+        self.ob = gtk.Button(stock=gtk.STOCK_OK)
+        self.ob.connect('clicked', self.on_clicked_ok)
+        self.ob.set_size_request(100,25)
+        self.ob.set_sensitive(False)
+        bb.pack_end(self.ob,False,False,5)
         
         #cancelbutton
         cb = gtk.Button(stock=gtk.STOCK_CANCEL)
@@ -94,74 +99,92 @@ class ThemeInstallWindow(gtk.Window):
         
     def set_theme_name(self, f):
         """
-        	Get theme name from .tar.gz
-        	and put in tmp folder
+            Get theme name from .tar.gz
+            and put in tmp folder
         """
-        skinfile = f.extractfile("Vinyl/skin.xml")
-        
-        dom = minidom.parse(skinfile)
-        skinobj = dom.getElementsByTagName("skin")[0]
-        
-        self._themename = skinobj.getAttribute("name")
-        self.inl.set_label("Theme name: "+self._themename)
+        try:
+            skinfile = f.extractfile(self.get_file_dir(f)+"/skin.xml")
+            
+            dom = minidom.parse(skinfile)
+            skinobj = dom.getElementsByTagName("skin")[0]
+            
+            self._themename = skinobj.getAttribute("name")
+            self.inl.set_label("Theme name: "+self._themename)
+        except:
+            self._themename = None
+            self.inl.set_label(CANT_READ_FILE_TEXT)
+
         
     def set_thumbnail(self, f):
         """
-        	Get thumbnail from the .tar.gz file
-        	and put in tmp folder
+            Get thumbnail from the .tar.gz file
+            and put in tmp folder
         """
         try:
-	        c.debug("THEMEINSTALL: Trying to extract thumbnail from tar.gz file")
-	        #TODO: when files are in a dir, get name of that dir
-	        f.extract("Vinyl/screenshot.png", "/tmp")
-	        self._imagefile = "/tmp/Vinyl/screenshot.png"
-	        self.thumbnail.set_from_file(self._imagefile)
-	        self.thumbnail.show()
-	        self.ntl.hide()
+            c.debug("THEMEINSTALL: Trying to extract thumbnail from tar.gz file")
+            f.extract(self.get_file_dir(f)+"/screenshot.png", TMP_PATH)
+            self._imagefile = TMP_PATH+self.get_file_dir(f)+"/screenshot.png"
+            self.thumbnail.set_from_file(self._imagefile)
+            self.thumbnail.show()
+            self.ntl.hide()
         except:
             c.error("THEMEINSTALL: Failed extracting thubmnail")
             self.ntl.set_label("Couldn't find a screenshot")
             self._imagefile = None
             self.thumbnail.hide()
             
-    def extract_theme(self, f):
-        """
-        	Extract theme to final destination
-        """
-        pass
-            
     def open_file(self, name):
         """
-        	Open a specified file and return the object
-        	Returns the tar object or False
+            Open a specified file and return the object
+            Returns the tar object or False
         """
         self._themefile = name
-        return tarfile.open(name, "r:gz")
+        return tarfile.open(name, "r")
             
     def on_file_set(self, name):
         """
-        	Gets called when filename is changed
-        	Execute get_thumbnail and get_information
-        	and put that in the labels
+            Gets called when filename is changed
+            Execute get_thumbnail and get_information
+            and put that in the labels
         """
         try:
             f = self.open_file(name)
+
+            self.set_thumbnail(f)
+            self.set_theme_name(f)
+
+            self.ob.set_sensitive(True)
         except:
-            #TODO: make error dialog popup
             c.error("THEMEINSTALL: Can't read this file: "+name)
+            self._themefile = None
+            self._imagefile = None
+            self._themename = None
+
+            self.inl.set_label(CANT_READ_FILE_TEXT)
+
+            self.ntl.hide()
+            self.thumbnail.hide()
+
+            self.ob.set_sensitive(False)
             return False
-            
-        self.set_thumbnail(f)
-        self.set_theme_name(f)
         
     def on_clicked_ok(self, widget):
         """
-        	Gets called when ok button is clicked
-        	Actually installs the theme
+            Gets called when ok button is clicked
+            Actually installs the theme
         """
-        #try:
-       	#self.extract_theme(widget.get_filename())
-        self.destroy()
-        c.debug("THEMEINSTALL: Installed new theme %themename%")
-        #except:
-        #    c.error("THEMEINSTALL: Couldn't extract this file!")
+        try:
+            f = self.open_file(self._themefile)
+            f.extractall(EXTRACT_PATH)
+            c.debug("THEMEINSTALL: Installed new theme "+self._themename)
+            c.debug("THEMEINSTALL: Installation path: "+EXTRACT_PATH)
+            self.destroy()
+        except:
+            c.error("THEMEINSTALL: Couldn't extract this file!")
+
+    def get_file_dir(self, f):
+        """
+            Get first directory from tar file
+        """
+        return f.getnames()[0]
+
