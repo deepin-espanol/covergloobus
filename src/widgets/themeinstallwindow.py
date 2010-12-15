@@ -15,7 +15,7 @@
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 import gtk
-import tarfile
+import tarfile, zipfile
 
 from threading import Thread
 from xml.dom import minidom
@@ -33,6 +33,7 @@ class ThemeInstallWindow(gtk.Window):
     _imagefile = None
     _themename = None
     _themefile = None
+    _themetype = None
 
     def __init__(self):
         gtk.Window.__init__(self)
@@ -100,15 +101,18 @@ class ThemeInstallWindow(gtk.Window):
         
     def set_theme_name(self, f):
         """
-            Get theme name from .tar.gz
+            Get theme name from file
             and put in tmp folder
         """
         try:
-            skinfile = f.extractfile(self.get_file_dir(f)+"/skin.xml")
-            
+            if self._themetype == "tar":
+                skinfile = f.extractfile(self.get_file_dir(f)+"/skin.xml")
+            else:
+                skinfile = f.open(self.get_file_dir(f)+"skin.xml")
+    
             dom = minidom.parse(skinfile)
             skinobj = dom.getElementsByTagName("skin")[0]
-            
+    
             self._themename = skinobj.getAttribute("name")
             self.inl.set_label("Theme name: "+self._themename)
         except:
@@ -118,12 +122,12 @@ class ThemeInstallWindow(gtk.Window):
         
     def set_thumbnail(self, f):
         """
-            Get thumbnail from the .tar.gz file
+            Get thumbnail from the file
             and put in tmp folder
         """
         try:
-            c.debug("THEMEINSTALL: Trying to extract thumbnail from tar.gz file")
-            f.extract(self.get_file_dir(f)+"/screenshot.png", TMP_PATH)
+            c.debug("THEMEINSTALL: Trying to extract thumbnail from file")
+            f.extract(self.get_file_dir(f)+"screenshot.png", TMP_PATH)
             self._imagefile = TMP_PATH+self.get_file_dir(f)+"/screenshot.png"
             self.thumbnail.set_from_file(self._imagefile)
             self.thumbnail.show()
@@ -139,8 +143,16 @@ class ThemeInstallWindow(gtk.Window):
             Open a specified file and return the object
             Returns the tar object or False
         """
-        self._themefile = name
-        return tarfile.open(name, "r")
+        if tarfile.is_tarfile(name):
+            self._themefile = name
+            self._themetype = "tar"
+            c.debug("THEMINSTALL: Opening a tar file")
+            return tarfile.open(name, "r")
+        else:
+            self._themefile = name
+            self._themetype = "zip"
+            c.debug("THEMEINSTALL: Opening a zip file")
+            return zipfile.ZipFile(name, "r")
             
     def on_file_set(self, name):
         """
@@ -150,10 +162,10 @@ class ThemeInstallWindow(gtk.Window):
         """
         try:
             f = self.open_file(name)
-
+    
             self.set_thumbnail(f)
             self.set_theme_name(f)
-
+        
             self.ob.set_sensitive(True)
         except:
             c.error("THEMEINSTALL: Can't read this file: "+name)
@@ -184,7 +196,10 @@ class ThemeInstallWindow(gtk.Window):
 
     def get_file_dir(self, f):
         """
-            Get first directory from tar file
+            Get first directory from file
         """
-        return f.getnames()[0]
+        if self._themetype == "tar":
+            return f.getnames()[0]
+        else:
+            return f.namelist()[0]
 
