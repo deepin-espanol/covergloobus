@@ -19,12 +19,13 @@ import tarfile
 
 from threading import Thread
 from xml.dom import minidom
+from os import path
 
 from common import _
 from common import c
 
 CANT_READ_FILE_TEXT = "Can't read this file, please select some other file!"
-EXTRACT_PATH = "/usr/share/covergloobus/themes/"
+EXTRACT_PATH = path.expanduser("~/.CoverGloobus/themes")
 TMP_PATH = "/tmp/"
 
 class ThemeInstallWindow(gtk.Window):
@@ -177,7 +178,6 @@ class ThemeInstallWindow(gtk.Window):
             f = self.open_file(self._themefile)
             f.extractall(EXTRACT_PATH)
             c.debug("THEMEINSTALL: Installed new theme "+self._themename)
-            c.debug("THEMEINSTALL: Installation path: "+EXTRACT_PATH)
             self.destroy()
         except:
             c.error("THEMEINSTALL: Couldn't extract this file!")
