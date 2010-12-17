@@ -192,26 +192,13 @@ class StateButton(Button):
                                 self._size.set_width(w)
                             if not self._size.height:
                                 self._size.set_height(h)
+                            self.set_size_request(self._size.width, self._size.height)
                             break
+            self._states[state] = self._load_images(self._paths[state])
 
     def _load(self):
         for state, paths in self._paths.iteritems():
-            imgs = [None, None, None]
-            if paths[0]:
-                imgs[0] = pixbuf_new_from_file_at_scale(paths[0],
-                                                        self._size.width,
-                                                        self._size.height,
-                                                        False)
-            if paths[1]:
-                imgs[1] = pixbuf_new_from_file_at_scale(paths[1],
-                                                        self._size.width,
-                                                        self._size.height,
-                                                        False)
-            if paths[2]:
-                imgs[2] = pixbuf_new_from_file_at_scale(paths[2],
-                                                        self._size.width,
-                                                        self._size.height,
-                                                        False)
+            imgs = self._load_images(paths)
             self._states[state] = imgs
             if self._state == state:
                 self._normal, self._hover, self._pressed = imgs
@@ -219,8 +206,27 @@ class StateButton(Button):
         self.set_size_request(self._size.width, self._size.height)
         self.queue_draw()
 
+    def _load_images(self, paths):
+        imgs = [None, None, None]
+        if paths[0]:
+            imgs[0] = pixbuf_new_from_file_at_scale(paths[0],
+                                                    self._size.width,
+                                                    self._size.height,
+                                                    False)
+        if paths[1]:
+            imgs[1] = pixbuf_new_from_file_at_scale(paths[1],
+                                                    self._size.width,
+                                                    self._size.height,
+                                                    False)
+        if paths[2]:
+            imgs[2] = pixbuf_new_from_file_at_scale(paths[2],
+                                                    self._size.width,
+                                                    self._size.height,
+                                                    False)
+        return imgs
+
     def set_state(self, state):
-        if state in self._states:
+        if state in self._states and self._state != state:
             self._state = state
             self._normal, self._hover, self._pressed = self._states[state]
             if self._hovered and self._hover:
