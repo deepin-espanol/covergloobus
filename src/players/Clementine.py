@@ -35,7 +35,7 @@ class Clementine(MPRISPlayer):
 
     def connect(self):
         self._legacy = config.getboolean('Clementine', 'legacy')
-        if not _legacy:
+        if not self._legacy:
             return super(Clementine, self).connect()
         session_bus = dbus.SessionBus()
         obj = session_bus.get_object(self.DBUS_NAME, self.DBUS_OBJECT)

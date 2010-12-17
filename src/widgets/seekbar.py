@@ -55,14 +55,17 @@ class Slider(GenericWidget):
 
     def __init__(self, size, background, foreground):
         super(Slider, self).__init__(size)
-        if os.path.exists(background):
-            self._background_path = background
-        else:
-            c.error('Seekbar: file not found: ' + background)
-        if os.path.exists(foreground):
-            self._foreground_path = foreground
-        else:
-            c.error('Seekbar: file not found: ' + foreground)
+        if background:
+            if os.path.exists(background):
+                self._background_path = background
+            else:
+                c.error('Seekbar: file not found: ' + background)
+
+        if foreground:
+            if os.path.exists(foreground):
+                self._foreground_path = foreground
+            else:
+                c.error('Seekbar: file not found: ' + foreground)
 
         self._load()
 
