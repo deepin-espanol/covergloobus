@@ -6,6 +6,7 @@ players_PYTHON = __init__.py \
 	Banshee.py \
 	Clementine.py \
 	DeaDBeeF.py \
+	Decibel.py \
 	Exaile.py \
 	Exaile3.py \
 	Exaile3MPRIS.py \
