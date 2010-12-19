@@ -51,11 +51,15 @@ class CoverSearch:
         self._cloud_engines = []
         for klass in config.get('Covers', 'search_engines').split(','):
             c.debug('COVERSEARCH: loading engine ' + klass)
-            engine = __import__('covers.'+klass, fromlist=['covers']).__dict__[klass]()
-            if engine.__local__:
-                self._local_engines.append(engine)
-            else:
-                self._cloud_engines.append(engine)
+            if klass:
+                try:
+                    engine = __import__('covers.'+klass, fromlist=['covers']).__dict__[klass]()
+                    if engine.__local__:
+                        self._local_engines.append(engine)
+                    else:
+                        self._cloud_engines.append(engine)
+                except:
+                    c.debug("COVERS: Error while loading class " + klass)
 
     def search(self, track):
         if not track.artist and not track.album:

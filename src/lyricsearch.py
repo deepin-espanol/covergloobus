@@ -88,12 +88,20 @@ class LyricSearch:
 
         # loading lyrics engines
         for klass in config.get('Lyrics', 'lyrics_source').split(','):
-            engine = __import__('lyrics.'+klass, fromlist=['lyrics']).__dict__[klass]()
-            self._lyric_engines.append(engine)
+            if klass:
+                try:
+                    engine = __import__('lyrics.'+klass, fromlist=['lyrics']).__dict__[klass]()
+                    self._lyric_engines.append(engine)
+                except:
+                    c.debug("LYRICS: Error loading class " + klass)
         # loading tabs engines
         for klass in config.get('Lyrics', 'tabs_source').split(','):
-            engine = __import__('tabs.'+klass, fromlist=['tabs']).__dict__[klass]()
-            self._tab_engines.append(engine)
+            if klass:
+                try:
+                    engine = __import__('tabs.'+klass, fromlist=['tabs']).__dict__[klass]()
+                    self._tab_engines.append(engine)
+                except:
+                    c.debug("LYRICS: Error loading class " + klass)
 
     def set_track(self, track):
         """ If windows are open load new lyrics/tabs """
