@@ -496,17 +496,14 @@ class CoverGloobusUI(gtk.Window):
             text = Timer(size)
             ob = self.cg.attach(common.TIME, self.change_time, text)
             self._observers.append(ob)
-            self.change_time(self.cg.time, text)
         elif type == 'length':
             text = Timer(size)
             ob = self.cg.attach(common.TRACK, self.change_text, text, type)
             self._observers.append(ob)
-            self.change_text(self.cg.track, text, type)
         else:
             text = Text(size)
             ob = self.cg.attach(common.TRACK, self.change_text, text, type)
             self._observers.append(ob)
-            self.change_text(self.cg.track, text, type)
 
         font = domitem.getAttribute("font")
         if font:
@@ -564,6 +561,11 @@ class CoverGloobusUI(gtk.Window):
             reflection = Reflection()
             if reflection.load(reflect):
                 text.set_reflection(reflection)
+
+        if type == 'time':
+            self.change_time(self.cg.time, text)
+        else:
+            self.change_text(self.cg.track, text, type)
 
         self._widgets.append(text)
 
