@@ -25,3 +25,8 @@ class Guayadeque(MPRISPlayer):
     __desc__ = _('Guayadeque music player plugin')
 
     DBUS_NAME   = 'org.mpris.guayadeque'
+
+    def def get_track(self, data=None):
+        track = super(Guayadeque, self).get_track(data)
+        if  track.cover == track.location:
+            track.cover = ''
