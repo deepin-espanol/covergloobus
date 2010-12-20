@@ -17,6 +17,7 @@ players_PYTHON = __init__.py \
 	MOC.py \
 	MPD.py \
 	Pithos.py \
+	Pogo.py \
 	QuodLibet.py \
 	Rhythmbox.py \
 	Songbird.py \

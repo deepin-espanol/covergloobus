@@ -152,7 +152,7 @@ class Banshee(GenericPlayer):
             data = self.iface.GetCurrentTrack()
 
         vals = ('name','album','artist', 'genre', 'year','track-number',
-                'URI', 'rating', 'artwork-id')
+                'URI', 'rating', 'artwork-id', 'length')
         for key in [key for key in vals if key not in data]:
             c.warning('%s: %s not found in current track' % ('BANSHEE', key))
             data[key] = ''
