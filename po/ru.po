@@ -14,7 +14,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-12-16 04:51+0000\n"
+"X-Launchpad-Export-Date: 2010-12-25 04:55+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:269 src/docky.py:157 src/docky.py:422
@@ -121,3 +121,75 @@ msgstr "Прикрепить к рабочему столу"
 #: src/tabs/tabs.py:72
 msgid "Tabs"
 msgstr "Аккорды"
+
+#~ msgid "Enable Amazon Covers"
+#~ msgstr "Включить загрузку обложек"
+
+#~ msgid "Player:"
+#~ msgstr "Проигрыватель:"
+
+#~ msgid "Report Bug"
+#~ msgstr "Сообщить об ошибке"
+
+#~ msgid "Start Position x:"
+#~ msgstr "Начальная позиция по X:"
+
+#~ msgid "Start Position y:"
+#~ msgstr "Начальная позиция по Y:"
+
+#~ msgid "Theme:"
+#~ msgstr "Оформление:"
+
+#~ msgid "Save"
+#~ msgstr "Сохранить"
+
+#~ msgid "Song Changed: "
+#~ msgstr "Новая песня: "
+
+#~ msgid "Cancel"
+#~ msgstr "Отменить"
+
+#~ msgid "Running config in standalone mode"
+#~ msgstr "Запуск конфигурации в обособленном режиме"
+
+#~ msgid "Enable Covers on Docky"
+#~ msgstr "Показывать обложки на панели"
+
+#~ msgid "Stick to Desktop"
+#~ msgstr "Прикрепить к Рабочему Столу"
+
+#~ msgid "Show Background"
+#~ msgstr "Показать фон"
+
+#~ msgid "Background opacity:"
+#~ msgstr "Прозрачность фона"
+
+#~ msgid "Show Status Icon"
+#~ msgstr "Показать значок статуса"
+
+#~ msgid "CoverGloobus Configuration"
+#~ msgstr "Настройка CoverGloobus"
+
+#~ msgid "Saving new configuration"
+#~ msgstr "Сохраняю новую конфигурацию"
+
+#~ msgid "Theme not found, setting default theme"
+#~ msgstr "Тема оформления не найдена, применяется тема по умолчанию"
+
+#~ msgid "Library:"
+#~ msgstr "Библиотека:"
+
+#~ msgid "Host:"
+#~ msgstr "Сервер:"
+
+#~ msgid "Port:"
+#~ msgstr "Порт:"
+
+#~ msgid "Password:"
+#~ msgstr "Пароль:"
+
+#~ msgid "Lyric Engine:"
+#~ msgstr "Поиск текстов"
+
+#~ msgid "Tab Engine:"
+#~ msgstr "Поиск аккордов"
