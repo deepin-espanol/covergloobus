@@ -7,42 +7,42 @@ msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
-"POT-Creation-Date: 2010-09-10 16:09+0200\n"
-"PO-Revision-Date: 2010-03-20 01:51+0000\n"
-"Last-Translator: manequin <Unknown>\n"
+"POT-Creation-Date: 2010-10-28 12:28+0000\n"
+"PO-Revision-Date: 2010-12-25 13:18+0000\n"
+"Last-Translator: Jakub Chmura <Unknown>\n"
 "Language-Team: Polish <pl@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-12-25 04:55+0000\n"
+"X-Launchpad-Export-Date: 2010-12-26 04:54+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
-#: src/covergloobus.py:269 src/docky.py:157 src/docky.py:422
+#: ../src/covergloobus.py:269 ../src/docky.py:157 ../src/docky.py:422
 msgid "About"
 msgstr "O programie"
 
-#: src/covergloobus.py:261
+#: ../src/covergloobus.py:261
 msgid "Always on top"
 msgstr "Zawsze na wierzchu"
 
-#: src/covergloobus.py:263
+#: ../src/covergloobus.py:263
 msgid "Blog"
 msgstr "Blog"
 
-#: src/covergloobus.py:306
+#: ../src/covergloobus.py:306
 msgid "Configuration already running"
 msgstr "Konfigurator jest już uruchomiony"
 
-#: src/covergloobus.py:257
+#: ../src/covergloobus.py:257
 msgid "Configure"
-msgstr "Ustawienia"
+msgstr "Konfiguracja"
 
-#: src/docky.py:151 src/docky.py:152 src/docky.py:153 src/docky.py:416
-#: src/docky.py:417 src/docky.py:418
+#: ../src/docky.py:151 ../src/docky.py:152 ../src/docky.py:153
+#: ../src/docky.py:416 ../src/docky.py:417 ../src/docky.py:418
 msgid "Controls"
-msgstr "Kontrolki"
+msgstr "Sterowanie"
 
-#: src/about.py:18
+#: ../src/about.py:18
 msgid ""
 "CoverGloobus. See what you're listening to\n"
 " from another point of view"
@@ -50,143 +50,76 @@ msgstr ""
 "CoverGloobus. Zobacz, czego słuchasz\n"
 "z innego punktu widzenia"
 
-#: src/covergloobus.py:265
+#: ../src/covergloobus.py:265
 msgid "Donate"
 msgstr "Wspomóż"
 
-#: src/lyrics/lyrics.py:193 src/tabs/tabs.py:187
+#: ../src/lyrics/lyrics.py:193 ../src/tabs/tabs.py:187
 msgid "Go to webpage"
-msgstr "Strona internetowa programu"
+msgstr ""
 
-#: src/lyrics/lyrics.py:71
+#: ../src/lyrics/lyrics.py:71
 msgid "Lyrics"
 msgstr "Tekst utworu"
 
-#: src/docky.py:152 src/docky.py:417
+#: ../src/docky.py:152 ../src/docky.py:417
 msgid "Next"
-msgstr "Następny"
+msgstr ""
 
-#: src/lyrics/lyrics.py:63
+#: ../src/lyrics/lyrics.py:63
 msgid "No lyrics found"
-msgstr "Nie odnaleziono tekstów utworów"
+msgstr "Nie odnaleziono tekstu utworu"
 
-#: src/lyrics/lyrics.py:66 src/tabs/tabs.py:67
+#: ../src/lyrics/lyrics.py:66 ../src/tabs/tabs.py:67
 msgid "No song playing"
 msgstr "Nic nie jest odtwarzane"
 
-#: src/tabs/tabs.py:64
+#: ../src/tabs/tabs.py:64
 msgid "No tabs found"
-msgstr "Nie znaleziono tabulatrów"
+msgstr ""
 
-#: src/docky.py:151 src/docky.py:416
+#: ../src/docky.py:151 ../src/docky.py:416
 msgid "Play/Pause"
-msgstr "Odtwarzaj/Pauzuj"
+msgstr "Odtwórz / wstrzymaj"
 
-#: src/docky.py:153 src/docky.py:418
+#: ../src/docky.py:153 ../src/docky.py:418
 msgid "Previous"
-msgstr "Poprzedni"
+msgstr ""
 
-#: src/covergloobus.py:271
+#: ../src/covergloobus.py:271
 msgid "Quit"
-msgstr "Wyjdź"
+msgstr "Zakończ"
 
-#: src/covergloobus.py:267
+#: ../src/covergloobus.py:267
 msgid "Report a Bug"
 msgstr "Zgłoś błąd"
 
-#: src/docky.py:156 src/docky.py:421
+#: ../src/docky.py:156 ../src/docky.py:421
 msgid "Settings"
-msgstr "Ustawienia"
+msgstr "Preferencje"
 
-#: src/covergloobus.py:253 src/docky.py:154 src/docky.py:419
+#: ../src/covergloobus.py:253 ../src/docky.py:154 ../src/docky.py:419
 msgid "Show Lyrics"
 msgstr "Pokaż tekst utworu"
 
-#: src/covergloobus.py:255 src/docky.py:155 src/docky.py:420
+#: ../src/covergloobus.py:255 ../src/docky.py:155 ../src/docky.py:420
 msgid "Show Tabs"
-msgstr "Wyświetl tabulatory gitarowe"
+msgstr ""
 
-#: src/docky.py:154 src/docky.py:155 src/docky.py:419 src/docky.py:420
+#: ../src/docky.py:154 ../src/docky.py:155 ../src/docky.py:419
+#: ../src/docky.py:420
 msgid "Song"
-msgstr "Utwór"
+msgstr ""
 
-#: src/covergloobus.py:371
+#. self.dockyManager.unset_waiting()
+#: ../src/covergloobus.py:371
 msgid "Song Changed"
-msgstr "Zmiana utworu"
+msgstr ""
 
-#: src/covergloobus.py:259
+#: ../src/covergloobus.py:259
 msgid "Stick to desktop"
-msgstr "Przyklej do pulpitu"
+msgstr ""
 
-#: src/tabs/tabs.py:72
+#: ../src/tabs/tabs.py:72
 msgid "Tabs"
-msgstr "Tabulatory"
-
-#~ msgid "Enable Amazon Covers"
-#~ msgstr "Okładki z serwisu Amazon"
-
-#~ msgid "Cancel"
-#~ msgstr "Anuluj"
-
-#~ msgid "Lyric Engine:"
-#~ msgstr "Źródło tekstów:"
-
-#~ msgid "Player:"
-#~ msgstr "Odtwarzacz:"
-
-#~ msgid "Running config in standalone mode"
-#~ msgstr "Uruchamianie konfiguracji niezależnie"
-
-#~ msgid "Save"
-#~ msgstr "Zapisz"
-
-#~ msgid "Stick to Desktop"
-#~ msgstr "Przyklej do pulpitu"
-
-#~ msgid "Start Position x:"
-#~ msgstr "Pozycja startowa x:"
-
-#~ msgid "Start Position y:"
-#~ msgstr "Pozycja startowa y:"
-
-#~ msgid "Theme:"
-#~ msgstr "Motyw:"
-
-#~ msgid "Song Changed: "
-#~ msgstr "Zmiena utworu: "
-
-#~ msgid "Saving new configuration"
-#~ msgstr "Zapisywanie nowej konfiguracji"
-
-#~ msgid "CoverGloobus Configuration"
-#~ msgstr "Konfiguracja CoverGloobus"
-
-#~ msgid "Library:"
-#~ msgstr "Biblioteka:"
-
-#~ msgid "Background opacity:"
-#~ msgstr "Nieprzezroczystość tła:"
-
-#~ msgid "Show Background"
-#~ msgstr "Pokaż tło"
-
-#~ msgid "Password:"
-#~ msgstr "Hasło:"
-
-#~ msgid "Tab Engine:"
-#~ msgstr "Źródło tabów"
-
-#~ msgid "Port:"
-#~ msgstr "Port:"
-
-#~ msgid "Theme not found, setting default theme"
-#~ msgstr "Skórka nie znaleziona, ustawiono domyślną"
-
-#~ msgid "Host:"
-#~ msgstr "Host:"
-
-#~ msgid "Show Status Icon"
-#~ msgstr "Pokaż ikonkę stanu"
-
-#~ msgid "Enable Covers on Docky"
-#~ msgstr "Okładki w Docky'im"
+msgstr ""
