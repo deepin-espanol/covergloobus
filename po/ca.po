@@ -14,7 +14,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2010-12-16 04:51+0000\n"
+"X-Launchpad-Export-Date: 2010-12-25 04:55+0000\n"
 "X-Generator: Launchpad (build Unknown)\n"
 
 #: src/covergloobus.py:269 src/docky.py:157 src/docky.py:422
@@ -121,3 +121,75 @@ msgstr "Enganxar a l'escriptori"
 #: src/tabs/tabs.py:72
 msgid "Tabs"
 msgstr "Tablatures"
+
+#~ msgid "Lyric Engine:"
+#~ msgstr "Motor de lletres"
+
+#~ msgid "Enable Amazon Covers"
+#~ msgstr "Habilitar la descarrega de caratules des de l'Amazon"
+
+#~ msgid "Cancel"
+#~ msgstr "Cancel·lar"
+
+#~ msgid "Report Bug"
+#~ msgstr "Informa de l'error"
+
+#~ msgid "Player:"
+#~ msgstr "Reproductor:"
+
+#~ msgid "Running config in standalone mode"
+#~ msgstr "Executant-se en mode solitari"
+
+#~ msgid "Start Position x:"
+#~ msgstr "Posició d'arrancada (x):"
+
+#~ msgid "Start Position y:"
+#~ msgstr "Posició d'arrancada (y):"
+
+#~ msgid "Theme:"
+#~ msgstr "Tema:"
+
+#~ msgid "Save"
+#~ msgstr "Desar"
+
+#~ msgid "Song Changed: "
+#~ msgstr "S'ha canviat de canço "
+
+#~ msgid "Enable Covers on Docky"
+#~ msgstr "Habilita les caràtules en el Docky"
+
+#~ msgid "Stick to Desktop"
+#~ msgstr "Enganxa a l'escriptori"
+
+#~ msgid "Theme not found, setting default theme"
+#~ msgstr "No s'ha trobat el Tema, s'utilitzarà el per defecte"
+
+#~ msgid "Saving new configuration"
+#~ msgstr "Guardant la nova configuració"
+
+#~ msgid "Show Background"
+#~ msgstr "Mostrar el fons"
+
+#~ msgid "Show Status Icon"
+#~ msgstr "Mostrar l'icona a l'àrea de notificació"
+
+#~ msgid "Background opacity:"
+#~ msgstr "Opacitat del fons"
+
+#~ msgid "CoverGloobus Configuration"
+#~ msgstr "Configuració del CoverGloobus"
+
+#~ msgid "Library:"
+#~ msgstr "Biblioteca:"
+
+#~ msgid "Host:"
+#~ msgstr "Servidor:"
+
+#~ msgid "Port:"
+#~ msgstr "Port:"
+
+#~ msgid "Password:"
+#~ msgstr "Contrasenya:"
+
+#~ msgid "Tab Engine:"
+#~ msgstr "Motor de Tablatures"
