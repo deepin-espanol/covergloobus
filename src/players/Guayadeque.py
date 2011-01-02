@@ -30,3 +30,4 @@ class Guayadeque(MPRISPlayer):
         track = super(Guayadeque, self).get_track(data)
         if  track.cover == track.location:
             track.cover = ''
+        return track
