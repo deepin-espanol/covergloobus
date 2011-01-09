@@ -198,7 +198,7 @@ class CoverGloobus(object):
         c.debug("Button Pressed: " + str(event.button))
         if event.button == 1 and event.type == gtk.gdk._2BUTTON_PRESS:
             if self.track.cover:
-                __import__('window').__dict__['CoverWindow'](self.track)
+                __import__('widgets.window', fromlist=['widgets']).__dict__['CoverWindow'](self.track)
         elif event.button == 2:
             self.lyrics.load_lyrics(self.track)
         elif event.button == 3:
