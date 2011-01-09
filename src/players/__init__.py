@@ -273,7 +273,7 @@ class MPRISPlayer(GenericPlayer):
             data = self.iface.GetMetadata()
 
         vals = ('title','album','artist', 'genre', 'year', 'tracknumber',
-                'location', 'arturl')
+                'location', 'arturl', 'rating')
         for key in [key for key in vals if key not in data]:
             c.warning('%s: %s not found in current track' % (self.__title__, key))
             data[key] = ''
@@ -285,6 +285,7 @@ class MPRISPlayer(GenericPlayer):
             genre       = data['genre'],
             year        = data['year'],
             tracknumber = data['tracknumber'],
+            rating = data['rating'],
             cover       = urllib.unquote(data['arturl'].encode('utf-8')),
             location    = urllib.unquote(data['location'].encode('utf-8'))
         )
