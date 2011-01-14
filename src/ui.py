@@ -66,7 +66,7 @@ class CoverGloobusUI(gtk.Window):
         #self.set_icon_from_file(common.ICON_PATH)
         self.set_icon_name('covergloobus')
         self.set_keep_below(True)
-        super(CoverGloobusUI,self).stick()
+        #super(CoverGloobusUI,self).stick()
         self.set_title('CoverGloobus')
         self.set_size_request(1,1)
 
@@ -119,8 +119,7 @@ class CoverGloobusUI(gtk.Window):
     def init(self, path=None):
         if not path:
             path = config.get("Window","theme")
-        #if path != self.path:
-        if True:
+        if path != self.path:
             if not os.path.exists(path + "/skin.xml"):
                 c.warning('UI: ' + _('Theme not found'))
                 c.debug('UI: Theme not found: ' + path)
@@ -138,7 +137,6 @@ class CoverGloobusUI(gtk.Window):
         self.ontop = config.getboolean("Window", "ontop")
         self.stick = config.getboolean("Window", "stick")
         self.set_keep_above(self.ontop)
-
 
     def load_xml(self, filename):
         if self._loaded:
@@ -646,3 +644,7 @@ class CoverGloobusUI(gtk.Window):
 
     def change_rating(self, track, rating):
         rating.set_rating(track.rating)
+
+    def show(self):
+        super(CoverGloobusUI, self).show()
+        super(CoverGloobusUI, self).stick()
