@@ -39,6 +39,7 @@ class MPD(GenericPlayer):
     __authors__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>'
     __desc__ = _('Music Player Daemon plugin')
 
+    _client = None
     _data = None
     _state = ''
     _track = Track()
@@ -46,10 +47,12 @@ class MPD(GenericPlayer):
 
     def is_active(self):
         try:
-            self._client.status()
-            return True
+            if self._client:
+                self._client.status()
+                return True
         except:
-            return self._connect()
+            pass
+        return self._connect()
 
     def _connect(self):
         host = config.get('MPD', 'host')
@@ -59,7 +62,7 @@ class MPD(GenericPlayer):
         if self._path[-1:] == '/':
             self._path = self._path[:-1]
         try:
-            if self.connected:
+            if self._client:
                 c.debug('MPD: was connected, disconnecting')
                 self._client.disconnect()
             self._client = mpd.MPDClient()
@@ -77,19 +80,16 @@ class MPD(GenericPlayer):
     def connect(self):
         if not self._timeout_id:
             self._timeout_id = gobject.timeout_add(2000, self.check_new_song)
-            self.connected = self._connect()
-        else:
-            self.connected = self.is_active()
-        if self.connected:
-            self.check_new_song()
+        self.check_new_song()
+        return True
 
     def disconnect(self):
-        if self.connected:
+        if self._client:
             try:
                 self.client.disconnect()
             except:
                 pass
-            self.connected = False
+            #self.connected = False
         if self._timeout_id:
             gobject.source_remove(self._timeout_id)
             self._timeout_id = 0

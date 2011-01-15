@@ -94,9 +94,9 @@ class CoverGloobus(object):
 
         self.init_lyrics()
         self.init_covers()
+        self.init_ui()
         self.init_player()
         self.init_dock()
-        self.init_ui()
         self.init_menu()
         self.init_timer()
         self.init_status_icon()
