@@ -71,6 +71,8 @@ class CoverGloobus(object):
     def __init__(self):
         super(CoverGloobus, self).__init__()
         self._observers = ([], [], [], [])
+        self._window = CoverGloobusUI(self)
+        self._window.connect('button-press-event', self.clicked)
         self.attach(STATE, self.update_state)
         self.attach(TRACK, self.update_track)
 
@@ -94,9 +96,9 @@ class CoverGloobus(object):
 
         self.init_lyrics()
         self.init_covers()
-        self.init_ui()
         self.init_player()
         self.init_dock()
+        self.init_ui()
         self.init_menu()
         self.init_timer()
         self.init_status_icon()
@@ -150,11 +152,7 @@ class CoverGloobus(object):
         self.covers.init()
 
     def init_ui(self):
-        if not self._window:
-            self._window = CoverGloobusUI(self)
-            self._window.connect('button-press-event', self.clicked)
         self._window.init()
-
         if self.state == State.CLOSED and self._hide:
             self._window.hide()
         else:
