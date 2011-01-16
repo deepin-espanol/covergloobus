@@ -8,14 +8,14 @@ msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2010-09-10 16:09+0200\n"
-"PO-Revision-Date: 2010-01-27 13:54+0000\n"
-"Last-Translator: Waldir Leoncio <Unknown>\n"
+"PO-Revision-Date: 2011-01-15 19:22+0000\n"
+"Last-Translator: Raphael de Paula Horta <Unknown>\n"
 "Language-Team: Brazilian Portuguese <pt_BR@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2011-01-11 05:10+0000\n"
-"X-Generator: Launchpad (build Unknown)\n"
+"X-Launchpad-Export-Date: 2011-01-16 05:08+0000\n"
+"X-Generator: Launchpad (build 12177)\n"
 
 #: src/covergloobus.py:269 src/docky.py:157 src/docky.py:422
 msgid "About"
@@ -100,7 +100,7 @@ msgstr "Configurações"
 
 #: src/covergloobus.py:253 src/docky.py:154 src/docky.py:419
 msgid "Show Lyrics"
-msgstr "Mostrar Latra"
+msgstr "Mostrar Letra"
 
 #: src/covergloobus.py:255 src/docky.py:155 src/docky.py:420
 msgid "Show Tabs"
@@ -112,7 +112,7 @@ msgstr "Música"
 
 #: src/covergloobus.py:371
 msgid "Song Changed"
-msgstr "Música mudada"
+msgstr "Música trocada"
 
 #: src/covergloobus.py:259
 msgid "Stick to desktop"
