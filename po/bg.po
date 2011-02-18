@@ -1,48 +1,48 @@
 # Bulgarian translation for covergloobus
-# Copyright (c) 2010 Rosetta Contributors and Canonical Ltd 2010
+# Copyright (c) 2011 Rosetta Contributors and Canonical Ltd 2011
 # This file is distributed under the same license as the covergloobus package.
-# FIRST AUTHOR <EMAIL@ADDRESS>, 2010.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2011.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
-"POT-Creation-Date: 2010-09-10 16:09+0200\n"
-"PO-Revision-Date: 2010-03-01 06:49+0000\n"
-"Last-Translator: Svetoslav Stefanov <svetlisashkov@yahoo.com>\n"
+"POT-Creation-Date: 2010-10-28 12:28+0000\n"
+"PO-Revision-Date: 2011-02-17 11:17+0000\n"
+"Last-Translator: George Karavasilev <kokoto_java@yahoo.com>\n"
 "Language-Team: Bulgarian <bg@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2011-01-24 04:57+0000\n"
-"X-Generator: Launchpad (build 12177)\n"
+"X-Launchpad-Export-Date: 2011-02-18 04:40+0000\n"
+"X-Generator: Launchpad (build 12351)\n"
 
-#: src/covergloobus.py:269 src/docky.py:157 src/docky.py:422
+#: ../src/covergloobus.py:269 ../src/docky.py:157 ../src/docky.py:422
 msgid "About"
 msgstr "Относно"
 
-#: src/covergloobus.py:261
+#: ../src/covergloobus.py:261
 msgid "Always on top"
 msgstr "Винаги отгоре"
 
-#: src/covergloobus.py:263
+#: ../src/covergloobus.py:263
 msgid "Blog"
 msgstr "Блог"
 
-#: src/covergloobus.py:306
+#: ../src/covergloobus.py:306
 msgid "Configuration already running"
 msgstr "Конфигурацията вече е пусната"
 
-#: src/covergloobus.py:257
+#: ../src/covergloobus.py:257
 msgid "Configure"
-msgstr "Настройване"
+msgstr "Настройки"
 
-#: src/docky.py:151 src/docky.py:152 src/docky.py:153 src/docky.py:416
-#: src/docky.py:417 src/docky.py:418
+#: ../src/docky.py:151 ../src/docky.py:152 ../src/docky.py:153
+#: ../src/docky.py:416 ../src/docky.py:417 ../src/docky.py:418
 msgid "Controls"
-msgstr "Контроли"
+msgstr "Контролери"
 
-#: src/about.py:18
+#: ../src/about.py:18
 msgid ""
 "CoverGloobus. See what you're listening to\n"
 " from another point of view"
@@ -50,110 +50,76 @@ msgstr ""
 "CoverGloobus. Вижте това, което слушате\n"
 " от друга гледна точка"
 
-#: src/covergloobus.py:265
+#: ../src/covergloobus.py:265
 msgid "Donate"
 msgstr "Дарение"
 
-#: src/lyrics/lyrics.py:193 src/tabs/tabs.py:187
+#: ../src/lyrics/lyrics.py:193 ../src/tabs/tabs.py:187
 msgid "Go to webpage"
 msgstr "Отиване до уеб страницата"
 
-#: src/lyrics/lyrics.py:71
+#: ../src/lyrics/lyrics.py:71
 msgid "Lyrics"
-msgstr "Текст"
+msgstr "Текстове"
 
-#: src/docky.py:152 src/docky.py:417
+#: ../src/docky.py:152 ../src/docky.py:417
 msgid "Next"
 msgstr "Следваща"
 
-#: src/lyrics/lyrics.py:63
+#: ../src/lyrics/lyrics.py:63
 msgid "No lyrics found"
 msgstr "Не са намерени текстове"
 
-#: src/lyrics/lyrics.py:66 src/tabs/tabs.py:67
+#: ../src/lyrics/lyrics.py:66 ../src/tabs/tabs.py:67
 msgid "No song playing"
 msgstr "Не се изпълнява песен"
 
-#: src/tabs/tabs.py:64
+#: ../src/tabs/tabs.py:64
 msgid "No tabs found"
-msgstr "Не са открити подпрозорци"
+msgstr "Не са открити таблатури за китара"
 
-#: src/docky.py:151 src/docky.py:416
+#: ../src/docky.py:151 ../src/docky.py:416
 msgid "Play/Pause"
-msgstr "Старт/Пауза"
+msgstr "Изпълнение/Пауза"
 
-#: src/docky.py:153 src/docky.py:418
+#: ../src/docky.py:153 ../src/docky.py:418
 msgid "Previous"
 msgstr "Предишна"
 
-#: src/covergloobus.py:271
+#: ../src/covergloobus.py:271
 msgid "Quit"
 msgstr "Изход"
 
-#: src/covergloobus.py:267
+#: ../src/covergloobus.py:267
 msgid "Report a Bug"
 msgstr "Докладване за грешка"
 
-#: src/docky.py:156 src/docky.py:421
+#: ../src/docky.py:156 ../src/docky.py:421
 msgid "Settings"
 msgstr "Настройки"
 
-#: src/covergloobus.py:253 src/docky.py:154 src/docky.py:419
+#: ../src/covergloobus.py:253 ../src/docky.py:154 ../src/docky.py:419
 msgid "Show Lyrics"
 msgstr "Показване на текстовете"
 
-#: src/covergloobus.py:255 src/docky.py:155 src/docky.py:420
+#: ../src/covergloobus.py:255 ../src/docky.py:155 ../src/docky.py:420
 msgid "Show Tabs"
-msgstr "Показване на подпрозорци"
+msgstr "Показване на таблатурата"
 
-#: src/docky.py:154 src/docky.py:155 src/docky.py:419 src/docky.py:420
+#: ../src/docky.py:154 ../src/docky.py:155 ../src/docky.py:419
+#: ../src/docky.py:420
 msgid "Song"
 msgstr "Песен"
 
-#: src/covergloobus.py:371
+#. self.dockyManager.unset_waiting()
+#: ../src/covergloobus.py:371
 msgid "Song Changed"
 msgstr "Песента е сменена"
 
-#: src/covergloobus.py:259
+#: ../src/covergloobus.py:259
 msgid "Stick to desktop"
 msgstr "Само на този работен плот"
 
-#: src/tabs/tabs.py:72
+#: ../src/tabs/tabs.py:72
 msgid "Tabs"
-msgstr "Подпрозорци"
-
-#~ msgid "Cancel"
-#~ msgstr "Отказ"
-
-#~ msgid "Show Status Icon"
-#~ msgstr "Показване на икона за състоянието"
-
-#~ msgid "Save"
-#~ msgstr "Запазване"
-
-#~ msgid "Song Changed: "
-#~ msgstr "Песента е променена: "
-
-#~ msgid "Stick to Desktop"
-#~ msgstr "Само на този работен плот"
-
-#~ msgid "Theme:"
-#~ msgstr "Тема:"
-
-#~ msgid "Enable Amazon Covers"
-#~ msgstr "Включване на обложки Amazon"
-
-#~ msgid "Player:"
-#~ msgstr "Плеър:"
-
-#~ msgid "Enable Covers on Docky"
-#~ msgstr "Включване на обложки в Docky"
-
-#~ msgid "Show Background"
-#~ msgstr "Показване на задния фон"
-
-#~ msgid "Theme not found, setting default theme"
-#~ msgstr "Темата не е открита, задаване на стандартната"
-
-#~ msgid "Saving new configuration"
-#~ msgstr "Запазване на новата конфигурация"
+msgstr "Табове"
