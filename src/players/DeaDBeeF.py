@@ -39,7 +39,7 @@ class DeaDBeeF(Cli):
     _track = Track()
 
     def update(self):
-        p = Popen(['deadbeef', '--nowplaying','%t/%b/%a/%n/%y/%l'], stdout=PIPE, stderr=PIPE)
+        p = Popen(['deadbeef', '--nowplaying','%t\t%b\t%a\t%n\t%y\t%l\t%g\t%F'], stdout=PIPE, stderr=PIPE)
         data = p.communicate()[0]
 
         if data == 'nothing':
@@ -62,10 +62,10 @@ class DeaDBeeF(Cli):
         return Popen(['pidof', 'deadbeef'], stdout=PIPE).communicate()[0].strip()
 
     def _get_track(self, string):
-        vals = string.split('/')
+        vals = string.split('\t')
         data = {}
         i = 0
-        for key in ('title', 'album', 'artist', 'tracknumber', 'year', 'length'):
+        for key in ('title', 'album', 'artist', 'tracknumber', 'year', 'length', 'genre', 'location'):
             try:
                 data[key] = vals[i]
                 i += 1
@@ -88,5 +88,4 @@ class DeaDBeeF(Cli):
         Popen(['deadbeef', '--next'])
 
     def play(self):
-        return #we need to know state to call --play or --pause, but there is now way to know state
-        #subprocess.Popen(['deadbeef', '--toggle-pause'])
+        Popen(['deadbeef', '--play-pause'])

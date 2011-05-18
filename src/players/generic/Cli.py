@@ -28,7 +28,7 @@ from common import ABS_PATH
 
 from Player import Player
 
-class CliPlayer(Player):
+class Cli(Player):
     COMMAND = None
     OBSERVE_TIMEOUT = 5000
     UPDATE_TIMEOUT = 2000
