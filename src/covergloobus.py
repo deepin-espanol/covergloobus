@@ -43,6 +43,7 @@ from coversearch import CoverSearch
 from dbuswrapper import DBusWrapper
 from docky import Dock
 from lyricsearch import LyricSearch
+from players import get_player
 from ui import CoverGloobusUI
 
 if gtk.pygtk_version < (2,10,0):
@@ -126,7 +127,8 @@ class CoverGloobus(object):
                 self.reset_track()
                 self.player.close()
             c.debug("Loading player")
-            self.player = __import__('players.' + name, fromlist=['players']).__dict__[name](self)
+            #self.player = __import__('players.' + name, fromlist=['players']).__dict__[name](self)
+            self.player = get_player(name, self)
             c.debug("Player loaded: " + name)
             self.check_song()
 
@@ -198,7 +200,7 @@ class CoverGloobus(object):
             if self.track.cover:
                 __import__('widgets.window', fromlist=['widgets']).__dict__['CoverWindow'](self.track)
         elif event.button == 2:
-            self.lyrics.load_lyrics(self.track)
+            self.lyrics.load('lyrics', self.track)
         elif event.button == 3:
             c.debug("Right Button Pressed, Launch menu")
             self._menu.popup(None,None,None,3,event.get_time(),0)
@@ -272,7 +274,7 @@ class CoverGloobus(object):
         """ Checks if player is active or not
             if active load current song, controlls if it is different...
         """
-        if self.player.active:
+        if self.player.connected:
             state = self.player.get_state()
         else:
             state = State.CLOSED

@@ -22,9 +22,9 @@ from common import c
 from common import State
 from common import Track
 from common import TRACK, STATE
-from players import GenericPlayer
+from generic.Player import Player
 
-class Exaile(GenericPlayer):
+class Exaile(Player):
 
     __title__ = 'Exaile 0.2.x'
     __version__ = '0.2'
@@ -45,11 +45,13 @@ class Exaile(GenericPlayer):
         session_bus = dbus.SessionBus()
         self.iface = session_bus.get_object(self.DBUS_NAME, self.DBUS_OBJECT)
         self._timeout_id = gobject.timeout_add(2000, self.check_new_song)
+        self.connected = True
         return True
 
     def disconnect(self):
         if self._timeout_id:
             gobject.source_remove(self._timeout_id)
+        self.connected = False
 
     def check_new_song(self):
         state = self.get_state()

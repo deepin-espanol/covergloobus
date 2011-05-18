@@ -15,9 +15,9 @@
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 from common import _
-from players import MPRISPlayer
+from generic.Mpris import Mpris
 
-class Guayadeque(MPRISPlayer):
+class Guayadeque(Mpris):
 
     __title__ = 'Guayadeque'
     __version__ = '0.1'

@@ -32,7 +32,7 @@ from common import Track
 from common import TRACK, STATE
 from common import wikilyrics_get_album
 
-from players import GenericPlayer
+from generic.Player import Player
 
 
 try:
@@ -45,7 +45,7 @@ except:
 CURRENT_DIR = os.path.abspath(os.curdir).replace(';','')+"/"
 
 
-class Spotify(GenericPlayer):
+class Spotify(Player):
 
     __title__ = 'Spotify'
     __version__ = '0.0'
@@ -183,11 +183,13 @@ class Spotify(GenericPlayer):
     def connect(self):
         if not self.timeout_id:
             self.timeout_id = gobject.timeout_add(2000, self.check_new_song)
+        self.connected = True
         return True
 
     def disconnect(self):
         if self.timeout_id:
             gobject.source_remove(self.timeout_id)
+        self.connected = False
 
     def check_new_song(self):
         artist, title = self.get_song()

@@ -23,7 +23,7 @@ from common import State
 from common import Track
 from common import COVER, STATE, TIME, TRACK
 from common import HOME_PATH
-from players import GenericPlayer
+from generic.Player import Player
 
 GF = 'GroovesharkDesktop.7F9BF17D6D9CB2159C78A6A6AB076EA0B1E0497C.1'
 STATE_PATH = '%s/Documents/Grooveshark/currentSong.txt' % HOME_PATH
@@ -31,7 +31,7 @@ CONTROL_PATH = '%s/.appdata/%s/Local Store/shortcutAction.txt' % (HOME_PATH, GF)
 
 TITLE, ALBUM, ARTIST, STATUS = range(4)
 
-class Grooveshark(GenericPlayer):
+class Grooveshark(Player):
 
     __title__ = 'Grooveshark'
     __version__ = '0.1'
@@ -53,10 +53,13 @@ class Grooveshark(GenericPlayer):
             self.check_new_song()
         if os.path.exists(CONTROL_PATH):
             self._control = True
+        self.connected = True
+        return True
 
     def disconnect(self):
         if self._timer_id:
             gobject.source_remove(self._timeout_id)
+        self.connected = False
 
     def check_new_song(self):
         mtime = os.stat(STATE_PATH).st_mtime

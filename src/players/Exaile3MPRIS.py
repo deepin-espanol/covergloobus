@@ -15,9 +15,9 @@
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 from common import _
-from players import MPRISPlayer
+from generic.Mpris import Mpris
 
-class Exaile3MPRIS(MPRISPlayer):
+class Exaile3MPRIS(Mpris):
 
     __title__ = 'Exaile 0.3.x with MPRIS plugin'
     __version__ = '0.2'

@@ -17,9 +17,9 @@
 
 from common import _
 from common import HOME_PATH
-from players import MPRISPlayer
+from generic.Mpris import Mpris
 
-class Songbird(MPRISPlayer):
+class Songbird(Mpris):
 
     __title__ = 'Songbird'
     __version__ = '0.1'
@@ -35,9 +35,6 @@ class Songbird(MPRISPlayer):
         if track.cover[:21] == 'resource://sb-artwork':
             track.cover = self._get_artwork_path() + track.cover[21:]
         return track
-
-    def can_set_rating(self):
-        return True
 
     def set_rating(self,rating):
         if 0 <= rating and rating <= 5:

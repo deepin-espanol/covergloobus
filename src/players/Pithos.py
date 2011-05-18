@@ -23,9 +23,9 @@ from common import State
 from common import Track
 from common import COVER, STATE, TIME, TRACK
 from common import HOME_PATH
-from players import GenericPlayer
+from generic.Player import Player
 
-class Pithos(GenericPlayer):
+class Pithos(Player):
     __title__ = 'Pithos'
     __version__ = '0.1'
     __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
@@ -34,39 +34,31 @@ class Pithos(GenericPlayer):
     DBUS_NAME   = 'net.kevinmehall.Pithos'
     DBUS_OBJECT = '/net/kevinmehall/Pithos'
 
-    iface = None
+    _player = None
+    _signals = []
 
     def connect(self):
-        """
-            Connects player
-            @return: boolean, True if successful, False if not
-        """
-        session_bus = dbus.SessionBus()
-        obj = session_bus.get_object(self.DBUS_NAME, self.DBUS_OBJECT)
-        self.iface = dbus.Interface(obj, self.DBUS_NAME)
-        if not self.connected:
-            session_bus.add_signal_receiver(self.playing_changed_handler,
-                "PlayStateChanged", self.DBUS_NAME,
-                self.DBUS_NAME, self.DBUS_OBJECT)
-            session_bus.add_signal_receiver(self.song_changed_handler,
-                "SongChanged", self.DBUS_NAME,
-                self.DBUS_NAME, self.DBUS_OBJECT)
-            self.connected = True
-        return True
+        try:
+            if not self.connected:
+                proxy = dbus.SessionBus().get_object(self.DBUS_NAME, self.DBUS_OBJECT)
+                self._player = dbus.Interface(proxy, self.DBUS_NAME)
+
+                self._signals.append(self._player.connect_to_signal(
+                    'PlayStateChanged', self.state_changed))
+                self._signals.append(self._player.connect_to_signal(
+                    'SongChanged', self.song_changed))
+                self.connected = True
+        except:
+            self.disconnect()
+        return self.connected
 
     def disconnect(self):
-        """
-            Disconnects player
-        """
-        if self.connected:
-            session_bus = dbus.SessionBus()
-            session_bus.remove_signal_receiver(self.playing_changed_handler,
-                "PlayStateChanged", self.DBUS_NAME,
-                self.DBUS_NAME, self.DBUS_OBJECT)
-            session_bus.remove_signal_receiver(self.song_changed_handler,
-                "SongChanged", self.DBUS_NAME,
-                self.DBUS_NAME, self.DBUS_OBJECT)
-            self.connected = False
+        for signal in self._signals:
+            signal.remove()
+
+        self._player = None
+        self._signals = []
+        self.connected = False
 
     def get_state(self, data=None):
         """
@@ -74,7 +66,7 @@ class Pithos(GenericPlayer):
             @return: string - playing, paused, stopped
         """
         if data is None:
-            data = self.iface.IsPlaying()
+            data = self._player.IsPlaying()
         if data:
             return State.PLAYING
         else:
@@ -89,7 +81,7 @@ class Pithos(GenericPlayer):
             @return: Track, object with current playing song data
         """
         if not data:
-            data = self.iface.GetCurrentSong()
+            data = self._player.GetCurrentSong()
 
         vals = ('title','album','artist')
         for key in [key for key in vals if key not in data]:
@@ -104,18 +96,18 @@ class Pithos(GenericPlayer):
         return track
 
     def previous(self):
-        self.iface.SkipSong()
+        self._player.SkipSong()
 
     def play(self):
-        self.iface.PlayPause()
+        self._player.PlayPause()
 
     def next(self):
-        self.iface.SkipSong()
+        self._player.SkipSong()
 
 # ================================= HANDLERS ================================= #
 
-    def playing_changed_handler(self, message):
+    def state_changed(self, message):
         self.cg.update(STATE, self.get_state(message))
 
-    def song_changed_handler(self, message):
+    def song_changed(self, message):
         self.cg.update(TRACK, self.get_track(message))

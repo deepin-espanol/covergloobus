@@ -19,59 +19,60 @@ AC_SUBST(PYGTK_LIBS)
 
 #Set PACKAGE PREFIX
 if test "x${prefix}" = "xNONE"; then
-	prefix=/usr/
+    prefix=/usr/
 fi
 
-AC_DEFINE_UNQUOTED(PACKAGE_DATA_PATH, 	"${prefix}/share/covergloobus","Dynamic Data path")
-AC_DEFINE_UNQUOTED(BZRNO, 				"`bzr no`","Baazar Revision Number")
+AC_DEFINE_UNQUOTED(PACKAGE_DATA_PATH,   "${prefix}/share/covergloobus","Dynamic Data path")
+AC_DEFINE_UNQUOTED(BZRNO,               "`bzr no`","Baazar Revision Number")
 
 
 AC_CONFIG_FILES([ po/Makefile.in
-	Makefile
-	src/Makefile
-	src/scripts/Makefile
-	src/players/Makefile
-	src/lyrics/Makefile
-	src/covers/Makefile
-	src/tabs/Makefile
-	src/widgets/Makefile
-	data/Makefile
-	data/themes/Makefile
-	data/themes/45Controls/Makefile
-	data/themes/BadChoice/Makefile
-	data/themes/BadChoice2/Makefile
-	data/themes/BadChoice3/Makefile
-	data/themes/BoxOfTricks/Makefile
-	data/themes/BoxOfTricksMod/Makefile
-	data/themes/corner/Makefile
-	data/themes/Coversutra/Makefile
-	data/themes/Dirty/Makefile
-	data/themes/iSticky/Makefile
-	data/themes/LucidDark/Makefile
-	data/themes/Polaroid/Makefile
-	data/themes/Postcard/Makefile
-	data/themes/Postcard2/Makefile
-	data/themes/simple/Makefile
-	data/themes/Vinyl/Makefile
-	data/themes/Ibex/Makefile
-	data/themes/ToolTip/Makefile
-	data/images/Makefile
-	data/icons/Makefile
-	data/icons/hicolor/Makefile
-	data/icons/hicolor/16x16/Makefile
-	data/icons/hicolor/16x16/apps/Makefile
-	data/icons/hicolor/22x22/Makefile
-	data/icons/hicolor/22x22/apps/Makefile
-	data/icons/hicolor/24x24/Makefile
-	data/icons/hicolor/24x24/apps/Makefile
-	data/icons/hicolor/32x32/Makefile
-	data/icons/hicolor/32x32/apps/Makefile
-	data/icons/hicolor/48x48/Makefile
-	data/icons/hicolor/48x48/apps/Makefile
-	data/icons/hicolor/64x64/Makefile
-	data/icons/hicolor/64x64/apps/Makefile
-	data/icons/hicolor/scalable/Makefile
-	data/icons/hicolor/scalable/apps/Makefile
+    Makefile
+    src/Makefile
+    src/scripts/Makefile
+    src/players/Makefile
+    src/players/generic/Makefile
+    src/lyrics/Makefile
+    src/covers/Makefile
+    src/tabs/Makefile
+    src/widgets/Makefile
+    data/Makefile
+    data/themes/Makefile
+    data/themes/45Controls/Makefile
+    data/themes/BadChoice/Makefile
+    data/themes/BadChoice2/Makefile
+    data/themes/BadChoice3/Makefile
+    data/themes/BoxOfTricks/Makefile
+    data/themes/BoxOfTricksMod/Makefile
+    data/themes/corner/Makefile
+    data/themes/Coversutra/Makefile
+    data/themes/Dirty/Makefile
+    data/themes/iSticky/Makefile
+    data/themes/LucidDark/Makefile
+    data/themes/Polaroid/Makefile
+    data/themes/Postcard/Makefile
+    data/themes/Postcard2/Makefile
+    data/themes/simple/Makefile
+    data/themes/Vinyl/Makefile
+    data/themes/Ibex/Makefile
+    data/themes/ToolTip/Makefile
+    data/images/Makefile
+    data/icons/Makefile
+    data/icons/hicolor/Makefile
+    data/icons/hicolor/16x16/Makefile
+    data/icons/hicolor/16x16/apps/Makefile
+    data/icons/hicolor/22x22/Makefile
+    data/icons/hicolor/22x22/apps/Makefile
+    data/icons/hicolor/24x24/Makefile
+    data/icons/hicolor/24x24/apps/Makefile
+    data/icons/hicolor/32x32/Makefile
+    data/icons/hicolor/32x32/apps/Makefile
+    data/icons/hicolor/48x48/Makefile
+    data/icons/hicolor/48x48/apps/Makefile
+    data/icons/hicolor/64x64/Makefile
+    data/icons/hicolor/64x64/apps/Makefile
+    data/icons/hicolor/scalable/Makefile
+    data/icons/hicolor/scalable/apps/Makefile
 
 ])
 

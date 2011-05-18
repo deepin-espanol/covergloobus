@@ -23,9 +23,9 @@ from common import c
 from common import State
 from common import Track
 from common import TRACK, STATE
-from players import GenericPlayer
+from generic.Player import Player
 
-class gmusicbrowser(GenericPlayer):
+class gmusicbrowser(Player):
 
     __title__ = 'gmusicbrowser'
     __version__ = '0.1'

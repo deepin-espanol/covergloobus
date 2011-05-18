@@ -16,9 +16,9 @@
 
 
 from common import _
-from players import MPRISPlayer
+from generic.Mpris import Mpris
 
-class Amarok2(MPRISPlayer):
+class Amarok2(Mpris):
 
     __title__ = 'Amarok 2'
     __version__ = '0.1'

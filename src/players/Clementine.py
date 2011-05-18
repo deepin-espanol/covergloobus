@@ -15,17 +15,16 @@
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 import dbus
-import gtk
 
 from common import _
-from common import c
-from common import config
-from players import MPRISPlayer
+from generic.Mpris import Mpris
 
-class Clementine(MPRISPlayer):
+# TODO: move to Mpris2 sometime in the future
+
+class Clementine(Mpris):
 
     __title__ = 'Clementine'
-    __version__ = '0.2'
+    __version__ = '0.3'
     __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Clementine music player plugin')
 
@@ -34,44 +33,14 @@ class Clementine(MPRISPlayer):
     _legacy = False
 
     def connect(self):
-        self._legacy = config.getboolean('Clementine', 'legacy')
-        if not self._legacy:
-            return super(Clementine, self).connect()
-        session_bus = dbus.SessionBus()
-        obj = session_bus.get_object(self.DBUS_NAME, self.DBUS_OBJECT)
-        self.iface = dbus.Interface(obj,'org.freedesktop.MediaPlayer')
-        if not self.connected:
-            session_bus.add_signal_receiver(self.playing_changed_handler,
-                "StatusChange", 'org.freedesktop.MediaPlayer',
-                self.DBUS_NAME, '/TrackList')
-            session_bus.add_signal_receiver(self.song_changed_handler,
-                "TrackChange", 'org.freedesktop.MediaPlayer',
-                self.DBUS_NAME, '/TrackList')
-            self.connected = True
-        return True
-
-    def disconnect(self):
-        if not self._legacy:
-            return super(Clementine, self).disconnect()
-        if self.connected:
-            session_bus = dbus.SessionBus()
-            session_bus.remove_signal_receiver(self.playing_changed_handler,
-                "StatusChange", 'org.freedesktop.MediaPlayer',
-                self.DBUS_NAME, self.DBUS_OBJECT)
-            session_bus.remove_signal_receiver(self.song_changed_handler,
-                "TrackChange", 'org.freedesktop.MediaPlayer',
-                self.DBUS_NAME, '/TrackList')
-            self.connected = False
-
-    @staticmethod
-    def configure(dialog):
-        box = dialog.get_content_area()
-        box.set_border_width(10)
-
-        check = gtk.CheckButton(_("Activate support for Clementine prior to version 0.6"))
-        box.pack_start(check, False)
-
-        box.show_all()
-
-        if dialog.run() == gtk.RESPONSE_ACCEPT:
-            config.set('Clementine', 'legacy', str(int(check.get_active())))
+        if super(Clementine, self).connect():
+            # clementine before 0.6 had an mpris implementation bug
+            # so we connect to this signals to support those versions
+            # TODO: remove sometime in the future
+            self._signals.append(dbus.SessionBus().add_signal_receiver(
+                self.status_changed, 'StatusChange',
+                'org.freedesktop.MediaPlayer', self.DBUS_NAME, '/TrackList'))
+            self._signals.append(dbus.SessionBus().add_signal_receiver(
+                self.track_changed, 'TrackChange',
+                'org.freedesktop.MediaPlayer', self.DBUS_NAME, '/TrackList'))
+        return self.connected

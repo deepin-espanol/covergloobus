@@ -24,9 +24,9 @@ from common import c
 from common import State
 from common import Track
 from common import COVER, STATE, TIME, TRACK
-from players import GenericPlayer
+from generic.Player import Player
 
-class Banshee(GenericPlayer):
+class Banshee(Player):
 
     __title__ = 'Banshee'
     __version__ = '0.1'
@@ -34,56 +34,53 @@ class Banshee(GenericPlayer):
     __desc__ = _('Banshee music player plugin')
 
     DBUS_NAME   = 'org.bansheeproject.Banshee'
-    DBUS_OBJECT = '/org/bansheeproject/Banshee/PlayerEngine'
-
-    iface = None
-    ctrl = None
-
-    state = None
+    DBUS_PLAYER = '/org/bansheeproject/Banshee/PlayerEngine'
+    DBUS_CONTROLLER = '/org/bansheeproject/Banshee/PlayerEngine'
 
     capabilities = ('rating', 'time', 'seek', 'volume')
+
+    _controller = None
+    _player = None
+    _signals = []
+    _state = None
 
     def connect(self):
         """
             Connects player
             @return: boolean, True if successful, False if not
         """
-        self.session_bus = dbus.SessionBus()
+        try:
+            if not self.connected:
+                proxy = dbus.SessionBus().get_object(self.DBUS_NAME,
+                    self.DBUS_PLAYER)
+                self._player = dbus.Interface(proxy,
+                    'org.bansheeproject.Banshee.PlayerEngine')
 
-        obj = self.session_bus.get_object(self.DBUS_NAME, self.DBUS_OBJECT)
-        self.iface = dbus.Interface(obj,'org.bansheeproject.Banshee.PlayerEngine')
+                proxy = dbus.SessionBus().get_object(self.DBUS_NAME,
+                    self.DBUS_CONTROLLER)
+                self._controller = dbus.Interface(proxy,
+                    'org.bansheeproject.Banshee.PlaybackController')
 
-        obj = self.session_bus.get_object(self.DBUS_NAME, '/org/bansheeproject/Banshee/PlaybackController')
-        self.ctrl = dbus.Interface(obj,'org.bansheeproject.Banshee.PlaybackController')
-
-        if not self.connected:
-            self.session_bus.add_signal_receiver(self.playing_changed_handler,
-                "StateChanged", 'org.bansheeproject.Banshee.PlayerEngine',
-                'org.bansheeproject.Banshee',
-                '/org/bansheeproject/Banshee/PlayerEngine')
-
-            self.session_bus.add_signal_receiver(self.song_changed_handler,
-                "EventChanged", 'org.bansheeproject.Banshee.PlayerEngine',
-                'org.bansheeproject.Banshee',
-                '/org/bansheeproject/Banshee/PlayerEngine')
-            self.connected = True
-        return True
+                self._signals.append(self._player.connect_to_signal(
+                    'StateChanged', self.state_changed))
+                self._signals.append(self._player.connect_to_signal(
+                    'EventChanged', self.event_changed))
+                self.connected = True
+        except:
+            self.disconnect()
+        return self.connected
 
     def disconnect(self):
         """
             Disconnects player
         """
-        if self.connected:
-            self.session_bus.remove_signal_receiver(self.playing_changed_handler,
-                "StateChanged", 'org.bansheeproject.Banshee.PlayerEngine',
-                'org.bansheeproject.Banshee',
-                '/org/bansheeproject/Banshee/PlayerEngine')
+        for signal in self._signals:
+            signal.remove()
 
-            self.session_bus.remove_signal_receiver(self.song_changed_handler,
-                "EventChanged", 'org.bansheeproject.Banshee.PlayerEngine',
-                'org.bansheeproject.Banshee',
-                '/org/bansheeproject/Banshee/PlayerEngine')
-            self.connected = False
+        self._player = None
+        self._controller = None
+        self._signals = []
+        self.connected = False
 
     def get_cover_path(self, art_id=None):
         """
@@ -94,7 +91,7 @@ class Banshee(GenericPlayer):
         """
         try:
             if not art_id:
-                art_id = self.iface.GetCurrentTrack()['artwork-id']
+                art_id = self._player.GetCurrentTrack()['artwork-id']
             path = "~/.cache/media-art/" + art_id +".jpg"
             path = os.path.expanduser(path)
             if not os.path.exists(path):
@@ -109,7 +106,7 @@ class Banshee(GenericPlayer):
     def get_state(self, state=None):
         if not state:
             try:
-                state = self.iface.GetCurrentState()
+                state = self._player.GetCurrentState()
             except:
                 return State.CLOSED
         if state == 'idle' or state == 'stopped':
@@ -124,21 +121,21 @@ class Banshee(GenericPlayer):
             Changes song to previous
         """
         if self.active:
-            self.ctrl.Previous(True)
+            self._controller.Previous(True)
 
     def play(self):
         """
             Plays or pauses the player
         """
         if self.active:
-            self.iface.TogglePlaying()
+            self._player.TogglePlaying()
 
     def next(self):
         """
             Changes song to next
         """
         if self.active:
-            self.ctrl.Next(True)
+            self._controller.Next(True)
 
     def get_track(self, data=None):
         """
@@ -149,7 +146,7 @@ class Banshee(GenericPlayer):
             @return: Track, object with current playing song data
         """
         if not data:
-            data = self.iface.GetCurrentTrack()
+            data = self._player.GetCurrentTrack()
 
         vals = ('name','album','artist', 'genre', 'year','track-number',
                 'URI', 'rating', 'artwork-id', 'length')
@@ -174,46 +171,36 @@ class Banshee(GenericPlayer):
 
     def get_position(self):
         try:
-            return self.iface.GetPosition() / 1000
+            return self._player.GetPosition() / 1000
         except:
             return 0
 
     def set_position(self, time):
-        self.iface.SetPosition(dbus.UInt32(time*1000))
+        self._player.SetPosition(dbus.UInt32(time*1000))
 
     def get_volume(self):
         try:
-            return self.iface.GetVolume()
+            return self._player.GetVolume()
         except:
             return 0
 
     def set_volume(self, volume):
-        self.iface.SetVolume(dbus.UInt16(volume))
+        self._player.SetVolume(dbus.UInt16(volume))
 
     def set_rating(self, rating):
         if 0 <= rating and rating <= 5:
-            self.iface.SetRating(dbus.Byte(rating))
+            self._player.SetRating(dbus.Byte(rating))
 
 # ================================= HANDLERS ================================= #
 
-    def playing_changed_handler(self, message,b=None,c=None):
-        """
-            Handles StatusChanged dbus signal, calls state_handler()
-
-            @param message: string
-        """
-        state=self.get_state(message)
+    def state_changed(self, message, *args):
+        state = self.get_state(message)
         if state in (State.PLAYING, State.PAUSED):
-            self.state = state
-        elif self.state == State.PLAYING and state == State.STOPPED:
+            self._state = state
+        elif self._state == State.PLAYING and state == State.STOPPED:
             return
         self.cg.update(STATE, state)
 
-    def song_changed_handler(self, message,b=None,c=None):
-        """
-            Handles TrackChanged dbus signal, calls state_handler()
-
-            @param message: string
-        """
+    def event_changed(self, message, *args):
         if message in ('startofstream', 'trackinfoupdated'):
             self.cg.update(TRACK, self.get_track())

@@ -15,9 +15,9 @@
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 from common import _
-from players import MPRISPlayer
+from generic.Mpris import Mpris
 
-class Pogo(MPRISPlayer):
+class Pogo(Mpris):
     """
         Audacious 2.x player plugin
         I was NOT tested with Audacious 1.5!

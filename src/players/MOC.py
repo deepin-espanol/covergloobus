@@ -24,9 +24,9 @@ from common import c
 from common import State
 from common import Track
 from common import TRACK, STATE
-from players import CliPlayer
+from generic.Cli import Cli
 
-class MOC(CliPlayer):
+class MOC(Cli):
     __title__ = 'MOC'
     __version__ = '0.1'
     __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'

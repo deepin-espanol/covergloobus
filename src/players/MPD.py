@@ -24,16 +24,16 @@ from common import config
 from common import State
 from common import Track
 from common import TRACK, STATE
-from players import GenericPlayer
+from generic.Player import Player
 
 try:
     import mpd
 except ImportError:
     import sys
-    c.erorr(_("python-mpd is non installed.\nInstall it or run covergloobus-config to select another player."), True)
+    c.error(_("python-mpd is non installed.\nInstall it or run covergloobus-config to select another player."), True)
     sys.exit(1)
 
-class MPD(GenericPlayer):
+class MPD(Player):
     __title__ = 'MPD'
     __version__ = '0.0'
     __authors__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>'
@@ -81,6 +81,7 @@ class MPD(GenericPlayer):
         if not self._timeout_id:
             self._timeout_id = gobject.timeout_add(2000, self.check_new_song)
         self.check_new_song()
+        self.connected = True
         return True
 
     def disconnect(self):
@@ -89,7 +90,7 @@ class MPD(GenericPlayer):
                 self.client.disconnect()
             except:
                 pass
-            #self.connected = False
+        self.connected = False
         if self._timeout_id:
             gobject.source_remove(self._timeout_id)
             self._timeout_id = 0
@@ -157,15 +158,15 @@ class MPD(GenericPlayer):
             return State.CLOSED
 
     def previous(self):
-        if self.active:
+        if self.connected:
             self._client.previous()
 
     def next(self):
-        if self.active:
+        if self.connected:
             self._client.next()
 
     def play(self):
-        if self.active:
+        if self.connected:
             status = self._client.status()
             if status['state'] == 'play':
                 self._client.pause(1)

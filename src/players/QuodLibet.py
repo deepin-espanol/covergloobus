@@ -23,60 +23,53 @@ from common import c
 from common import State
 from common import Track
 from common import TRACK, STATE
-from players import GenericPlayer
+from generic.Player import Player
 
-class QuodLibet(GenericPlayer):
+class QuodLibet(Player):
     """
         QuodLibet player plugin
     """
     __title__ = 'QuodLibet'
-    __version__ = '0.1'
+    __version__ = '0.3'
     __authors__ = 'Daniel Ribeiro <danielrmt@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('QuodLibet music player plugin')
 
     DBUS_NAME   = 'net.sacredchao.QuodLibet'
     DBUS_OBJECT = '/net/sacredchao/QuodLibet'
 
-    iface = None
+    capabilities = ('rating', 'time', 'volume', 'seek')
 
-    capabilities = ('rating', 'time')
+    _player = None
+    _signals = []
 
     def connect(self):
         """
             Connects player
             @return: boolean, True if successful, False if not
         """
-        if not self.connected:
-            obj = dbus.SessionBus().get_object(self.DBUS_NAME, self.DBUS_OBJECT)
-            self.iface = dbus.Interface(obj, self.DBUS_NAME)
-            dbus.SessionBus().add_signal_receiver(self.playing_handler,
-                "Unpaused", self.DBUS_NAME,
-                self.DBUS_NAME, self.DBUS_OBJECT)
-            dbus.SessionBus().add_signal_receiver(self.paused_handler,
-                "Paused", self.DBUS_NAME,
-                self.DBUS_NAME, self.DBUS_OBJECT)
-            dbus.SessionBus().add_signal_receiver(self.song_changed_handler,
-                "SongStarted", self.DBUS_NAME,
-                self.DBUS_NAME, self.DBUS_OBJECT)
-            self.connected = True
-        return True
+        try:
+            if not self.connected:
+                proxy = dbus.SessionBus().get_object(self.DBUS_NAME, self.DBUS_OBJECT)
+                self._player = dbus.Interface(proxy, self.DBUS_NAME)
+
+                self._signals.append(self._player.connect_to_signal(
+                    'Unpaused', self.unpaused))
+                self._signals.append(self._player.connect_to_signal(
+                    'Paused', self.paused))
+                self._signals.append(self._player.connect_to_signal(
+                    'SongStarted', self.song_started))
+                self.connected = True
+        except:
+            self.disconnect()
+        return self.connected
 
     def disconnect(self):
-        """
-            Disconnects player
-        """
-        if self.connected:
-            self.iface = None
-            dbus.SessionBus().remove_signal_receiver(self.playing_handler,
-                "Unpaused", self.DBUS_NAME,
-                self.DBUS_NAME, self.DBUS_OBJECT)
-            dbus.SessionBus().remove_signal_receiver(self.paused_handler,
-                "Paused", self.DBUS_NAME,
-                self.DBUS_NAME, self.DBUS_OBJECT)
-            dbus.SessionBus().remove_signal_receiver(self.song_changed_handler,
-                "SongStarted", self.DBUS_NAME,
-                self.DBUS_NAME, self.DBUS_OBJECT)
-            self.connected = False
+        for signal in self._signals:
+            signal.remove()
+
+        self._player = None
+        self._signals = []
+        self.connected = False
 
     def get_rating(self):
         """
@@ -84,7 +77,7 @@ class QuodLibet(GenericPlayer):
                 playing song
         """
         try:
-            rating = float(self.iface.CurrentSong()['~#rating'])
+            rating = float(self._player.CurrentSong()['~#rating'])
             return round( 5.0 * rating )
         except:
             return 0
@@ -94,11 +87,11 @@ class QuodLibet(GenericPlayer):
             Returns players actual state.
             @return: string - playing, paused, stopped
         """
-        if self.iface.IsPlaying():
+        if self._player.IsPlaying():
             return State.PLAYING
         else:
             try:
-                self.iface.CurrentSong()
+                self._player.CurrentSong()
                 return State.PAUSED
             except:
                 return State.STOPPED
@@ -112,7 +105,7 @@ class QuodLibet(GenericPlayer):
             @return: Track, object with current playing song data
         """
         if not data:
-            data = self.iface.CurrentSong()
+            data = self._player.CurrentSong()
 
         vals = ('title','album','artist', 'genre', 'date', 'tracknumber',
                 '~#rating', '~#length')
@@ -137,20 +130,20 @@ class QuodLibet(GenericPlayer):
         """
             Changes song to previous
         """
-        self.iface.Previous()
+        self._player.Previous()
 
     def play(self):
         """
             Plays or pauses the player
         """
-        self.iface.PlayPause()
+        self._player.PlayPause()
 
 
     def next(self):
         """
             Changes song to next
         """
-        self.iface.Next()
+        self._player.Next()
 
     def set_rating(self, rating):
         try:
@@ -160,6 +153,21 @@ class QuodLibet(GenericPlayer):
                     os.system('quodlibet --set-rating ' + rating)
         except:
             pass
+
+    def get_position(self):
+        return int(self._player.GetPosition() / 1000)
+
+    def set_position(self, position):
+        os.system('quodlibet --seek=' + str(position))
+
+    def get_volume(self):
+        try:
+            return int(float(self.systemOutput('quodlibet --status').split(' ')[2]) * 100)
+        except:
+            return 0
+
+    def set_volume(self, volume):
+        os.system('quodlibet --volume=' + str(volume))
 
 # ============================== PRIVATE METHODS ============================= #
 
@@ -182,19 +190,19 @@ class QuodLibet(GenericPlayer):
 
 # ================================= HANDLERS ================================= #
 
-    def playing_handler(self):
+    def unpaused(self):
         """
             Handles Unpaused dbus signal, calls state_handler()
         """
         self.cg.update(STATE, State.PLAYING)
 
-    def paused_handler(self):
+    def paused(self):
         """
             Handles Paused dbus signal, calls state_handler()
         """
         self.cg.update(STATE, State.PAUSED)
 
-    def song_changed_handler(self, message):
+    def song_started(self, message):
         """
             Handles TrackChanged dbus signal, calls state_handler()
 
