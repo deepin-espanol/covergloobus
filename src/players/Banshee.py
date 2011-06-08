@@ -35,7 +35,7 @@ class Banshee(Player):
 
     DBUS_NAME   = 'org.bansheeproject.Banshee'
     DBUS_PLAYER = '/org/bansheeproject/Banshee/PlayerEngine'
-    DBUS_CONTROLLER = '/org/bansheeproject/Banshee/PlayerEngine'
+    DBUS_CONTROLLER = '/org/bansheeproject/Banshee/PlaybackController'
 
     capabilities = ('rating', 'time', 'seek', 'volume')
 
@@ -120,21 +120,21 @@ class Banshee(Player):
         """
             Changes song to previous
         """
-        if self.active:
+        if self.connected:
             self._controller.Previous(True)
 
     def play(self):
         """
             Plays or pauses the player
         """
-        if self.active:
+        if self.connected:
             self._player.TogglePlaying()
 
     def next(self):
         """
             Changes song to next
         """
-        if self.active:
+        if self.connected:
             self._controller.Next(True)
 
     def get_track(self, data=None):

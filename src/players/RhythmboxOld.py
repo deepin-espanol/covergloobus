@@ -128,14 +128,14 @@ class RhythmboxOld(Player):
         """
             Changes song to previous
         """
-        if self.active:
+        if self.connected:
             self._player.previous()
 
     def play(self):
         """
             Plays or pauses the player
         """
-        if self.active:
+        if self.connected:
             self._player.playPause(True)
 
 
@@ -143,7 +143,7 @@ class RhythmboxOld(Player):
         """
             Changes song to next
         """
-        if self.active:
+        if self.connected:
             self._player.next()
 
     def getProperty(self, name):

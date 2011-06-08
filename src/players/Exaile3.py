@@ -123,21 +123,21 @@ class Exaile3(Player):
         """
             Changes song to previous
         """
-        if self.active:
+        if self.connected:
             self._player.Prev()
 
     def play(self):
         """
             Plays or pauses the player
         """
-        if self.active:
+        if self.connected:
             self._player.PlayPause()
 
     def next(self):
         """
             Changes song to next
         """
-        if self.active:
+        if self.connected:
             self._player.Next()
 
 # ================================= HANDLERS ================================= #

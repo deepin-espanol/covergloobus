@@ -149,7 +149,7 @@ class QuodLibet(Player):
         try:
             if 0 <= rating and rating <= 5:
                 rating = str( rating / 5.0 )
-                if self.active:
+                if self.connected:
                     os.system('quodlibet --set-rating ' + rating)
         except:
             pass

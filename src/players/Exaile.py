@@ -99,13 +99,13 @@ class Exaile(Player):
         return self._track
 
     def previous(self):
-        if self.active:
+        if self.connected:
             self.iface.prev_track()
 
     def play(self):
-        if self.active:
+        if self.connected:
             self.iface.play_pause()
 
     def next(self):
-        if self.active:
+        if self.connected:
             self.iface.next_track()

@@ -153,7 +153,7 @@ class Mpris2(Player):
             return 0
 
     def set_position(self, time):
-        if self.active and self._track_id:
+        if self.connected and self._track_id:
             self._player.SetPosition(self._track_id, time*1000000)
 
     def get_volume(self):
@@ -163,7 +163,7 @@ class Mpris2(Player):
             return 0
 
     def set_volume(self, volume):
-        if self.active:
+        if self.connected:
             return self._properties.Set('org.mpris.MediaPlayer2.Player', 'Volume', volume / 100)
 
 # --------------------------------- CONTROLS --------------------------------- #
@@ -172,21 +172,21 @@ class Mpris2(Player):
         """
             Changes song to previous
         """
-        if self.active:
+        if self.connected:
             self._player.Previous()
 
     def play(self):
         """
             Plays or pauses the player
         """
-        if self.active:
+        if self.connected:
             self._player.PlayPause()
 
     def next(self):
         """
             Changes song to next
         """
-        if self.active:
+        if self.connected:
             self._player.Next()
 
 # --------------------------------- HANDLERS --------------------------------- #

@@ -125,7 +125,7 @@ class Mpris(Player):
             return 0
 
     def set_position(self, time):
-        if self.active:
+        if self.connected:
             self._player.PositionSet(time*1000)
 
     def get_volume(self):
@@ -135,7 +135,7 @@ class Mpris(Player):
             return 0
 
     def set_volume(self, volume):
-        if self.active:
+        if self.connected:
             self._player.VolumeSet(volume)
 
 # --------------------------------- CONTROLS --------------------------------- #
@@ -144,21 +144,21 @@ class Mpris(Player):
         """
             Changes song to previous
         """
-        if self.active:
+        if self.connected:
             self._player.Prev()
 
     def play(self):
         """
             Plays or pauses the player
         """
-        if self.active:
+        if self.connected:
             self._player.Pause()
 
     def next(self):
         """
             Changes song to next
         """
-        if self.active:
+        if self.connected:
             self._player.Next()
 
 # --------------------------------- HANDLERS --------------------------------- #
