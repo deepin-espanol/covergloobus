@@ -23,7 +23,8 @@ from lyrics import GenericLyric
 
 API = 'http://api.lololyrics.com/old/getLyric?'
 
-class lololyrics(GenericLyric):
+#class lololyrics(GenericLyric):
+class lololyrics:
 
     __title__ = 'Lololyrics'
     __version__ = '0.1'
@@ -36,19 +37,8 @@ class lololyrics(GenericLyric):
         url = API + urlencode({'artist': artist, 'track': title})
         c.debug('Lololyrics URL: ' + url)
 
-        try:
-            content = urlopen(self.url).read()
-            if content[:2] == 'OK':
-                index = content.find('http://')
-                if index > -1:
-                    lyrics = content[3:index]
-                    self._url = content[index:]
-                    index = self._url.find('http://', 10)
-                    if index > -1:
-                        self._url = self._url[index:]
-                    return lyrics
-        except:
-            pass
+        # TODO: xml parse, but how to deal with stuff like &ouml; or &szlig; ???
+
         return None
 
     def get_webpage(self):
