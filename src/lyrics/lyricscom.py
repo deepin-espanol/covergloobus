@@ -54,7 +54,7 @@ class lyricscom(GenericLyric):
         #(.*)         ===> The lyric
         #---<br />    ===> Match the end of the lyric
 
-        regexp = re.compile('<div id="lyric_space">(?:\s*?<.*?>)?(.*)---<br />',
+        regexp = re.compile('<div id="lyrics" class="SCREENONLY">(?:\s*?<.*?>)?(.*)---<br />',
                             re.DOTALL)
         m = re.search(regexp, content)
 
