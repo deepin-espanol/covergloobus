@@ -30,6 +30,8 @@ class Songbird(Mpris):
 
     _artwork_path = None
 
+    capabilities = ('rating', 'time', 'seek', 'volume')
+
     def get_track(self, data=None):
         track = super(SongbirdPlayer, self).get_track(data)
         if track.cover[:21] == 'resource://sb-artwork':

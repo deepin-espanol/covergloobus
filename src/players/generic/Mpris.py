@@ -32,7 +32,7 @@ from Player import Player
 class Mpris(Player):
     DBUS_OBJECT = '/Player'
 
-    capabilities = ('rating', 'time', 'seek', 'volume')
+    capabilities = ('time', 'seek', 'volume')
 
     _player = None
     _signals = []

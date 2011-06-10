@@ -52,6 +52,8 @@ class Rating(GenericWidget):
 
     _reflect = None
 
+    _clickable = False
+
     def __init__(self, size, spacing, star, nostar, hover, pressed):
         super(Rating,self).__init__(size)
         if spacing > 0:
@@ -77,7 +79,7 @@ class Rating(GenericWidget):
 
         self._current = self._star
 
-        self.hovered = False
+        self._hovered = False
 
         #self.connect("motion_notify_event", self.motion_notify_event)
         self.set_events(gtk.gdk.POINTER_MOTION_MASK
@@ -112,40 +114,42 @@ class Rating(GenericWidget):
         raise NotImplementedError
 
     def do_button_press_event(self, event):
-        if self._pressed:
+        if self._pressed and self._clickable:
             self._current = self._pressed
             self.queue_draw()
         return True
 
     def do_button_release_event(self, event):
-        rating = self.check_rating(event)
-        self.set_rating(rating)
-        self.emit('set_rating', rating)
-        if self._pressed:
-            if self._hovered:
-                self._current = self._hover
-            else:
-                self._current = self._star
-            self.queue_draw()
+        if self._clickable:
+            rating = self.check_rating(event)
+            self.set_rating(rating)
+            self.emit('set_rating', rating)
+            if self._pressed:
+                if self._hovered:
+                    self._current = self._hover
+                else:
+                    self._current = self._star
+                self.queue_draw()
         return True
 
     def do_enter_notify_event(self, event):
-        self.hovered = True
-        if self._hover:
+        self._hovered = True
+        if self._hover and self._clickable:
             self._current = self._hover
             self.queue_draw()
         return True
 
     def do_leave_notify_event(self, event):
         self._hovered = False
-        if self._hover:
+        if self._hover and self._clickable:
             self._current = self._star
             self.queue_draw()
         self.set_rating(self._old_rating)
         return True
 
     def do_motion_notify_event(self, event):
-        self.set_rating(self.check_rating(event), True)
+        if self._clickable:
+            self.set_rating(self.check_rating(event), True)
         return True
 
     def set_rating(self, rating, tmp=False):
@@ -172,6 +176,9 @@ class Rating(GenericWidget):
         #self.w = self.get_width()
         #self.h = self.get_height()
         #self.set_size_request(self.w, self.h)
+
+    def set_clickable(self, clickable):
+        self._clickable = clickable
 
 class HRating(Rating):
     def do_expose_event(self, event):

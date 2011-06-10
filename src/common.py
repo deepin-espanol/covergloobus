@@ -343,7 +343,7 @@ if not os.path.exists(THEME_PATH):
 
 THREAD_COUNTER = 0
 
-COVER, STATE, TIME, TRACK = range(4)
+COVER, STATE, TIME, TRACK, PLAYER = range(5)
 
 gettext.bindtextdomain('covergloobus', PREFIX + '/share/locale/')
 gettext.textdomain('covergloobus')

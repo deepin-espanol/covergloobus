@@ -37,7 +37,7 @@ from common import config
 from common import Observer
 from common import State
 from common import Track
-from common import COVER, STATE, TIME, TRACK
+from common import COVER, STATE, TIME, TRACK, PLAYER
 from common import LOCK_PATH
 from coversearch import CoverSearch
 from dbuswrapper import DBusWrapper
@@ -71,7 +71,7 @@ class CoverGloobus(object):
 
     def __init__(self):
         super(CoverGloobus, self).__init__()
-        self._observers = ([], [], [], [])
+        self._observers = ([], [], [], [], [])
         self._window = CoverGloobusUI(self)
         self._window.connect('button-press-event', self.clicked)
         self.attach(STATE, self.update_state)
@@ -130,6 +130,7 @@ class CoverGloobus(object):
             #self.player = __import__('players.' + name, fromlist=['players']).__dict__[name](self)
             self.player = get_player(name, self)
             c.debug("Player loaded: " + name)
+            self.update(PLAYER, self.player)
             self.check_song()
 
     def init_dock(self):

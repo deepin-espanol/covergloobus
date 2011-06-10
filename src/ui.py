@@ -417,6 +417,8 @@ class CoverGloobusUI(gtk.Window):
             rating = HRating(size,spacing,
                 src_star, src_nostar, src_hover, src_pressed)
 
+        rating.set_clickable('rating' in self.cg.player.capabilities)
+
         rating.connect('set_rating', self.rating_clicked)
 
         reflect = domitem.getAttribute("reflect")
@@ -426,6 +428,8 @@ class CoverGloobusUI(gtk.Window):
                 rating.set_reflection(reflection)
 
         ob = self.cg.attach(common.TRACK, self.change_rating, rating)
+        self._observers.append(ob)
+        ob = self.cg.attach(common.PLAYER, self.rating_clickable, rating)
         self._observers.append(ob)
         rating.set_rating(self.cg.track.rating)
         self._widgets.append(rating)
@@ -626,6 +630,12 @@ class CoverGloobusUI(gtk.Window):
         if 'rating' in self.cg.player.capabilities:
             c.debug('UI: setting rating to ' + str(rating))
             self.cg.player.set_rating(rating)
+        else:
+            c.debug('UI: rating not supported')
+            widget.set_rating(0)
+
+    def rating_clickable(self, player, rating):
+        rating.set_clickable('rating' in player.capabilities)
 
     def change_state(self, state, button):
         if state == State.PLAYING:
