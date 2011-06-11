@@ -42,7 +42,7 @@ except ImportError:
 class Xmms2client(Player):
     __title__ = 'Xmms2'
     __version__ = '0.1'
-    __authors__ = 'calendros -> mod by ninou adapted from MPD plugin'
+    __authors__ = 'calendros <calendros-lp@laposte.net>'
     __desc__ = _('Xmms2 player plugin')
 
     capabilities = ('rating', 'time', 'seek', 'volume')
