@@ -5,6 +5,7 @@ players_PYTHON = __init__.py \
 	Amarok2.py \
 	Audacious2.py \
 	Banshee.py \
+	BeatBox.py \
 	Clementine.py \
 	DeaDBeeF.py \
 	Decibel.py \
