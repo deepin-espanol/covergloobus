@@ -17,13 +17,8 @@
 import os
 import dbus
 
-from urllib import unquote
-
 from common import _
 from common import c
-from common import State
-from common import Track
-from common import TRACK, STATE
 from generic.Mpris2 import Mpris2
 
 class Rhythmbox(Mpris2):
