@@ -28,6 +28,6 @@ class BeatBox(Mpris2):
     __title__ = 'BeatBox'
     __version__ = '0.1'
     __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
-    __desc__ = _('Rythmbox music player plugin')
+    __desc__ = _('BeatBox music player plugin')
 
     DBUS_NAME   = 'org.mpris.MediaPlayer2.beatbox'
