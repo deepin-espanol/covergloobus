@@ -25,4 +25,5 @@ players_PYTHON = __init__.py \
 	Songbird.py \
 	Spotify.py \
 	Totem.py \
-	VLC.py
+	VLC.py \
+	Xmms2client.py
