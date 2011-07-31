@@ -117,7 +117,7 @@ class QuodLibet(Player):
             title = data['title'],
             album = data['album'],
             artist= data['artist'],
-            rating= round(5*float(data['~#rating'])),
+            rating= round(5*float(data['~#rating'])) if data['~#rating'] else 0,
             genre = data['genre'],
             year  = data['date'],
             tracknumber = data['tracknumber'],
