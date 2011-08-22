@@ -5,6 +5,7 @@ covergloobus_PYTHON = \
 	common.py \
 	covergloobus.py \
 	covergloobus-config.py \
+	covergloobus-tester.py \
 	coversearch.py \
 	dbuswrapper.py \
 	docky.py \

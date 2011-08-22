@@ -16,15 +16,15 @@
 
 from urllib import urlencode
 from urllib2 import urlopen
+from xml.etree.ElementTree import XML
 
 from common import _
 from common import c
 from lyrics import GenericLyric
 
-API = 'http://api.lololyrics.com/old/getLyric?'
+API = 'http://api.lololyrics.com/old/getLyric?rawutf8=1&'
 
-#class lololyrics(GenericLyric):
-class lololyrics:
+class lololyrics(GenericLyric):
 
     __title__ = 'Lololyrics'
     __version__ = '0.1'
@@ -37,7 +37,29 @@ class lololyrics:
         url = API + urlencode({'artist': artist, 'track': title})
         c.debug('Lololyrics URL: ' + url)
 
-        # TODO: xml parse, but how to deal with stuff like &ouml; or &szlig; ???
+        try:
+            data = urlopen(url).read()
+            tree = XML(data)
+            status = tree.find('status')
+            if status is None:
+                c.error('Lololyrics: status node not found')
+            elif status.text != 'OK':
+                c.error('Lololyrics: status not OK')
+            else:
+                url = tree.find('url')
+                if url is None:
+                    c.error('Lololyrics: url node not found')
+                else:
+                    self._url = url.text
+
+                response = tree.find('response')
+                if response is None:
+                    c.error('Lololyrics: response node not found')
+                else:
+                    return response.text
+
+        except Exception as e:
+            print e
 
         return None
 
