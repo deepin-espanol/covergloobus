@@ -14,8 +14,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2011-08-01 04:43+0000\n"
-"X-Generator: Launchpad (build 13405)\n"
+"X-Launchpad-Export-Date: 2011-08-30 04:50+0000\n"
+"X-Generator: Launchpad (build 13794)\n"
 
 #: src/covergloobus.py:269 src/docky.py:157 src/docky.py:422
 msgid "About"
@@ -121,39 +121,3 @@ msgstr "Залепи се на позадината"
 #: src/tabs/tabs.py:72
 msgid "Tabs"
 msgstr "Табулатори"
-
-#~ msgid "Lyric Engine:"
-#~ msgstr "Извор на текстови:"
-
-#~ msgid "Enable Amazon Covers"
-#~ msgstr "Приклучи превземање на обвивки од Amazon"
-
-#~ msgid "Player:"
-#~ msgstr "Музички плеер:"
-
-#~ msgid "Cancel"
-#~ msgstr "Откажи"
-
-#~ msgid "Report Bug"
-#~ msgstr "Извести за грешката"
-
-#~ msgid "Running config in standalone mode"
-#~ msgstr "Приклучување на конфигурација во самостоен облик"
-
-#~ msgid "Start Position x:"
-#~ msgstr "Почетна позиција x:"
-
-#~ msgid "Start Position y:"
-#~ msgstr "Почетна позиција y:"
-
-#~ msgid "Theme:"
-#~ msgstr "Тема:"
-
-#~ msgid "Save"
-#~ msgstr "Зачувај"
-
-#~ msgid "Song Changed: "
-#~ msgstr "Променета песна: "
-
-#~ msgid "Theme not found, setting default theme"
-#~ msgstr "Темата не е пронајдена, ја поставувам стандардната тема"

@@ -14,8 +14,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2011-08-01 04:43+0000\n"
-"X-Generator: Launchpad (build 13405)\n"
+"X-Launchpad-Export-Date: 2011-08-30 04:50+0000\n"
+"X-Generator: Launchpad (build 13794)\n"
 
 #: src/covergloobus.py:269 src/docky.py:157 src/docky.py:422
 msgid "About"
@@ -121,75 +121,3 @@ msgstr "Asztalhoz ragad"
 #: src/tabs/tabs.py:72
 msgid "Tabs"
 msgstr "Lapok"
-
-#~ msgid "Lyric Engine:"
-#~ msgstr "Dalszöveg forrása:"
-
-#~ msgid "Enable Amazon Covers"
-#~ msgstr "Amazonos borítók engedélyezése"
-
-#~ msgid "Player:"
-#~ msgstr "Lejátszó:"
-
-#~ msgid "Cancel"
-#~ msgstr "Mégse"
-
-#~ msgid "Report Bug"
-#~ msgstr "Hibajelentés"
-
-#~ msgid "Running config in standalone mode"
-#~ msgstr "A konfiguráció külön ablakban futtatása"
-
-#~ msgid "Start Position x:"
-#~ msgstr "X Kezdőpontja"
-
-#~ msgid "Start Position y:"
-#~ msgstr "Y Kezdőpontja"
-
-#~ msgid "Theme:"
-#~ msgstr "Téma:"
-
-#~ msgid "Save"
-#~ msgstr "Mentés"
-
-#~ msgid "Song Changed: "
-#~ msgstr "A Dal Megváltozott: "
-
-#~ msgid "Enable Covers on Docky"
-#~ msgstr "Albumborítók engedélyezése a Dockyn"
-
-#~ msgid "Library:"
-#~ msgstr "Könyvtár:"
-
-#~ msgid "CoverGloobus Configuration"
-#~ msgstr "CoverGloobus Beállításai"
-
-#~ msgid "Host:"
-#~ msgstr "Kiszolgáló:"
-
-#~ msgid "Background opacity:"
-#~ msgstr "Háttér átlátszósága:"
-
-#~ msgid "Saving new configuration"
-#~ msgstr "Új beállítások mentése"
-
-#~ msgid "Show Background"
-#~ msgstr "Háttér mutatása"
-
-#~ msgid "Show Status Icon"
-#~ msgstr "Állapotikon mutatása"
-
-#~ msgid "Port:"
-#~ msgstr "Port:"
-
-#~ msgid "Password:"
-#~ msgstr "Jelszó:"
-
-#~ msgid "Stick to Desktop"
-#~ msgstr "Asztalhoz ragad"
-
-#~ msgid "Theme not found, setting default theme"
-#~ msgstr "A téma nem található, az alapértelmezett lesz használva"
-
-#~ msgid "Tab Engine:"
-#~ msgstr "Tab kereső:"

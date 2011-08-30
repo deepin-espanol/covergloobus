@@ -14,8 +14,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2011-08-01 04:43+0000\n"
-"X-Generator: Launchpad (build 13405)\n"
+"X-Launchpad-Export-Date: 2011-08-30 04:50+0000\n"
+"X-Generator: Launchpad (build 13794)\n"
 
 #: src/covergloobus.py:269 src/docky.py:157 src/docky.py:422
 msgid "About"
@@ -121,63 +121,3 @@ msgstr "Přilepit k ploše"
 #: src/tabs/tabs.py:72
 msgid "Tabs"
 msgstr "Akordy"
-
-#~ msgid "Enable Amazon Covers"
-#~ msgstr "Povolit přebaly z Amazonu"
-
-#~ msgid "Background opacity:"
-#~ msgstr "Neprůhlednost pozadí:"
-
-#~ msgid "Library:"
-#~ msgstr "Knihovna:"
-
-#~ msgid "Host:"
-#~ msgstr "Hostitel:"
-
-#~ msgid "Enable Covers on Docky"
-#~ msgstr "Povolit přebaly v Docky"
-
-#~ msgid "Saving new configuration"
-#~ msgstr "Ukládám novou konfiguraci"
-
-#~ msgid "Player:"
-#~ msgstr "Přehrávač:"
-
-#~ msgid "Running config in standalone mode"
-#~ msgstr "Spouštím konfiguraci v samostatném módu"
-
-#~ msgid "Port:"
-#~ msgstr "Port:"
-
-#~ msgid "Password:"
-#~ msgstr "Heslo:"
-
-#~ msgid "Show Status Icon"
-#~ msgstr "Zobrazovat stavovou ikonu"
-
-#~ msgid "Show Background"
-#~ msgstr "Zobrazovat pozadí"
-
-#~ msgid "Stick to Desktop"
-#~ msgstr "Přilepit k ploše"
-
-#~ msgid "Theme:"
-#~ msgstr "Téma:"
-
-#~ msgid "Theme not found, setting default theme"
-#~ msgstr "Téma nebylo nalezeno, nastavuji původní"
-
-#~ msgid "CoverGloobus Configuration"
-#~ msgstr "Nastavení CoverGloobusu"
-
-#~ msgid "Lyric Engine:"
-#~ msgstr "Engine pro vyhledávání textů skladeb"
-
-#~ msgid "Start Position x:"
-#~ msgstr "Počáteční umístění x:"
-
-#~ msgid "Start Position y:"
-#~ msgstr "Počáteční umístění y:"
-
-#~ msgid "Tab Engine:"
-#~ msgstr "Engine pro vyhledání akordů:"
