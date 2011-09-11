@@ -14,8 +14,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2011-08-01 04:43+0000\n"
-"X-Generator: Launchpad (build 13405)\n"
+"X-Launchpad-Export-Date: 2011-08-30 04:50+0000\n"
+"X-Generator: Launchpad (build 13794)\n"
 
 #: src/covergloobus.py:269 src/docky.py:157 src/docky.py:422
 msgid "About"
@@ -121,75 +121,3 @@ msgstr "Blocca sulla scrivania"
 #: src/tabs/tabs.py:72
 msgid "Tabs"
 msgstr "Schede"
-
-#~ msgid "Report Bug"
-#~ msgstr "Segnala Bug"
-
-#~ msgid "Save"
-#~ msgstr "Salva"
-
-#~ msgid "Theme:"
-#~ msgstr "Tema:"
-
-#~ msgid "Lyric Engine:"
-#~ msgstr "Motore di ricerca testi:"
-
-#~ msgid "Stick to Desktop"
-#~ msgstr "Fissa sulla Scrivania"
-
-#~ msgid "Start Position x:"
-#~ msgstr "Posizione iniziale X:"
-
-#~ msgid "Start Position y:"
-#~ msgstr "Posizione iniziale Y:"
-
-#~ msgid "Song Changed: "
-#~ msgstr "Brano Cambiato: "
-
-#~ msgid "Running config in standalone mode"
-#~ msgstr "Configurazione eseguita in modalità indipendente"
-
-#~ msgid "Saving new configuration"
-#~ msgstr "Nuova configurazione salvata"
-
-#~ msgid "Show Background"
-#~ msgstr "Mostra sfondo"
-
-#~ msgid "Enable Amazon Covers"
-#~ msgstr "Abilita copertine da Amazon"
-
-#~ msgid "Cancel"
-#~ msgstr "Annulla"
-
-#~ msgid "Background opacity:"
-#~ msgstr "Opacità dello sfondo"
-
-#~ msgid "Player:"
-#~ msgstr "Riproduttore:"
-
-#~ msgid "Enable Covers on Docky"
-#~ msgstr "Abilita Copertina in Docky"
-
-#~ msgid "Show Status Icon"
-#~ msgstr "Mostra l'icona di stato"
-
-#~ msgid "CoverGloobus Configuration"
-#~ msgstr "Configurazione CoverGloobus"
-
-#~ msgid "Library:"
-#~ msgstr "Libreria:"
-
-#~ msgid "Host:"
-#~ msgstr "Host:"
-
-#~ msgid "Port:"
-#~ msgstr "Porta:"
-
-#~ msgid "Password:"
-#~ msgstr "Password:"
-
-#~ msgid "Tab Engine:"
-#~ msgstr "Motore di ricerca tablature:"
-
-#~ msgid "Theme not found, setting default theme"
-#~ msgstr "Tema non trovato, imposto il tema predefinito"

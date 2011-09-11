@@ -14,8 +14,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2011-08-01 04:43+0000\n"
-"X-Generator: Launchpad (build 13405)\n"
+"X-Launchpad-Export-Date: 2011-08-30 04:50+0000\n"
+"X-Generator: Launchpad (build 13794)\n"
 
 #: src/covergloobus.py:269 src/docky.py:157 src/docky.py:422
 msgid "About"
@@ -121,39 +121,3 @@ msgstr "Auf dem Desktop kleben"
 #: src/tabs/tabs.py:72
 msgid "Tabs"
 msgstr "Reiter"
-
-#~ msgid "Player:"
-#~ msgstr "Player:"
-
-#~ msgid "Cancel"
-#~ msgstr "Abbrechen"
-
-#~ msgid "Report Bug"
-#~ msgstr "Fehler melden"
-
-#~ msgid "Save"
-#~ msgstr "Speichern"
-
-#~ msgid "Lyric Engine:"
-#~ msgstr "Liedtext-Engine:"
-
-#~ msgid "Enable Amazon Covers"
-#~ msgstr "Amazon Covers aktivieren"
-
-#~ msgid "Running config in standalone mode"
-#~ msgstr "Konfiguration läuft allein stehend"
-
-#~ msgid "Start Position x:"
-#~ msgstr "Start Position x:"
-
-#~ msgid "Start Position y:"
-#~ msgstr "Start Position y:"
-
-#~ msgid "Song Changed: "
-#~ msgstr "Lied geändert: "
-
-#~ msgid "Theme:"
-#~ msgstr "Theme:"
-
-#~ msgid "Theme not found, setting default theme"
-#~ msgstr "Thema nicht gefunden, benutze das Standardthema"

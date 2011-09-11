@@ -14,8 +14,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2011-08-01 04:43+0000\n"
-"X-Generator: Launchpad (build 13405)\n"
+"X-Launchpad-Export-Date: 2011-08-30 04:50+0000\n"
+"X-Generator: Launchpad (build 13794)\n"
 
 #: src/covergloobus.py:269 src/docky.py:157 src/docky.py:422
 msgid "About"
@@ -121,75 +121,3 @@ msgstr "Pegar al escritorio"
 #: src/tabs/tabs.py:72
 msgid "Tabs"
 msgstr "Tablaturas"
-
-#~ msgid "Cancel"
-#~ msgstr "Cancelar"
-
-#~ msgid "Report Bug"
-#~ msgstr "Informar de un Error"
-
-#~ msgid "Player:"
-#~ msgstr "Reproductor:"
-
-#~ msgid "Running config in standalone mode"
-#~ msgstr "Ejecutar configuración en modo independiente"
-
-#~ msgid "Theme:"
-#~ msgstr "Tema:"
-
-#~ msgid "Save"
-#~ msgstr "Guardar"
-
-#~ msgid "Song Changed: "
-#~ msgstr "Canción Cambiada: "
-
-#~ msgid "Enable Amazon Covers"
-#~ msgstr "Habilitar carátulas de Amazon"
-
-#~ msgid "Background opacity:"
-#~ msgstr "Opacidad del fondo:"
-
-#~ msgid "Lyric Engine:"
-#~ msgstr "Motor de letras de canciones"
-
-#~ msgid "Library:"
-#~ msgstr "Biblioteca:"
-
-#~ msgid "Host:"
-#~ msgstr "Dirección (host):"
-
-#~ msgid "Enable Covers on Docky"
-#~ msgstr "Habilitar carátulas en Docky"
-
-#~ msgid "Port:"
-#~ msgstr "Puerto:"
-
-#~ msgid "Password:"
-#~ msgstr "Contraseña:"
-
-#~ msgid "Saving new configuration"
-#~ msgstr "Grabando la nueva configuración"
-
-#~ msgid "Stick to Desktop"
-#~ msgstr "Pegar al escritorio"
-
-#~ msgid "Show Status Icon"
-#~ msgstr "Mostrar el ícono de estado"
-
-#~ msgid "Start Position x:"
-#~ msgstr "Posición inicial x:"
-
-#~ msgid "Start Position y:"
-#~ msgstr "Posición inicial y:"
-
-#~ msgid "Theme not found, setting default theme"
-#~ msgstr "Tema no encontrado, usando el tema predeterminado"
-
-#~ msgid "Tab Engine:"
-#~ msgstr "Motor de tabulaciones"
-
-#~ msgid "Show Background"
-#~ msgstr "Mostrar el fondo"
-
-#~ msgid "CoverGloobus Configuration"
-#~ msgstr "Configuración de CoverGloobus"

@@ -1,48 +1,48 @@
 # Czech translation for covergloobus
-# Copyright (c) 2010 Rosetta Contributors and Canonical Ltd 2010
+# Copyright (c) 2011 Rosetta Contributors and Canonical Ltd 2011
 # This file is distributed under the same license as the covergloobus package.
-# FIRST AUTHOR <EMAIL@ADDRESS>, 2010.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2011.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: covergloobus\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
-"POT-Creation-Date: 2010-09-10 16:09+0200\n"
-"PO-Revision-Date: 2010-01-27 18:03+0000\n"
-"Last-Translator: Mirek Kašpar <Unknown>\n"
+"POT-Creation-Date: 2010-10-28 12:28+0000\n"
+"PO-Revision-Date: 2011-08-30 15:44+0000\n"
+"Last-Translator: Kuvaly [LCT] <kuvaly@seznam.cz>\n"
 "Language-Team: Czech <cs@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2011-08-01 04:43+0000\n"
-"X-Generator: Launchpad (build 13405)\n"
+"X-Launchpad-Export-Date: 2011-08-31 04:44+0000\n"
+"X-Generator: Launchpad (build 13815)\n"
 
-#: src/covergloobus.py:269 src/docky.py:157 src/docky.py:422
+#: ../src/covergloobus.py:269 ../src/docky.py:157 ../src/docky.py:422
 msgid "About"
 msgstr "O programu"
 
-#: src/covergloobus.py:261
+#: ../src/covergloobus.py:261
 msgid "Always on top"
-msgstr "Vždy nahoře"
+msgstr "Vždy navrchu"
 
-#: src/covergloobus.py:263
+#: ../src/covergloobus.py:263
 msgid "Blog"
 msgstr "Blog"
 
-#: src/covergloobus.py:306
+#: ../src/covergloobus.py:306
 msgid "Configuration already running"
-msgstr "Volby již běží"
+msgstr "Konfigurace je již spuštěna"
 
-#: src/covergloobus.py:257
+#: ../src/covergloobus.py:257
 msgid "Configure"
-msgstr "Volby"
+msgstr "Konfigurovat"
 
-#: src/docky.py:151 src/docky.py:152 src/docky.py:153 src/docky.py:416
-#: src/docky.py:417 src/docky.py:418
+#: ../src/docky.py:151 ../src/docky.py:152 ../src/docky.py:153
+#: ../src/docky.py:416 ../src/docky.py:417 ../src/docky.py:418
 msgid "Controls"
 msgstr "Ovládání"
 
-#: src/about.py:18
+#: ../src/about.py:18
 msgid ""
 "CoverGloobus. See what you're listening to\n"
 " from another point of view"
@@ -50,134 +50,76 @@ msgstr ""
 "CoverGloobus. Objevte, vaši hudbu,\n"
 " v novém světle."
 
-#: src/covergloobus.py:265
+#: ../src/covergloobus.py:265
 msgid "Donate"
 msgstr "Podpořit"
 
-#: src/lyrics/lyrics.py:193 src/tabs/tabs.py:187
+#: ../src/lyrics/lyrics.py:193 ../src/tabs/tabs.py:187
 msgid "Go to webpage"
 msgstr "Přejít na webovou stránku"
 
-#: src/lyrics/lyrics.py:71
+#: ../src/lyrics/lyrics.py:71
 msgid "Lyrics"
 msgstr "Text písně"
 
-#: src/docky.py:152 src/docky.py:417
+#: ../src/docky.py:152 ../src/docky.py:417
 msgid "Next"
-msgstr "Další"
+msgstr ""
 
-#: src/lyrics/lyrics.py:63
+#: ../src/lyrics/lyrics.py:63
 msgid "No lyrics found"
-msgstr "Nebyl nalezen žádný text skladby"
+msgstr ""
 
-#: src/lyrics/lyrics.py:66 src/tabs/tabs.py:67
+#: ../src/lyrics/lyrics.py:66 ../src/tabs/tabs.py:67
 msgid "No song playing"
-msgstr "Nepřehrává se žádná skladba"
+msgstr ""
 
-#: src/tabs/tabs.py:64
+#: ../src/tabs/tabs.py:64
 msgid "No tabs found"
-msgstr "Nebyly nalezeny žádné akordy"
+msgstr ""
 
-#: src/docky.py:151 src/docky.py:416
+#: ../src/docky.py:151 ../src/docky.py:416
 msgid "Play/Pause"
-msgstr "Přehrát/Pozastavit"
+msgstr ""
 
-#: src/docky.py:153 src/docky.py:418
+#: ../src/docky.py:153 ../src/docky.py:418
 msgid "Previous"
-msgstr "Předchozí"
+msgstr ""
 
-#: src/covergloobus.py:271
+#: ../src/covergloobus.py:271
 msgid "Quit"
-msgstr "Ukončit"
+msgstr ""
 
-#: src/covergloobus.py:267
+#: ../src/covergloobus.py:267
 msgid "Report a Bug"
-msgstr "Nahlásit chybu"
+msgstr ""
 
-#: src/docky.py:156 src/docky.py:421
+#: ../src/docky.py:156 ../src/docky.py:421
 msgid "Settings"
-msgstr "Nastavení"
+msgstr ""
 
-#: src/covergloobus.py:253 src/docky.py:154 src/docky.py:419
+#: ../src/covergloobus.py:253 ../src/docky.py:154 ../src/docky.py:419
 msgid "Show Lyrics"
-msgstr "Zobrazit text skladby"
+msgstr ""
 
-#: src/covergloobus.py:255 src/docky.py:155 src/docky.py:420
+#: ../src/covergloobus.py:255 ../src/docky.py:155 ../src/docky.py:420
 msgid "Show Tabs"
-msgstr "Zobrazit akordy"
+msgstr ""
 
-#: src/docky.py:154 src/docky.py:155 src/docky.py:419 src/docky.py:420
+#: ../src/docky.py:154 ../src/docky.py:155 ../src/docky.py:419
+#: ../src/docky.py:420
 msgid "Song"
-msgstr "Skladba"
+msgstr ""
 
-#: src/covergloobus.py:371
+#. self.dockyManager.unset_waiting()
+#: ../src/covergloobus.py:371
 msgid "Song Changed"
-msgstr "Skladba byla změněna"
+msgstr ""
 
-#: src/covergloobus.py:259
+#: ../src/covergloobus.py:259
 msgid "Stick to desktop"
-msgstr "Přilepit k ploše"
+msgstr ""
 
-#: src/tabs/tabs.py:72
+#: ../src/tabs/tabs.py:72
 msgid "Tabs"
-msgstr "Akordy"
-
-#~ msgid "Enable Amazon Covers"
-#~ msgstr "Povolit přebaly z Amazonu"
-
-#~ msgid "Background opacity:"
-#~ msgstr "Neprůhlednost pozadí:"
-
-#~ msgid "Library:"
-#~ msgstr "Knihovna:"
-
-#~ msgid "Host:"
-#~ msgstr "Hostitel:"
-
-#~ msgid "Enable Covers on Docky"
-#~ msgstr "Povolit přebaly v Docky"
-
-#~ msgid "Saving new configuration"
-#~ msgstr "Ukládám novou konfiguraci"
-
-#~ msgid "Player:"
-#~ msgstr "Přehrávač:"
-
-#~ msgid "Running config in standalone mode"
-#~ msgstr "Spouštím konfiguraci v samostatném módu"
-
-#~ msgid "Port:"
-#~ msgstr "Port:"
-
-#~ msgid "Password:"
-#~ msgstr "Heslo:"
-
-#~ msgid "Show Status Icon"
-#~ msgstr "Zobrazovat stavovou ikonu"
-
-#~ msgid "Show Background"
-#~ msgstr "Zobrazovat pozadí"
-
-#~ msgid "Stick to Desktop"
-#~ msgstr "Přilepit k ploše"
-
-#~ msgid "Theme:"
-#~ msgstr "Téma:"
-
-#~ msgid "Theme not found, setting default theme"
-#~ msgstr "Téma nebylo nalezeno, nastavuji původní"
-
-#~ msgid "CoverGloobus Configuration"
-#~ msgstr "Nastavení CoverGloobusu"
-
-#~ msgid "Lyric Engine:"
-#~ msgstr "Engine pro vyhledávání textů skladeb"
-
-#~ msgid "Start Position x:"
-#~ msgstr "Počáteční umístění x:"
-
-#~ msgid "Start Position y:"
-#~ msgstr "Počáteční umístění y:"
-
-#~ msgid "Tab Engine:"
-#~ msgstr "Engine pro vyhledání akordů:"
+msgstr ""

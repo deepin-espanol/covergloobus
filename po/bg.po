@@ -14,8 +14,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2011-08-01 04:43+0000\n"
-"X-Generator: Launchpad (build 13405)\n"
+"X-Launchpad-Export-Date: 2011-08-30 04:50+0000\n"
+"X-Generator: Launchpad (build 13794)\n"
 
 #: src/covergloobus.py:269 src/docky.py:157 src/docky.py:422
 msgid "About"
@@ -121,39 +121,3 @@ msgstr "Само на този работен плот"
 #: src/tabs/tabs.py:72
 msgid "Tabs"
 msgstr "Подпрозорци"
-
-#~ msgid "Cancel"
-#~ msgstr "Отказ"
-
-#~ msgid "Show Status Icon"
-#~ msgstr "Показване на икона за състоянието"
-
-#~ msgid "Save"
-#~ msgstr "Запазване"
-
-#~ msgid "Song Changed: "
-#~ msgstr "Песента е променена: "
-
-#~ msgid "Stick to Desktop"
-#~ msgstr "Само на този работен плот"
-
-#~ msgid "Theme:"
-#~ msgstr "Тема:"
-
-#~ msgid "Enable Amazon Covers"
-#~ msgstr "Включване на обложки Amazon"
-
-#~ msgid "Player:"
-#~ msgstr "Плеър:"
-
-#~ msgid "Enable Covers on Docky"
-#~ msgstr "Включване на обложки в Docky"
-
-#~ msgid "Show Background"
-#~ msgstr "Показване на задния фон"
-
-#~ msgid "Theme not found, setting default theme"
-#~ msgstr "Темата не е открита, задаване на стандартната"
-
-#~ msgid "Saving new configuration"
-#~ msgstr "Запазване на новата конфигурация"

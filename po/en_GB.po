@@ -14,8 +14,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Launchpad-Export-Date: 2011-08-01 04:43+0000\n"
-"X-Generator: Launchpad (build 13405)\n"
+"X-Launchpad-Export-Date: 2011-08-30 04:50+0000\n"
+"X-Generator: Launchpad (build 13794)\n"
 
 #: src/covergloobus.py:269 src/docky.py:157 src/docky.py:422
 msgid "About"
@@ -121,42 +121,3 @@ msgstr "Stick to desktop"
 #: src/tabs/tabs.py:72
 msgid "Tabs"
 msgstr "Tabs"
-
-#~ msgid "Lyric Engine:"
-#~ msgstr "Lyric Engine:"
-
-#~ msgid "Enable Amazon Covers"
-#~ msgstr "Enable Amazon Covers"
-
-#~ msgid "Cancel"
-#~ msgstr "Cancel"
-
-#~ msgid "Enable Covers on Docky"
-#~ msgstr "Enable Covers on Docky"
-
-#~ msgid "Player:"
-#~ msgstr "Player:"
-
-#~ msgid "Running config in standalone mode"
-#~ msgstr "Running config in standalone mode"
-
-#~ msgid "Report Bug"
-#~ msgstr "Report Bug"
-
-#~ msgid "Save"
-#~ msgstr "Save"
-
-#~ msgid "Start Position x:"
-#~ msgstr "Start Position x:"
-
-#~ msgid "Start Position y:"
-#~ msgstr "Start Position y:"
-
-#~ msgid "Theme:"
-#~ msgstr "Theme:"
-
-#~ msgid "Song Changed: "
-#~ msgstr "Song Changed: "
-
-#~ msgid "Theme not found, setting default theme"
-#~ msgstr "Theme not found, setting default theme"
