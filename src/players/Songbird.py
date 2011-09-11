@@ -15,8 +15,8 @@
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 
-from common import _
-from common import HOME_PATH
+from core import _
+from core.common import HOME_PATH
 from generic.Mpris import Mpris
 
 class Songbird(Mpris):

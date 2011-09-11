@@ -22,8 +22,8 @@ import urllib2
 from tempfile import NamedTemporaryFile
 from xml.dom import minidom
 
-from common import _
-from common import c
+from core import _
+from core import c
 from covers import GenericCover
 
 class Discogs(GenericCover):

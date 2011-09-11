@@ -17,8 +17,8 @@
 from urllib2 import quote
 from urllib2 import urlopen
 
-from common import c
-from common import name_hash
+from core import c
+from core.utils import name_hash
 from lyrics import GenericLyric
 
 URL_TEMPLATE = "http://lyrics.mirkforce.net/%s/%s.txt"

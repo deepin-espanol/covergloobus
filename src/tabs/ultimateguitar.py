@@ -19,8 +19,8 @@ import re
 from urllib2 import quote
 from urllib2 import urlopen
 
-from common import _
-from common import c
+from core import _
+from core import c
 from tabs import GenericTab
 
 URL_TEMPLATE = "http://www.ultimate-guitar.com/tabs/%s/%s/%s_tab.htm"

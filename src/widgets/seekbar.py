@@ -21,8 +21,8 @@ import os
 from gtk.gdk import pixbuf_new_from_file_at_scale
 from gtk.gdk import pixbuf_get_file_info
 
-from common import _
-from common import c
+from core import _
+from core import c
 
 from widgets import GenericWidget
 

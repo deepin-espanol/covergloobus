@@ -23,8 +23,8 @@ from xml.dom import minidom
 
 from widgets.themeinstallwindow import ThemeInstallWindow
 
-from common import _
-from common import ABS_PATH
+from core import _
+from core.common import ABS_PATH
 
 THEMES_COL_NAME = 0
 THEMES_COL_PIXBUF = 1
@@ -73,7 +73,7 @@ class ThemeView(gtk.VBox):
 
         install = gtk.Button(_('Install New Theme'))
         #edit = gtk.Button(_('Edit Theme'))
-        
+
         #edit.set_sensitive(False)
 
         install.connect('clicked', self.on_theme_install)

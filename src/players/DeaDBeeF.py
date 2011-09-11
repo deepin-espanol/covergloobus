@@ -20,11 +20,11 @@ import gobject
 
 from subprocess import Popen, PIPE
 
-from common import _
-from common import c
-from common import State
-from common import Track
-from common import COVER, STATE, TIME, TRACK
+from core import _
+from core import c
+from core.track import State
+from core.track import Track
+from core.common import COVER, STATE, TIME, TRACK
 from generic.Cli import Cli
 
 class DeaDBeeF(Cli):

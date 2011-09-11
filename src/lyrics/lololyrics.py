@@ -18,8 +18,8 @@ from urllib import urlencode
 from urllib2 import urlopen
 from xml.etree.ElementTree import XML
 
-from common import _
-from common import c
+from core import _
+from core import c
 from lyrics import GenericLyric
 
 API = 'http://api.lololyrics.com/old/getLyric?rawutf8=1&'

@@ -17,8 +17,8 @@
 import gtk
 import os
 
-from common import _
-from common import config
+from core import _
+from core import config
 from covers import GenericCover
 
 #class Pattern(GenericCover):

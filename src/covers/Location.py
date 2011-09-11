@@ -18,8 +18,8 @@ import gtk
 import os
 import re
 
-from common import _
-from common import config
+from core import _
+from core import config
 from covers import GenericCover
 
 #PATTERN = '^(folder|cover|front|album|albumart|{0} - {1})\.(jpg|jpeg|png|gif)$'

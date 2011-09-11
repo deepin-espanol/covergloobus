@@ -16,10 +16,10 @@
 
 import dbus
 
-from common import _
-from common import c
-from common import State
-from common import STATE
+from core import _
+from core import c
+from core.track import State
+from core.common import STATE
 
 class Player(object):
     """ This class has the basic functions for the player,

@@ -21,7 +21,7 @@ from urllib2 import urlopen
 
 #import string
 
-from common import c
+from core import c
 from lyrics import GenericLyric
 
 # site not working anymore,

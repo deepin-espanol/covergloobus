@@ -21,12 +21,12 @@ import gtk
 from subprocess import Popen, PIPE
 from urllib import unquote
 
-from common import _
-from common import c
-from common import config
-from common import State
-from common import Track
-from common import TRACK, STATE, TIME
+from core import _
+from core import c
+from core import config
+from core.track import State
+from core.track import Track
+from core.common import TRACK, STATE, TIME
 from generic.Player import Player
 
 try:

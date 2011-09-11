@@ -15,7 +15,7 @@
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 
-from common import _
+from core import _
 from generic.Mpris import Mpris
 
 class Amarok2(Mpris):

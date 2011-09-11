@@ -16,7 +16,7 @@
 
 import os
 
-from common import ABS_PATH
+from core.common import ABS_PATH
 
 class GenericCover(object):
     __loaded = False

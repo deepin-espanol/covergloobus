@@ -17,8 +17,8 @@
 import os
 import dbus
 
-from common import _
-from common import c
+from core import _
+from core import c
 from generic.Mpris2 import Mpris2
 
 class BeatBox(Mpris2):

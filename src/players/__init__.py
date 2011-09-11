@@ -16,7 +16,7 @@
 
 import os
 
-from common import ABS_PATH
+from core.common import ABS_PATH
 
 def get_players():
     files = os.listdir(os.path.join(ABS_PATH, 'players'))

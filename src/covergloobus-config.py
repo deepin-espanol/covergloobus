@@ -1,15 +1,4 @@
 #!/usr/bin/env python
-
-#  CoverGloobus by BadChoice <guitarboy000@gmail.com>
-#  - Reused a lot of code from NowPlaying Screenlet done by Magicrobomonkey and modified by Vrunner
-#
-# INFO:
-# - a simple viewer for currently playing and lyrics searcher
-# - Webpage: http://launchpad.net/covergloobus
-# - Blog:     http://gloobus.wordpress.com
-# - Donate:  guitarboy000@gmail.com via PayPal
-#
-# TODO:
 #This program is free software; you can redistribute it and/or
 #modify it under the terms of the GNU General Public License
 #as published by the Free Software Foundation; either version 2
@@ -25,8 +14,7 @@
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 import gtk
-import common
-from widgets.configuration import Configuration
+from core.configuration import Configuration
 
 if __name__ == "__main__":
     Configuration.run()

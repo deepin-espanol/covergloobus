@@ -20,8 +20,8 @@ import urllib2
 
 from tempfile import NamedTemporaryFile
 
-from common import _
-from common import c
+from core import _
+from core import c
 from covers import GenericCover
 
 URL_TEMPLATE = 'http://www.albumart.org/index.php?srchkey=%s+%s&searchindex=Music'

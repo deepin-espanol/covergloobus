@@ -18,12 +18,12 @@ import os
 import gobject
 import gtk
 
-from common import _
-from common import c
-from common import config
-from common import State
-from common import Track
-from common import TRACK, STATE
+from core import _
+from core import c
+from core import config
+from core.track import State
+from core.track import Track
+from core.common import TRACK, STATE
 from generic.Player import Player
 
 try:

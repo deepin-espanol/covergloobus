@@ -20,9 +20,9 @@ from string import capwords
 from urllib2 import quote
 from urllib2 import urlopen
 
-from common import _
-from common import c
-from common import html_unescape
+from core import _
+from core import c
+from core.utils import html_unescape
 from lyrics import GenericLyric
 
 URL_TEMPLATE = "http://lyrics.wikia.com/%s:%s"

@@ -25,12 +25,12 @@ import urllib2
 import re
 import gobject
 
-from common import _
-from common import c
-from common import State
-from common import Track
-from common import TRACK, STATE
-from common import wikilyrics_get_album
+from core import _
+from core import c
+from core.track import State
+from core.track import Track
+from core.common import TRACK, STATE
+from core.utils import wikilyrics_get_album
 
 from generic.Player import Player
 

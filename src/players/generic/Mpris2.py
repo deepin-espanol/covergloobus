@@ -18,14 +18,12 @@ import dbus
 
 from urllib import unquote
 
-import common
-
-from common import _
-from common import c
-from common import State
-from common import Track
-from common import COVER, STATE, TIME, TRACK
-from common import ABS_PATH
+from core import _
+from core import c
+from core.track import State
+from core.track import Track
+from core.common import COVER, STATE, TIME, TRACK
+from core.common import ABS_PATH
 
 from Player import Player
 

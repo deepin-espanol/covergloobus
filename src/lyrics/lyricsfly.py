@@ -22,10 +22,10 @@ from urllib2 import urlopen
 
 from xml.dom import minidom
 
-from common import _
-from common import c
-from common import config
-from common import CACHE_PATH
+from core import _
+from core import c
+from core import config
+from core.common import CACHE_PATH
 from lyrics import GenericLyric
 
 URL_TEMPLATE = "http://api.lyricsfly.com/api/api.php?i=%s&a=%s&t=%s"

@@ -21,15 +21,15 @@ from threading import Thread
 from xml.dom import minidom
 from os import path
 
-from common import _
-from common import c
+from core import _
+from core import c
 
 CANT_READ_FILE_TEXT = "Can't read this file, please select some other file!"
 EXTRACT_PATH = path.expanduser("~/.CoverGloobus/themes")
 TMP_PATH = "/tmp/"
 
 class ThemeInstallWindow(gtk.Window):
-    
+
     _imagefile = None
     _themename = None
     _themefile = None
@@ -37,47 +37,47 @@ class ThemeInstallWindow(gtk.Window):
 
     def __init__(self):
         gtk.Window.__init__(self)
-        
+
         self.set_default_size(300,200)
         self.make_controls()
         self.connect('destroy', lambda w: self.destroy())
         self.show_all()
         self.set_position(gtk.WIN_POS_CENTER)
-        
+
         self.set_title("Install a Theme")
-        
+
     def make_controls(self):
         """
             Create buttons and the like
         """
         vbox = gtk.VBox()
-        
+
         #file select label
         fh = gtk.HBox()
         fl = gtk.Label("Select theme file")
         fh.pack_start(fl,False,False,2)
-        
+
         #file select button
         fc = gtk.FileChooserButton("Select a file")
         fc.connect("file-set", lambda w: self.on_file_set(w.get_filename()))
         fh.add(fc)
-        
+
         #theme preview vbox
         tvbox = gtk.VBox()
-        
+
         #preview thumbnail (gets showed when theme file selected)
         self.thumbnail = gtk.Image()
         tvbox.pack_start(self.thumbnail,False,False,5)
         self.thumbnail.hide()
-        
+
         #theme no-thumbnail label
         self.ntl = gtk.Label("No screenshot found")
         tvbox.add(self.ntl)
-        
+
         #theme info label
         self.inl = gtk.Label("No theme information found")
         tvbox.add(self.inl)
-        
+
         #buttonbox for cancel and ok
         bb = gtk.HBox()
         self.ob = gtk.Button(stock=gtk.STOCK_OK)
@@ -85,20 +85,20 @@ class ThemeInstallWindow(gtk.Window):
         self.ob.set_size_request(100,25)
         self.ob.set_sensitive(False)
         bb.pack_end(self.ob,False,False,5)
-        
+
         #cancelbutton
         cb = gtk.Button(stock=gtk.STOCK_CANCEL)
         cb.connect('clicked', lambda w: self.destroy())
         cb.set_size_request(100,25)
         bb.pack_end(cb,False,False,5)
-        
+
         #pack all in the vbox and add to window
         vbox.pack_start(fh,False,False,0)
         vbox.pack_start(tvbox,True,False,0)
         vbox.pack_start(bb,False,False,0)
         self.add(vbox)
-        
-        
+
+
     def set_theme_name(self, f):
         """
             Get theme name from file
@@ -109,17 +109,17 @@ class ThemeInstallWindow(gtk.Window):
                 skinfile = f.extractfile(self.get_file_dir(f)+"/skin.xml")
             else:
                 skinfile = f.open(self.get_file_dir(f)+"skin.xml")
-    
+
             dom = minidom.parse(skinfile)
             skinobj = dom.getElementsByTagName("skin")[0]
-    
+
             self._themename = skinobj.getAttribute("name")
             self.inl.set_label("Theme name: "+self._themename)
         except:
             self._themename = None
             self.inl.set_label(CANT_READ_FILE_TEXT)
 
-        
+
     def set_thumbnail(self, f):
         """
             Get thumbnail from the file
@@ -137,7 +137,7 @@ class ThemeInstallWindow(gtk.Window):
             self.ntl.set_label("Couldn't find a screenshot")
             self._imagefile = None
             self.thumbnail.hide()
-            
+
     def open_file(self, name):
         """
             Open a specified file and return the object
@@ -153,7 +153,7 @@ class ThemeInstallWindow(gtk.Window):
             self._themetype = "zip"
             c.debug("THEMEINSTALL: Opening a zip file")
             return zipfile.ZipFile(name, "r")
-            
+
     def on_file_set(self, name):
         """
             Gets called when filename is changed
@@ -162,10 +162,10 @@ class ThemeInstallWindow(gtk.Window):
         """
         try:
             f = self.open_file(name)
-    
+
             self.set_thumbnail(f)
             self.set_theme_name(f)
-        
+
             self.ob.set_sensitive(True)
         except:
             c.error("THEMEINSTALL: Can't read this file: "+name)
@@ -180,7 +180,7 @@ class ThemeInstallWindow(gtk.Window):
 
             self.ob.set_sensitive(False)
             return False
-        
+
     def on_clicked_ok(self, widget):
         """
             Gets called when ok button is clicked
@@ -202,4 +202,3 @@ class ThemeInstallWindow(gtk.Window):
             return f.getnames()[0]
         else:
             return f.namelist()[0]
-

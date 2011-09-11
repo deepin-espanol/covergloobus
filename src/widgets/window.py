@@ -20,16 +20,17 @@ import os
 import gobject
 import pango
 
-import common
+from core import _
+from core import c
 
-from common import c
-from common import _
+from core.common import ABS_PATH
+from core.common import ICON_PATH
 
 # ======================= COVERGLOOBUS WINDOW WIDGET ========================= #
 
 class GloobusWindow(gtk.Window):
     def __init__(self):
-        gtk.rc_parse(common.ABS_PATH + '/gloobusgtk.rc')
+        gtk.rc_parse(ABS_PATH + '/gloobusgtk.rc')
 
         # initilizing propertries
         self._to_resize_id = None
@@ -48,7 +49,7 @@ class GloobusWindow(gtk.Window):
         self.set_app_paintable(True)
         self.set_colormap( self.get_screen().get_rgba_colormap())
         self.set_border_width(0)
-        #self.set_icon_from_file(common.ICON_PATH)
+        #self.set_icon_from_file(ICON_PATH)
         self.set_icon_name('covergloobus')
         self._init_buttons()
 
@@ -88,7 +89,7 @@ class GloobusWindow(gtk.Window):
         self.menu = None
 
         close_img = gtk.Image()
-        close_img.set_from_file(common.ABS_PATH + '/images/close_button.png')
+        close_img.set_from_file(ABS_PATH + '/images/close_button.png')
         self.btn_close = gtk.EventBox()
         self.btn_close.set_visible_window(False)
         self.btn_close.add(close_img)
@@ -96,7 +97,7 @@ class GloobusWindow(gtk.Window):
         self.btn_close.connect("button-press-event", lambda w,e: self.destroy())
 
         resize_img = gtk.Image()
-        resize_img.set_from_file(common.ABS_PATH + '/images/resize_button.png')
+        resize_img.set_from_file(ABS_PATH + '/images/resize_button.png')
         self.btn_resize = gtk.EventBox()
         self.btn_resize.set_visible_window(False)
         self.btn_resize.add(resize_img)
@@ -175,7 +176,7 @@ class GloobusWindow(gtk.Window):
         if not self.menu:
             self.menu   = gtk.Menu()
             menu_img = gtk.Image()
-            menu_img.set_from_file(common.ABS_PATH + '/images/menu_button.png')
+            menu_img.set_from_file(ABS_PATH + '/images/menu_button.png')
             self.btn_menu = gtk.EventBox()
             self.btn_menu.set_visible_window(False)
             self.btn_menu.add(menu_img)
@@ -272,7 +273,7 @@ class CoverWindow(GloobusWindow):
             return
 
         self.set_title(track.album)
-        self.set_icon_from_file(common.ICON_PATH)
+        self.set_icon_from_file(ICON_PATH)
 
         self.connect('button_press_event', self.clicked)
         self.add_events (gtk.gdk.KEY_PRESS_MASK )
@@ -429,7 +430,7 @@ class LyricWindow(GloobusWindow):
         chooser = gtk.FileChooserDialog('CoverGloobus - Save to ...',self,
             gtk.FILE_CHOOSER_ACTION_SAVE,
             (gtk.STOCK_CANCEL,gtk.RESPONSE_CANCEL,gtk.STOCK_SAVE,gtk.RESPONSE_OK))
-        chooser.set_icon_from_file(common.ICON_PATH)
+        chooser.set_icon_from_file(ICON_PATH)
         response = chooser.run()
         if response == gtk.RESPONSE_OK:
             filename = chooser.get_filename()

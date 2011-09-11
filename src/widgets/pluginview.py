@@ -17,7 +17,7 @@
 import gtk
 import pango
 
-from common import _
+from core import _
 
 PLUGINS_COL_NAME = 0
 PLUGINS_COL_DESCRIPTION = 1

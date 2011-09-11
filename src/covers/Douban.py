@@ -18,11 +18,10 @@
 import urllib, json, os, traceback
 from tempfile import NamedTemporaryFile
 
-from common import _
-from common import c
+from core import _
+from core import c
 from covers import GenericCover
 
-#class Douban():
 class Douban(GenericCover):
     __title__ = 'Douban'
     __version__ = '0.1'

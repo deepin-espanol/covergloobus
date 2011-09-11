@@ -17,7 +17,7 @@
 import gtk
 import config
 
-from common import _
+from core import _
 
 class AboutGloobus(gtk.AboutDialog):
     def __init__(self):

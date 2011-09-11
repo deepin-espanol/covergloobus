@@ -19,7 +19,7 @@ import re
 from urllib2 import quote
 from urllib2 import urlopen
 
-from common import c
+from core import c
 from lyrics import GenericLyric
 
 URL_TEMPLATE = 'http://www.lyricsvip.com/%s/%s-Lyrics.html'
