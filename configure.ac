@@ -23,7 +23,7 @@ if test "x${prefix}" = "xNONE"; then
 fi
 
 AC_DEFINE_UNQUOTED(PACKAGE_DATA_PATH,   "${prefix}/share/covergloobus","Dynamic Data path")
-AC_DEFINE_UNQUOTED(BZRNO,               "`bzr no`","Baazar Revision Number")
+AC_DEFINE_UNQUOTED(BZRNO,               "`bzr revno`","Baazar Revision Number")
 
 
 AC_CONFIG_FILES([ po/Makefile.in
