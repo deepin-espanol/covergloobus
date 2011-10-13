@@ -1,7 +1,7 @@
-widgetsdir = $(prefix)/share/covergloobus/widgets
+coredir = $(prefix)/share/covergloobus/core
 
-widgets_PYTHON = __init__.py \
-	config.py \
+core_PYTHON = __init__.py \
+	common.py \
 	configuration.py \
 	covergloobus.py \
 	coversearch.py \
