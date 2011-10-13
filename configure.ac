@@ -29,11 +29,12 @@ AC_DEFINE_UNQUOTED(BZRNO,               "`bzr revno`","Baazar Revision Number")
 AC_CONFIG_FILES([ po/Makefile.in
     Makefile
     src/Makefile
-    src/scripts/Makefile
+    src/core/Makefile
+    src/covers/Makefile
+    src/lyrics/Makefile
     src/players/Makefile
     src/players/generic/Makefile
-    src/lyrics/Makefile
-    src/covers/Makefile
+    src/scripts/Makefile
     src/tabs/Makefile
     src/widgets/Makefile
     data/Makefile
