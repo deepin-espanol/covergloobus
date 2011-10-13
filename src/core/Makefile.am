@@ -10,6 +10,7 @@ core_PYTHON = __init__.py \
 	docky.py \
 	lyricsearch.py \
 	observer.py \
+	settings.py \
 	track.py \
 	ui.py \
 	utils.py
