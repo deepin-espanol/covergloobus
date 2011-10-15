@@ -409,18 +409,20 @@ class CoverGloobusUI(gtk.Window):
 
         src_star   = self.path + "/" + domitem.getAttribute("star")
         src_nostar = self.path + "/" + domitem.getAttribute("nostar")
+
         src_hover  = domitem.getAttribute("hover")
-        if src_hover: src_hover = self.path + "/" + src_hover
+        if src_hover:
+            src_hover = self.path + "/" + src_hover
+
         src_pressed  = domitem.getAttribute("pressed")
-        if src_pressed: src_pressed = self.path + "/" + src_pressed
+        if src_pressed:
+            src_pressed = self.path + "/" + src_pressed
 
         direction = domitem.getAttribute("direction")
         if direction and direction == 'vertical':
-            rating = VRating(size,spacing,
-                src_star, src_nostar, src_hover, src_pressed)
+            rating = VRating(size,spacing, src_star, src_nostar, src_hover, src_pressed)
         else:
-            rating = HRating(size,spacing,
-                src_star, src_nostar, src_hover, src_pressed)
+            rating = HRating(size,spacing, src_star, src_nostar, src_hover, src_pressed)
 
         rating.set_clickable('rating' in self.cg.player.capabilities)
 

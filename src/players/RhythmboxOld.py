@@ -30,10 +30,10 @@ class RhythmboxOld(Player):
     """
         Rhythmbox player plugin
     """
-    __title__ = 'Rhythmbox'
+    __title__ = 'RhythmboxOld'
     __version__ = '0.1'
     __authors__ = 'BadChoice <guitarboy000@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
-    __desc__ = _('Rythmbox music player plugin')
+    __desc__ = _('Rythmbox music player plugin for versions before 3.0')
 
     capabilities = ('rating', 'time')
 
