@@ -3,6 +3,7 @@ import logging as c
 
 from ConfigParser import SafeConfigParser
 
+from core import _
 from core.common import ABS_PATH
 from core.common import CONFIG_PATH
 from core.common import HOME_PATH
