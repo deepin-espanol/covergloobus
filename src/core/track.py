@@ -50,7 +50,7 @@ class State:
         elif state == State.CLOSED:
             return 'closed'
         else:
-            raise Exception()
+            return 'unknown'
 
     @staticmethod
     def get(string):
