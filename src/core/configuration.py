@@ -23,6 +23,8 @@ import shutil
 
 from xdg.BaseDirectory import xdg_config_home
 
+from gettext import gettext as _
+
 import config as CONFIG
 
 import covers
@@ -30,8 +32,6 @@ import lyrics
 import players
 import tabs
 
-from core import _
-#from core import c
 from core import config
 
 from core.common import DBUS_NAME

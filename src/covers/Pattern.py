@@ -17,7 +17,8 @@
 import gtk
 import os
 
-from core import _
+from gettext import gettext as _
+
 from core import config
 from covers import GenericCover
 

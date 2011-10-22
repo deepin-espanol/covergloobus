@@ -18,7 +18,8 @@
 import urllib, json, os, traceback
 from tempfile import NamedTemporaryFile
 
-from core import _
+from gettext import gettext as _
+
 from core import c
 from covers import GenericCover
 

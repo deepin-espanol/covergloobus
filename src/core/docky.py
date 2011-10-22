@@ -19,7 +19,8 @@ import cairo
 import gtk
 import gobject
 
-from core import _
+from gettext import gettext as _
+
 from core import c
 from core import config
 

@@ -25,8 +25,8 @@ import sys
 
 from xml.dom import minidom
 
-from core import _
-#from core import c
+from gettext import gettext as _
+
 from core import config
 
 from core.common import COVER, STATE, TIME, TRACK, PLAYER

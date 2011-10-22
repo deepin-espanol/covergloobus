@@ -23,8 +23,8 @@ import os
 
 from dbus.mainloop.glib import DBusGMainLoop
 
-from core import _
-#from core import c
+from gettext import gettext as _
+
 from core import config
 
 from core.common import COVER, STATE, TIME, TRACK, PLAYER

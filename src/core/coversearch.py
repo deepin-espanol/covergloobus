@@ -22,9 +22,10 @@ import glob
 
 from threading import Thread
 
+from gettext import gettext as _
+
 import common
 
-from core import _
 from core import config
 from core.common import CACHE_PATH
 from core.utils import name_hash

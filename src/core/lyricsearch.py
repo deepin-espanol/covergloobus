@@ -29,8 +29,8 @@ import threading
 from threading import Thread
 from threading import Lock
 
-from core import _
-#from core import c
+from gettext import gettext as _
+
 from core import config
 
 from core.common import CACHE_PATH

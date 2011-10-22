@@ -22,7 +22,8 @@ from urllib2 import quote
 from urllib2 import urlopen
 from xml.dom import minidom
 
-from core import _
+from gettext import gettext as _
+
 from core import c
 from covers import GenericCover
 

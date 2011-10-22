@@ -3,6 +3,8 @@ import gettext
 import logging
 import os
 
+import crash_handler
+
 from config import prefix as PREFIX
 from settings import Settings
 
@@ -26,8 +28,6 @@ handler.setFormatter(formatter)
 c.addHandler(handler)
 
 config = Settings()
-
-import crash_handler
 
 # ============================================================================ #
 
