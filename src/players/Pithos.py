@@ -15,16 +15,17 @@
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 import dbus
-import os
+import logging
 
 from gettext import gettext as _
 
-from core import c
 from core.track import State
 from core.track import Track
 from core.common import COVER, STATE, TIME, TRACK
 from core.common import HOME_PATH
 from generic.Player import Player
+
+c = logging.getLogger(__name__)
 
 class Pithos(Player):
     __title__ = 'Pithos'

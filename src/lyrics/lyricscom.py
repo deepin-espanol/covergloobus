@@ -14,14 +14,16 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
+import logging
 import re
 
 from urllib2 import quote
 from urllib2 import urlopen
 from gettext import gettext as _
 
-from core import c
 from lyrics import GenericLyric
+
+c = logging.getLogger(__name__)
 
 URL_TEMPLATE = "http://lyrics.com/lyrics/%s/%s.html"
 

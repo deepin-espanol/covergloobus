@@ -14,14 +14,16 @@
 
 import dbus
 import gobject
+import logging
 
 from gettext import gettext as _
 
-from core import c
 from core.track import State
 from core.track import Track
 from core.common import TRACK, STATE
 from generic.Player import Player
+
+c = logging.getLogger(__name__)
 
 class Listen(Player):
     __title__ = 'Listen'

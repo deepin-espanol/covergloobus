@@ -14,13 +14,16 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
+import logging
+
 from urllib import urlencode
 from urllib2 import urlopen
 from xml.etree.ElementTree import XML
 from gettext import gettext as _
 
-from core import c
 from lyrics import GenericLyric
+
+c = logging.getLogger(__name__)
 
 API = 'http://api.lololyrics.com/old/getLyric?rawutf8=1&'
 

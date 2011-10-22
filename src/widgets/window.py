@@ -15,16 +15,18 @@
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 import cairo
-import gtk
-import os
 import gobject
+import gtk
+import logging
+import os
 import pango
 
 from gettext import gettext as _
-from core import c
 
 from core.common import ABS_PATH
 from core.common import ICON_PATH
+
+c = logging.getLogger(__name__)
 
 # ======================= COVERGLOOBUS WINDOW WIDGET ========================= #
 

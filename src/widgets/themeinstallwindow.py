@@ -15,6 +15,7 @@
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 import gtk
+import logging
 import tarfile, zipfile
 
 from threading import Thread
@@ -22,7 +23,8 @@ from xml.dom import minidom
 from os import path
 
 from gettext import gettext as _
-from core import c
+
+c = logging.getLogger(__name__)
 
 CANT_READ_FILE_TEXT = "Can't read this file, please select some other file!"
 EXTRACT_PATH = path.expanduser("~/.CoverGloobus/themes")

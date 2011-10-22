@@ -15,13 +15,19 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import urllib, json, os, traceback
+import logging
+import urllib
+import json
+import os
+import traceback
+
 from tempfile import NamedTemporaryFile
 
 from gettext import gettext as _
 
-from core import c
 from covers import GenericCover
+
+c = logging.getLogger(__name__)
 
 class Douban(GenericCover):
     __title__ = 'Douban'

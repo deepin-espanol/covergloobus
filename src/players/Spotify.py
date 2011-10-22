@@ -21,13 +21,13 @@
 # Developed by BadChoice (jordi.hernandezp@gmail.com)
 
 import os, time, sys, datetime, string
+import logging
 import urllib2
 import re
 import gobject
 
 from gettext import gettext as _
 
-from core import c
 from core.track import State
 from core.track import Track
 from core.common import TRACK, STATE
@@ -35,6 +35,7 @@ from core.utils import wikilyrics_get_album
 
 from generic.Player import Player
 
+c = logging.getLogger(__name__)
 
 try:
     from Xlib import X, display, error, Xatom

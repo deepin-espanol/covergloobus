@@ -14,17 +14,18 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-#import gtk
 import gobject
+import logging
 import os
 
 from gtk.gdk import pixbuf_new_from_file_at_scale
 from gtk.gdk import pixbuf_get_file_info
 
 from gettext import gettext as _
-from core import c
 
 from widgets import GenericWidget
+
+c = logging.getLogger(__name__)
 
 class Slider(GenericWidget):
     __gsignals__ = {

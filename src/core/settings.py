@@ -1,5 +1,5 @@
+import logging
 import os
-import logging as c
 
 from ConfigParser import SafeConfigParser
 
@@ -8,6 +8,8 @@ from gettext import gettext as _
 from core.common import ABS_PATH
 from core.common import CONFIG_PATH
 from core.common import HOME_PATH
+
+c = logging.getLogger(__name__)
 
 class Settings(SafeConfigParser):
     def __init__(self):

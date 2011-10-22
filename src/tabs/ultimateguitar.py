@@ -14,14 +14,17 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
+import logging
 import re
 
 from urllib2 import quote
 from urllib2 import urlopen
 
 from gettext import gettext as _
-from core import c
+
 from tabs import GenericTab
+
+c = logging.getLogger(__name__)
 
 URL_TEMPLATE = "http://www.ultimate-guitar.com/tabs/%s/%s/%s_tab.htm"
 

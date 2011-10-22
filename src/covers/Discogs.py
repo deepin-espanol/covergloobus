@@ -14,6 +14,7 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
+import logging
 import cStringIO
 import gzip
 import os
@@ -24,8 +25,9 @@ from xml.dom import minidom
 
 from gettext import gettext as _
 
-from core import c
 from covers import GenericCover
+
+c = logging.getLogger(__name__)
 
 class Discogs(GenericCover):
     __title__ = 'Discogs'

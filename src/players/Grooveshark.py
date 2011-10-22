@@ -15,16 +15,18 @@
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 import gobject
+import logging
 import os
 
 from gettext import gettext as _
 
-from core import c
 from core.track import State
 from core.track import Track
 from core.common import COVER, STATE, TIME, TRACK
 from core.common import HOME_PATH
 from generic.Player import Player
+
+c = logging.getLogger(__name__)
 
 GF = 'GroovesharkDesktop.7F9BF17D6D9CB2159C78A6A6AB076EA0B1E0497C.1'
 STATE_PATH = '%s/Documents/Grooveshark/currentSong.txt' % HOME_PATH

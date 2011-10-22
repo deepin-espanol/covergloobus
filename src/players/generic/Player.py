@@ -15,12 +15,14 @@
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 import dbus
+import logging
 
 from gettext import gettext as _
 
-from core import c
 from core.track import State
 from core.common import STATE
+
+c = logging.getLogger(__name__)
 
 class Player(object):
     """ This class has the basic functions for the player,

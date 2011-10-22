@@ -14,17 +14,19 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import os
 import dbus
+import logging
+import os
 import subprocess
 
 from gettext import gettext as _
 
-from core import c
 from core.track import State
 from core.track import Track
 from core.common import TRACK, STATE
 from generic.Player import Player
+
+c = logging.getLogger(__name__)
 
 class QuodLibet(Player):
     """

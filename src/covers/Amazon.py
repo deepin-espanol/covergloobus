@@ -14,6 +14,7 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
+import logging
 import os
 import re
 import urllib2
@@ -22,8 +23,9 @@ from tempfile import NamedTemporaryFile
 
 from gettext import gettext as _
 
-from core import c
 from covers import GenericCover
+
+c = logging.getLogger(__name__)
 
 URL_TEMPLATE = 'http://www.albumart.org/index.php?srchkey=%s+%s&searchindex=Music'
 

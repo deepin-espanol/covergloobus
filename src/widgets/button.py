@@ -15,14 +15,15 @@
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 import gobject
+import logging
 import os
 
 from gtk.gdk import pixbuf_new_from_file_at_scale
 from gtk.gdk import pixbuf_get_file_info
 
-from core import c
-
 from widgets import GenericWidget
+
+c = logging.getLogger(__name__)
 
 class Button(GenericWidget):
     __gsignals__ = {

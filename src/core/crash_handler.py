@@ -9,8 +9,8 @@ import traceback
 import threading
 
 from gettext import gettext as _
-from core.common import REPORT_URL
 
+from core.common import REPORT_URL
 
 class ReportDialog(gtk.Dialog):
     def __init__(self, message, main_thread=True):

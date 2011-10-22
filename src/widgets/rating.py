@@ -17,14 +17,15 @@
 import cairo
 import gobject
 import gtk
+import logging
 import os
 
 from gtk.gdk import pixbuf_new_from_file_at_scale
 from gtk.gdk import pixbuf_get_file_info
 
-from core import c
-
 from widgets import GenericWidget
+
+c = logging.getLogger(__name__)
 
 STARS = 5 # number of start
 

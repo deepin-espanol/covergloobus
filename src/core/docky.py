@@ -14,18 +14,19 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import dbus
 import cairo
+import dbus
 import gtk
 import gobject
+import logging
 
 from gettext import gettext as _
 
-from core import c
 from core import config
-
 from core.common import ABS_PATH, ICON_PATH
 from core.common import COVER, STATE, TIME, TRACK
+
+c = logging.getLogger(__name__)
 
 INSTALL_MESSAGE = _('Remember to pin dock icon and restart CoverGloobus if you intend to use it on dock in future')
 

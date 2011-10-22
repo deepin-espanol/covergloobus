@@ -14,12 +14,8 @@
 #along with this program; if not, write to the Free Software
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import os
-import dbus
-
 from gettext import gettext as _
 
-from core import c
 from generic.Mpris2 import Mpris2
 
 class BeatBox(Mpris2):

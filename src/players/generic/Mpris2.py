@@ -15,18 +15,20 @@
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 import dbus
+import logging
 
 from urllib import unquote
 
 from gettext import gettext as _
 
-from core import c
 from core.track import State
 from core.track import Track
 from core.common import COVER, STATE, TIME, TRACK
 from core.common import ABS_PATH
 
 from Player import Player
+
+c = logging.getLogger(__name__)
 
 class Mpris2(Player):
     DBUS_OBJECT = '/org/mpris/MediaPlayer2'
