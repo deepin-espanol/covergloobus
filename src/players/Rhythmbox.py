@@ -17,7 +17,7 @@
 import os
 import dbus
 
-from core import _
+from gettext import gettext as _
 from core import c
 from generic.Mpris2 import Mpris2
 

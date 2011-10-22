@@ -19,10 +19,9 @@ import os
 
 from urllib2 import quote
 from urllib2 import urlopen
-
 from xml.dom import minidom
+from gettext import gettext as _
 
-from core import _
 from core import c
 from core import config
 from core.common import CACHE_PATH

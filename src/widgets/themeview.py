@@ -23,7 +23,7 @@ from xml.dom import minidom
 
 from widgets.themeinstallwindow import ThemeInstallWindow
 
-from core import _
+from gettext import gettext as _
 from core.common import ABS_PATH
 
 THEMES_COL_NAME = 0

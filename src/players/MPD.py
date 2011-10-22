@@ -18,7 +18,8 @@ import os
 import gobject
 import gtk
 
-from core import _
+from gettext import gettext as _
+
 from core import c
 from core import config
 from core.track import State

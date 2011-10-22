@@ -18,8 +18,8 @@ import re
 
 from urllib2 import quote
 from urllib2 import urlopen
+from gettext import gettext as _
 
-from core import _
 from core import c
 from lyrics import GenericLyric
 

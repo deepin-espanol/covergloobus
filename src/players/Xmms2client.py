@@ -21,7 +21,7 @@ import gtk
 from subprocess import Popen, PIPE
 from urllib import unquote
 
-from core import _
+from gettext import gettext as _
 from core import c
 from core import config
 from core.track import State

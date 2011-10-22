@@ -17,8 +17,8 @@
 from urllib import urlencode
 from urllib2 import urlopen
 from xml.etree.ElementTree import XML
+from gettext import gettext as _
 
-from core import _
 from core import c
 from lyrics import GenericLyric
 

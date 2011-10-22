@@ -15,7 +15,8 @@
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 
-from core import _
+from gettext import gettext as _
+
 from core.common import HOME_PATH
 from generic.Mpris import Mpris
 

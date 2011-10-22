@@ -16,7 +16,8 @@
 
 import dbus
 
-from core import _
+from gettext import gettext as _
+
 from generic.Mpris2 import Mpris2
 
 class Clementine(Mpris2):

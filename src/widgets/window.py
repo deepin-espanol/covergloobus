@@ -20,7 +20,7 @@ import os
 import gobject
 import pango
 
-from core import _
+from gettext import gettext as _
 from core import c
 
 from core.common import ABS_PATH

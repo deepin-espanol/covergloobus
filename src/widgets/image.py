@@ -22,7 +22,7 @@ import os
 from gtk.gdk import pixbuf_new_from_file_at_scale
 from gtk.gdk import pixbuf_get_file_info
 
-from core import _
+from gettext import gettext as _
 from core import c
 
 from widgets import GenericWidget

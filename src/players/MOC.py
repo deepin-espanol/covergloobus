@@ -19,7 +19,8 @@ import gobject
 
 from subprocess import Popen, PIPE
 
-from core import _
+from gettext import gettext as _
+
 from core import c
 from core.track import State
 from core.track import Track

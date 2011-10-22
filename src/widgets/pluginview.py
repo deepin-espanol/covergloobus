@@ -17,7 +17,7 @@
 import gtk
 import pango
 
-from core import _
+from gettext import gettext as _
 
 PLUGINS_COL_NAME = 0
 PLUGINS_COL_DESCRIPTION = 1

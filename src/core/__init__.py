@@ -3,6 +3,8 @@ import gettext
 import logging
 import os
 
+from gettext import gettext as _
+
 import crash_handler
 
 from config import prefix as PREFIX
@@ -18,8 +20,6 @@ logging.setLoggerClass(Logger)
 
 gettext.bindtextdomain('covergloobus', PREFIX + '/share/locale/')
 gettext.textdomain('covergloobus')
-
-_ = gettext.gettext
 
 c = logging.getLogger()
 handler = logging.StreamHandler()

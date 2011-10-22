@@ -21,8 +21,8 @@ from string import capwords
 from urllib2 import quote
 from urllib2 import urlopen
 from xml.dom import minidom
+from gettext import gettext as _
 
-from core import _
 from core import c
 from core.utils import html_unescape
 from core.utils import name_hash

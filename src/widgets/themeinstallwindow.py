@@ -21,7 +21,7 @@ from threading import Thread
 from xml.dom import minidom
 from os import path
 
-from core import _
+from gettext import gettext as _
 from core import c
 
 CANT_READ_FILE_TEXT = "Can't read this file, please select some other file!"
