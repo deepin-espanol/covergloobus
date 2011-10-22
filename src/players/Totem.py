@@ -16,13 +16,13 @@
 
 from gettext import gettext as _
 
-from generic.Mpris import Mpris
+from generic.Mpris2 import Mpris2
 
-class Totem(Mpris):
+class Totem(Mpris2):
 
     __title__ = 'Totem'
     __version__ = '0.1'
     __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Totem movie player plugin')
 
-    DBUS_NAME   = 'org.mpris.Totem'
+    DBUS_NAME   = 'org.mpris.MediaPlayer2.totem'

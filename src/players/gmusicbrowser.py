@@ -16,6 +16,7 @@
 
 import dbus
 import gobject
+import logging
 import os
 
 from gettext import gettext as _

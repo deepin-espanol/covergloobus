@@ -102,13 +102,13 @@ class MOC(Cli):
 
     def set_position(self, time):
         sec = time - self.get_position()
-        subprocess.Popen(['mocp', '--seek', str(sec)])
+        Popen(['mocp', '--seek', str(sec)])
 
     def previous(self):
-        subprocess.Popen(['mocp', '--previous'])
+        Popen(['mocp', '--previous'])
 
     def next(self):
-        subprocess.Popen(['mocp', '--next'])
+        Popen(['mocp', '--next'])
 
     def play(self):
-        subprocess.Popen(['mocp', '--toggle-pause'])
+        Popen(['mocp', '--toggle-pause'])
