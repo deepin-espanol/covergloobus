@@ -43,6 +43,8 @@ from players import get_player
 
 c = logging.getLogger(__name__)
 
+EMPTY_TRACK = Track()
+
 class CoverGloobus(object):
     covers = None
     dbus = None
@@ -53,7 +55,8 @@ class CoverGloobus(object):
     cover = None
     time = 0
     state = State.CLOSED
-    track = Track()
+    track = EMPTY_TRACK
+    _last_track = None
 
     _menu = None
     _status_icon = None
@@ -280,10 +283,9 @@ class CoverGloobus(object):
         self.update(STATE, state)
 
     def reset_track(self):
-        self.update(TRACK, Track())
-        #self.update(STATE, State.PAUSED)
-        if self._status_icon:
-            self._status_icon.set_tooltip("CoverGloobus")
+        if not self.track is EMPTY_TRACK:
+            self._last_track = self.track
+        self.update(TRACK, EMPTY_TRACK)
         return False
 
     def update_cover(self, artist, album, cover):
@@ -294,9 +296,15 @@ class CoverGloobus(object):
                 self.cover = cover
 
     def update_state(self, state):
+        c.debug("state update: " + State.toString(state))
         if self.state != state:
             self.state = state
-            if state == State.STARTED:
+            if state == State.PLAYING:
+                if self.track is EMPTY_TRACK and self._last_track:
+                    self.update(TRACK, self._last_track)
+            elif state == State.STOPPED:
+                self.reset_track()
+            elif state == State.STARTED:
                 self.check_song()
                 self.init_timer()
                 self._window.show()
@@ -307,24 +315,28 @@ class CoverGloobus(object):
                     self.dock.reset()
                 if self._hide:
                     self._window.hide()
-            elif state == State.STOPPED:
-                self.reset_track()
 
 
     def update_track(self, track):
-        if not track.cover:
-            track.cover = self.covers.search(track)
-        if track.cover:
-            if self.cover != track.cover:
-                self.update(COVER, track.cover)
-                self.cover = track.cover
+        if track is EMPTY_TRACK:
+            c.debug("track update: empty")
+            if self._status_icon:
+                self._status_icon.set_tooltip("CoverGloobus")
         else:
-            self.update(COVER, None)
-            self.cover = None
-        if self._status_icon:
-            self._status_icon.set_tooltip(track.title + \
-                                          '\nby ' + track.artist + \
-                                          '\nfrom ' + track.album)
+            c.debug("track update: %s by %s" % (track.title, track.artist) )
+            if not track.cover:
+                track.cover = self.covers.search(track)
+            if track.cover:
+                if self.cover != track.cover:
+                    self.update(COVER, track.cover)
+                    self.cover = track.cover
+            else:
+                self.update(COVER, None)
+                self.cover = None
+            if self._status_icon:
+                self._status_icon.set_tooltip(track.title + \
+                                              '\nby ' + track.artist + \
+                                              '\nfrom ' + track.album)
         self.track = track
 
     def update_time(self):

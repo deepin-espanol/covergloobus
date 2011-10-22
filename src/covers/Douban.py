@@ -16,10 +16,10 @@
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 import logging
-import urllib
 import json
 import os
 import traceback
+import urllib
 
 from tempfile import NamedTemporaryFile
 

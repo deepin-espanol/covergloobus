@@ -16,13 +16,13 @@
 
 from gettext import gettext as _
 
-from generic.Mpris import Mpris
+from generic.Mpris2 import Mpris2
 
-class Amarok2(Mpris):
+class Amarok2(Mpris2):
 
     __title__ = 'Amarok 2'
     __version__ = '0.1'
     __authors__ = 'Jaap Broekhuizen <jaapz.b@gmail.com>, Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('Amarok 2.x music player plugin')
 
-    DBUS_NAME   = 'org.mpris.amarok'
+    DBUS_NAME   = 'org.mpris.MediaPlayer2.amarok'

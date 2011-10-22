@@ -38,6 +38,21 @@ class State:
     CLOSED = 5
 
     @staticmethod
+    def toString(state):
+        if state == State.PLAYING:
+            return 'playing'
+        elif state == State.PAUSED:
+            return 'paused'
+        elif state == State.STOPPED:
+            return 'stopped'
+        elif state == State.STARTED:
+            return 'started'
+        elif state == State.CLOSED:
+            return 'closed'
+        else:
+            raise Exception()
+
+    @staticmethod
     def get(string):
         if string == 'playing':
             return State.PLAYING
