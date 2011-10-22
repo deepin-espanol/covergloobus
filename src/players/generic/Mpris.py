@@ -93,7 +93,7 @@ class Mpris(Player):
         vals = ('title','album','artist', 'genre', 'year', 'tracknumber',
                 'location', 'arturl', 'rating')
         for key in [key for key in vals if key not in data]:
-            c.warning('%s: %s not found in current track' % (self.__title__, key))
+            c.warning('%s: %s not found in current track' % (self.__class__.__name__, key))
             data[key] = ''
 
         track = Track(

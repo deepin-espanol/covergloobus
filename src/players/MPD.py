@@ -65,18 +65,18 @@ class MPD(Player):
             self._path = self._path[:-1]
         try:
             if self._client:
-                c.debug('MPD: was connected, disconnecting')
+                c.debug('was connected, disconnecting')
                 self._client.disconnect()
             self._client = mpd.MPDClient()
-            c.debug('MPD: connecting')
+            c.debug('connecting')
             self._client.connect(host, port)
             if password != '':
-                c.debug('MPD: using password')
+                c.debug('using password')
                 self._client.password(password)
-            c.debug('MPD: connection done')
+            c.debug('connection done')
             return True
         except:
-            c.debug('MPD: connection failed')
+            c.debug('connection failed')
             return False
 
     def connect(self):

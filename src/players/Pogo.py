@@ -19,11 +19,7 @@ from gettext import gettext as _
 from generic.Mpris import Mpris
 
 class Pogo(Mpris):
-    """
-        Audacious 2.x player plugin
-        I was NOT tested with Audacious 1.5!
-        There is no guarantee it will or won't work with Audacious < 2
-    """
+
     __title__ = 'Pogo'
     __version__ = '0.1'
     __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
