@@ -322,6 +322,8 @@ class CoverGloobus(object):
             c.debug("track update: empty")
             if self._status_icon:
                 self._status_icon.set_tooltip("CoverGloobus")
+            self.update(COVER, None)
+            self.cover = None
         else:
             c.debug("track update: %s by %s" % (track.title, track.artist) )
             if not track.cover:
