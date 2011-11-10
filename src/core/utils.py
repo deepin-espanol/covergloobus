@@ -9,6 +9,8 @@ from urllib2 import quote, urlopen
 from core.common import ABS_PATH
 from core.common import THEME_PATH
 
+c = logging.getLogger(__name__)
+
 def get_themes():
     themes = []
     for path in (ABS_PATH+'/themes/' , THEME_PATH):

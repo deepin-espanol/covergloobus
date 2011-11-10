@@ -22,6 +22,7 @@ players_PYTHON = __init__.py \
 	Pogo.py \
 	QuodLibet.py \
 	Rhythmbox.py \
+	RhythmboxOld.py \
 	Songbird.py \
 	Spotify.py \
 	Totem.py \
