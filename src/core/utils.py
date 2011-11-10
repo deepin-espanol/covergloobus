@@ -1,4 +1,5 @@
 import htmlentitydefs
+import logging
 import os
 import string
 import sys
