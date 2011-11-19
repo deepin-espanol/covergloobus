@@ -18,6 +18,7 @@ players_PYTHON = __init__.py \
 	Listen.py \
 	MOC.py \
 	MPD.py \
+	Nuvola.py \
 	Pithos.py \
 	Pogo.py \
 	QuodLibet.py \
