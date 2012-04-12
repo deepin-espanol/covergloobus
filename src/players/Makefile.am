@@ -26,6 +26,7 @@ players_PYTHON = __init__.py \
 	RhythmboxOld.py \
 	Songbird.py \
 	Spotify.py \
+	Tomahawk.py \
 	Totem.py \
 	VLC.py \
 	Xmms2client.py
