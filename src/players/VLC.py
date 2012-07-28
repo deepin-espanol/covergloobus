@@ -16,13 +16,13 @@
 
 from gettext import gettext as _
 
-from generic.Mpris import Mpris
+from generic.Mpris2 import Mpris2
 
-class VLC(Mpris):
+class VLC(Mpris2):
 
     __title__ = 'VLC'
     __version__ = '0.1'
     __authors__ = 'Alexandr Grigorcea <cahr.gr@gmail.com>'
     __desc__ = _('VLC media player plugin')
 
-    DBUS_NAME   = 'org.mpris.vlc'
+    DBUS_NAME   = 'org.mpris.MediaPlayer2.vlc'
