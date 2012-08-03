@@ -36,9 +36,15 @@ class Mpris2(Player):
     capabilities = ('time', 'seek', 'volume')
 
     _player = None
+    _position = 0
     _properties = None
     _signals = []
     _track_id = None
+
+
+    def __init__(self, cg):
+        super(Mpris2, self).__init__(cg)
+        self.get_position = self._get_position
 
     def connect(self):
         """Connects player
@@ -65,9 +71,11 @@ class Mpris2(Player):
             signal.remove()
 
         self._player = None
+        self._position = 0
         self._properties = None
         self._signals = []
         self.connected = False
+        self.get_position = self._get_position
 
     def get_state(self, status=None):
         """
@@ -147,7 +155,10 @@ class Mpris2(Player):
 
         return Track(**vals)
 
-    def get_position(self):
+    def _return_position(self):
+        return self._position
+
+    def _get_position(self):
         try:
             return self._properties.Get('org.mpris.MediaPlayer2.Player', 'Position') / 1000000
         except:
@@ -198,4 +209,8 @@ class Mpris2(Player):
                 self.cg.update(TRACK, self.get_track(changed['Metadata']))
             if 'PlaybackStatus' in changed:
                 self.cg.update(STATE, self.get_state(changed['PlaybackStatus']))
+            if 'Position' in changed:
+                self._position = changed['Position'] / 1000000;
+                if self.get_position == self._get_position:
+                    self.get_position = self._return_position
             # what to do with invalidated ??
