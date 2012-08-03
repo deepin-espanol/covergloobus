@@ -15,6 +15,7 @@
 #Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 import dbus
+import gobject
 import logging
 
 from gettext import gettext as _
@@ -72,6 +73,10 @@ class Player(object):
         else:
             return False
 
+    def _notify_started(self):
+        if self.connected:
+            self.cg.update(STATE, State.STARTED)
+
     def _dbus_handler(self, name, a=None, b=None):
         """Callback recieves dbus signal NameOwnerChanged, controls senders
            name and if required calls state_handler with opropriate state.
@@ -79,7 +84,9 @@ class Player(object):
         if name == self.DBUS_NAME:
             if self.is_active():
                 if self.connect():
-                    self.cg.update(STATE, State.STARTED)
+                    # registering a timeout here
+                    # to fix late mpris interface registration
+                    gobject.timeout_add(1000, self._notify_started)
             else:
                 self.disconnect()
                 self.cg.update(STATE, State.CLOSED)
