@@ -1,0 +1,123 @@
+# Korean translation for covergloobus
+# Copyright (c) 2015 Rosetta Contributors and Canonical Ltd 2015
+# This file is distributed under the same license as the covergloobus package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2015.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: covergloobus\n"
+"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
+"POT-Creation-Date: 2010-09-10 16:09+0200\n"
+"PO-Revision-Date: 2015-01-03 07:21+0000\n"
+"Last-Translator: B. W. Knight <kbd0651@gmail.com>\n"
+"Language-Team: Korean <ko@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Launchpad-Export-Date: 2015-01-04 05:55+0000\n"
+"X-Generator: Launchpad (build 17286)\n"
+
+#: src/covergloobus.py:269 src/docky.py:157 src/docky.py:422
+msgid "About"
+msgstr "설명"
+
+#: src/covergloobus.py:261
+msgid "Always on top"
+msgstr "항상 맨 위에 표시합니다"
+
+#: src/covergloobus.py:263
+msgid "Blog"
+msgstr "블로그"
+
+#: src/covergloobus.py:306
+msgid "Configuration already running"
+msgstr "설정이 이미 실행 중입니다"
+
+#: src/covergloobus.py:257
+msgid "Configure"
+msgstr "설정"
+
+#: src/docky.py:151 src/docky.py:152 src/docky.py:153 src/docky.py:416
+#: src/docky.py:417 src/docky.py:418
+msgid "Controls"
+msgstr "제어"
+
+#: src/about.py:18
+msgid ""
+"CoverGloobus. See what you're listening to\n"
+" from another point of view"
+msgstr ""
+"다른 관점에서 당신이 듣는 중인 음악을 볼 수 있는 도구,\n"
+" 커버글루버스입니다."
+
+#: src/covergloobus.py:265
+msgid "Donate"
+msgstr "기부하기"
+
+#: src/lyrics/lyrics.py:193 src/tabs/tabs.py:187
+msgid "Go to webpage"
+msgstr "웹페이지로 들어갑니다"
+
+#: src/lyrics/lyrics.py:71
+msgid "Lyrics"
+msgstr "가사"
+
+#: src/docky.py:152 src/docky.py:417
+msgid "Next"
+msgstr "다음"
+
+#: src/lyrics/lyrics.py:63
+msgid "No lyrics found"
+msgstr "가사를 찾을 수 없습니다"
+
+#: src/lyrics/lyrics.py:66 src/tabs/tabs.py:67
+msgid "No song playing"
+msgstr "재생 중인 노래가 없습니다"
+
+#: src/tabs/tabs.py:64
+msgid "No tabs found"
+msgstr "탭을 찾을 수 없습니다"
+
+#: src/docky.py:151 src/docky.py:416
+msgid "Play/Pause"
+msgstr "재생/일시 정지"
+
+#: src/docky.py:153 src/docky.py:418
+msgid "Previous"
+msgstr "이전"
+
+#: src/covergloobus.py:271
+msgid "Quit"
+msgstr "끝내기"
+
+#: src/covergloobus.py:267
+msgid "Report a Bug"
+msgstr "버그를 보고합니다"
+
+#: src/docky.py:156 src/docky.py:421
+msgid "Settings"
+msgstr "설정"
+
+#: src/covergloobus.py:253 src/docky.py:154 src/docky.py:419
+msgid "Show Lyrics"
+msgstr "가사를 보입니다"
+
+#: src/covergloobus.py:255 src/docky.py:155 src/docky.py:420
+msgid "Show Tabs"
+msgstr "탭을 보입니다"
+
+#: src/docky.py:154 src/docky.py:155 src/docky.py:419 src/docky.py:420
+msgid "Song"
+msgstr "노래"
+
+#: src/covergloobus.py:371
+msgid "Song Changed"
+msgstr "노래가 바뀌었습니다"
+
+#: src/covergloobus.py:259
+msgid "Stick to desktop"
+msgstr "바탕화면에 고정합니다"
+
+#: src/tabs/tabs.py:72
+msgid "Tabs"
+msgstr "탭"
